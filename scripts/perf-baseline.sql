@@ -1,7 +1,23 @@
 \set ON_ERROR_STOP on
 \timing on
 
--- PERF-01 首批可重复执行计划基线。
+\if :{?scale}
+\else
+\set scale 10000
+\endif
+\echo 'PERF scale=' :scale
+
+SELECT (:scale)::bigint >= 2 AS scale_valid \gset
+\if :scale_valid
+\else
+DO $$
+BEGIN
+    RAISE EXCEPTION 'scale must be an integer greater than or equal to 2';
+END
+$$;
+\endif
+
+-- PERF-01 可重复执行计划基线；可用 psql -v scale=<integer >= 2> 调整数据规模。
 -- 只允许对隔离测试库 snowfield_test 执行；所有造数均在事务中并最终 ROLLBACK。
 DO $$
 BEGIN
@@ -30,20 +46,21 @@ VALUES (1, 'OVERNIGHT');
 
 INSERT INTO resource_unit (resource_type_id, code, name, capacity)
 SELECT 1, 'PERF-' || lpad(g::text, 5, '0'), '性能资源-' || g, 4
-FROM generate_series(1, 10000) AS g;
+FROM generate_series(1, :scale) AS g;
 
 INSERT INTO customer_order
     (order_no, user_id, campground_id, status, total_amount,
      create_idempotency_key, create_request_fingerprint, expires_at)
 SELECT 'PERF-ORDER-' || lpad(g::text, 5, '0'), 1, 1, 'PENDING_PAYMENT', 1280.00,
        'create-' || g, 'fingerprint-' || g,
-       CASE WHEN g > 9900 THEN now() - interval '1 minute' ELSE now() + interval '1 day' END
-FROM generate_series(1, 10000) AS g;
+       CASE WHEN g > :scale - LEAST(:scale, 100)
+            THEN now() - interval '1 minute' ELSE now() + interval '1 day' END
+FROM generate_series(1, :scale) AS g;
 
 INSERT INTO order_item
     (order_id, item_type, item_name_snapshot, quantity, unit_price, subtotal, price_explanation)
 SELECT g, 'LODGING', '性能资源-' || g, 1, 1280.00, 1280.00, '{}'::jsonb
-FROM generate_series(1, 10000) AS g;
+FROM generate_series(1, :scale) AS g;
 
 INSERT INTO lodging_reservation
     (order_item_id, resource_unit_id, stay_mode, stay_period, guest_count, occupancy_status)
@@ -51,13 +68,13 @@ SELECT g, g, 'OVERNIGHT',
        tstzrange('2027-12-20 15:00+08'::timestamptz,
                  '2027-12-21 12:00+08'::timestamptz, '[)'),
        2, 'HELD'
-FROM generate_series(1, 10000) AS g;
+FROM generate_series(1, :scale) AS g;
 
 INSERT INTO payment
     (order_id, payment_no, status, amount, method, idempotency_key, request_fingerprint)
 SELECT g, 'PERF-PAY-' || lpad(g::text, 5, '0'), 'FAILED', 1280.00, 'SIMULATED',
        'payment-' || g, 'payment-fingerprint-' || g
-FROM generate_series(1, 10000) AS g;
+FROM generate_series(1, :scale) AS g;
 
 ANALYZE customer_order;
 ANALYZE lodging_reservation;
@@ -76,7 +93,7 @@ FOR UPDATE SKIP LOCKED;
 EXPLAIN (ANALYZE, BUFFERS)
 SELECT reservation_id
 FROM lodging_reservation
-WHERE resource_unit_id = 5000::bigint
+WHERE resource_unit_id = (:scale / 2)::bigint
   AND stay_period && tstzrange('2027-12-20 16:00+08'::timestamptz,
                                '2027-12-20 17:00+08'::timestamptz, '[)')
   AND occupancy_status IN ('HELD', 'CONFIRMED', 'IN_USE');
@@ -86,7 +103,7 @@ SET LOCAL enable_seqscan = off;
 EXPLAIN (ANALYZE, BUFFERS)
 SELECT reservation_id
 FROM lodging_reservation
-WHERE resource_unit_id = 5000::bigint
+WHERE resource_unit_id = (:scale / 2)::bigint
   AND stay_period && tstzrange('2027-12-20 16:00+08'::timestamptz,
                                '2027-12-20 17:00+08'::timestamptz, '[)')
   AND occupancy_status IN ('HELD', 'CONFIRMED', 'IN_USE');
@@ -96,6 +113,7 @@ SET LOCAL enable_seqscan = on;
 EXPLAIN (ANALYZE, BUFFERS)
 SELECT payment_id, payment_no, order_id, status, amount, request_fingerprint, paid_at
 FROM payment
-WHERE order_id = 5000 AND idempotency_key = 'payment-5000';
+WHERE order_id = (:scale / 2)::bigint
+  AND idempotency_key = 'payment-' || (:scale / 2);
 
 ROLLBACK;

@@ -8,7 +8,7 @@
 - BK-02 application 生命周期已完成，支付 HTTP 已验证从 JWT `sub` 获取用户并执行对象所有权/幂等检查；注册/登录、当前用户、创建/查询/取消订单 HTTP 因 DTO 契约不完整暂缓（R6-11）。BK-01 已接入维修阻断；独立可用性查询和开放规则语义仍有缺口。
 - 前端工程尚未创建。
 - 默认测试保持无数据库构建：21 个单元/架构/安全配置测试通过；数据库上下文门禁仅在 `-Pdb` 运行，并已实测定时过期与占用释放（TE-20261128-09）。
-- PERF-01 已建立首批可回滚执行计划基线：1万条合成数据下，过期扫描、住宿重叠和支付幂等查询均走现有索引（TE-20261128-10）；本结果是本机合成基线，不代表生产SLA。
+- PERF-01 已建立可回滚执行计划规模矩阵：1千/1万/5万条合成数据下，过期扫描、住宿重叠和支付幂等查询均走现有索引（TE-20261128-12）；本结果是单连接热缓存合成基线，不代表生产SLA；JMeter当前未安装。
 
 ## S2 数据库环境（已验证）
 
@@ -29,6 +29,10 @@ docker compose up -d db
 
 # 3. 创建隔离测试库 snowfield_test（幂等）
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/test-db-init.ps1
+
+# 可回滚的执行计划基线；scale 默认10000，可改为1000/50000等不小于2的整数
+Get-Content -Raw scripts/perf-baseline.sql |
+  docker exec -i snowfield-db psql -X -U snowfield -d snowfield_test -v scale=10000
 
 # 4. 默认构建（不连数据库）
 Push-Location backend

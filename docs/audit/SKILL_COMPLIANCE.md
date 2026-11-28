@@ -327,3 +327,14 @@
 | contract-change | 未重读（本轮不适用） | 不适用：只改PR组织和元数据，未修改契约内容/版本状态 | 所有PR描述如实声明契约/迁移影响，未将v1.0-rc写成已冻结 | NOT APPLICABLE |
 
 本记录只证明列出的文件读取与项目内步骤，不证明模型隐藏思考过程，也不替代独立人工审计。
+
+## SC-20261128-12
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | 本轮延续已读的 `AGENTS.md`、`.agents/skills/project-governance/SKILL.md`，复核任务板、开发与审计日志 | 适用：性能脚本、数据库执行证据、文档与Git闭环 | 从已同步PR链继续，限定回滚型测试库基线；记录真实规模矩阵和未安装JMeter边界；同步强制文档 | APPLIED |
+| test-evidence | `.agents/skills/test-evidence/SKILL.md` | 适用：EXPLAIN计划、耗时、退出码、回滚与NOT RUN状态 | 记录三档命令/索引/执行时间、回滚计数和JMeter探测；不把微基准写成SLA | APPLIED；TE-20261128-12 |
+| git-pr | `.agents/skills/git-pr/SKILL.md`、`docs/TEAM_WORKFLOW.md` | 适用：向堆叠最终层PR #3追加独立性能证据提交 | 只修改最终层文件；提交前完整diff、敏感信息扫描及`git diff --check`；不修改PR链、不合并 | APPLIED |
+| contract-change | 未重读（本轮不适用） | 不适用：只参数化测试脚本并记录证据 | 未修改API/DB/ENUM/流程契约、Flyway或索引 | NOT APPLICABLE |
+
+本记录只证明列出的文件读取与项目内步骤，不证明模型隐藏思考过程，也不替代独立人工审计。

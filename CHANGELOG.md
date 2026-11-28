@@ -61,7 +61,7 @@
 - 模拟支付显式声明只消费/产生JSON：错误HTTP方法保留405并返回统一校验信封；`Accept: text/plain` 在进入Controller前返回无体406，避免支付已写入但客户端收到协商失败。
 - Spring Security 由未登记路由默认放行改为默认需认证；公开端点继续显式白名单，并以真实 HTTP 验证匿名未登记路由返回401、已认证返回404。
 - 新增 `OrderExpirySchedulingIT`，真实验证 `@EnableScheduling` 会触发待支付订单过期事务，并原子更新订单/明细与释放住宿占用。
-- 新增 `scripts/perf-baseline.sql`：仅允许运行于 `snowfield_test`，在事务内生成1万条订单/占用/支付后对过期扫描、住宿重叠和支付幂等查询执行 `EXPLAIN (ANALYZE, BUFFERS)`，最终 `ROLLBACK`。
+- 新增 `scripts/perf-baseline.sql`：仅允许运行于 `snowfield_test`，支持通过 psql `scale` 变量生成不同规模的订单/占用/支付，对过期扫描、住宿重叠和支付幂等查询执行 `EXPLAIN (ANALYZE, BUFFERS)`，最终 `ROLLBACK`；已实测1千/1万/5万三档均走预期索引。
 - 将原本 11214 行新增的单一后端 PR 按已有提交边界拆为 7 层无历史改写的堆叠 PR（#4→#5→#6→#7→#8→#9→#3），每层补齐目标、依赖、契约/迁移影响、测试、风险、回滚和 review 要点。
 - 新增 `V5__lodging_reservation.sql`：`lodging_reservation` 与 `lodging_reservation_status_history`；落地契约核心的住宿时间排斥约束 `EXCLUDE USING gist (resource_unit_id WITH =, stay_period WITH &&) WHERE occupancy_status IN ('HELD','CONFIRMED','IN_USE')`，`RELEASED` 排除在谓词外。
 - 新增 `LodgingExclusionConstraintIT`：12 个排斥约束语义测试（重叠/包含/首尾相接/RELEASED 释放/跨资源/空区间/无界区间/非法状态/一单一占用/级联清除）。
@@ -94,6 +94,6 @@
 ### Known limitations
 
 - React 前端工程尚未创建；JWT 校验和模拟支付 HTTP 已实现，但注册/登录、当前用户、创建/查询/取消订单 HTTP DTO 仍缺明确契约并等待 Review（R6-11），因此还没有可由用户登录进入的端到端住宿闭环。
-- V1~V5、BK-02 application 生命周期及支付 HTTP 已落地；2026-11-28 在现有 PostgreSQL 16 测试库执行 `mvn -B -Pdb test`，170 个测试通过（TE-20261128-08）。这不是空库迁移复测；独立可用性查询与开放规则仍未完成。
+- V1~V5、BK-02 application 生命周期及支付 HTTP 已落地；2026-11-28 在现有 PostgreSQL 16 测试库执行 `mvn -B -Pdb test`，172 个测试通过（TE-20261128-09）。这不是空库迁移复测；独立可用性查询与开放规则仍未完成。
 - 默认 `mvn test` 为无数据库的 21 个单元/架构/安全配置测试；数据库上下文、迁移与业务集成只在显式 `-Pdb` 下运行。
-- 公共契约 PR #2 与实现 PR #3 均无 Review、无 CI 检查结果，不能视为正式冻结或已集成；住宿排斥约束已有 100 并发数据库层证据，但尚无真实 HTTP/JMeter 性能证据。
+- 公共契约 PR #2 与后端堆叠 PR #4→#5→#6→#7→#8→#9→#3 均无 Review、无 CI 检查结果，不能视为正式冻结或已集成；住宿排斥约束已有 100 并发数据库层证据，但尚无真实 HTTP/JMeter 性能证据。

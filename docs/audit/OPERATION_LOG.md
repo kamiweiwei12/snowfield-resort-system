@@ -717,3 +717,18 @@ booking/application/BookingApplicationService  (@Transactional)
 | 结果 | 7层链连续，单层910~2428行新增；#4已请求`Janovo2117` Review；#2/#3原请求保留；无Review/Approve、无checks、未合并；TE-20261128-11 |
 | 回滚 | 如需取消拆分，可将#3 base改回`develop`并关闭#4~#9；本轮未改写任何commit，无代码/数据回滚 |
 | 边界 | 未代替队友Review，未合并、未改分支保护/权限/仓库设置；PR #2候选契约仍是上游Review项 |
+
+## OP-20261128-12：PERF-01 执行计划规模矩阵
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-28 21:10–21:15 +08:00（Asia/Taipei） |
+| 分类 | TEST + DB + PERFORMANCE + DOC + GIT |
+| 用户授权 | PR拆分/标题更新后继续后续目标 |
+| 启动状态 | `feature/database-core` / `38ec062`；PR堆叠链已建立；本轮开始时仅性能脚本参数化改动未提交 |
+| 范围 | 扩展既有测试库回滚型EXPLAIN脚本并跑规模矩阵；不改索引、迁移、契约、业务代码，不安装工具或宣称生产SLA |
+| 实施 | 用psql `scale` 参数统一驱动1千/1万/5万造数与查询目标，并增加 `scale >= 2` 门禁；逐档运行 `EXPLAIN (ANALYZE, BUFFERS)`，再独立核验回滚；探测JMeter可用性 |
+| 结果 | 三档全部退出码0并ROLLBACK；50k下过期/住宿/支付分别0.094/0.024/0.018 ms且走预期索引；参数门禁有效输入退出0，非法0最终退出1且未造数；回滚后性能用户0、原订单1；JMeter未在PATH中，压测NOT RUN；TE-20261128-12 |
+| 提交门禁 | 完整审查8个修改文件；强凭据模式扫描0命中；`git diff --check` 无输出、退出码0 |
+| 文档 | 同步CHANGELOG、DEVELOPMENT、任务板、TEST_EVIDENCE、OPERATION_LOG、SKILL_COMPLIANCE和开发日志；无新产品缺陷，ISSUES无需修改 |
+| 边界 | 仍需代表性分布、冷缓存、并发锁等待、优化前后对照与真实HTTP/JMeter；PERF-01保持IN_PROGRESS |

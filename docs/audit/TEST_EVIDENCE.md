@@ -857,3 +857,22 @@
 | Review请求 | #4 显式请求 `Janovo2117`；#2/#3原有请求保留；未一次向队友发送7个并行review请求 |
 | 结论 | PASS：GitHub实测显示7层堆叠PR范围连续，原#3标题、base和描述已与最新内容一致，且无历史改写/合并/分支删除 |
 | 验证边界 | 本证据验证PR结构/元数据，不代表队友已Review/Approve；当前status checks仍无结果，不宣称CI PASS |
+
+## TE-20261128-12：PostgreSQL 执行计划规模矩阵
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-28 21:10–21:15 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/database-core` / `38ec062` + 本轮脚本与文档改动；启动时仅 `scripts/perf-baseline.sql` 为本轮未提交修改 |
+| 环境 | Windows + Docker Desktop；`snowfield-db` PostgreSQL 16.16；隔离库 `snowfield_test`；Flyway schema v5 |
+| 脚本改动 | `scripts/perf-baseline.sql` 新增 psql `scale` 变量，默认10000；造数、到期样本和查询目标随规模变化；库名硬门禁、单事务及最终ROLLBACK保持不变 |
+| 命令 | `Get-Content -Raw -LiteralPath 'scripts/perf-baseline.sql' \| docker exec -i snowfield-db psql -X -U snowfield -d snowfield_test -v scale=<1000/10000/50000>` |
+| 1千条 | 退出码0；过期扫描 `ix_order_pending_expiry`，execution 0.108 ms；住宿 `ex_lodging_reservation_no_overlap`，0.017 ms；支付 `ix_payment_order_id`，0.013 ms；ROLLBACK |
+| 1万条 | 退出码0；过期扫描同索引0.085 ms；住宿同GiST索引0.043 ms；支付同索引0.017 ms；ROLLBACK |
+| 5万条 | 退出码0；过期扫描同索引0.094 ms；住宿同GiST索引0.024 ms；支付同索引0.018 ms；脚本墙钟5.91秒；ROLLBACK |
+| 参数门禁复测 | 增加 `scale >= 2` 校验后以 `scale=1000` 重跑，退出码0并ROLLBACK；首次 `scale=0` 拒绝虽输出错误但 `\\quit 3` 被当前psql忽略并返回0，改用 `RAISE EXCEPTION` 后再次复测返回错误且退出码1，未进入造数事务 |
+| 回滚核验 | `docker exec snowfield-db psql ... -Atc` 查询性能用户计数0、`customer_order` 原有计数1；退出码0 |
+| JMeter探测 | `Get-Command jmeter -ErrorAction SilentlyContinue` 返回 `JMETER_NOT_FOUND_IN_PATH`；命令退出码0，但JMeter场景为 **NOT RUN**，未安装依赖或虚构压测结果 |
+| 提交前门禁 | 完整审查8个修改文件；强凭据模式扫描0命中；`git diff --check` 无输出、退出码0 |
+| 结论 | PASS：脚本参数化及1千/1万/5万规模矩阵可重复执行，三类查询在三档热缓存合成数据中均采用预期索引，且测试数据全部回滚 |
+| 验证边界 | 单连接、热缓存、固定分布；不是生产SLA。冷缓存、代表性分布、并发锁等待、优化前后对照及真实HTTP/JMeter仍NOT RUN；本轮未改索引/迁移/业务代码，Maven回归NOT RUN，沿用TE-20261128-09的172/172代码基线 |
