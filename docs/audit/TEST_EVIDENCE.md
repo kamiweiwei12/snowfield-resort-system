@@ -876,3 +876,23 @@
 | 提交前门禁 | 完整审查8个修改文件；强凭据模式扫描0命中；`git diff --check` 无输出、退出码0 |
 | 结论 | PASS：脚本参数化及1千/1万/5万规模矩阵可重复执行，三类查询在三档热缓存合成数据中均采用预期索引，且测试数据全部回滚 |
 | 验证边界 | 单连接、热缓存、固定分布；不是生产SLA。冷缓存、代表性分布、并发锁等待、优化前后对照及真实HTTP/JMeter仍NOT RUN；本轮未改索引/迁移/业务代码，Maven回归NOT RUN，沿用TE-20261128-09的172/172代码基线 |
+
+## TE-20261129-01：真实后端健康接口 JMeter 基线
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-29 07:33–07:42 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/database-core` / `1f1d85e` + 本轮JMeter计划与runner；启动时工作树干净，fetch后 `origin/feature/database-core...HEAD` 为0/0 |
+| 环境 | Windows；Java 21.0.12；Spring Boot 4.1.3/Tomcat 11.0.27；PostgreSQL 16.16 `snowfield_test`、Flyway v5；Apache JMeter 5.6.3 CLI |
+| 工具来源 | 从 Apache 官方 `downloads.apache.org/jmeter/binaries/apache-jmeter-5.6.3.zip` 下载到临时目录，并与同目录官方 `.sha512` 比对；输出 `JMETER_SHA512_VERIFIED=True`，版本命令显示5.6.3，退出码0；二进制未写入仓库 |
+| 场景 | `GET /api/v1/health`；断言HTTP 200及响应含 `"success":true`；计划参数化host/port/threads/ramp/loops，keep-alive，连接/响应超时均5秒；JTL、JMeter日志和HTML报告只写调用方指定结果目录 |
+| 首次环境失败 | 后端 `Start-Process` 使用相对 `mvnw.cmd`，Windows解析不到文件；未启动后端、未发请求、未改数据库；工作流退出码1 |
+| 第二次计划失败 | 改绝对Wrapper路径后真实后端启动成功并连接PG/Flyway v5；JMX把可展开的threads/ramp误写为`intProp`，JMeter解析时报`NumberFormatException`，0样本；工作流退出码1；修改为`stringProp`并强化结果文件门禁 |
+| 渐进基线 | 200线程、10秒ramp、每线程10次，共2000样本；0错误；平均1.766 ms、P95 4 ms、最大39 ms、吞吐约203.169 req/s；JMeter与工作流退出码0 |
+| 压力档 | 200线程、1秒ramp、每线程20次，共4000样本；0错误；平均13.402 ms、P95 50 ms、P99 170 ms、最大216 ms、吞吐约3831.418 req/s；JMeter与工作流退出码0 |
+| runner复测 | 修正日志位置后以2线程×1次运行：2样本、0错误；JTL、HTML `index.html`、结果目录内`jmeter.log`均存在，仓库根目录`jmeter.log`不存在；退出码0 |
+| 结束核验 | 每轮均按启动PID关闭进程；最终8080监听计数0。测试库性能用户计数0、原`customer_order`计数1；JMX可被PowerShell XML解析；退出码0 |
+| 提交前门禁 | 完整审查9个修改/新增文件；强凭据模式扫描0命中；`git diff --check`无输出、退出码0 |
+| 结论 | PASS：仓库内JMeter计划和runner已对真实启动的后端完成200线程HTTP压力基线，并以响应断言、0错误及可复核JTL/HTML证明运行成功；两次前置失败均保留 |
+| 验证边界 | 仅公开健康端点，主要覆盖HTTP/Tomcat/Spring Security公开路径与统一响应，不执行数据库业务事务，不能证明支付/预订吞吐或生产SLA；本机热身、单机客户端与服务端。业务HTTP、冷缓存、长稳态、资源监控及优化前后对照仍NOT RUN；JMeter包扫描弃用警告不影响本轮结果 |
+| 其他测试 | 本轮不改Java/数据库/Flyway，Maven单元与PostgreSQL全量回归NOT RUN；最新代码证据仍为TE-20261128-09的172/172 |

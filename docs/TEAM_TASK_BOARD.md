@@ -32,7 +32,7 @@
 | EQ-01 | 装备型号/批量库存/资产迁移 | P1 | GOV-04, DB-04 | B | UNASSIGNED | TODO | BULK/ASSET约束及维修区间通过 |
 | EQ-02 | 装备租赁/取还/维修 | P1 | EQ-01 | B | UNASSIGNED | TODO | 流水、释放、维修不可租和并发测试通过 |
 | RPT-01 | 统计视图与Dashboard | P1 | BK-02, SKI-01, EQ-02 | 共同 | UNASSIGNED | TODO | 统计口径明确且源于真实业务数据 |
-| PERF-01 | JMeter和EXPLAIN优化证据 | P0 | P0功能稳定 | 共同 | 朱承威 | IN_PROGRESS | 可回滚SQL规模矩阵已覆盖过期扫描/住宿重叠/支付幂等，1千/1万/5万条下均走预期索引（TE-20261128-12）；仍需代表性分布、优化前后对照与JMeter（本机PATH未发现JMeter） |
+| PERF-01 | JMeter和EXPLAIN优化证据 | P0 | P0功能稳定 | 共同 | 朱承威 | IN_PROGRESS | SQL 1千/1万/5万规模矩阵均走预期索引；真实后端健康接口JMeter 200线程/4000请求0错误（TE-20261128-12、TE-20261129-01）；仍需数据库业务HTTP、代表性分布及优化前后对照 |
 | DOC-01 | 课程报告/演示/重装验证 | P0 | 全部P0 | 共同 | UNASSIGNED | TODO | 报告≥3000字、视频、全新环境复现 |
 
 ## 领取规则

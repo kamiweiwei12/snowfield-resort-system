@@ -62,6 +62,7 @@
 - Spring Security 由未登记路由默认放行改为默认需认证；公开端点继续显式白名单，并以真实 HTTP 验证匿名未登记路由返回401、已认证返回404。
 - 新增 `OrderExpirySchedulingIT`，真实验证 `@EnableScheduling` 会触发待支付订单过期事务，并原子更新订单/明细与释放住宿占用。
 - 新增 `scripts/perf-baseline.sql`：仅允许运行于 `snowfield_test`，支持通过 psql `scale` 变量生成不同规模的订单/占用/支付，对过期扫描、住宿重叠和支付幂等查询执行 `EXPLAIN (ANALYZE, BUFFERS)`，最终 `ROLLBACK`；已实测1千/1万/5万三档均走预期索引。
+- 新增 `scripts/jmeter/health-baseline.jmx` 与 `scripts/run-jmeter-health.ps1`：以 JMeter CLI 对真实后端健康接口执行可参数化压力测试并生成 JTL/HTML 报告；本机200线程、1秒ramp、4000请求实测0错误，结果仅作为HTTP框架基线，不代表数据库业务SLA。
 - 将原本 11214 行新增的单一后端 PR 按已有提交边界拆为 7 层无历史改写的堆叠 PR（#4→#5→#6→#7→#8→#9→#3），每层补齐目标、依赖、契约/迁移影响、测试、风险、回滚和 review 要点。
 - 新增 `V5__lodging_reservation.sql`：`lodging_reservation` 与 `lodging_reservation_status_history`；落地契约核心的住宿时间排斥约束 `EXCLUDE USING gist (resource_unit_id WITH =, stay_period WITH &&) WHERE occupancy_status IN ('HELD','CONFIRMED','IN_USE')`，`RELEASED` 排除在谓词外。
 - 新增 `LodgingExclusionConstraintIT`：12 个排斥约束语义测试（重叠/包含/首尾相接/RELEASED 释放/跨资源/空区间/无界区间/非法状态/一单一占用/级联清除）。

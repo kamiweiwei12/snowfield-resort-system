@@ -338,3 +338,14 @@
 | contract-change | 未重读（本轮不适用） | 不适用：只参数化测试脚本并记录证据 | 未修改API/DB/ENUM/流程契约、Flyway或索引 | NOT APPLICABLE |
 
 本记录只证明列出的文件读取与项目内步骤，不证明模型隐藏思考过程，也不替代独立人工审计。
+
+## SC-20261129-01
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | `AGENTS.md`、`.agents/skills/project-governance/SKILL.md`、DEVELOPMENT、任务板、开发/操作/问题日志、API与架构文档 | 适用：新增性能测试资产、启动真实后端、文档与Git闭环 | 恢复本地/远端/PR状态；限定公开稳定端点和测试库；保留两次失败；同步强制文档，不越过R6-08/R6-11 | APPLIED |
+| test-evidence | `.agents/skills/test-evidence/SKILL.md` | 适用：JMeter来源校验、真实HTTP压力、失败/复测、清理及边界 | 记录下载来源/SHA校验、环境、参数、样本、延迟、吞吐、错误、退出码与NOT RUN范围 | APPLIED；TE-20261129-01 |
+| git-pr | `.agents/skills/git-pr/SKILL.md`、`docs/TEAM_WORKFLOW.md` | 适用：向堆叠最终层PR #3追加独立性能测试资产 | fetch确认0/0；只暂存本轮脚本与文档；提交前完整diff/敏感信息/`git diff --check`；不合并或改PR链 | APPLIED |
+| contract-change | 未读取（本轮不适用） | 不适用：健康端点及响应契约未变，仅增加外部测试计划 | 未修改API/DB/ENUM/流程契约、Flyway、DTO或业务语义 | NOT APPLICABLE |
+
+本记录只证明列出的文件读取与项目内步骤，不证明模型隐藏思考过程，也不替代独立人工审计。

@@ -732,3 +732,19 @@ booking/application/BookingApplicationService  (@Transactional)
 | 提交门禁 | 完整审查8个修改文件；强凭据模式扫描0命中；`git diff --check` 无输出、退出码0 |
 | 文档 | 同步CHANGELOG、DEVELOPMENT、任务板、TEST_EVIDENCE、OPERATION_LOG、SKILL_COMPLIANCE和开发日志；无新产品缺陷，ISSUES无需修改 |
 | 边界 | 仍需代表性分布、冷缓存、并发锁等待、优化前后对照与真实HTTP/JMeter；PERF-01保持IN_PROGRESS |
+
+## OP-20261129-01：PERF-01 真实 HTTP/JMeter 健康基线
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-29 07:33–07:42 +08:00（Asia/Taipei） |
+| 分类 | TEST + PERFORMANCE + SECURITY + DOC + GIT |
+| 用户授权 | 明确同意继续完成下一步 |
+| 启动状态 | `feature/database-core` / `1f1d85e`；工作树干净；功能分支远端0/0；PR #3/#4 OPEN、0 review、0 checks |
+| 范围 | 新增公开健康接口JMeter计划与通用runner，下载JMeter到临时目录并实跑；不改API/DB/ENUM/流程契约、Flyway、业务代码或仓库依赖 |
+| 实施 | Apache官方JMeter 5.6.3 SHA-512校验通过；真实启动后端连接`snowfield_test`；计划断言200/成功信封；跑渐进与1秒ramp压力档；runner将JTL/日志/HTML全部写入外部结果目录 |
+| 失败与修复 | 首轮Wrapper相对路径失败、次轮JMX属性类型失败，均0请求；改绝对路径、`stringProp`与结果文件存在性门禁后通过；TE-20261129-01 |
+| 结果 | 渐进2000请求0错误；压力档200线程/4000请求0错误，平均13.402 ms、P95 50 ms、P99 170 ms、最大216 ms、约3831.418 req/s；runner日志隔离复测通过 |
+| 清理与边界 | 后端进程已关闭、8080监听0；无性能用户残留、原订单1；结果仅为健康HTTP基线，数据库业务HTTP/生产SLA仍未验证；JMeter二进制和报告未入库 |
+| 提交门禁 | 完整审查9个修改/新增文件；强凭据模式扫描0命中；`git diff --check`无输出、退出码0 |
+| 文档 | 同步CHANGELOG、DEVELOPMENT、任务板、TEST_EVIDENCE、OPERATION_LOG、SKILL_COMPLIANCE和开发日志；无新产品缺陷，ISSUES无需修改 |
