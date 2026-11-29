@@ -780,3 +780,19 @@ booking/application/BookingApplicationService  (@Transactional)
 | 清理与边界 | fixture orders/users/units均0，8080监听0；短时单订单顺序阶段不代表SLA，并发不同键同时到达、长稳态与资源监控仍待后续 |
 | 提交门禁 | 完整审查9个修改文件；强凭据模式扫描0命中；JMX XML与PowerShell解析通过；`git diff --check`无输出、退出码0 |
 | 文档 | 同步CHANGELOG、DEVELOPMENT、任务板、TEST_EVIDENCE、OPERATION_LOG、SKILL_COMPLIANCE和开发日志；ISSUES无需修改 |
+
+## OP-20261129-04：第五次审计后的队友任务分配与偏斜性能证据
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-29 14:36–14:45 +08:00（Asia/Taipei） |
+| 分类 | GIT + COLLABORATION + TEST + DB + PERFORMANCE + DOC |
+| 用户授权 | 根据第五次独立审计，在 GitHub 给暂时不能及时上线的队友布置任务，并继续推进成员A范围 |
+| 启动状态 | `feature/database-core` / `13f3933`；工作树干净；首次 fetch/GitHub 查询因沙箱权限与网络失败，获准后成功；`origin/feature/database-core...HEAD`为0/0，相对`origin/develop` ahead32/behind0；PR #2~#9仍0 review |
+| GitHub协作 | 创建 Issue #10 `INF-05 初始化 React/Vite/TypeScript/Ant Design` 并指派 `Janovo2117`；写明先Review PR #2、从最新develop派生、本人提交、lint/build、目标develop PR及不改公共契约边界；PR #2原有review request已确认存在 |
+| 成员A范围 | 扩展可回滚 `perf-baseline.sql`，将1万条住宿占用中的80%集中到单一热点资源且错开日期，验证偏斜分布下GiST选择；不改Flyway、索引、业务代码或公共契约 |
+| 结果 | 原有过期、普通住宿、支付查询均命中预期索引；热点资源查询继续使用`ex_lodging_reservation_no_overlap`，实际1行、Execution Time 0.075 ms；psql/管道退出码0；回滚后基线用户计数0、核验退出码0；TE-20261129-04 |
+| 原始产物 | `docs/testing/results/2026-11-29/perf-baseline-skewed-scale-10000.txt` 保存完整psql输出；此前JMeter临时JTL已清理，本轮没有伪造回填，代表性JTL摘要仍TODO |
+| 契约/迁移 | 未修改API/DB/ENUM/流程契约、DTO、Flyway或索引；`contract-change`不适用 |
+| 边界 | 合成1万条、单次热缓存短查询不代表生产SLA；真实业务偏斜、长稳态、资源监控、JTL摘要和优化前后对照仍NOT RUN |
+| 提交前门禁 | 完整审查脚本、原始输出及治理文档；强凭据模式扫描0命中；暂存后首次`git diff --cached --check`因psql表头5处行尾空格退出码2，机械清理后工作树`git diff --check`无输出、退出码0，最终暂存复测见提交记录 |

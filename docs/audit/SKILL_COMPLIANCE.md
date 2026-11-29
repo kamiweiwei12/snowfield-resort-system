@@ -371,3 +371,14 @@
 | contract-change | 未读取（本轮不适用） | 不适用：严格复用失败同键重放、失败后新键重试和成功唯一性语义 | 未修改API/DB/ENUM/流程契约、Flyway、DTO、索引或业务代码 | NOT APPLICABLE |
 
 本记录只证明列出的文件读取与项目内步骤，不证明模型隐藏思考过程，也不替代独立人工审计。
+
+## SC-20261129-04
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | `AGENTS.md`、`.agents/skills/project-governance/SKILL.md`、DEVELOPMENT、任务板、TEAM_WORKFLOW、开发/操作/问题/测试/Skill日志及第五次审计报告 | 适用：审计整改、GitHub任务分配、数据库性能证据、文档与Git闭环 | 恢复本地/远端/PR/Issue状态；限定队友与成员A边界；创建可验收Issue；执行回滚型偏斜基线并同步强制文档 | APPLIED |
+| git-pr | `.agents/skills/git-pr/SKILL.md`、`docs/TEAM_WORKFLOW.md` | 适用：fetch、PR审查状态核验、GitHub Issue分配及本轮后续提交门禁 | 确认功能分支远端0/0、PR #2 review request与0 review；Issue #10指派真实账号；不代Review、不合并、不改设置/历史 | APPLIED |
+| test-evidence | `.agents/skills/test-evidence/SKILL.md` | 适用：EXPLAIN ANALYZE、偏斜造数、退出码、原始输出和回滚核验 | 保存完整psql输出；记录索引名、实际行、耗时、退出码、回滚计数和NOT RUN范围 | APPLIED；TE-20261129-04 |
+| contract-change | 未读取（本轮不适用） | 不适用：仅扩展事务内性能测试数据分布和协作记录 | 未修改API/DB/ENUM/流程契约、Flyway、DTO、索引或业务语义 | NOT APPLICABLE |
+
+本记录只证明列出的文件读取与项目内步骤，不证明模型隐藏思考过程，也不替代独立人工审计。

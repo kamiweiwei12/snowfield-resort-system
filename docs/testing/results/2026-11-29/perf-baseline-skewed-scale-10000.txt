@@ -1,0 +1,139 @@
+Timing is on.
+PERF scale= 10000
+Time: 6.128 ms
+DO
+Time: 7.563 ms
+BEGIN
+Time: 0.162 ms
+SET
+Time: 0.375 ms
+NOTICE:  truncate cascades to table "user_role"
+NOTICE:  truncate cascades to table "season"
+NOTICE:  truncate cascades to table "resource_type"
+NOTICE:  truncate cascades to table "holiday"
+NOTICE:  truncate cascades to table "price_rule"
+NOTICE:  truncate cascades to table "package_offer"
+NOTICE:  truncate cascades to table "customer_order"
+NOTICE:  truncate cascades to table "order_status_history"
+NOTICE:  truncate cascades to table "order_item_status_history"
+NOTICE:  truncate cascades to table "resource_unit"
+NOTICE:  truncate cascades to table "resource_type_stay_mode"
+NOTICE:  truncate cascades to table "price_rule_weekday"
+NOTICE:  truncate cascades to table "price_rule_date"
+NOTICE:  truncate cascades to table "order_package"
+NOTICE:  truncate cascades to table "order_item"
+NOTICE:  truncate cascades to table "payment"
+NOTICE:  truncate cascades to table "price_snapshot_line"
+NOTICE:  truncate cascades to table "resource_open_rule"
+NOTICE:  truncate cascades to table "resource_maintenance"
+NOTICE:  truncate cascades to table "lodging_reservation"
+NOTICE:  truncate cascades to table "lodging_reservation_status_history"
+TRUNCATE TABLE
+Time: 528.669 ms
+INSERT 0 1
+Time: 2.302 ms
+INSERT 0 1
+Time: 1.236 ms
+INSERT 0 1
+Time: 4.031 ms
+INSERT 0 1
+Time: 0.663 ms
+INSERT 0 10000
+Time: 163.378 ms
+INSERT 0 10000
+Time: 259.886 ms
+INSERT 0 10000
+Time: 130.043 ms
+INSERT 0 10000
+Time: 479.895 ms
+INSERT 0 10000
+Time: 169.204 ms
+ANALYZE
+Time: 20.633 ms
+ANALYZE
+Time: 5.237 ms
+ANALYZE
+Time: 15.062 ms
+PLAN expiry_scan
+                                                                           QUERY PLAN
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=52.27..53.52 rows=100 width=14) (actual time=0.120..0.153 rows=100 loops=1)
+   Buffers: shared hit=105
+   ->  LockRows  (cost=52.27..53.52 rows=100 width=14) (actual time=0.119..0.146 rows=100 loops=1)
+         Buffers: shared hit=105
+         ->  Sort  (cost=52.27..52.52 rows=100 width=14) (actual time=0.114..0.118 rows=100 loops=1)
+               Sort Key: order_id
+               Sort Method: quicksort  Memory: 28kB
+               Buffers: shared hit=5
+               ->  Index Scan using ix_order_pending_expiry on customer_order  (cost=0.29..48.94 rows=100 width=14) (actual time=0.020..0.037 rows=100 loops=1)
+                     Index Cond: (expires_at <= now())
+                     Filter: ((status)::text = 'PENDING_PAYMENT'::text)
+                     Buffers: shared hit=5
+ Planning:
+   Buffers: shared hit=38
+ Planning Time: 0.383 ms
+ Execution Time: 0.229 ms
+(16 rows)
+
+Time: 2.863 ms
+PLAN lodging_overlap
+                                                                      QUERY PLAN
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+ Index Scan using ex_lodging_reservation_no_overlap on lodging_reservation  (cost=0.28..8.29 rows=1 width=8) (actual time=0.017..0.017 rows=1 loops=1)
+   Index Cond: ((resource_unit_id = '5000'::bigint) AND (stay_period && '["2027-12-20 16:00:00+08","2027-12-20 17:00:00+08")'::tstzrange))
+   Buffers: shared hit=3
+ Planning:
+   Buffers: shared hit=70
+ Planning Time: 0.594 ms
+ Execution Time: 0.026 ms
+(7 rows)
+
+Time: 1.097 ms
+PLAN lodging_overlap_index_diagnostic
+SET
+Time: 0.164 ms
+                                                                      QUERY PLAN
+-------------------------------------------------------------------------------------------------------------------------------------------------------
+ Index Scan using ex_lodging_reservation_no_overlap on lodging_reservation  (cost=0.28..8.29 rows=1 width=8) (actual time=0.016..0.016 rows=1 loops=1)
+   Index Cond: ((resource_unit_id = '5000'::bigint) AND (stay_period && '["2027-12-20 16:00:00+08","2027-12-20 17:00:00+08")'::tstzrange))
+   Buffers: shared hit=3
+ Planning Time: 0.105 ms
+ Execution Time: 0.024 ms
+(5 rows)
+
+Time: 0.333 ms
+SET
+Time: 0.218 ms
+PLAN payment_idempotency
+                                                          QUERY PLAN
+------------------------------------------------------------------------------------------------------------------------------
+ Index Scan using ix_payment_order_id on payment  (cost=0.29..8.30 rows=1 width=75) (actual time=0.013..0.014 rows=1 loops=1)
+   Index Cond: (order_id = '5000'::bigint)
+   Filter: ((idempotency_key)::text = 'payment-5000'::text)
+   Buffers: shared hit=3
+ Planning:
+   Buffers: shared hit=39 read=1
+ Planning Time: 0.429 ms
+ Execution Time: 0.026 ms
+(8 rows)
+
+Time: 0.872 ms
+UPDATE 8000
+Time: 510.415 ms
+ANALYZE
+Time: 8.519 ms
+PLAN lodging_overlap_hot_resource_skewed
+                                                                                                                       QUERY PLAN
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Index Scan using ex_lodging_reservation_no_overlap on lodging_reservation  (cost=0.28..8.30 rows=1 width=8) (actual time=0.039..0.040 rows=1 loops=1)
+   Index Cond: ((resource_unit_id = '1'::bigint) AND (stay_period && tstzrange(('2030-01-01 16:00:00+08'::timestamp with time zone + '3999 days'::interval), ('2030-01-01 17:00:00+08'::timestamp with time zone + '3999 days'::interval), '[)'::text)))
+   Buffers: shared hit=4
+ Planning:
+   Buffers: shared hit=25
+ Planning Time: 0.311 ms
+ Execution Time: 0.075 ms
+(7 rows)
+
+Time: 0.889 ms
+ROLLBACK
+Time: 23.228 ms

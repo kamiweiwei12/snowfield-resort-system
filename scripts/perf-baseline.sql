@@ -116,4 +116,31 @@ FROM payment
 WHERE order_id = (:scale / 2)::bigint
   AND idempotency_key = 'payment-' || (:scale / 2);
 
+-- 将 80% 占用集中到同一热点资源，但分布到互不重叠的日期区间。
+-- 这保留排斥约束语义，同时验证资源分布高度偏斜时，资源+区间联合条件仍能使用 GiST。
+UPDATE lodging_reservation
+SET resource_unit_id = 1,
+    stay_period = tstzrange(
+        '2030-01-01 15:00+08'::timestamptz
+            + (reservation_id - 1) * interval '1 day',
+        '2030-01-02 12:00+08'::timestamptz
+            + (reservation_id - 1) * interval '1 day',
+        '[)')
+WHERE reservation_id <= floor((:scale)::numeric * 0.8)::bigint;
+
+ANALYZE lodging_reservation;
+
+\echo 'PLAN lodging_overlap_hot_resource_skewed'
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT reservation_id
+FROM lodging_reservation
+WHERE resource_unit_id = 1::bigint
+  AND stay_period && tstzrange(
+      '2030-01-01 16:00+08'::timestamptz
+          + (floor((:scale)::numeric * 0.4)::bigint - 1) * interval '1 day',
+      '2030-01-01 17:00+08'::timestamptz
+          + (floor((:scale)::numeric * 0.4)::bigint - 1) * interval '1 day',
+      '[)')
+  AND occupancy_status IN ('HELD', 'CONFIRMED', 'IN_USE');
+
 ROLLBACK;

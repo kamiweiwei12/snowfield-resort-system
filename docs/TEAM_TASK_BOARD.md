@@ -14,7 +14,7 @@
 | INF-02 | PostgreSQL Docker Compose | P0 | GOV-04 | A | 朱承威 | DONE | 健康检查通过；容器映射 5433（本机原生 PG18 占 5432）；见 TE-20261126-16 |
 | INF-03 | MyBatis/Flyway连接 | P0 | INF-01, INF-02 | A | 朱承威 | DONE | 空库迁移成功、禁用自动DDL、真实 PostgreSQL 28 测试通过（TE-20261126-16） |
 | INF-04 | 统一响应/异常/健康/OpenAPI | P0 | INF-01 | A | 朱承威 | DONE | 真实启动 HTTP 验证统一信封/404/安全头/Swagger默认关闭/`bearerAuth`；协议/方法/内容协商在业务写入前拒绝，未登记路由默认需认证，过滤链验证HSTS仅用于secure request（TE-20261128-04/05/07/08/09） |
-| INF-05 | 初始化React/Vite/TS/Ant Design | P0 | GOV-04 | B | UNASSIGNED | TODO | lint/build通过，基础页面可访问 |
+| INF-05 | 初始化React/Vite/TS/Ant Design | P0 | GOV-04 | B | 袁顺熙 | TODO | GitHub Issue #10 已指派；本人从最新develop创建feature/frontend，lint/build通过，基础页面可访问并提PR |
 | INF-06 | 前端路由/API客户端/状态页 | P0 | INF-04, INF-05 | B | UNASSIGNED | TODO | 用户/管理路由及Loading/Empty/Error示例 |
 | DB-01 | V1基础扩展/用户/角色迁移 | P0 | INF-03 | A | 朱承威 | IN_REVIEW | V1 身份与权限三表迁移已落地，唯一/检查/外键反例测试通过（TE-20261126-16）；完整 DB-01 范围待补 |
 | DB-02 | 营地/资源/开放规则迁移 | P0 | DB-01 | A | 朱承威 | IN_REVIEW | `V2__campground_and_resource.sql` 七表落地，干净库全量迁移成功；约束反例测试通过（TE-20261127-01/02） |
@@ -32,7 +32,7 @@
 | EQ-01 | 装备型号/批量库存/资产迁移 | P1 | GOV-04, DB-04 | B | UNASSIGNED | TODO | BULK/ASSET约束及维修区间通过 |
 | EQ-02 | 装备租赁/取还/维修 | P1 | EQ-01 | B | UNASSIGNED | TODO | 流水、释放、维修不可租和并发测试通过 |
 | RPT-01 | 统计视图与Dashboard | P1 | BK-02, SKI-01, EQ-02 | 共同 | UNASSIGNED | TODO | 统计口径明确且源于真实业务数据 |
-| PERF-01 | JMeter和EXPLAIN优化证据 | P0 | P0功能稳定 | 共同 | 朱承威 | IN_PROGRESS | SQL 1千/1万/5万矩阵均走预期索引；健康HTTP及支付同键成功/失败、失败后新键成功重试均完成真实JMeter（TE-20261128-12、TE-20261129-01/02/03）；仍需预订创建HTTP、代表性分布、长稳态、资源监控与优化前后对照 |
+| PERF-01 | JMeter和EXPLAIN优化证据 | P0 | P0功能稳定 | 共同 | 朱承威 | IN_PROGRESS | SQL 1千/1万/5万矩阵及1万条80%热点资源偏斜场景均走预期索引，原始EXPLAIN已入库；健康HTTP及支付同键成功/失败、失败后新键成功重试均完成真实JMeter（TE-20261128-12、TE-20261129-01/02/03/04）；仍需JTL摘要、预订创建HTTP、长稳态、资源监控与优化前后对照 |
 | DOC-01 | 课程报告/演示/重装验证 | P0 | 全部P0 | 共同 | UNASSIGNED | TODO | 报告≥3000字、视频、全新环境复现 |
 
 ## 领取规则

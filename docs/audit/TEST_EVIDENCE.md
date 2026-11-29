@@ -938,3 +938,19 @@
 | 验证边界 | 同一订单上的两个顺序阶段；未模拟失败与成功键同时到达、支付网关异常、长稳态、CPU/内存/连接池监控或多机客户端；本机短时结果不是生产SLA |
 | 其他测试 | 本轮不改Java/Flyway/公共契约；Maven单元与PostgreSQL全量回归NOT RUN，沿用TE-20261128-09的172/172代码基线 |
 | 提交前门禁 | 完整审查9个修改文件；强凭据模式扫描0命中；JMX XML解析PASS；PowerShell解析错误0；`git diff --check`无输出、退出码0 |
+
+## TE-20261129-04：热点资源偏斜 EXPLAIN 与原始输出入库
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-29 14:40–14:42 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/database-core` / `13f3933` + 本轮脚本修改；fetch后`origin/feature/database-core...HEAD`为0/0，相对`origin/develop` ahead32/behind0 |
+| 环境 | Windows PowerShell；Docker `snowfield-db`；PostgreSQL 16.16；隔离库`snowfield_test`；psql `ON_ERROR_STOP`；scale=10000 |
+| 命令 | `Get-Content -Raw scripts/perf-baseline.sql | docker exec -i snowfield-db psql -X -U snowfield -d snowfield_test -v scale=10000`，输出经`Tee-Object`保存到结果目录；随后查询基线用户计数 |
+| 数据分布 | 初始1万资源各1条占用；随后事务内把前8000条改为同一`resource_unit_id=1`，并按天错开为互不重叠区间，保留排斥约束合法性；`ANALYZE lodging_reservation`后查询热点资源中部日期 |
+| 结果 | 热点查询使用`Index Scan using ex_lodging_reservation_no_overlap`；估算1行/实际1行，shared hit=4，Planning Time 0.311 ms，Execution Time 0.075 ms；原过期部分索引、普通住宿GiST与支付索引也继续命中 |
+| 退出码/回滚 | psql管道退出码0；脚本最终`ROLLBACK`；随后`perf-baseline@example.com`计数0，核验退出码0 |
+| 原始证据 | `docs/testing/results/2026-11-29/perf-baseline-skewed-scale-10000.txt`（完整命令输出，未裁剪执行计划） |
+| 结论 | PASS：在本轮定义的1万条、80%集中于单资源但时间区间分散的合成偏斜场景中，住宿联合条件仍选择GiST索引，且事务数据未持久化 |
+| 验证边界 | 单机、热缓存、合成均匀时间序列且单次查询；不证明真实业务分布或生产SLA。JMeter临时JTL此前已清理，本轮未回填伪原始数据；代表性JTL摘要、长稳态、资源监控和优化前后对照NOT RUN |
+| 提交前门禁 | 完整diff与原始输出人工审查；强凭据模式扫描0命中；暂存后首次`git diff --cached --check`发现psql表头5处行尾空格并退出2，机械TrimEnd后工作树`git diff --check`无输出、退出码0；最终暂存复测另行执行，不用首次成功检查覆盖该失败 |

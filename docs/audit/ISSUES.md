@@ -40,5 +40,6 @@
 | R6-16 | HIGH | 支付映射未声明`produces`，`Accept: text/plain`会先成功写支付再在响应序列化阶段返回406；错误HTTP方法也被通用处理器误报500 | 显式声明JSON consumes/produces，让406在Controller前发生；405保留标准状态并使用既有`VALIDATION_FAILED`信封；406因客户端拒绝JSON而无响应体 | payment API、common web | 客户端收到失败但支付已落库，可能错误重试并造成状态认知不一致 | 修复前22项2失败，过渡复测发现payment=1；修复后定向28/28、默认21/21、全量170/170；TE-20261128-08 | A | REMEDIATED_PENDING_REVIEW |
 | R6-17 | HIGH | Spring Security 使用 `anyRequest().permitAll()`，未来新 Controller 若遗漏路径规则会默认公开 | 保留健康、认证和文档的显式白名单，其余路由默认需认证；新增匿名401/已认证404真实HTTP边界 | identity security、Web IT | 遗漏配置的新端点可能未授权暴露 | 定向24/24、默认21/21、全量172/172；TE-20261128-09 | A | REMEDIATED_PENDING_REVIEW |
 | R6-18 | MEDIUM | 启动类已有 `@EnableScheduling`，但只有直接调用过期服务的IT，无法证明调度器真实触发 | 新增独立 `OrderExpirySchedulingIT`，用短首次延迟+长固定间隔验证一次真实后台扫描，避免污染其他测试上下文 | 调度配置、订单/住宿过期IT | 生产若未实际触发，到期占用不会释放 | 真实PostgreSQL中订单/明细转`EXPIRED`、住宿转`RELEASED`且历史各一条；全量172/172；TE-20261128-09 | A | REMEDIATED_PENDING_REVIEW |
+| R6-19 | HIGH | 第五次独立审计确认47个提交仍为单一作者，且前端工程尚未创建 | 创建 GitHub Issue #10，将 INF-05 指派给 `Janovo2117`；要求先 Review PR #2，再从最新 `develop` 派生 `feature/frontend`，由本人提交并提PR | 双人协作证据、`frontend/`、PR #2、Issue #10 | 若无第二作者和前端起点，课程协作与进度验收风险持续 | Issue #10 为 OPEN 且 assignee=`Janovo2117`；后续以第二作者提交、lint/build与前端PR为关闭证据 | B | OPEN_ASSIGNED；尚无代码产出，不得记为已开工或完成 |
 
 关闭规则：`RESOLVED_IN_RC` 不是正式关闭；只有另一成员Review、适用测试及合并证据齐全后才可改为 `CLOSED`。
