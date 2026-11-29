@@ -8,7 +8,7 @@
 - BK-02 application 生命周期已完成，支付 HTTP 已验证从 JWT `sub` 获取用户并执行对象所有权/幂等检查；注册/登录、当前用户、创建/查询/取消订单 HTTP 因 DTO 契约不完整暂缓（R6-11）。BK-01 已接入维修阻断；独立可用性查询和开放规则语义仍有缺口。
 - 前端工程尚未创建。
 - 默认测试保持无数据库构建：21 个单元/架构/安全配置测试通过；数据库上下文门禁仅在 `-Pdb` 运行，并已实测定时过期与占用释放（TE-20261128-09）。
-- PERF-01 已建立SQL规模矩阵、健康HTTP基线和首个数据库业务JMeter场景：支付端点100线程并发重放1000次同一幂等请求为0错误，数据库最终只有1条成功支付且订单/明细/住宿/历史一致（TE-20261128-12、TE-20261129-01/02）。结果均为本机短时合成基线，不代表生产SLA；预订创建HTTP、长稳态、资源监控与优化前后对照仍待后续。
+- PERF-01 已建立SQL规模矩阵、健康HTTP基线和支付数据库业务JMeter场景：同键成功重放、同键失败重放及失败后新键成功重试均以100线程/1000请求验证为0错误，最终支付和订单三层状态符合幂等契约（TE-20261128-12、TE-20261129-01/02/03）。结果均为本机短时合成基线，不代表生产SLA；预订创建HTTP、长稳态、资源监控与优化前后对照仍待后续。
 
 ## S2 数据库环境（已验证）
 
@@ -49,6 +49,7 @@ $env:SNOWFIELD_PERF_JWT = "<temporary-customer-jwt>"
 $fixtureOrderId = 123 # 替换为setup输出的订单ID
 .\scripts\run-jmeter-payment.ps1 `
   -JMeterHome "<path-to-apache-jmeter-5.6.3>" -OrderId $fixtureOrderId `
+  -IdempotencyKey "payment-attempt-1" -DesiredOutcome "SUCCESS" `
   -Threads 100 -RampSeconds 1 -Loops 10 `
   -ResultsDirectory (Join-Path $env:TEMP ("snowfield-jmeter-payment-" + (Get-Date -Format "yyyyMMdd-HHmmss")))
 Remove-Item Env:SNOWFIELD_PERF_JWT

@@ -63,7 +63,7 @@
 - 新增 `OrderExpirySchedulingIT`，真实验证 `@EnableScheduling` 会触发待支付订单过期事务，并原子更新订单/明细与释放住宿占用。
 - 新增 `scripts/perf-baseline.sql`：仅允许运行于 `snowfield_test`，支持通过 psql `scale` 变量生成不同规模的订单/占用/支付，对过期扫描、住宿重叠和支付幂等查询执行 `EXPLAIN (ANALYZE, BUFFERS)`，最终 `ROLLBACK`；已实测1千/1万/5万三档均走预期索引。
 - 新增 `scripts/jmeter/health-baseline.jmx` 与 `scripts/run-jmeter-health.ps1`：以 JMeter CLI 对真实后端健康接口执行可参数化压力测试并生成 JTL/HTML 报告；本机200线程、1秒ramp、4000请求实测0错误，结果仅作为HTTP框架基线，不代表数据库业务SLA。
-- 新增支付幂等JMeter业务场景及定向setup/cleanup fixture：JWT只从进程环境读取；100线程并发重放1000次同键成功支付请求全部通过，数据库最终只有1条成功支付，订单/明细/住宿与三类历史一致，fixture清理为0。
+- 新增支付幂等JMeter业务场景及定向setup/cleanup fixture：JWT只从进程环境读取；除100线程/1000次同键成功重放外，计划与runner现可参数化SUCCESS/FAILURE，并已验证1000次失败同键重放只产生1条FAILED，随后1000次新键成功重试最终恰有1 FAILED + 1 SUCCEEDED，订单/明细/住宿与三类历史一致，fixture清理为0。
 - 将原本 11214 行新增的单一后端 PR 按已有提交边界拆为 7 层无历史改写的堆叠 PR（#4→#5→#6→#7→#8→#9→#3），每层补齐目标、依赖、契约/迁移影响、测试、风险、回滚和 review 要点。
 - 新增 `V5__lodging_reservation.sql`：`lodging_reservation` 与 `lodging_reservation_status_history`；落地契约核心的住宿时间排斥约束 `EXCLUDE USING gist (resource_unit_id WITH =, stay_period WITH &&) WHERE occupancy_status IN ('HELD','CONFIRMED','IN_USE')`，`RELEASED` 排除在谓词外。
 - 新增 `LodgingExclusionConstraintIT`：12 个排斥约束语义测试（重叠/包含/首尾相接/RELEASED 释放/跨资源/空区间/无界区间/非法状态/一单一占用/级联清除）。

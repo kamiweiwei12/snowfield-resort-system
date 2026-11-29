@@ -764,3 +764,19 @@ booking/application/BookingApplicationService  (@Transactional)
 | 边界 | 单订单同键短时锁竞争基线，不代表生产SLA；不同键、失败重试、长稳态和资源监控仍待后续；无新产品缺陷，ISSUES无需修改 |
 | 提交门禁 | 完整审查11个修改/新增文件；强凭据模式扫描0命中；JMX XML解析PASS；`git diff --check`无输出、退出码0 |
 | 文档 | 同步CHANGELOG、DEVELOPMENT、任务板、TEST_EVIDENCE、OPERATION_LOG、SKILL_COMPLIANCE和开发日志；ISSUES无需修改 |
+
+## OP-20261129-03：支付失败恢复路径 JMeter
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-29 13:51–13:54 +08:00（Asia/Taipei） |
+| 分类 | TEST + DB + PERFORMANCE + SECURITY + DOC + GIT |
+| 用户授权 | 同意继续完成下一步 |
+| 启动状态 | `feature/database-core` / `c978501`；工作树干净；功能分支远端0/0；PR #3 OPEN、10 commits、0 review、0 checks |
+| 范围 | 参数化既有支付JMX/runner并真实验证FAILURE重放与新键SUCCESS；不改Java、Flyway、API/DB/ENUM/流程契约、索引或依赖 |
+| 实施 | 进程内随机HS256密钥和短期CUSTOMER JWT；同一fixture顺序执行1000次失败同键重放与1000次新键成功重试；阶段间/最终核对支付、三层状态和历史 |
+| 结果 | 两阶段各1000请求、0错误；失败阶段仅1 FAILED且状态保持，成功阶段最终1 FAILED + 1 SUCCEEDED、三层CONFIRMED、历史各1；TE-20261129-03 |
+| 失败与复测 | Maven打包首次因沙箱`.m2`写权限失败，获准后同命令成功；测试显式跳过，仅作为启动包构建，不冒充测试通过 |
+| 清理与边界 | fixture orders/users/units均0，8080监听0；短时单订单顺序阶段不代表SLA，并发不同键同时到达、长稳态与资源监控仍待后续 |
+| 提交门禁 | 完整审查9个修改文件；强凭据模式扫描0命中；JMX XML与PowerShell解析通过；`git diff --check`无输出、退出码0 |
+| 文档 | 同步CHANGELOG、DEVELOPMENT、任务板、TEST_EVIDENCE、OPERATION_LOG、SKILL_COMPLIANCE和开发日志；ISSUES无需修改 |

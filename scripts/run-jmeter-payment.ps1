@@ -24,6 +24,9 @@ param(
     [ValidateLength(1, 128)]
     [string]$IdempotencyKey = "perf-http-payment-replay",
 
+    [ValidateSet("SUCCESS", "FAILURE")]
+    [string]$DesiredOutcome = "SUCCESS",
+
     [Parameter(Mandatory = $true)]
     [string]$ResultsDirectory
 )
@@ -55,6 +58,7 @@ New-Item -ItemType Directory -Path $results | Out-Null
 $jtl = Join-Path $results "results.jtl"
 $report = Join-Path $results "report"
 $jmeterLog = Join-Path $results "jmeter.log"
+$expectedStatus = if ($DesiredOutcome -eq "SUCCESS") { "SUCCEEDED" } else { "FAILED" }
 
 & $jmeter `
     -n `
@@ -63,6 +67,8 @@ $jmeterLog = Join-Path $results "jmeter.log"
     "-Jport=$Port" `
     "-JorderId=$OrderId" `
     "-JidempotencyKey=$IdempotencyKey" `
+    "-JdesiredOutcome=$DesiredOutcome" `
+    "-JexpectedStatus=$expectedStatus" `
     "-Jthreads=$Threads" `
     "-JrampSeconds=$RampSeconds" `
     "-Jloops=$Loops" `

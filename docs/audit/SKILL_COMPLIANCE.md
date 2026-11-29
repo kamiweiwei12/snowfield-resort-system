@@ -360,3 +360,14 @@
 | contract-change | 未读取（本轮不适用） | 不适用：测试严格复用已定义支付路径、DTO、幂等作用域与状态语义 | 未修改API/DB/ENUM/流程契约、Flyway、DTO、索引或业务代码 | NOT APPLICABLE |
 
 本记录只证明列出的文件读取与项目内步骤，不证明模型隐藏思考过程，也不替代独立人工审计。
+
+## SC-20261129-03
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | `AGENTS.md`、`.agents/skills/project-governance/SKILL.md`、DEVELOPMENT、任务板、开发/操作/问题日志、API/DB/ENUM/流程契约与支付实现 | 适用：支付失败恢复业务HTTP、测试库、安全令牌、文档和Git闭环 | 恢复本地/远端/PR；确认失败后新键契约；限定既有fixture与测试资产；保留构建失败并完成清理/文档同步 | APPLIED |
+| test-evidence | `.agents/skills/test-evidence/SKILL.md` | 适用：两阶段JMeter、数据库不变量、构建失败/复测和清理 | 记录各阶段样本/延迟/错误、支付/状态/历史、构建退出码、NOT RUN范围与结果边界 | APPLIED；TE-20261129-03 |
+| git-pr | `.agents/skills/git-pr/SKILL.md`、`docs/TEAM_WORKFLOW.md` | 适用：向堆叠最终层PR #3追加独立测试资产提交 | fetch确认0/0；仅提交本轮测试资产/文档；提交前完整diff、敏感信息和`git diff --check`；不合并或改PR链 | APPLIED |
+| contract-change | 未读取（本轮不适用） | 不适用：严格复用失败同键重放、失败后新键重试和成功唯一性语义 | 未修改API/DB/ENUM/流程契约、Flyway、DTO、索引或业务代码 | NOT APPLICABLE |
+
+本记录只证明列出的文件读取与项目内步骤，不证明模型隐藏思考过程，也不替代独立人工审计。

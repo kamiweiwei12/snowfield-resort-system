@@ -915,3 +915,26 @@
 | 验证边界 | 单一订单、同一幂等键、成功支付重放，锁竞争导致的延迟属于本机短时结果而非SLA；不同键并发、失败后重试、长稳态、CPU/内存/连接池监控及创建订单HTTP仍NOT RUN。支付不同键并发已有既有PostgreSQL IT但非本轮JMeter |
 | 其他测试 | 本轮只新增外部测试资产，不改Java/Flyway/业务契约；Maven全量回归NOT RUN，沿用TE-20261128-09的172/172代码基线 |
 | 提交前门禁 | 完整审查11个修改/新增文件；强凭据模式扫描0命中；JMX XML解析PASS；`git diff --check`无输出、退出码0 |
+
+## TE-20261129-03：支付失败重放与新键成功重试 JMeter
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-29 13:51–13:54 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/database-core` / `c978501` + 本轮JMX/runner参数化；启动时工作树干净，fetch后`origin/feature/database-core...HEAD`为0/0；PR #3 OPEN、10 commits、0 review、0 checks |
+| 环境 | Windows；Java 21.0.12；Spring Boot 4.1.3/Tomcat 11.0.27；PostgreSQL 16.16 `snowfield_test`、Flyway v5；已校验的Apache JMeter 5.6.3 CLI |
+| 测试资产 | `payment-idempotency.jmx`以`desiredOutcome`和`expectedStatus`属性参数化请求/断言；runner只暴露`SUCCESS|FAILURE`，并在本地派生对应`SUCCEEDED|FAILED`，保留原成功默认值 |
+| 构建首次失败 | 在`backend`目录执行`.\mvnw.cmd -B -DskipTests package`，因沙箱不能创建用户`.m2`插件目录而失败，退出码1；未启动应用、未发HTTP、未改测试库 |
+| 构建复测 | 获准写Maven缓存后同命令BUILD SUCCESS、退出码0；`Tests are skipped`，仅用于生成真实后端启动包，不作为单元测试证据 |
+| 令牌边界 | 进程内随机48字节材料生成HS256后端密钥和30分钟CUSTOMER JWT；JWT只经`SNOWFIELD_PERF_JWT`传给JMeter，不出现在命令行、JMX、JTL、日志、仓库或输出 |
+| 失败重放场景 | 同一订单、`desiredOutcome=FAILURE`、固定新键；100线程、1秒ramp、每线程10次，共1000次；断言HTTP 200、成功信封和`FAILED` |
+| 失败重放结果 | 1000样本、0错误；平均682.905 ms、P95 1758 ms、P99 2035 ms、最大2168 ms；JMeter摘要约121.5 req/s；runner与工作流退出码0 |
+| 失败后数据库断言 | `PENDING_PAYMENT|HELD|HELD`；payment总数1、FAILED 1、SUCCEEDED 0；订单/明细/住宿历史均0；查询退出码0 |
+| 新键成功场景 | 不重建订单，改用新Idempotency-Key和`desiredOutcome=SUCCESS`；100线程、1秒ramp、每线程10次，共1000次；断言HTTP 200、成功信封和`SUCCEEDED` |
+| 新键成功结果 | 1000样本、0错误；平均536.279 ms、P95 592 ms、P99 637 ms、最大1108 ms；JMeter摘要约148.9 req/s；runner与工作流退出码0 |
+| 最终数据库断言 | 订单/明细/住宿均CONFIRMED；payment总数2、FAILED 1、SUCCEEDED 1；订单/明细/住宿CONFIRMED历史各1；查询退出码0 |
+| 清理与结构检查 | fixture orders/users/units最终`0|0|0`，后端按PID关闭，8080监听0；JMX XML解析PASS，PowerShell runner解析错误0；cleanup及检查退出码0 |
+| 结论 | PASS：真实JWT保护的支付HTTP在高并发失败同键重放后只保存一次失败尝试，换用新键可成功支付，且最终唯一成功支付、三层状态与历史均符合候选契约 |
+| 验证边界 | 同一订单上的两个顺序阶段；未模拟失败与成功键同时到达、支付网关异常、长稳态、CPU/内存/连接池监控或多机客户端；本机短时结果不是生产SLA |
+| 其他测试 | 本轮不改Java/Flyway/公共契约；Maven单元与PostgreSQL全量回归NOT RUN，沿用TE-20261128-09的172/172代码基线 |
+| 提交前门禁 | 完整审查9个修改文件；强凭据模式扫描0命中；JMX XML解析PASS；PowerShell解析错误0；`git diff --check`无输出、退出码0 |
