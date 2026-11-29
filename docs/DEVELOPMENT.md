@@ -8,7 +8,7 @@
 - BK-02 application 生命周期已完成，支付 HTTP 已验证从 JWT `sub` 获取用户并执行对象所有权/幂等检查；注册/登录、当前用户、创建/查询/取消订单 HTTP 因 DTO 契约不完整暂缓（R6-11）。BK-01 已接入维修阻断；独立可用性查询和开放规则语义仍有缺口。
 - 前端工程尚未创建。
 - 默认测试保持无数据库构建：21 个单元/架构/安全配置测试通过；数据库上下文门禁仅在 `-Pdb` 运行，并已实测定时过期与占用释放（TE-20261128-09）。
-- PERF-01 已建立可回滚执行计划规模矩阵与首个真实HTTP/JMeter基线：1千/1万/5万条SQL矩阵均走现有索引；健康接口200线程、1秒ramp、4000请求为0错误（TE-20261128-12、TE-20261129-01）。两者均为本机合成基线，不代表生产SLA；数据库业务HTTP场景仍待稳定端点与专用fixture。
+- PERF-01 已建立SQL规模矩阵、健康HTTP基线和首个数据库业务JMeter场景：支付端点100线程并发重放1000次同一幂等请求为0错误，数据库最终只有1条成功支付且订单/明细/住宿/历史一致（TE-20261128-12、TE-20261129-01/02）。结果均为本机短时合成基线，不代表生产SLA；预订创建HTTP、长稳态、资源监控与优化前后对照仍待后续。
 
 ## S2 数据库环境（已验证）
 
@@ -40,6 +40,20 @@ $jmeterResults = Join-Path $env:TEMP ("snowfield-jmeter-health-" + (Get-Date -Fo
   -JMeterHome "<path-to-apache-jmeter-5.6.3>" `
   -Threads 200 -RampSeconds 1 -Loops 20 `
   -ResultsDirectory $jmeterResults
+
+# 支付幂等场景需要先在snowfield_test执行专用setup，并通过进程环境提供短期CUSTOMER JWT；
+# runner不会把令牌写入命令行、JMX、JTL或JMeter日志，结束后必须执行定向cleanup。
+Get-Content -Raw .\scripts\jmeter\payment-fixture-setup.sql |
+  docker exec -i snowfield-db psql -X -U snowfield -d snowfield_test
+$env:SNOWFIELD_PERF_JWT = "<temporary-customer-jwt>"
+$fixtureOrderId = 123 # 替换为setup输出的订单ID
+.\scripts\run-jmeter-payment.ps1 `
+  -JMeterHome "<path-to-apache-jmeter-5.6.3>" -OrderId $fixtureOrderId `
+  -Threads 100 -RampSeconds 1 -Loops 10 `
+  -ResultsDirectory (Join-Path $env:TEMP ("snowfield-jmeter-payment-" + (Get-Date -Format "yyyyMMdd-HHmmss")))
+Remove-Item Env:SNOWFIELD_PERF_JWT
+Get-Content -Raw .\scripts\jmeter\payment-fixture-cleanup.sql |
+  docker exec -i snowfield-db psql -X -U snowfield -d snowfield_test
 
 # 4. 默认构建（不连数据库）
 Push-Location backend

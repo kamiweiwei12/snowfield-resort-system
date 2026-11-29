@@ -349,3 +349,14 @@
 | contract-change | 未读取（本轮不适用） | 不适用：健康端点及响应契约未变，仅增加外部测试计划 | 未修改API/DB/ENUM/流程契约、Flyway、DTO或业务语义 | NOT APPLICABLE |
 
 本记录只证明列出的文件读取与项目内步骤，不证明模型隐藏思考过程，也不替代独立人工审计。
+
+## SC-20261129-02
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | `AGENTS.md`、`.agents/skills/project-governance/SKILL.md`、DEVELOPMENT、任务板、开发/操作/问题日志、API/DB/流程契约与支付实现 | 适用：支付业务HTTP并发、测试库fixture、安全令牌与Git闭环 | 恢复本地/远端/PR；确认既有同键重放契约；限定测试资产和`snowfield_test`；全过程定向清理并同步文档 | APPLIED |
+| test-evidence | `.agents/skills/test-evidence/SKILL.md` | 适用：JMeter样本/延迟/错误、JWT边界、数据库不变量和清理核验 | 记录fixture初态、1000响应、支付/状态/历史计数、环境变量门禁、cleanup与NOT RUN范围 | APPLIED；TE-20261129-02 |
+| git-pr | `.agents/skills/git-pr/SKILL.md`、`docs/TEAM_WORKFLOW.md` | 适用：向堆叠最终层PR #3追加独立业务性能测试资产 | fetch确认0/0；只暂存本轮脚本与文档；提交前完整diff/敏感信息/`git diff --check`；不合并或改PR链 | APPLIED |
+| contract-change | 未读取（本轮不适用） | 不适用：测试严格复用已定义支付路径、DTO、幂等作用域与状态语义 | 未修改API/DB/ENUM/流程契约、Flyway、DTO、索引或业务代码 | NOT APPLICABLE |
+
+本记录只证明列出的文件读取与项目内步骤，不证明模型隐藏思考过程，也不替代独立人工审计。

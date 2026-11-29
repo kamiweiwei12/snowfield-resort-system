@@ -748,3 +748,19 @@ booking/application/BookingApplicationService  (@Transactional)
 | 清理与边界 | 后端进程已关闭、8080监听0；无性能用户残留、原订单1；结果仅为健康HTTP基线，数据库业务HTTP/生产SLA仍未验证；JMeter二进制和报告未入库 |
 | 提交门禁 | 完整审查9个修改/新增文件；强凭据模式扫描0命中；`git diff --check`无输出、退出码0 |
 | 文档 | 同步CHANGELOG、DEVELOPMENT、任务板、TEST_EVIDENCE、OPERATION_LOG、SKILL_COMPLIANCE和开发日志；无新产品缺陷，ISSUES无需修改 |
+
+## OP-20261129-02：支付 HTTP 幂等并发 JMeter 基线
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-29 07:58–08:06 +08:00（Asia/Taipei） |
+| 分类 | TEST + DB + PERFORMANCE + SECURITY + DOC + GIT |
+| 用户授权 | 同意继续完成支付业务HTTP下一步 |
+| 启动状态 | `feature/database-core` / `1159c56`；工作树干净；功能分支远端0/0；PR #3 OPEN、0 review、0 checks |
+| 范围 | 新增支付幂等JMX、runner及`snowfield_test`定向setup/cleanup fixture；不改Java、Flyway、索引、API/DB/ENUM/流程契约或仓库依赖 |
+| 实施 | 进程内随机HS256密钥和短期CUSTOMER JWT；100线程并发重放1000次同键成功支付；断言响应后核对支付唯一性、三层状态与三类历史，最后定向清理 |
+| 结果 | 1000请求0错误，平均576.740 ms、P95 1135 ms、P99 1382 ms、最大1805 ms、约132.450 req/s；支付总数/成功数均1，状态全CONFIRMED、历史各1；TE-20261129-02 |
+| 安全与清理 | JWT不写入命令行/JMX/结果/日志；缺JWT runner提前拒绝；fixture orders/users/units最终均0；后端关闭、8080监听0 |
+| 边界 | 单订单同键短时锁竞争基线，不代表生产SLA；不同键、失败重试、长稳态和资源监控仍待后续；无新产品缺陷，ISSUES无需修改 |
+| 提交门禁 | 完整审查11个修改/新增文件；强凭据模式扫描0命中；JMX XML解析PASS；`git diff --check`无输出、退出码0 |
+| 文档 | 同步CHANGELOG、DEVELOPMENT、任务板、TEST_EVIDENCE、OPERATION_LOG、SKILL_COMPLIANCE和开发日志；ISSUES无需修改 |

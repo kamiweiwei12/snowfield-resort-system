@@ -896,3 +896,22 @@
 | 结论 | PASS：仓库内JMeter计划和runner已对真实启动的后端完成200线程HTTP压力基线，并以响应断言、0错误及可复核JTL/HTML证明运行成功；两次前置失败均保留 |
 | 验证边界 | 仅公开健康端点，主要覆盖HTTP/Tomcat/Spring Security公开路径与统一响应，不执行数据库业务事务，不能证明支付/预订吞吐或生产SLA；本机热身、单机客户端与服务端。业务HTTP、冷缓存、长稳态、资源监控及优化前后对照仍NOT RUN；JMeter包扫描弃用警告不影响本轮结果 |
 | 其他测试 | 本轮不改Java/数据库/Flyway，Maven单元与PostgreSQL全量回归NOT RUN；最新代码证据仍为TE-20261128-09的172/172 |
+
+## TE-20261129-02：支付 HTTP 幂等并发 JMeter 基线
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-29 07:58–08:06 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/database-core` / `1159c56` + 本轮支付JMX、runner和fixture；启动时工作树干净，fetch后功能分支0/0，PR #3为OPEN、0 review、0 checks |
+| 环境 | Windows；Java 21.0.12；Spring Boot 4.1.3/Tomcat 11.0.27；PostgreSQL 16.16 `snowfield_test`、Flyway v5；已校验的Apache JMeter 5.6.3 CLI |
+| Fixture | `payment-fixture-setup.sql`只在`snowfield_test`运行，以稳定业务键定向清理旧fixture后创建1用户/营地/类型/资源/订单/明细/住宿；实测用户ID3、订单ID2，初始`PENDING_PAYMENT/HELD/HELD`且支付0；setup退出码0 |
+| 令牌边界 | 每轮随机生成至少32字节HS256密钥，后端与短期CUSTOMER JWT使用同一进程内密钥；JWT只经`SNOWFIELD_PERF_JWT`环境变量被JMX读取，不出现在命令行属性、JMX、JTL、JMeter日志、仓库或测试输出 |
+| 场景 | `POST /api/v1/orders/{id}/payments/simulate`，固定`Idempotency-Key=perf-http-payment-replay`与`desiredOutcome=SUCCESS`；100线程、1秒ramp、每线程10次，共1000次同键同请求并发重放；断言HTTP 200、成功信封、`SUCCEEDED` |
+| JMeter结果 | 1000样本、0错误；平均576.740 ms、P95 1135 ms、P99 1382 ms、最大1805 ms、吞吐约132.450 req/s；JMeter与工作流退出码0 |
+| 数据库断言 | 压测后订单/明细/住宿均`CONFIRMED`；`SUCCEEDED` payment恰好1、payment总数1；订单、明细、住宿转`CONFIRMED`历史各1；查询退出码0 |
+| 安全门禁复测 | 清除`SNOWFIELD_PERF_JWT`后调用runner，在启动JMeter和创建结果目录前按预期拒绝；`MISSING_TOKEN_REJECTED=True`，复测命令退出码0 |
+| 清理核验 | `payment-fixture-cleanup.sql`定向删除订单后依次删除fixture资源/类型/营地/用户；remaining orders/users/units均0；后端按PID关闭，8080监听0；cleanup与最终核验退出码0 |
+| 结论 | PASS：真实JWT保护的支付HTTP在100线程1000次同键并发重放下全部返回成功，且应用事务、数据库唯一约束、订单/明细/住宿状态与历史共同维持单一成功支付不变量 |
+| 验证边界 | 单一订单、同一幂等键、成功支付重放，锁竞争导致的延迟属于本机短时结果而非SLA；不同键并发、失败后重试、长稳态、CPU/内存/连接池监控及创建订单HTTP仍NOT RUN。支付不同键并发已有既有PostgreSQL IT但非本轮JMeter |
+| 其他测试 | 本轮只新增外部测试资产，不改Java/Flyway/业务契约；Maven全量回归NOT RUN，沿用TE-20261128-09的172/172代码基线 |
+| 提交前门禁 | 完整审查11个修改/新增文件；强凭据模式扫描0命中；JMX XML解析PASS；`git diff --check`无输出、退出码0 |
