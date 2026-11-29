@@ -795,4 +795,5 @@ booking/application/BookingApplicationService  (@Transactional)
 | 原始产物 | `docs/testing/results/2026-11-29/perf-baseline-skewed-scale-10000.txt` 保存完整psql输出；此前JMeter临时JTL已清理，本轮没有伪造回填，代表性JTL摘要仍TODO |
 | 契约/迁移 | 未修改API/DB/ENUM/流程契约、DTO、Flyway或索引；`contract-change`不适用 |
 | 边界 | 合成1万条、单次热缓存短查询不代表生产SLA；真实业务偏斜、长稳态、资源监控、JTL摘要和优化前后对照仍NOT RUN |
-| 提交前门禁 | 完整审查脚本、原始输出及治理文档；强凭据模式扫描0命中；暂存后首次`git diff --cached --check`因psql表头5处行尾空格退出码2，机械清理后工作树`git diff --check`无输出、退出码0，最终暂存复测见提交记录 |
+| 提交前门禁 | 完整审查脚本、原始输出及治理文档；强凭据模式扫描0命中；暂存后首次`git diff --cached --check`因psql表头5处行尾空格退出码2，机械清理后工作树及最终暂存复测均无输出、退出码0 |
+| Git闭环 | 性能与协作记录提交`4a3993f`并快进推送到`origin/feature/database-core`，本地/远端0/0；PR #3 head已核验为`4a3993f`且仍0 review；已追加证据评论，未合并或改仓库设置 |
