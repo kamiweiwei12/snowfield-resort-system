@@ -1327,3 +1327,21 @@
 | 产品测试 | NOT RUN：无产品代码、依赖、迁移、SQL 或契约变更；前端工程不存在 |
 | Mermaid渲染 | NOT RUN：只做静态围栏检查，未运行 Mermaid CLI |
 | 结论 | PASS（研究证据边界、文档结构和修改范围）；不证明任何前端功能已实现 |
+
+## TE-20261202-02：INF-05 前端工程门禁
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-02 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/frontend`，派生自已合并 PR #12 的 `develop@33f29d2` |
+| 环境 | Windows PowerShell；Node `v24.14.1`；npm `11.11.0` |
+| 依赖 | React 19.3.1、TypeScript 7.0.2、Vite 8.4.0、Ant Design 6.7.2、ECharts 6.1.0、React Router 7.18.7、Axios 1.21.1；`npm ls --depth=0` 完整返回，退出0 |
+| lint 首轮/最终 | `npm run lint`（oxlint）：首轮 PASS、修复后最终 PASS，均无诊断，退出0 |
+| build 首轮 | `npm run build`：FAIL，退出1；TS1294 四处，原因是 `erasableSyntaxOnly` 禁止 `AppError` 构造器参数属性。未放宽 strict/编译门禁 |
+| build 最终 | 改为显式只读字段赋值后 `npm run build`：PASS，退出0；Vite 8.4.0，3107 modules transformed；最终产物 CSS 6.55 kB、JS 636.13 kB（gzip 208.83 kB） |
+| 构建警告 | 单 chunk 超过500 kB；非失败。INF-05 无业务路由，计划在 INF-06 以动态 import/路由懒加载处理，不通过提高阈值隐藏 |
+| 桌面视觉 | 本地 Vite `127.0.0.1:4173` 启动成功；Edge headless 1440×1000 截图实际读取，品牌卡片、文字、标签与装饰无明显溢出，PASS |
+| 移动视觉 | Edge 390×844 输出受 Windows 显示缩放影响，输出像素与 CSS viewport 不一致；尝试强制 device scale 校准时工具批准用量门禁阻止执行。UNVERIFIED，不写成响应式通过 |
+| 后端/数据库 | NOT RUN：未修改后端代码、SQL、迁移或公共契约；最后有效后端证据仍为 TE-20261201-15 |
+| 临时文件 | `visual-check*.png` 仅用于本地核验，完成后校验目标均在 `frontend/` 内并定向删除；不提交截图 |
+| 结论 | PASS（INF-05 lint/build 与桌面基础渲染）；移动视觉 UNVERIFIED；不证明任何预订、订单或管理业务功能 |

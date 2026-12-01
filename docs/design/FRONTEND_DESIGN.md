@@ -1,7 +1,7 @@
 # Snowfield Resort 前端设计方案（阶段交付）
 
 状态：`ACCEPTED / UNIFIED IMPLEMENTATION BASELINE`（2026-12-02）
-阶段：前端正式开发前的**设计研究与统一阶段已完成**。本文与其附录仍然**不是已完成的代码、测试或业务功能**；尚未创建 `frontend/` 工程，未改动后端、数据库、迁移、冻结合同或现有项目结构。用户已授权在设计统一并完成仓库门禁后开始 INF-05；PR 合并仍需单独明确授权。
+阶段：前端正式开发前的**设计研究与统一阶段已完成**。2026-12-02 用户明确授权合并并开始，PR #12 已进入 `develop`，INF-05 工程地基已在 `feature/frontend` 建立；本文及附录仍是设计基线，不能作为预订、订单或管理业务已完成的证明。本轮未改动后端、数据库、迁移或冻结合同。
 
 > **统一说明（2026-12-02）**：并行产物 `FRONTEND_DESIGN_PROPOSAL.md` 与 `FRONTEND_DESIGN_RESEARCH.md` 继续保留为研究来源，但不再是并列实施方案。路由、视觉令牌、组件、优先级和正式问题编号发生冲突时，以本文及 `docs/design/frontend/` 附录为唯一实施基线；取舍证据见 [DESIGN_UNIFICATION.md](./frontend/DESIGN_UNIFICATION.md)。正式问题编号仍只有 `F-01~F-13`。
 
@@ -222,18 +222,20 @@ B 端 `AdminLayout` / `AdminSidebar` / `AdminHeader` / `DashboardCard` / `StatTi
 | 时间语义（半开区间 + `Asia/Shanghai`） | 差一天导致预订错误 | 日期工具集中一处实现并单测；UI 明示“共 N 晚” |
 | 前端工期（12/24–12/28 里程碑） | P0 可能做不完 | 严格按 P0-a→P0-b→P0-c 顺序，P1 可裁剪 |
 
-### 13.3 本阶段明确未做
+### 13.3 设计阶段当时明确未做
 
 - 未创建 `frontend/` 工程，未安装任何依赖，未写任何业务组件代码。
 - 未运行任何前端测试或构建（`NOT RUN`）。
 - 未修改后端代码、迁移、API/DB/ENUM/业务流程契约。
 - 未截图参考站点，未下载第三方素材。
 
+> 后续状态（2026-12-02）：上述边界描述设计 PR 合并前的历史事实。负责人明确授权后，步骤 1~3 已完成：PR #12 合并、`feature/frontend` 创建、INF-05 lint/build 通过；真实业务页面仍未实现。
+
 ## 14. 下一阶段实施计划
 
-1. 将本统一基线更新到 PR #12，并完成自审与文档检查。
-2. 取得 PR #12 的明确合并授权并合入 `develop` 后，创建 `feature/frontend` 分支，从最新 `develop` 派生（`git fetch origin` → `develop` → `pull --ff-only`）。
-3. INF-05：`npm create vite@latest frontend -- --template react-ts`，安装 `antd`、`@ant-design/icons`、`react-router-dom`、`axios`、`echarts`、`echarts-for-react`；`tsconfig` 开 `strict`；配置 `vite.config.ts` 代理 `/api` 到后端；`npm run lint` 与 `npm run build` 必须通过。
+1. **已完成**：将统一基线更新到 PR #12，并完成自审与文档检查。
+2. **已完成**：取得明确合并授权，PR #12 合入 `develop`，`feature/frontend` 从最新 `develop` 派生。
+3. **已完成**：INF-05 初始化冻结技术栈、启用 strict、配置 `/api` 代理并通过 lint/build。
 4. P0-b：按 C-01→C-02→C-03→C-07→C-08→C-09/C-10 顺序实现，每页验收 loading/empty/error/success 四态。
 5. P0-c：B-01/B-04/B-12 与管理员取消流程。
 6. 真实接口联调：启动 PostgreSQL + 后端，浏览器运行演示注册 → 搜索 → 下单 → 支付 → 核销 全链路，记录 `TE-*` 证据。

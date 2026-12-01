@@ -6,6 +6,7 @@
 
 ### Added
 
+- 经负责人明确授权将设计 PR #12 合入 `develop`（`33f29d2`），并从最新 `develop` 创建 `feature/frontend`；完成 INF-05：初始化 React/TypeScript/Vite 工程，安装 Ant Design、ECharts、React Router 与 Axios，落地 Alpine Clarity 令牌、AntD 主题、基础路由、API 信封/错误转换、认证状态与契约状态/错误映射。`npm run lint` 与 `npm run build` 通过；当前页面明确标注为工程地基，不代表预订、订单或管理业务完成。
 - 新增 `docs/design/frontend/DESIGN_UNIFICATION.md`：对比主方案、两份补充研究与 2026-12-02 官网公开请求/浏览器观察，裁定唯一实施路由、视觉令牌、组件、优先级和开工边界；第三方 HTML/CSS 只作临时研究，未入库资产或代码。
 - 用户确认统一后的 “Alpine Clarity” 方向；主方案与七份附录成为唯一实施基线，`FRONTEND_DESIGN_PROPOSAL.md` / `FRONTEND_DESIGN_RESEARCH.md` 改为 `REFERENCE ONLY`。INF-05 获得方向授权，但设计 PR #12 未经明确授权合并前仍不创建前端工程。
 - 新增前端设计方案（研究阶段，仅文档）：`docs/design/FRONTEND_DESIGN.md` 与 `docs/design/frontend/` 下的参考网站研究、页面架构、交互流程（Mermaid）、双端视觉规范、组件规划、契约核对及统一决议七份文档；未创建 `frontend/` 工程，未写业务代码。
@@ -128,7 +129,7 @@
 
 ### Known limitations
 
-- React前端工程尚未创建；住宿、滑雪/缆车、文本核销和装备后端已闭环，但套餐成交、价格日历管理端与统计尚未完成，因此仍不是完整产品闭环。
-- V1~V10与主要后端生命周期约束已落地；2026-12-01真实PostgreSQL最新全量249/249见TE-20261201-14，专用空库V1→V10迁移已有证据。套餐、创建订单JMeter、前端与生产部署仍未验证。
+- React 前端工程地基已创建并通过 lint/build；真实预订、订单、运营页面及联调尚未完成。住宿、滑雪/缆车、文本核销和装备后端已闭环，但套餐成交、价格日历管理端与统计仍未完成，因此仍不是完整产品闭环。
+- V1~V10与主要后端生命周期约束已落地；2026-12-01真实PostgreSQL最新全量249/249见TE-20261201-14，专用空库V1→V10迁移已有证据。套餐、创建订单JMeter、前端业务联调与生产部署仍未验证。
 - 默认 `mvn test` 为无数据库的 21 个单元/架构/安全配置测试；数据库上下文、迁移与业务集成只在显式 `-Pdb` 下运行。
 - 后端已集成到`develop`，但相关PR仍无独立Review和CI检查；本轮以负责人授权、自审、默认21/21及PostgreSQL 249/249补强，不能等同于独立审计。创建订单JMeter、长稳态、资源监控与生产部署仍未验证。

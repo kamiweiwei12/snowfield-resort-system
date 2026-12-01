@@ -1109,3 +1109,18 @@ booking/application/BookingApplicationService  (@Transactional)
 | Git结果 | `0b1b535` 与 `4087174` 已常规推送到 PR #12；PR 描述已同步并回读验证。PR 保持 OPEN，未合并、未强推、未改保护/历史，`.acl-diagnosis-20261201/` 未提交 |
 | 暂存门禁复盘 | 首次 `git diff --cached --check` 发现新文件 EOF 多余空行，但分号命令链仍创建 `0b1b535`；不 amend/重写历史，改用后续最小提交修复并复测 |
 | 下一步 | 等待明确授权合并 PR #12；合并后才从最新 `develop` 创建 `feature/frontend` |
+
+## OP-20261202-02：UI-04 合并与 INF-05 前端初始化
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-02 01:39–02:00 +08:00（Asia/Taipei） |
+| 分类 | GIT + FRONTEND + DOC + TEST |
+| 授权边界 | 用户明确“允许合并和创建开始”；授权合并设计 PR、创建前端分支并开始既定 INF-05，不授权修改后端/数据库/冻结契约或把占位页冒充业务完成 |
+| Git启动 | PR #12 OPEN→develop、head `210a70b`；合并后 `origin/develop@33f29d2`，验证 head 为 develop 祖先；本地 develop fast-forward 后创建 `feature/frontend`；既有 `.acl-diagnosis-20261201/` 未触碰 |
+| 实施 | 创建 React/TypeScript/Vite 工程，安装冻结依赖；替换 Vite 宣传模板，加入统一令牌、AntD主题、基础路由、API信封/AppError、认证状态、错误文案与ENUM状态映射；无正式业务页面、无Mock接口 |
+| 验证 | lint PASS；build 首轮因 TS7 `erasableSyntaxOnly` 与参数属性冲突 FAIL，保持严格配置修复后 PASS；桌面 Edge 1440×1000 视觉 PASS；移动截图因系统缩放无法校准为 UNVERIFIED；后端/数据库 NOT RUN |
+| 范围 | `backend/**`、Flyway、API/DB/ENUM/BUSINESS_FLOWS 零修改；只消费冻结契约；临时视觉截图定向删除不入库 |
+| Git边界 | 计划只提交 `frontend/**` 与本轮治理文档到 `feature/frontend`，常规推送并创建目标 `develop` 的 PR；本轮不合并该前端 PR、不强推、不改保护/权限/历史 |
+| 风险 | 初始同步包 636.13 kB，Vite 给出非阻塞分包警告；待 INF-06 业务路由采用 lazy loading。移动响应式仍需可校准视口的浏览器复验 |
+| 下一步 | 完整 diff、`git diff --check`、提交/推送/PR 后停止；INF-06 需后续任务继续 |

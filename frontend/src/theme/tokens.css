@@ -1,0 +1,24 @@
+:root {
+  --color-alpine-900: #17313b;
+  --color-alpine-700: #1f4e5f;
+  --color-ice-500: #6fa8b8;
+  --color-pine-500: #3f6b4f;
+  --color-ember-500: #c4622d;
+  --color-snow-50: #f8fafb;
+  --color-snow-100: #f4f7f8;
+  --color-border: #d9e2e6;
+  --color-text-secondary: #5e7078;
+  --font-sans: Inter, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-display: Newsreader, "Noto Serif SC", Georgia, serif;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --radius-admin: 8px;
+  --radius-customer: 12px;
+  --shadow-card: 0 10px 30px rgba(23, 49, 59, 0.08);
+}

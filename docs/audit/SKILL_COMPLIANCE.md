@@ -605,3 +605,15 @@
 | contract-change | 未触发语义修改 | 不适用：本轮只记录/统一消费者设计，F-01~F-13 状态未改，公共契约零差异 | 未修改 API_CONTRACT、DATABASE_CONTRACT、ENUMS、BUSINESS_FLOWS | NOT APPLICABLE |
 
 本记录不构成独立 Review，也不把对第三方 HTML/CSS 的观察当作复制授权。用户已批准统一方向，但 PR 合并仍按 Git 门禁单独授权。
+
+## SC-20261202-02
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | AGENTS、本Skill、DEVELOPMENT、任务板、开发/操作/测试日志、设计基线、API/ENUM契约及Git/GitHub状态 | 适用：PR合并、正式工程创建、代码/文档同步与结束闭环 | 恢复真实状态；确认明确授权；从合并后develop派生分支；限制到INF-05；保护既有未跟踪目录；同步强制文档与范围证据 | APPLIED |
+| git-pr | 本Skill、TEAM_WORKFLOW、PR #12实时状态 | 适用：合并设计PR、创建/推送feature分支与新PR | 按用户明确授权常规merge #12；验证祖先与develop基线；不强推、不改保护/历史/身份；前端PR不在本轮自动合并 | APPLIED |
+| test-evidence | 本Skill | 适用：前端lint/build、首轮失败、视觉边界与NOT RUN状态 | 保留首轮TS构建失败及修复；记录最终lint/build退出码、桌面PASS、移动UNVERIFIED、后端NOT RUN | APPLIED；TE-20261202-02 |
+| computer-use | bundled Skill、guidance、confirmations | 适用：本地页面浏览器视觉核验 | 浏览器控制通道 `Transport closed` 后停止复用；改用现有Edge headless只读本地页面；未登录、提交或传输数据 | APPLIED with fallback |
+| contract-change | API/ENUM只读核对 | 不适用：本轮仅实现消费者类型/映射，未改变API、DB、ENUM或业务流程语义 | 公共契约文件零修改；F-01~F-13状态未擅自改变 | NOT APPLICABLE |
+
+本记录不构成独立第二人 Review。基础页和基础设施模块仅证明 INF-05 工程初始化，不证明真实业务功能或端到端联调。
