@@ -1121,6 +1121,6 @@ booking/application/BookingApplicationService  (@Transactional)
 | 实施 | 创建 React/TypeScript/Vite 工程，安装冻结依赖；替换 Vite 宣传模板，加入统一令牌、AntD主题、基础路由、API信封/AppError、认证状态、错误文案与ENUM状态映射；无正式业务页面、无Mock接口 |
 | 验证 | lint PASS；build 首轮因 TS7 `erasableSyntaxOnly` 与参数属性冲突 FAIL，保持严格配置修复后 PASS；桌面 Edge 1440×1000 视觉 PASS；移动截图因系统缩放无法校准为 UNVERIFIED；后端/数据库 NOT RUN |
 | 范围 | `backend/**`、Flyway、API/DB/ENUM/BUSINESS_FLOWS 零修改；只消费冻结契约；临时视觉截图定向删除不入库 |
-| Git边界 | 计划只提交 `frontend/**` 与本轮治理文档到 `feature/frontend`，常规推送并创建目标 `develop` 的 PR；本轮不合并该前端 PR、不强推、不改保护/权限/历史 |
+| Git结果 | `edb95ab feat(frontend): initialize application foundation` 只含 `frontend/**` 与本轮治理文档，已常规推送；PR #13 创建为 `feature/frontend`→`develop` 且保持 OPEN；`.acl-diagnosis-20261201/` 未暂存；未强推、改保护/权限/历史或合并新PR |
 | 风险 | 初始同步包 636.13 kB，Vite 给出非阻塞分包警告；待 INF-06 业务路由采用 lazy loading。移动响应式仍需可校准视口的浏览器复验 |
-| 下一步 | 完整 diff、`git diff --check`、提交/推送/PR 后停止；INF-06 需后续任务继续 |
+| 下一步 | 等待 PR #13 审查与负责人明确合并决定；INF-06 需后续任务继续 |

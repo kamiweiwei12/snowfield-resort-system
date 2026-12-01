@@ -15,7 +15,7 @@
 | INF-02 | PostgreSQL Docker Compose | P0 | GOV-04 | A | 朱承威 | DONE | 健康检查通过；容器映射 5433（本机原生 PG18 占 5432）；见 TE-20261126-16 |
 | INF-03 | MyBatis/Flyway连接 | P0 | INF-01, INF-02 | A | 朱承威 | DONE | 空库迁移成功、禁用自动DDL、真实 PostgreSQL 28 测试通过（TE-20261126-16） |
 | INF-04 | 统一响应/异常/健康/OpenAPI | P0 | INF-01 | A | 朱承威 | DONE | 真实启动 HTTP 验证统一信封/404/安全头/Swagger默认关闭/`bearerAuth`；协议/方法/内容协商在业务写入前拒绝，未登记路由默认需认证，过滤链验证HSTS仅用于secure request（TE-20261128-04/05/07/08/09） |
-| INF-05 | 初始化React/Vite/TS/Ant Design | P0 | UI-04 | 负责人 | 朱承威 | DONE | PR #12经负责人明确授权合并为`33f29d2`；`feature/frontend`从最新`develop`派生，已建立React/TS/Vite/AntD/ECharts/Router/Axios地基、统一主题/API与认证基础模块；lint/build通过（TE-20261202-02），业务页面仍归INF-06/UI任务 |
+| INF-05 | 初始化React/Vite/TS/Ant Design | P0 | UI-04 | 负责人 | 朱承威 | DONE | PR #12经负责人明确授权合并为`33f29d2`；`feature/frontend`从最新`develop`派生，工程地基、统一主题/API/认证模块及lint/build证据见TE-20261202-02；实现提交`edb95ab`已推送并创建PR #13，业务页面仍归INF-06/UI任务 |
 | INF-06 | 前端路由/API客户端/状态页 | P0 | INF-04, INF-05 | 负责人 | 朱承威 | TODO | 页面结构、交互状态和视觉必须按用户确认方案实现；再验证用户/管理路由及Loading/Empty/Error/Success |
 | DB-01 | V1基础扩展/用户/角色迁移 | P0 | INF-03 | A | 朱承威 | IN_REVIEW | V1三表及注册/登录/当前用户真实HTTP已落地；邮箱规范化、BCrypt、角色授予与错误边界通过（TE-20261201-05） |
 | DB-02 | 营地/资源/开放规则迁移 | P0 | DB-01 | A | 朱承威 | IN_REVIEW | `V2__campground_and_resource.sql` 七表落地，干净库全量迁移成功；约束反例测试通过（TE-20261127-01/02） |
