@@ -49,17 +49,201 @@
 - 影响：`verification_event` DDL、并发核销测试用例；测试当前`NOT RUN`。
 - 审批边界：已进入v1.0-rc，仍须PR Review。
 
-### D-005：`price_rule` 资源类型与住宿模式能否同时为空
-
-- 状态：`APPROVED_IN_RC`，2026-11-26（Asia/Shanghai）。
-- 最终决定：允许 `resource_type_id IS NULL AND stay_mode IS NULL`，表示既不限定资源类型也不限定住宿模式的宽范围规则（例如全线调价）。
-- 批准证据：项目负责人于 2026-11-26 20:52 +08:00 在决策选项中选择“允许＝全营地全模式规则（推荐）”。
-- 原因：第二次审计与 R5-04 指出，D-001 只批准了“资源类型为空且住宿模式非空”，契约对两者同时为空既未允许也未禁止，属于未定义语义；DDL 无法据此生成可信 CHECK。
-- 方案A（采纳）：允许双空，规则匹配仍按“最高优先级唯一胜出”，最高优先级并列时返回 `PRICE_RULE_CONFLICT`；发布服务对非空组合仍需校验 `resource_type_stay_mode`。
-- 方案B（未采纳）：要求至少一项非空并加 CHECK；更可控，但“全线统一调价”需逐类型配置。
-- 影响：`price_rule` 的 DDL 不加“至少一项非空”的 CHECK；报价端与发布端的匹配范围说明。
-- 审批边界：将随冻结 PR 一并提交审查；合并后成为 v1.0 契约的一部分。
-
 ## 已有确认的引用
 
 18项业务确认的追加式证据见 `../PHASE2_CONFIRMATIONS.md`。本文件不重复改写历史提案。
+
+### D-006：单人主责与名义协作者边界
+
+- 状态：`APPROVED`，2026-12-01（Asia/Taipei）。
+- 最终决定：朱承威（`kamiweiwei12`）独立负责数据库、后端、前端、滑雪/缆车、装备、测试、报告和集成；袁顺熙（`Janovo2117`）仅保留名义队友与 GitHub 协作者身份。
+- 批准证据：项目负责人在本项目 Codex 任务中明确要求“自己独立完成”，并说明可不通过队友 Review 或批准执行全部范围。
+- 审批边界：负责人可独立裁定公共契约并实施，但必须保留决策、测试、完整 diff 和审计证据；负责人自审不得写成独立 Review，任何代理不得冒用 `Janovo2117`。
+- GitHub 边界：用户随后明确授权执行修改；2026-12-01 已将 `develop` 的 required approving review count 从1调整为0，同时保留 `enforce_admins=true`、禁止强推和禁止删除。
+- 影响：AGENTS、项目 Skills、契约状态、团队流程、任务板、开发计划、README、审计记录和 Issue #10 归属；Issue #10 已改派给 `kamiweiwei12` 并保留变更评论。
+
+### D-007：price_rule 两个范围维度同时为空的语义
+
+- 状态：`APPROVED_IN_RC`，2026-12-01（Asia/Taipei）。
+- 最终决定：`resource_type_id IS NULL AND stay_mode IS NULL` 表示同一 `campground_id` 下全部资源类型、全部住宿模式的通用规则。
+- 批准边界：项目负责人已授权单人继续所有非前端交互/审美开发；本决定属于既有后端价格语义澄清，不决定页面呈现。
+- 理由：V3 已允许该数据，报价 SQL 已把两个 NULL 维度作为通配，既有创建订单测试也使用此类规则；正式定义现状避免迁移校验变化和隐式行为。
+- 不变量：先确认资源类型支持请求住宿模式；规则不可跨营地；宽范围不自动优先，仍按显式 `priority`；最高优先级并列继续返回 `PRICE_RULE_CONFLICT`。
+- 影响：数据库/API契约、业务流程、需求、价格查询说明、PostgreSQL/创建订单测试；不修改V3迁移内容或表结构。
+
+### D-008：resource_open_rule 对住宿与日营的校验语义
+
+- 状态：`APPROVED_IN_RC`，2026-12-01（Asia/Taipei）。
+- 最终决定：无匹配规则默认关闭；最高优先级必须唯一且 `is_open=true`。OVERNIGHT只校验到店业务日入住时刻位于半开窗口；DAY_PASS要求同一业务日完整区间位于窗口，结束时刻可等于关闭时刻。
+- 理由：住宿开放时间用于办理入住，不应要求跨夜期间每一时刻均落在单日营业窗口；日营没有跨夜含义，必须完整受营业窗口约束。冲突配置采用失败关闭，避免隐式ID胜出。
+- 兼容性：不改V2表结构或迁移checksum；此前未实现开放规则的创建订单现在会拒绝无规则资源，测试fixture同步加入显式规则。
+- 影响：DB/API契约、业务流程、需求、catalog查询、booking创建订单和PostgreSQL回归；ENUM与ER关系无需修改。
+
+### D-009：注册、登录与当前用户HTTP契约
+
+- 状态：`APPROVED_IN_RC`，2026-12-01（Asia/Taipei）。
+- 最终决定：注册成功即签发30分钟Bearer token；邮箱trim并小写；密码8~64个Unicode字符且UTF-8不超过72字节；未知邮箱、错误密码和停用账号统一返回`INVALID_CREDENTIALS`。
+- 理由：减少注册后重复登录步骤；遵守BCrypt输入上限；不通过响应泄漏账号存在/停用状态。
+- 兼容性：新增`EMAIL_ALREADY_REGISTERED`和`INVALID_CREDENTIALS`稳定错误码；不改V1迁移或表结构。
+- 影响：API/认证流程/需求/身份application与HTTP；R6-11认证部分关闭，Order/Cancel DTO仍待下一决定。
+
+### D-010：订单创建/查询/取消HTTP契约
+
+- 状态：`APPROVED_IN_RC`，2026-12-01（Asia/Taipei）。
+- 最终决定：订单持久化联系人/备注快照；创建新单201、同键重放200；我的订单使用统一分页；详情和取消对非所有者返回404，ADMIN可操作；取消返回`refunded/replayed`。
+- 数据迁移：新增V6，只追加三列与非空检查；既有订单从用户资料回填，缺失手机号使用`UNSPECIFIED`；V1~V5不修改。
+- 分阶段边界：当前只启用住宿数组，其他数组非空则在写库前返回`PACKAGE_NOT_AVAILABLE`；后续模块复用同一DTO和订单主表。
+- 验证：真实HTTP 3/3、默认21/21、PostgreSQL全量182/182，专用空库V1→V6成功。
+
+### D-011：UserStatus与数据库约束一致性
+
+- 状态：`APPROVED_IN_RC`，2026-12-01（Asia/Taipei）。
+- 最终决定：从ENUM契约移除`LOCKED`，只保留V1数据库和现有认证实际支持的`ACTIVE/DISABLED`。
+- 理由：全仓库业务值搜索仅ENUM出现`LOCKED`；引入新状态会扩大数据库、认证和管理流程，本轮不需要第二套账号锁定语义。
+
+### D-012：公共目录、可用性与报价响应
+
+- 状态：`APPROVED_IN_RC`，2026-12-01（Asia/Taipei）。
+- 最终决定：公共目录只返回启用对象；ID和金额保持字符串；可用性用统一分页并过滤模式、容量、开放、维修与有效占用；报价返回逐资源/逐服务日金额及规则解释。
+- 并发边界：可用性和报价是查询快照，不预占资源；创建订单继续事务内重算，并由PostgreSQL排斥约束裁决并发。
+- 分阶段边界：当前报价只启用住宿选择；滑雪/缆车/装备/套餐非空时明确422，不创建平行报价或订单体系。
+- 兼容性：不改Flyway、数据库关系或枚举；新增匿名GET目录/可用性与POST报价安全白名单。
+
+### D-013：冬季活动容量与核销数据库地基
+
+- 状态：`APPROVED_IN_RC`，2026-12-01（Asia/Taipei）。
+- 最终决定：新增V7，以统一订单项关联滑雪场次和缆车时段；容量投影由数据库强制`0<=reserved_quantity<=capacity`，场次/时段使用`OPEN/CLOSED/CANCELLED`；核销令牌仅保存64位小写SHA-256摘要。
+- 并发与幂等：核销事件以`UQ(operator_id,idempotency_key)`保证操作员级重放，以部分唯一索引保证同一令牌至多一条`ACCEPTED`；后续Service仍须锁定容量/令牌行并在单事务中更新状态和事件。
+- 兼容性：只追加V7，不编辑V1~V6；新增`SkiProductKind`、`SkiProductStatus`、`LiftStatus`契约值，不改变已有API响应。
+- 分阶段边界：本决定只关闭数据库结构与不可绕过约束，不代表滑雪/缆车创建、取消、支付联动、令牌签发或核销HTTP已经完成。
+
+### D-014：缆车时段价格与冬季公共查询
+
+- 状态：`APPROVED_IN_RC`，2026-12-01（Asia/Taipei）。
+- 最终决定：以追加V8在`lift_slot`保存非负`base_price`，不修改V7；冻结滑雪商品、滑雪场次和缆车时段公共响应，ID与金额继续使用字符串。
+- 筛选语义：只返回启用营地/商品/缆车、`OPEN`且剩余容量大于0的场次/时段；`startAt`位于`[from,to)`；商品类型可选过滤；场次/时段统一分页。
+- 并发边界：响应中的`remainingCapacity`是查询快照，不承诺库存；后续创建订单必须在同一事务内锁容量行、重验并递增。
+- 前端边界：本决定只保证后端字段可用，没有决定页面分组、筛选控件、购买路径或视觉呈现。
+
+### D-015：冬季项目接入统一订单容量事务
+
+- 状态：`APPROVED_IN_RC`，2026-12-01（Asia/Taipei）。
+- 最终决定：不新增票务或缆车订单接口；扩展既有`POST /orders`，允许住宿、滑雪场次和缆车时段单独或混合提交，沿用一个订单、一个支付边界和一个创建幂等键。
+- 事务与锁：服务端重算基础价；全部项目必须同营地；滑雪场次ID升序、缆车时段ID升序`FOR UPDATE`，检查OPEN与余量后递增；任一失败整单回滚。
+- 释放：整单取消或待支付过期在既有订单锁与唯一状态迁移门禁内，按预约数量精确递减；终态重放不重复释放。
+- 边界：本决定不包含令牌签发/核销、装备、套餐或任何前端交互/视觉方案。
+
+### D-016：核销码签发时机、明文交付与作废生命周期
+
+- 状态：`APPROVED_IN_RC`，2026-12-01（Asia/Taipei）。
+- 最终决定：文本核销码在**模拟支付成功的事务内**签发；明文码**仅在该首次成功支付的响应**中一次性返回（`PaymentResponse.verificationCodes[]`），数据库只保存 SHA-256 摘要，幂等重放支付因不重签而不返回明文。订单取消或模拟退款时，把该订单全部 `UNUSED` 令牌置为 `VOID`；`PENDING_PAYMENT` 过期订单从未签发令牌，不触发 VOID。
+- 批准证据：项目负责人在本轮任务中明确选择“支付响应一次性返回”；签发/VOID 生命周期由负责人按唯一事实源裁定并留痕，自审不等于独立 Review。
+- 理由：明文不落库意味着签发后无法重建；只能在签发那一刻交付。订单进入终态后令牌不应继续可用，VOID 提供可审计的失效状态。
+- 兼容性：新增 `PaymentResponse.verificationCodes` 可空数组（重放为空）与 `VerificationCodeResponse` DTO；不改 V7 表结构，不新增令牌状态。
+- 影响：API 契约、业务流程、支付 application、订单取消 application、支付/取消测试。
+
+### D-017：一个订单项的核销令牌数量
+
+- 状态：`APPROVED_IN_RC`，2026-12-01（Asia/Taipei）。
+- 最终决定：按订单项 `quantity` 签发 N 个令牌（买 3 张票即签 3 个），每个令牌独立明文摘要、独立有效期，核销一次消耗一份。
+- 批准证据：项目负责人本轮明确选择“按数量签 N 个”。
+- 理由：V7 `verification_token` 只有 `uq_verification_token_hash`，`order_item_id` 上仅为普通索引，结构天然支持一项多令牌；无需新迁移。整体核销会让 quantity>1 无法分次使用。
+- 兼容性：不改 V7 迁移、`verification_token` 列或约束。
+- 影响：签发 application、支付响应 DTO、核销并发测试。
+
+### D-018：令牌有效期取值
+
+- 状态：`APPROVED_IN_RC`，2026-12-01（Asia/Taipei）。
+- 最终决定：`valid_from = ski_session.start_at / lift_slot.start_at`，`valid_until = ski_session.end_at / lift_slot.end_at`，即令牌有效窗口等于其适用场次/时段半开区间。
+- 批准证据：项目负责人本轮明确选择“取关联场次/时段窗口”。
+- 理由：与“检查适用场次/时段”语义一致，避免固定时长与场次错配；V7 `ck_verification_token_time (valid_until > valid_from)` 自然满足。
+- 兼容性：不改表结构；有效期由签发服务从场次/时段权威时间写入。
+- 影响：签发 application、核销校验、边界测试。
+
+### D-019：无效令牌处理与 REJECTED 审计
+
+- 状态：`APPROVED_IN_RC`，2026-12-01（Asia/Taipei）。
+- 最终决定：令牌状态为 `VOID`、当前时刻不在 `[valid_from, valid_until)` 或 `liftSlotId` 与适用时段不符时，写 `REJECTED` 事件并返回新错误码；完全无法定位到令牌的明文码返回 `VERIFICATION_CODE_NOT_FOUND` 且不写事件（无 token_id 可关联）。新增 V9 为 `verification_event` 增加可空 `failure_code varchar(64)`，保存 REJECTED 的业务错误码，使同键重放能重现原失败；不改 V1~V8。
+- 批准证据：项目负责人本轮明确选择“写 REJECTED + 新错误码”；V9 列属于负责人裁定的小型缺口，已留决策与测试记录。
+- 新错误码：`VERIFICATION_CODE_NOT_FOUND`(404)、`VERIFICATION_CODE_EXPIRED`(409)、`VERIFICATION_CODE_VOID`(409)、`VERIFICATION_SLOT_MISMATCH`(409)；复用既有 `ALREADY_VERIFIED`(409) 与 `IDEMPOTENCY_CONFLICT`(409)。
+- 理由：既有 `TOKEN_INVALID/TOKEN_EXPIRED` 是认证令牌语义且为 401，不可复用；REJECTED 不占用“同一令牌至多一条 ACCEPTED”的部分唯一索引，可多次审计。
+- 影响：API 错误码表、V9 迁移、核销 application、错误映射与 HTTP 测试。
+
+### D-020：ASSET 模式资产+时间排斥的数据库落地
+
+- 状态：`APPROVED_IN_RC`，2026-12-01（Asia/Taipei）。
+- 最终决定：在 `equipment_rental_asset` 增加冗余 `rental_period tstzrange` 与 `status varchar(16)` 两列，对有效租期（`RESERVED/PICKED_UP/OVERDUE`）建部分 GiST 排斥约束 `(asset_id WITH =, rental_period WITH &&)`；`equipment_maintenance` 单独对 `OPEN/IN_PROGRESS` 维修区间建同形排斥。不新增统一 `asset_reservation` 表。
+- 批准证据：项目负责人本轮明确选择“rental_asset 冗余区间列”。
+- 已知限制（如实登记）：两张表的排斥彼此独立，数据库不能强制“维修中的资产绝不被租”。租赁事务和维修事务必须在同一 Service 层查询另一张表的有效区间并协同拒绝；该限制由 EQ-02 业务与测试覆盖，不能宣称数据库层已完全禁止跨表冲突。
+- 理由：结构改动小、无需同步一张额外权威表；冗余列由租赁事务在写入时从 `equipment_rental.rental_period/status` 同步，订单取消/归还时同步更新。
+- 兼容性：新增 V10 迁移，不改 V1~V9；`equipment_rental_asset` 复合主键 `(rental_id, asset_id)` 不变。
+- 影响：DATABASE_CONTRACT、BUSINESS_FLOWS、DATABASE_DESIGN、V10 迁移、约束反例与并发测试、EQ-02 业务协同。
+
+### D-021：BULK 模式可用库存的数据库强制程度
+
+- 状态：`APPROVED_IN_RC`，2026-12-01（Asia/Taipei）。
+- 最终决定：不把可用量落库为真值列。预留时锁 `equipment_stock` 行，汇总时间重叠的有效租赁数量，`available = total_quantity - maintenance_quantity - overlapping_reserved` 在事务内计算；数据库以 CHECK 保证 `0 <= maintenance_quantity <= total_quantity` 与 quantity 正值。
+- 批准证据：项目负责人本轮明确选择“行锁 + 汇总，不落库投影”。
+- 理由：遵守契约“不把可用量作为独立真值列”；避免投影列与租赁真值漂移。
+- 兼容性：V10 的 `equipment_stock` 只有 `total_quantity`、`maintenance_quantity` 两列，与契约一致。
+- 影响：DATABASE_CONTRACT、BUSINESS_FLOWS、V10 迁移、EQ-02 库存锁定与并发测试。
+
+### D-022：V10 补建 package_component 与装备外键策略
+
+- 状态：`APPROVED_IN_RC`，2026-12-01（Asia/Taipei）。
+- 最终决定：V4 因 ski_product/lift/equipment_model 未建而故意延后 `package_component`，V7 已补前两者、V10 补齐 `equipment_model` 后再建 `package_component`，使契约中四处目标外键（resource_type/ski_product/lift/equipment_model）全部可建，且一行只有一个目标外键非空的 CHECK 生效。
+- 外键策略：所有有交易历史的主数据/资产/订单项引用统一 `ON DELETE RESTRICT`（租赁与库存流水都是履约/审计事实，不允许靠删主数据清除）；唯一例外是 `equipment_rental_asset` 对 `rental_id` 用 `CASCADE`，它是纯从属关联，随租赁删除不丢事实。
+- 理由：数据库负责不可绕过的完整性；流水不可变通过触发器禁止 UPDATE/DELETE 实现，因此 `inventory_movement.order_item_id` 也必须 RESTRICT 而非 SET NULL（SET NULL 会修改流水，与不可变冲突）。
+- 影响：V10 迁移、DATABASE_DESIGN、约束反例测试。
+
+### D-023：装备租赁定价公式
+
+- 状态：`APPROVED_IN_RC`，2026-12-01（Asia/Taipei）。
+- 最终决定：按次计价，`subtotal = equipment_model.rental_price × quantity`；租期 `[startAt,endAt)` 只用于库存/资产占用判断和逾期截止，不改变金额。
+- 批准证据：项目负责人本轮明确选择“按次：单价×数量”。
+- 影响：订单重算、`price_explanation`、报价一致性、EQ-02 测试。不改 V10 表结构。
+
+### D-024：押金在 v1 的处理
+
+- 状态：`APPROVED_IN_RC`，2026-12-01（Asia/Taipei）。
+- 最终决定：`deposit_amount` 计入订单应付总额，即装备订单项 `unit_price = rental_price + deposit_amount`，`subtotal = unit_price × quantity`，`price_explanation` 分别保存租金与押金。因 v1 只有整单支付/整单退款，**押金随整单收取、整单取消时随整单退款，归还时不单独退还押金、不引入部分退款接口**。
+- 批准证据：项目负责人本轮明确选择“计入应付总额”；“归还时不单独退押金”为负责人据 v1 冻结边界的裁定，已留痕。
+- 风险：押金实际退还时机晚于归还，报告须如实说明；不宣称实现押金部分退款。
+- 影响：订单重算、DTO 不变（金额仍在 total_amount）、价格说明、测试。
+
+### D-025：ASSET 具体资产分配时机
+
+- 状态：`APPROVED_IN_RC`，2026-12-01（Asia/Taipei）。
+- 最终决定：下单时服务端按 `asset_id` 升序为 ASSET 型号分配未被有效租赁/有效维修占用且状态为 `AVAILABLE` 的具体资产并写 `equipment_rental_asset`；客户端只在 `EquipmentSelection` 提交型号，取件端点不接受指定资产。
+- 批准证据：项目负责人本轮明确选择“下单时服务端分配”。
+- 影响：创建订单事务、跨表冲突查询、取消释放、取件简化、测试。
+
+### D-026：归还损坏与维修触发
+
+- 状态：`APPROVED_IN_RC`，2026-12-01（Asia/Taipei）。
+- 最终决定：归还端点请求体可选 `damage:{description,cost}`；提供时归还事务成功后写 `equipment_maintenance(OPEN)`、资产转 `MAINTENANCE`、写 `MAINTENANCE_IN` 流水；不提供则只写 `RETURN` 流水。独立 `/admin/equipment/assets/{id}/maintenance` 继续可用于非归还场景。
+- 批准证据：项目负责人本轮明确选择“归还请求可选 damage 字段”。
+- 影响：归还 DTO、归还事务、库存流水、跨表冲突协同、测试。
+
+### D-027：装备履约端点的幂等语义与取件时间边界
+
+- 状态：`APPROVED_IN_RC`，2026-12-01（Asia/Taipei）。
+- 最终决定：
+  1. `POST /admin/equipment/rentals/{id}/pickup`、`.../return`、`/admin/equipment/assets/{id}/maintenance` 仍要求 ADMIN 与 `Idempotency-Key`（≤128），但幂等由**状态机 + 数据库约束**保证，不引入独立幂等结果表：重复取件/归还第二次返回 400 `INVALID_STATE_TRANSITION`，维修与有效租赁冲突返回 409 `INVENTORY_INSUFFICIENT`，均不产生第二条 `inventory_movement` 或第二次状态变更。
+  2. 不承诺“同键重放返回原响应”，改为如实描述为“重放返回稳定业务错误且无重复副作用”。
+  3. `ck_equipment_rental_pickup`（`picked_up_at >= lower(rental_period)`）保留为不可绕过的数据库边界；服务端在锁内前置校验，早于租期开始的取件返回 400 而非 500。
+- 理由：履约端点是单向状态转换，天然具备“重复执行无副作用”的幂等语义；为实现响应重放而新增响应快照表会引入第二套事实并与 v1 冻结边界不符。如实收敛契约优于承诺未实现能力。
+- 限制（须如实报告）：契约此前草拟的“同键重放原结果 / 同键异请求 `IDEMPOTENCY_CONFLICT`”在装备履约端点**未实现**，已改为上述语义；装备下单仍复用既有订单创建幂等（请求指纹 + 同键重放），不受影响。
+- 影响：`API_CONTRACT.md` 装备段、履约测试、报告的风险说明。
+
+### D-028：装备订单项、租赁与维修生命周期闭环
+
+- 状态：`APPROVED_IN_RC`，2026-12-01（Asia/Taipei）。
+- 批准证据：负责人审阅当前进度与缺陷后明确回复“同意，继续”，授权按已报告的P1装备一致性修复方案实施；不包含合并PR、修改仓库设置或重写历史。
+- 最终决定：
+  1. 取件要求订单与订单项均为`CONFIRMED`；取件把订单项转`IN_USE`，归还转`FULFILLED`，状态历史、租赁与库存流水同事务写入。
+  2. ASSET预订、手工维修和损坏维修先锁同一`equipment_model`行，再锁资产并检查另一张有效区间表；损坏维修覆盖后续有效租赁时整次归还回滚。
+  3. 手工维修也写`MAINTENANCE_IN`；新增`POST /admin/equipment/maintenance/{id}/complete`，只允许`OPEN/IN_PROGRESS → COMPLETED`，写`MAINTENANCE_OUT`，无其他有效维修时恢复`AVAILABLE`。
+  4. 四个装备管理端点的`Idempotency-Key`统一Bean Validation为1~128字符；不改变D-027“不提供响应快照重放”的边界。
+- 兼容性：增加一个管理端点并收紧原有错误行为；不改V1~V10、公共枚举或金额公式。此前未支付取件会被拒绝，属于缺陷修复。
+- 消费者核对：DB/API/业务流程/冻结/需求/任务板已同步；ENUMS与ER/数据库设计不变，因为未新增状态、表或关系；前端尚不存在，无类型消费者可同步。

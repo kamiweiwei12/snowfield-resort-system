@@ -1,6 +1,6 @@
 # REST API 公共契约
 
-状态：`FROZEN v1.0`（2026-11-26）。基础路径 `/api/v1`，媒体类型 `application/json`。
+状态：`CANDIDATE v1.0-rc / OWNER-AUTHORIZED FOR IMPLEMENTATION`。D-009/D-010已关闭Auth/User/Order/Cancel DTO缺口，D-012固定P0-A公共查询响应；P0-B消费者尚未全部实现验证，因此保留rc状态。基础路径`/api/v1`，媒体类型`application/json`。
 
 ## 1. 通用格式
 
@@ -39,6 +39,19 @@
 ## 2. 核心 DTO
 
 ```text
+RegisterRequest
+  email:string, password:string, displayName:string, phone?:string
+
+LoginRequest
+  email:string, password:string
+
+UserResponse
+  id:string, email:string, displayName:string, phone?:string,
+  roles:("CUSTOMER"|"ADMIN")[], createdAt:datetime
+
+AuthResponse
+  accessToken:string, tokenType:"Bearer", expiresAt:datetime, user:UserResponse
+
 ResourceAvailabilityQuery
   campgroundId:string, stayMode:enum, startAt:datetime, endAt:datetime,
   guestCount:int, resourceKind?:enum, page:int, size:int
@@ -48,6 +61,27 @@ QuoteRequest
   skiSelections:SkiSelection[], liftSelections:LiftSelection[],
   equipmentSelections:EquipmentSelection[]
 
+CampgroundResponse
+  id:string, code:string, name:string, timezone:"Asia/Shanghai", currency:"CNY"
+
+ResourceTypeResponse
+  id:string, campgroundId:string, code:string, name:string, kind:ResourceKind,
+  baseCapacity:int, basePrice:string, stayModes:StayMode[]
+
+ResourceResponse
+  id:string, resourceTypeId:string, campgroundId:string, code:string, name:string,
+  resourceTypeName:string, kind:ResourceKind, capacity:int, basePrice:string,
+  currency:"CNY", stayModes:StayMode[]
+
+QuoteResponse
+  currency:"CNY", totalAmount:string, items:QuoteItemResponse[]
+
+QuoteItemResponse
+  resourceUnitId:string, resourceName:string, stayMode:StayMode,
+  startAt:datetime, endAt:datetime, guestCount:int,
+  unitPrice:string, subtotal:string,
+  dailyPrices:{serviceDate,amount,ruleId?,explanation}[]
+
 CreateOrderRequest
   expectedTotal:string, contact:{name,phone}, remark?:string,
   lodgingSelections:LodgingSelection[], packageSelections:PackageSelection[],
@@ -56,8 +90,22 @@ CreateOrderRequest
 
 OrderResponse
   id:string, orderNo:string, status:enum, currency:"CNY",
-  totalAmount:string, expiresAt?:datetime,
-  packages:OrderPackageResponse[], items:OrderItemResponse[]
+  totalAmount:string, expiresAt?:datetime, contact:{name,phone}, remark?:string,
+  packages:OrderPackageResponse[], items:OrderItemResponse[],
+  createdAt:datetime, updatedAt:datetime
+
+OrderSummaryResponse
+  id:string, orderNo:string, status:enum, currency:"CNY",
+  totalAmount:string, expiresAt?:datetime, createdAt:datetime, updatedAt:datetime
+
+OrderItemResponse
+  id:string, itemType:OrderItemType, itemName:string, status:OrderItemStatus,
+  quantity:int, unitPrice:string, subtotal:string, priceExplanation?:object,
+  lodging?:{resourceUnitId,stayMode,startAt,endAt,guestCount,occupancyStatus},
+  ski?:{skiSessionId,startAt,endAt}, lift?:{liftSlotId,startAt,endAt}
+
+CancelOrderResponse
+  id:string, status:"CANCELLED", refunded:boolean, replayed:boolean
 
 LodgingSelection
   resourceUnitId:string, stayMode:StayMode, startAt:datetime, endAt:datetime,
@@ -68,6 +116,20 @@ SkiSelection
 
 LiftSelection
   liftSlotId:string, quantity:int
+
+SkiProductResponse
+  id:string, campgroundId:string, code:string, name:string,
+  productKind:SkiProductKind, basePrice:string, currency:"CNY"
+
+SkiSessionResponse
+  id:string, productId:string, productCode:string, productName:string,
+  productKind:SkiProductKind, startAt:datetime, endAt:datetime,
+  capacity:int, remainingCapacity:int, basePrice:string, currency:"CNY"
+
+LiftSlotResponse
+  id:string, liftId:string, liftCode:string, liftName:string,
+  startAt:datetime, endAt:datetime, capacity:int, remainingCapacity:int,
+  basePrice:string, currency:"CNY"
 
 EquipmentSelection
   equipmentModelId:string, startAt:datetime, endAt:datetime, quantity:int
@@ -98,6 +160,8 @@ PackageComponentSelection
 | POST | `/auth/login` | Public | 登录 |
 | GET | `/users/me` | Customer/Admin | 当前用户 |
 
+注册成功返回 `201 + AuthResponse`，登录成功返回 `200 + AuthResponse`，两者都直接签发30分钟访问令牌；`GET /users/me` 返回 `UserResponse`。邮箱在格式校验和唯一性判断前去除首尾空格并转小写。密码须为8至64个Unicode字符，且UTF-8编码不得超过72字节；只保存BCrypt强哈希。重复邮箱返回409 `EMAIL_ALREADY_REGISTERED`；错误密码、未知邮箱和停用账号统一返回401 `INVALID_CREDENTIALS`，不得通过响应区分账号是否存在。
+
 ### 公共目录、可用性与报价
 
 | Method | Path | Auth | 说明 |
@@ -109,6 +173,10 @@ PackageComponentSelection
 | POST | `/quotes` | Public/Customer | 生成可解释报价 |
 | GET | `/packages` | Public | 可购买套餐及组件要求 |
 | GET | `/price-calendar` | Public | 给定类型与月份的每日起价 |
+
+可用性、报价和创建订单共享 `D-008` 开放规则：无匹配规则、明确关闭或最高优先级并列的资源均不可售。`OVERNIGHT` 校验到店业务日的入住时刻；`DAY_PASS` 要求同一业务日的完整区间位于开放窗口。可用性结果只是查询快照，创建订单仍在事务内重算价格并依赖数据库占用约束作为最终并发裁决。
+
+`D-012`固定当前公共查询响应：`GET /campgrounds`返回启用营地数组；`GET /resource-types`要求正整数`campgroundId`；资源详情只暴露启用的营地/类型/单元。可用性按`ResourceAvailabilityQuery`返回统一`PageResponse<ResourceResponse>`，同时过滤停用资源、不支持模式、容量不足、D-008关闭/冲突、有效维修和`HELD/CONFIRMED/IN_USE`重叠占用。`POST /quotes`返回逐资源、逐服务日的金额与规则解释；当前只启用住宿数组，其他非空选择返回422 `PACKAGE_NOT_AVAILABLE`。URL查询参数中的时区正号须按标准编码为`%2B`，也可使用等价`Z`时刻。
 
 ### 订单与支付
 
@@ -122,6 +190,14 @@ PackageComponentSelection
 
 v1只支持整单模拟支付和整单取消；没有订单项部分支付、部分取消或部分退款接口。一张订单只产生一次应付总额，但订单项分别记录履约状态。只有全部订单项尚未开始履约时允许顾客取消。
 
+`POST /orders` 新建成功返回201，创建幂等重放返回200；响应均为完整`OrderResponse`。`GET /orders/me`使用统一`page=0&size=20`分页并返回`OrderSummaryResponse`；`size`范围1~100。详情和取消对非所有者统一返回404，避免泄漏订单存在性；ADMIN可查看和取消任意订单。取消响应为`CancelOrderResponse`。创建与取消的`Idempotency-Key`最多128个Unicode字符。
+
+当前统一订单实现已启用`lodgingSelections`、`skiSelections`、`liftSelections`和`equipmentSelections`，四类可单独或混合创建，且必须属于同一营地；至少一类非空。`packageSelections`仍必须为空，否则在任何订单写入前返回422 `PACKAGE_NOT_AVAILABLE`。后续套餐模块继续按同一冻结DTO启用，不创建平行订单接口。
+
+D-023/D-024 固定装备计价：按次 `rental_price × quantity`，押金 `deposit_amount` 计入应付总额，装备项 `unit_price = rental_price + deposit_amount`、`subtotal = unit_price × quantity`，`price_explanation` 分解租金与押金。v1 押金随整单收取与整单退款，归还时不单独退还。D-025 固定 ASSET 具体资产由服务端按下单时可用性分配，客户端只提交型号。BULK 按型号锁定库存、ASSET 按资产排斥；库存或资产不足返回409 `INVENTORY_INSUFFICIENT`。
+
+滑雪票/课程价格取下单时`ski_product.base_price`，缆车价格取`lift_slot.base_price`；`expectedTotal`与服务端重算不一致返回409 `PRICE_CHANGED`。创建事务按滑雪场次ID、缆车时段ID升序锁行并检查OPEN和剩余容量，容量不足返回409 `CAPACITY_EXCEEDED`；取消或待支付过期会在同一订单事务内精确释放容量，幂等重放不重复释放。
+
 模拟支付请求与响应：
 
 ```text
@@ -130,7 +206,12 @@ SimulatePaymentRequest
 
 PaymentResponse
   id:string, paymentNo:string, orderId:string, status:PaymentStatus,
-  amount:string, method:"SIMULATED", paidAt?:datetime
+  amount:string, method:"SIMULATED", paidAt?:datetime,
+  verificationCodes:VerificationCodeResponse[]
+
+VerificationCodeResponse
+  tokenId:string, orderItemId:string, tokenCode:string,
+  validFrom:datetime, validUntil:datetime
 ```
 
 订单和支付的 `Idempotency-Key` 均由调用方生成，但作用域独立：创建订单按“已认证用户+键”，模拟支付按“订单+键”。同键同规范化请求返回原结果；同键不同请求返回409 `IDEMPOTENCY_CONFLICT`。支付失败后可使用新键重试；一旦成功，后续新键请求返回既有成功支付，不新建记录。
@@ -144,6 +225,8 @@ PaymentResponse
 | GET | `/lifts/slots` | Public | 缆车时段及剩余容量 |
 | POST | `/verifications` | Admin | 核销票/预约码 |
 
+公共查询参数：`/ski/products`要求`campgroundId`，可选`productKind`；`/ski/sessions`和`/lifts/slots`要求`campgroundId/from/to`并使用统一`page/size`分页，场次查询另可选`productKind`。`from/to`为带偏移量时刻且`to>from`。只返回营地/商品/缆车启用、场次/时段为`OPEN`且`remainingCapacity>0`的数据；时间窗口按`startAt >= from AND startAt < to`筛选。查询结果是快照，不能替代下单事务的容量行锁。
+
 核销契约：
 
 ```text
@@ -156,7 +239,9 @@ VerificationResponse
   liftSlotId?:string, operatorId:string
 ```
 
-调用方必须提供 `Idempotency-Key`。作用域为“已认证管理员+键”；服务端保存请求指纹。同键同请求返回原成功响应，同键不同请求返回 `IDEMPOTENCY_CONFLICT`。不同键重复核销同一令牌返回 `ALREADY_VERIFIED`；令牌行锁、状态更新和成功事件写入必须在同一事务中完成。
+D-016/D-017/D-018/D-019 固定核销生命周期：文本码在模拟支付成功事务内按订单项 `quantity` 签发 N 个，明文仅在该首次成功支付的 `PaymentResponse.verificationCodes[]` 中一次性返回，数据库只保存 SHA-256 摘要；有效期等于适用 `ski_session`/`lift_slot` 的 `[startAt,endAt)`。支付幂等重放不重签，`verificationCodes` 为空数组。订单取消或模拟退款时把该订单 `UNUSED` 令牌置 `VOID`；待支付过期订单从未签发令牌，不触发 VOID。
+
+调用方必须提供 `Idempotency-Key`。作用域为“已认证管理员+键”（≤128 字符）；服务端保存请求指纹。同键同请求返回原响应（成功重放 `ACCEPTED`，失败重放原 `REJECTED` 错误码），同键不同请求返回 `IDEMPOTENCY_CONFLICT`。不同键重复核销同一令牌返回 `ALREADY_VERIFIED`；令牌行锁、有效期/状态/适用时段校验、状态改 `USED` 和成功事件写入必须在同一事务中完成。令牌已 `VOID`、当前时刻不在有效期或 `liftSlotId` 与实际适用时段不符时写 `REJECTED` 事件并返回对应错误；明文无法匹配任何令牌时返回 `VERIFICATION_CODE_NOT_FOUND`，因无 token_id 关联而不写事件。同一令牌至多一条 `ACCEPTED` 事件由数据库部分唯一索引兜底。
 
 ### 装备
 
@@ -166,14 +251,40 @@ VerificationResponse
 | POST | `/admin/equipment/rentals/{id}/pickup` | Admin | 取件 |
 | POST | `/admin/equipment/rentals/{id}/return` | Admin | 归还 |
 | POST | `/admin/equipment/assets/{id}/maintenance` | Admin | 建维修记录 |
+| POST | `/admin/equipment/maintenance/{id}/complete` | Admin | 完成维修 |
 
 装备租赁响应中的 `status` 使用公共 `RentalStatus`。`OVERDUE` 由后端定时任务写入，不由客户端提交目标状态，也不提供“手工标记逾期”接口；逾期不会释放库存，实际归还后响应才变为 `RETURNED`。调度间隔内读取到的 `PICKED_UP` 可能尚未完成状态投影更新，权威逾期事实仍由 `rental_period` 截止时刻判断。
+
+```text
+PickupRequest                (可选，ASSET 与 BULK 共用)
+ReturnRequest
+  damage?:{description:string, cost?:string}   // D-026，cost 为十进制字符串
+MaintenanceRequest
+  startAt:datetime, endAt:datetime, description:string, cost?:string
+MaintenanceResponse
+  maintenanceId:string, assetId:string, status:"OPEN"|"COMPLETED"
+
+EquipmentRentalResponse
+  id:string, orderItemId:string, modelId:string, modelName:string,
+  trackingMode:"BULK"|"ASSET", rentalPeriod:{startAt,endAt}, quantity:int,
+  status:RentalStatus, pickedUpAt?:datetime, overdueAt?:datetime, returnedAt?:datetime,
+  assets?:string[]                                  // ASSET 模式分配的具体资产ID
+
+EquipmentModelResponse
+  id:string, campgroundId:string, code:string, name:string,
+  trackingMode:EquipmentTrackingMode, rentalPrice:string, depositAmount:string,
+  currency:"CNY", availableQuantity:int, status:string
+```
+
+四个管理端点要求 ADMIN 与 `Idempotency-Key`（1~128字符）。D-027 裁定：取件、归还、建维修与完成维修的幂等由状态机和数据库约束保证——重复状态转换返回 400 `INVALID_STATE_TRANSITION`，维修区间与有效租赁/维修冲突返回 409 `INVENTORY_INSUFFICIENT`，均不会产生第二条库存流水或第二次状态变更；因此 v1 不引入独立幂等结果表，也不承诺“同键重放返回原响应”。`ck_equipment_rental_pickup` 要求 `picked_up_at >= lower(rental_period)`，早于租期开始的取件由服务端前置校验返回 400 `INVALID_STATE_TRANSITION`，不把数据库约束错误暴露为 500。
+
+D-028 固定装备履约闭环：只有订单和对应订单项均为 `CONFIRMED` 才可取件，取件把订单项改为 `IN_USE`，归还把它改为 `FULFILLED`，因此已取件装备会阻断整单取消。归还 damage 与手工建维修都在同一事务创建 `OPEN` 维修、把资产转为 `MAINTENANCE` 并写 `MAINTENANCE_IN`；damage 维修若覆盖后续有效租赁则整次归还回滚。预订与维修先锁同一 `equipment_model` 行，再检查另一张区间表，避免查询后写入竞态。完成维修只允许 `OPEN/IN_PROGRESS → COMPLETED`，写 `MAINTENANCE_OUT`；同资产无其他有效维修时恢复 `AVAILABLE`。`assets` 返回 ASSET 模式已分配的具体资产ID（BULK 为空数组），`modelName` 取自 `equipment_model.name`。
 
 ### 管理端
 
 管理资源、价格、场次、时段、装备和订单统一放在 `/admin/**`，CRUD 使用复数名词；删除有历史的主数据改为停用。
 
-`/admin/price-rules` 允许 `resourceTypeId` 为空而 `stayMode` 非空，以表达全营地住宿模式规则；当两者均非空时，发布服务必须确认该组合存在于 `resource_type_stay_mode`。报价端再次按资源类型支持模式过滤，并继续执行 `PRICE_RULE_CONFLICT` 检查。
+`/admin/price-rules` 允许 `resourceTypeId` 为空而 `stayMode` 非空，以表达全营地指定住宿模式规则；两者都为空时表达同营地全部资源类型、全部住宿模式的通用规则。当两者均非空时，发布服务必须确认该组合存在于 `resource_type_stay_mode`。报价端始终先确认目标资源类型支持请求模式，再匹配宽范围规则，并继续执行 `PRICE_RULE_CONFLICT` 检查。宽范围规则不具有隐式优先权，仍以显式 `priority` 为准。
 
 ```text
 /admin/resources
@@ -192,10 +303,10 @@ VerificationResponse
 | HTTP | 典型错误码 |
 |---|---|
 | 400 | `VALIDATION_FAILED`, `INVALID_TIME_RANGE`, `INVALID_STATE_TRANSITION` |
-| 401 | `AUTH_REQUIRED`, `TOKEN_INVALID`, `TOKEN_EXPIRED` |
+| 401 | `AUTH_REQUIRED`, `INVALID_CREDENTIALS`, `TOKEN_INVALID`, `TOKEN_EXPIRED` |
 | 403 | `ACCESS_DENIED` |
-| 404 | `RESOURCE_NOT_FOUND`, `ORDER_NOT_FOUND` |
-| 409 | `BOOKING_CONFLICT`, `CAPACITY_EXCEEDED`, `INVENTORY_INSUFFICIENT`, `ALREADY_VERIFIED`, `IDEMPOTENCY_CONFLICT`, `PRICE_CHANGED`, `PRICE_RULE_CONFLICT` |
+| 404 | `RESOURCE_NOT_FOUND`, `ORDER_NOT_FOUND`, `VERIFICATION_CODE_NOT_FOUND` |
+| 409 | `BOOKING_CONFLICT`, `CAPACITY_EXCEEDED`, `INVENTORY_INSUFFICIENT`, `ALREADY_VERIFIED`, `IDEMPOTENCY_CONFLICT`, `PRICE_CHANGED`, `PRICE_RULE_CONFLICT`, `EMAIL_ALREADY_REGISTERED`, `VERIFICATION_CODE_EXPIRED`, `VERIFICATION_CODE_VOID`, `VERIFICATION_SLOT_MISMATCH` |
 | 422 | `ORDER_EXPIRED`, `RESOURCE_NOT_OPEN`, `PACKAGE_NOT_AVAILABLE` |
 | 500 | `INTERNAL_ERROR` |
 
@@ -203,7 +314,7 @@ VerificationResponse
 
 ## 5. 认证契约
 
-- 登录成功返回短期 access token 和用户摘要；第一版不实现复杂第三方登录。
+- 注册和登录成功均返回短期 access token 和用户摘要；第一版不实现refresh token或第三方登录。
 - 密码不出现在响应或日志。
 - `/admin/**` 要求 ADMIN；资源所有权在服务层二次校验。
 - CORS 只允许配置的前端源。

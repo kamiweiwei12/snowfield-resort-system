@@ -17,7 +17,7 @@ description: Apply the Snowfield repository branch, commit, pull-request, review
 4. 只暂存明确文件；提交前检查完整 `git diff`、`git diff --check`、测试证据和敏感信息。
 5. 提交信息使用 `type(scope): summary`，每个提交保持可审查。
 6. PR必须写明目标、修改范围、契约/迁移影响、实际测试证据、风险和回滚方式；日常PR目标为 `develop`。
-7. 公共契约需要另一成员明确批准；记录PR链接、reviewer、批准时间和合并SHA后才可升级正式状态。
+7. 公共契约需要项目负责人明确批准；记录批准来源、时间、PR/提交（如有）和合并SHA后才可升级正式状态。第二成员 Review 可选，不得伪造或冒用。
 8. 完成后记录分支、HEAD、工作区、提交/推送结果和回滚方式。
 
 ## 禁止事项
@@ -31,5 +31,5 @@ description: Apply the Snowfield repository branch, commit, pull-request, review
 
 - 操作发生在授权分支，提交范围与任务一致。
 - PR说明包含六类必需信息并有真实测试/未测试状态。
-- 公共变更的批准者不是提交者本人，且批准证据可复核。
+- 公共变更有项目负责人可复核的批准证据；若批准者与提交者相同，必须明确标注为负责人自审而非独立 Review。
 - 日志中的SHA、退出码、推送和工作区状态与Git实际输出一致。

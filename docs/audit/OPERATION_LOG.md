@@ -211,51 +211,809 @@ git diff -- <contract files>
 - 本段全部改动作为**单个提交**进入 `feature/collaboration-prep`，不再拆分为“内容提交+证据回填提交”，以避免重复 P3-1 指出的“一个可审查单元被拆成多个提交”。
 - 提交 SHA 与推送状态不写入文件（提交对象无法在自身内容中自引用），以 `git log -1` 和本轮任务报告为准。
 
-## OP-20261126-03：核验合并并正式冻结契约 v1.0
+## OP-20261126-03：按架构审查意见修订设计并建立 S1 工程骨架
 
 | 字段 | 内容 |
 |---|---|
-| 日期 | 2026-11-26 20:48–21:00 +08:00（Asia/Shanghai） |
-| 任务 | 核验 PR #1 合并、分支保护、仓库改名与 Docker 状态；将公共契约由候选升级为 `FROZEN v1.0`；落地 D-005（`price_rule` 双空语义） |
-| 分支 | 新建 `docs/contract-freeze-v1`，起点 `origin/develop` = `3404221acc196dcbff0260e0e1ad75854157358cc` |
-| 修改文件 | `docs/CONTRACT_FREEZE.md`、`docs/DATABASE_CONTRACT.md`、`docs/API_CONTRACT.md`、`docs/ENUMS.md`、`docs/design/DATABASE_DESIGN.md`、`docs/REQUIREMENTS.md`、`docs/ARCHITECTURE.md`、`docs/PROJECT_SCOPE.md`、`docs/PHASE1_REVIEW.md`（仅追加补充说明）、`docs/DEVELOPMENT.md`、`docs/TEAM_TASK_BOARD.md`、`README.md`、`CHANGELOG.md`、`docs/audit/{ISSUES,DECISION_LOG,OPERATION_LOG,TEST_EVIDENCE,SKILL_COMPLIANCE,AUDIT_LOG}.md` |
-| 操作 | 只读核验 GitHub 与本地状态；按 D-005 补契约语义；批量更新 9 处状态声明；追加历史文件指针；回填审计 |
-| Skill | `contract-change`（按8项清单执行）、`git-pr`、`test-evidence`；详见 `SC-20261126-03` |
-| 测试 | 合并提交双亲与树一致性核对、保护规则字段核对、术语残留检索、Markdown链接、`git diff --check`；业务与数据库测试NOT RUN |
-| 结果 | 契约升为 `FROZEN v1.0`；GOV-04/GOV-05 转 DONE；R3-01..R3-09、R4-01 批量关闭；未合并本分支PR |
-| Commit | 本段作为单个提交进入 `docs/contract-freeze-v1`；SHA 以 `git log -1` 为准 |
-| 风险 | Review 正文仅 `good`，未逐条复核；R5-04 的语义由负责人单独裁定（D-005）；回滚为 revert 本分支提交 |
+| 日期 | 2026-11-26 22:05–22:25 +08:00（Asia/Shanghai） |
+| 任务 | 理解项目负责人架构审查意见，修订架构设计文档（C2 分层/C3 模块/数据所有权/安全/事务/时间/测试/版本），并执行 S1 工程骨架 |
+| 分支 | `feature/database-core`，开始 HEAD `3404221`（== origin/develop）；开始工作区含未跟踪 `.env.example`、`backend/`、`docker-compose.yml` |
+| 修改/新增文件 | 修改 `docs/ARCHITECTURE.md`、`CHANGELOG.md`；重写未跟踪的 `backend/pom.xml`、`backend/src/**`；新增 `backend/mvnw`、`backend/.mvn/wrapper/`、`backend/src/test/**/architecture/ArchitectureTest.java` |
+| 操作 | 核实 Boot 4.1.3 与 mybatis-spring-boot-starter 4.1.0 官方兼容；用缓存 Maven 3.9.16 生成 Maven Wrapper；`./mvnw -B test` 真实构建（首次 ArchUnit 空规则失败，修复后重跑通过）；执行 `git diff --check` |
+| Skill | `contract-change` 不适用（仅改 ARCHITECTURE 设计文档，未改 DB/API/ENUM 三份契约）；`git-pr`、`test-evidence` 应用；详见 `SC-20261126-03` |
+| 测试 | `./mvnw -B test`：Spring Boot 4.1.3 上下文加载 + 14 测试通过（首次 4 条 ArchUnit 分层规则因 S1 无 domain/api/infrastructure 包触发 `failOnEmptyShould`，加 `.allowEmptyShould(true)` 后全绿）；业务/数据库/MyBatis/并发测试 NOT RUN |
+| 结果 | 架构设计 v2 已落盘（ADR-006~012）；S1 骨架可复现构建；未创建业务迁移（契约冻结 PR #2 未合并）；提交与推送结果以 git 历史为准 |
+| 风险 | MyBatis 4.1.0/Flyway/PostgreSQL 尚未接入验证；`docker-compose.yml`/`.env.example` 保留为未跟踪（属 S2 DB 环境）；本地 `develop` 落后 origin/develop 12 提交（本次未触碰） |
 
-### 外部状态核验（只读）
+## OP-20261126-04：建立项目级工程治理 Skill 与开发日志入口
 
-| 项 | 实测 |
+| 字段 | 内容 |
 |---|---|
-| PR #1 | `MERGED`，`mergedAt=2026-11-26T12:47:47Z`（20:47:47 +08:00） |
-| Review | `Janovo2117`，`APPROVED`，`submittedAt=12:36:10Z`，`commit_id=01a8d34`，`reviewDecision=APPROVED` |
-| 合并提交 | `3404221`，双亲 `9c9cd3c` + `01a8d34`；`git diff 01a8d34 origin/develop` 为空 |
-| 分支保护 | `develop`：`required_approving_review_count=1`、`enforce_admins=true`、`allow_force_pushes=false`；`main` 同为 `protected=true` |
-| 仓库改名 | URL 已变为 `github.com/kamiweiwei12/snowfield-resort-system` |
-| 本地远端 | 由 `kamiweiwei12/-.git` 更正为 `snowfield-resort-system.git`；`git ls-remote` 退出码0 |
-| Docker | `docker info --format '{{.ServerVersion}}'` → `29.6.1`，退出码0 |
+| 日期 | 2026-11-26 22:47–22:5x +08:00（Asia/Shanghai） |
+| 任务 | 按任务书建立项目级工程治理 Skill，并让 `AGENTS.md` 每轮强制触发；建立开发日志入口 |
+| 分支 | `feature/database-core`，开始 HEAD `2bce281`；工作区含未跟踪 `.env.example`、`.workbuddy/`、`docker-compose.yml` |
+| 修改文件 | 新增 `.agents/skills/project-governance/SKILL.md`、`references/document-sync-matrix.md`、`docs/development-log/2026-11.md`；修改 `AGENTS.md`、`CHANGELOG.md`、`docs/audit/*` |
+| 操作 | 调查状态（branch/HEAD/status/gh pr/issue）；创建 Skill 与 reference；改 `AGENTS.md` §0；建开发日志；`git diff --check` |
+| Skill | `project-governance`（本轮新建并自举）；`git-pr`、`test-evidence` 应用；`contract-change` 不适用（未改契约）；详见 `SC-20261126-04` |
+| 测试 | `git diff --check` 退出码 0；无业务/数据库/并发测试（文档治理任务，NOT NEEDED） |
+| 结果 | 治理 Skill 落盘并通过 `AGENTS.md` 强制触发；开发日志入口建立；未触碰业务/契约/数据库/GitHub 权限 |
+| 风险 | 无业务风险；未推送、未建 PR、未合并（等人工审查） |
+
+## OP-20261126-05：S2 数据库环境与 MyBatis/Flyway 接入验证
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-26 23:05–23:30 +08:00（Asia/Shanghai） |
+| 任务 | 执行上一轮盘点建议：收编游离的 compose/env 文件；接入 MyBatis 4.1.0 + Flyway + PostgreSQL，并在真实 PostgreSQL 上验证；解除 CHANGELOG「Known limitations」中的待验证项 |
+| 分支 | `feature/database-core`，开始 HEAD `d59c796`；工作区含未跟踪 `.env.example`、`.workbuddy/`、`docker-compose.yml` |
+| 用户授权 | 用户指示「除影响双方合并的内容外，不随意触发队友 Review，其余按建议执行」。本轮全部为 A 侧后端/数据库自检，不含公共契约修改，因此**不请求队友 Review、不创建 PR** |
+| 修改文件 | 新增 `scripts/test-db-init.ps1`、`backend/src/main/resources/db/migration/V1__baseline.sql`、`backend/src/test/resources/application-test.yml`、`backend/src/test/java/edu/sysu/snowfield/support/{AbstractPostgresIntegrationTest,FlywayMigrationIT}.java`、`backend/src/main/java/edu/sysu/snowfield/identity/infrastructure/persistence/{AppUserRecord,AppUserMapper}.java`、`backend/src/test/java/edu/sysu/snowfield/identity/infrastructure/persistence/AppUserMapperIT.java`；修改 `backend/pom.xml`、`backend/src/main/resources/application.yml`、`backend/src/test/java/edu/sysu/snowfield/SnowfieldApplicationTests.java`、`docker-compose.yml`、`.env.example` |
+| 操作 | 先提交命名的 compose/env 收编（`eb67a1d`）；接入依赖并真实解析（TE-13）；首次集成测试失败并定位根因（TE-14）；用原生 JDBC 探针确认端口冲突（TE-15）；改容器端口 5433 后复测全绿（TE-16） |
+| Skill | `project-governance`（启动检查/任务分类/文档同步/结束闭环）、`git-pr`（分支、提交、未推送未开 PR）、`test-evidence`（失败与复测均追加，不覆盖）；`contract-change` 不适用（未改 DB/API/ENUM 三份契约条文，V1 是其 §2「身份与权限」的落地子集） |
+| 测试 | `mvn -B -Pdb test` → 28 测试全绿，BUILD SUCCESS，退出码 0；`mvn -B test` → 14 测试全绿，退出码 0；开发库表数 0、测试库 Flyway 记录 `1|baseline|t` |
+| 结果 | MyBatis 4.1.0 + Boot 4.1.3 + PostgreSQL 16 + Flyway 12.4.0 真实链路打通；V1 基线迁移可在空测试库执行；约束反例测试通过；未触碰公共契约、未推送、未开 PR |
+| Commit | 收编提交 `eb67a1d`；本轮主线提交 SHA 以 `git log -1` 为准，不在文件内自引用 |
+| 风险 | ① 本机原生 PostgreSQL 18 占用 5432，已将容器改到 5433，其他人克隆后须同步 `.env` 的 `POSTGRES_PORT`；② `V1__baseline.sql` 只覆盖身份与权限三张表，其余契约表待 S3；③ 首次集成测试失败已保留为 TE-20261126-14，不隐藏 |
 
 ### 已实际执行的关键命令
 
 ```text
-git remote -v / git branch --show-current / git rev-parse HEAD / git status --short --branch
-git fetch origin --prune
-gh pr view 1 --json state,mergedAt,mergeCommit,reviews,reviewDecision
-gh api repos/kamiweiwei12/snowfield-resort-system/branches
-gh api repos/kamiweiwei12/snowfield-resort-system/branches/develop/protection
-git log -1 --format='%H %p %s' origin/develop
-git diff --stat 01a8d34 origin/develop
-git remote set-url origin https://github.com/kamiweiwei12/snowfield-resort-system.git
-docker info --format '{{.ServerVersion}}'
-grep -rn "FROZEN v1.0" --include="*.md" docs/ README.md
-grep -rln "v1.0-rc" --include="*.md" . | grep -v "docs/audit/"
+git add docker-compose.yml .env.example && git commit -m "chore(db): add local postgres compose and env template"
+<wrapper-maven>/mvn.cmd -B dependency:tree
+<wrapper-maven>/mvn.cmd -B -Pdb verify          # 首次失败，见 TE-20261126-14
+java -cp postgresql-42.7.14.jar <probe>.java    # 根因确认，见 TE-20261126-15
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/test-db-init.ps1
+docker compose up -d db                          # POSTGRES_PORT=5433
+<wrapper-maven>/mvn.cmd -B -Pdb test            # TE-20261126-16，28 测试通过
+<wrapper-maven>/mvn.cmd -B test                 # 默认构建，14 测试通过
 git diff --check
 ```
 
-### 提交与推送结果
+### 环境事实（供后续会话复用）
 
-- 本段作为单个提交进入 `docs/contract-freeze-v1`，随后推送并创建指向 `develop` 的 PR。
-- SHA 与 PR 编号不写入文件（避免自引用），以 `git log -1` 与任务报告为准。
+- 本机已运行原生 `postgresql-x64-18` 服务（`D:\PostgreSQL`），占用 `0.0.0.0:5432`。
+- 项目 PostgreSQL 容器 `snowfield-db`（`postgres:16-alpine`）映射 `5433->5432`，命名卷 `snowfield_pgdata`。
+- 数据库账号 `snowfield`，密码取 `.env.example` 占位值；开发库 `snowfield`、测试库 `snowfield_test`。
+- 集成测试必须用 `-Pdb`；默认 `./mvnw test` 不连库。
+
+## OP-20261126-06：INF-04 统一响应/异常/健康/OpenAPI 的真实 HTTP 验证
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-26 23:33–23:50 +08:00（Asia/Shanghai） |
+| 任务 | 执行 INF-04：让统一响应、全局异常、健康检查与 OpenAPI 文档在**真实启动的 HTTP 服务**上得到验证 |
+| 分支 | `feature/database-core`，开始 HEAD `cf6a77b`，工作区干净 |
+| 用户授权 | 用户指示「可以，先做吧」，按上一轮建议执行不依赖 PR #2 的 INF-04；未授权推送、未要求催队友 Review，故均未执行 |
+| 修改文件 | 修改 `backend/pom.xml`（新增 springdoc 3.2.0）、`docs/ARCHITECTURE.md`（版本矩阵修正）；新增 `backend/src/test/java/edu/sysu/snowfield/support/WebContractIT.java`；审计与日志文件 |
+| 操作 | 核查 springdoc 各版本父 POM 的 Boot 代际（TE-18）；锁定 3.2.0 并真实解析；编写 `RANDOM_PORT` 真实启动的 HTTP 契约测试；首次因 Boot 4 不提供 `RestClient.Builder` 失败，改用 `RestClient.create` 与 Jackson 3 后全绿（TE-19） |
+| Skill | `project-governance`、`git-pr`、`test-evidence` 应用；`contract-change` **边界适用**：未修改 `API_CONTRACT.md` 任何条文，仅新增对该契约的测试；`ARCHITECTURE.md` 版本矩阵修正属设计文档同步，详见下 |
+| 测试 | `mvn -B -Pdb test` → 33 测试全绿，退出码 0；`mvn -B test` → 14 测试全绿，退出码 0；首次失败保留为 TE-20261126-19 |
+| 结果 | INF-04 平台层验收达成：成功信封、错误信封、404 映射、不泄漏内部细节、OpenAPI 文档均经真实 HTTP 验证；未推送、未开 PR |
+| 风险 | ① springdoc 3.2.1 会引入 Boot 4.2，ADR-012 禁止，已在 pom 注释与版本矩阵中锁定 3.2.0 及复核要求；② 业务端点测试仍 NOT RUN，待 S4/S5 |
+
+### 关于 `docs/ARCHITECTURE.md` 的修改说明
+
+原版本矩阵写「springdoc-openapi | 3.2.x | Boot 4.x 配 3.x | S5 引入（暂缓）」。实测 3.2.1 的父 POM 为 Boot 4.2.0，与 ADR-012 冲突。本轮仅把该行的版本写实为 `3.2.0` 并注明「升级前须复核父 POM 的 Boot 版本」、状态改为「S2 已引入（3.2.0）」。这是**事实修正**，未改变任何架构决策或契约条文，不构成需队友评审的公共契约变更。
+
+## OP-20261127-01：推送 PR #3 并按 v1.0-rc 落地 DB-02/DB-03 迁移
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-26 23:53–2026-11-27 00:15 +08:00（Asia/Shanghai） |
+| 任务 | 按用户「先 3 然后 2」的顺序：先推送并开 PR，再按当前 `v1.0-rc` 写 DB-02/DB-03 迁移 |
+| 分支 | `feature/database-core`，开始 HEAD `719e92e`，ahead origin/develop 6、behind 0 |
+| 用户授权 | 明确授权推送与创建 PR（选项 3）、按 `v1.0-rc` 写迁移（选项 2） |
+| 修改/新增文件 | 新增 `V2__campground_and_resource.sql`、`V3__price_rules_and_calendar.sql`、`ResourceAndPriceConstraintIT.java`；修改 `AbstractPostgresIntegrationTest.java`（清理表清单）、审计与日志文件 |
+| 操作 | `git fetch` 核对远端；推送 feature 分支；`gh pr create` 建 PR #3；按契约 §2 写 V2/V3；空库重建后全量执行；补 21 个约束反例测试 |
+| Skill | `project-governance`、`git-pr`、`test-evidence` 应用；`contract-change` **不适用**：V2/V3 只是把既有契约结构落为 DDL，未修改 `DATABASE_CONTRACT.md` 任何条文 |
+| 测试 | `mvn -B -Pdb test`（空库）→ 54 测试全绿，退出码 0；`ResourceAndPriceConstraintIT` 21 用例全绿；首次编译错误已保留（TE-20261127-02） |
+| 结果 | PR #3 已创建（`base=develop`，6 提交，41 文件）；V1→V3 迁移在干净库全量成功；14 张表落地 |
+| 风险 | ① 迁移基于 `v1.0-rc`，若 PR #2 的评审改动契约结构，已合并的迁移不可编辑，需新迁移修正；② `R5-04` 双空语义未裁定，V3 刻意不加 CHECK；③ 住宿排斥约束要等 V4（订单域）才能真正验证 |
+
+### 推送与 PR 结果
+
+- `git push origin feature/database-core`：新分支创建成功，远端 `719e92e`；核对 ahead/behind `0 0`，`origin/develop` 保持 `3404221` 未动。
+- 推送使用 `git -c credential.helper=...` 临时注入 gh token，**未写入全局 Git 配置、未修改仓库设置**。
+- `gh pr create --base develop --head feature/database-core` → PR #3：`https://github.com/kamiweiwei12/snowfield-resort-system/pull/3`，状态 `OPEN`、`REVIEW_REQUIRED`、`mergeStateStatus=BLOCKED`（符合分支保护要求 1 个 approve）。
+
+### 迁移设计说明（重要）
+
+`price_rule` 的 `resource_type_id` 与 `stay_mode` **同时为 NULL** 的语义，在 `v1.0-rc` 与已合入的 `develop` 中均未裁定（ISSUES `R5-04` 状态 `OPEN_FOR_REVIEW`），PR #2 拟以 D-005 补充。因此 V3 **刻意不添加「至少一项非空」CHECK**：在契约裁定前把某一方语义写死进已发布迁移，会导致后续无法在不改迁移的前提下调整。`ResourceAndPriceConstraintIT.priceRuleBothNullIsCurrentlyPermitted` 固定当前实际行为，便于契约裁定后以新迁移显式变更。
+
+### 环境注意
+
+- 本机原生 PostgreSQL 18 占用 5432，项目容器映射 5433。
+- 干净库重建命令：`DROP DATABASE snowfield_test` → `CREATE DATABASE snowfield_test` → `mvn -B -Pdb test`。
+
+## OP-20261127-02：催办 PR #2 评审并落地 DB-04 订单主表（不含住宿占用）
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-27 10:02–10:12 +08:00（Asia/Shanghai） |
+| 任务 | 按用户「同意，执行」：执行上一轮建议的第 3 项（催 PR #2 评审）与第 1 项中不涉及住宿占用约束的订单主表部分 |
+| 分支 | `feature/database-core`，开始 HEAD `f7c3ae3`，ahead origin/develop 7、behind 0；`origin/develop` 仍为 `3404221` |
+| 用户授权 | 明确同意催促 PR #2 评审，并同意先建订单主表（暂不做 `lodging_reservation` 与排斥约束） |
+| 修改/新增文件 | 新增 `V4__order_and_payment.sql`、`OrderAndPaymentConstraintIT.java`；审计与日志文件 |
+| 操作 | `gh pr comment 2` 留评审请求；按契约 §2 写 V4（7 张表）；空库重建后 V1→V4 全量执行；补 20 个约束测试 |
+| Skill | `project-governance`、`git-pr`、`test-evidence` 应用；`contract-change` **不适用**：V4 是既有契约结构的 DDL 落地，未改任何契约条文 |
+| 测试 | `mvn -B -Pdb test`（空库）→ 74 测试全绿，退出码 0；`OrderAndPaymentConstraintIT` 20 用例全绿；首次失败已保留（TE-20261127-05）；`mvn -B test` → 14 测试全绿 |
+| 结果 | PR #2 已留评审评论；V1→V4 迁移链在干净库成功；19 张业务表落地 |
+| 风险 | ① V4 基于未冻结契约；② `package_component` 待 B 侧表；③ `lodging_reservation` 与排斥约束刻意未做；④ 订单金额跨行汇总一致性未在数据库强制 |
+
+### 催办 PR #2 的具体动作
+
+- 复核发现 `Janovo2117` **已在** `reviewRequests` 中（`REVIEW_REQUIRED`，0 条 review），重复 re-request 只会产生噪音，故未重复请求。
+- 改为在 PR #2 留评论（[issuecomment-7207792703](https://github.com/kamiweiwei12/snowfield-resort-system/pull/2#issuecomment-7207792703)），聚焦说明：① DB-04 依赖本 PR 的契约表述；② **D-005 批准与否对下游迁移的直接后果**——批准则 V4 无需改动，否决则需新增迁移加 CHECK；③ 其余 18 个文件为状态与审计回填，非新业务规则。
+- 未代替队友评审、未 approve、未合并。
+
+### V4 的范围决策（重要）
+
+契约中订单域有 9 组表，本轮**只建其中 7 张**：
+
+- 已建：`package_offer`、`customer_order`、`order_package`、`order_item`、`order_status_history`、`order_item_status_history`、`payment`、`price_snapshot_line`（8 张，见迁移注释）。
+- **未建 `package_component`**：其外键指向 `ski_product`/`lift`/`equipment_model`，属 B 侧模块（SKI-01/LIFT-01/EQ-01）尚未建立，强建会引入指向不存在表的悬空设计。
+- **未建 `lodging_reservation`**：住宿时间排斥约束是并发正确性核心（BK-03 要求 100 并发抢 1 资源仅 1 成功），必须与并发测试同轮验证；先建表会给出「已实现」的假象。
+
+### 关于订单总额汇总的数据库层选择
+
+契约要求「住宿逐日合计以 `price_snapshot_line` 汇总并在服务层/过程校验」，且 ADR-009 规定跨模块事务由 `BookingApplicationService` 编排。若在数据库用跨表聚合触发器强制「订单总额 = Σ明细 − Σ优惠」，会与事务编排设计冲突且难以在并发下正确表达。因此 V4 只落地可独立验证的局部不变量，跨行汇总一致性明确留给 BK-02 应用层，并在 TEST_EVIDENCE TE-20261127-06 中标注 NOT RUN，不声称已完成。
+
+## OP-20261127-03：BK-03 住宿占用迁移与一百并发抢订验证
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-27 11:44–12:00 +08:00（Asia/Shanghai） |
+| 任务 | 按用户「可以，做1」执行 BK-03：住宿占用表、排斥约束与 100 并发抢 1 资源测试同轮完成 |
+| 分支 | `feature/database-core`，开始 HEAD `3540d59`，ahead origin/develop 8、behind 0；`origin/develop` 仍为 `3404221` |
+| 用户授权 | 明确同意执行 BK-03 |
+| 修改/新增文件 | 新增 `V5__lodging_reservation.sql`、`LodgingExclusionConstraintIT.java`、`LodgingConcurrencyIT.java`；审计与日志文件 |
+| 操作 | 按契约 §2 建 `lodging_reservation` 与 `EXCLUDE USING gist` 约束；空库重建后 V1→V5 全量执行；写 12 个约束语义测试 + 3 个并发测试；并发测试连跑 3 轮稳定性复测 |
+| Skill | `project-governance`、`git-pr`、`test-evidence` 应用；`contract-change` **不适用**：V5 是既有契约结构的 DDL 落地，未改任何契约条文 |
+| 测试 | `mvn -B -Pdb test`（空库）→ 89 测试全绿，退出码 0；`LodgingConcurrencyIT` 4 轮全绿（100 并发 → 成功 1 / 冲突 99 / 残留 1）；`mvn -B test` → 14 测试全绿 |
+| 结果 | 排斥约束落地并经反例与并发双重验证；BK-03 验收标准达成 |
+| 风险 | ① 迁移基于未冻结契约；② 只验证数据库层，应用层状态流转与事务同步未实现；③ 并发测试耗时约 12 s，随测试量增长需关注 |
+
+### 排斥约束的实现要点
+
+```sql
+ALTER TABLE lodging_reservation
+    ADD CONSTRAINT ex_lodging_reservation_no_overlap
+    EXCLUDE USING gist (resource_unit_id WITH =, stay_period WITH &&)
+    WHERE (occupancy_status IN ('HELD', 'CONFIRMED', 'IN_USE'));
+```
+
+- 依赖 `btree_gist` 扩展（已在 V2 中 `CREATE EXTENSION IF NOT EXISTS btree_gist` 创建）。
+- `RELEASED` 被排除在谓词外：这是契约强调的关键点，否则已取消/过期订单会永久阻塞同一资源。测试 `releasedReservationDoesNotBlockResource` 与 `releasedIsTerminalAndNoLongerExcluded` 直接验证了这一点。
+- 半开区间 `[start, end)` 语义由测试 `adjacentReservationsAreAllowed` 验证：26 日 12:00 退房、同日 12:00 入住不判为重叠。
+
+### 关于「订单状态与占用状态同事务同步」
+
+契约要求两者同事务维护，并明确「不得由两个任意入口各自维护」。本轮**未**用数据库触发器强制双写，理由：ADR-009 规定跨模块事务由 `BookingApplicationService` 统一编排，用触发器复制业务规则会与 Java 侧逻辑重复并难以在并发下正确表达（AGENTS.md §9 禁止「在 Java 与数据库函数重复实现同一套业务规则」）。该项留待 BK-02 在应用层实现，已在 TE-20261127-10 标注 NOT RUN。
+
+### 首次失败两次（均保留）
+
+1. `LodgingExclusionConstraintIT.emptyPeriodIsRejected`：断言绑定了 `period_nonempty`，实际 PostgreSQL 先触发 `period_bounded`。约束行为正确，测试断言过窄，已改为断言约束名前缀并补 `unboundedPeriodIsRejected`（TE-20261127-08）。
+2. `LodgingConcurrencyIT.concurrentBookingsOnDisjointPeriodsAllSucceed`：测试用 `1 + i*3` 手算日期，生成 `2027-03-33` 越界。改用 `LocalDate.plusDays`（TE-20261127-09）。
+
+两次均为**测试自身缺陷**，不是产品代码缺陷；均已修复并复测通过，失败记录保留未删除。
+
+## OP-20261127-04：BK-02 第一阶段——创建住宿订单事务编排
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-27 12:23–12:50 +08:00（Asia/Shanghai） |
+| 任务 | 按用户「按照建议继续」执行 BK-02 第一部分：创建订单 + 占用 + 幂等（应用层事务） |
+| 分支 | `feature/database-core`，开始 HEAD `ee3606b`，ahead origin/develop 9、behind 0；`origin/develop` 仍为 `3404221` |
+| 用户授权 | 同意按建议继续 BK-02，允许分两次交付 |
+| 修改/新增文件 | 新增 `catalog/{application,infrastructure/persistence}`、`pricing/{domain,application,infrastructure/persistence}`、`lodging/{application,infrastructure/persistence}`、`order/{application,infrastructure/persistence}`、`booking/application` 共 12 个类；修改 `common/web/BusinessException.java`（新增带 details 的构造）；新增 `BookingApplicationServiceIT` |
+| 操作 | 按 ARCHITECTURE.md §1 四层与 §2.1 依赖图建模块；`BookingApplicationService` 作为唯一 `@Transactional` 边界；空库重建后全量测试 |
+| Skill | `project-governance`、`git-pr`、`test-evidence` 应用；`contract-change` **不适用**：未改契约条文，只是实现既有契约行为 |
+| 测试 | `mvn -B -Pdb test`（空库）→ 101 测试全绿，退出码 0；`BookingApplicationServiceIT` 12 用例；默认构建 14 测试；开发库 0 表；ArchUnit 8 规则全绿 |
+| 结果 | 创建住宿订单的完整事务路径可用：价格服务端重算、幂等、原子创建、冲突整单回滚 |
+| 风险 | ① 未接 HTTP 层（需 Spring Security，S4）；② 只覆盖住宿，套餐/滑雪/装备待 B 侧表；③ 订单号生成器为单进程方案 |
+
+### 架构落地说明
+
+严格按 `docs/ARCHITECTURE.md` §2.1 依赖图实现，`BookingApplicationService` 是**唯一开启跨模块事务的地方**（ADR-009）：
+
+```
+booking/application/BookingApplicationService  (@Transactional)
+  ├─► catalog/application/CatalogQueryPort          ← ResourceSnapshot
+  ├─► pricing/application/PricingQueryPort          ← PriceCalculator.Rule
+  ├─► order/application/OrderWritePort              ← 写订单/明细/快照
+  └─► lodging/application/LodgingReservationPort    ← 写占用
+```
+
+- 模块间只经 `application` 层端口协作，不跨模块访问 Mapper（R10）。
+- `pricing/domain/PriceCalculator` 是纯领域类，不依赖 Spring/MyBatis/DB（R9）。
+- 住宿冲突不继承 `BusinessException`，由 booking 编排层翻译为 `BOOKING_CONFLICT`，使 `lodging` 模块不依赖 `common.web` 协议层。
+
+### 发现并修复的产品代码缺陷
+
+`CreateLodgingOrderCommand.fingerprint()` 原先拼接原始字符串，两间房的指纹超出 `customer_order.create_request_fingerprint varchar(128)`，导致多间房下单失败（TE-20261127-11 首次失败）。改为 SHA-256 定长摘要，同时保留行序排序语义。这是**本轮自己引入并自己发现的缺陷**，不是既有代码问题。
+
+### 关于未接 HTTP 层
+
+契约要求「创建订单必须登录」，而 Spring Security/JWT 属 S4 范围（`ARCHITECTURE.md` 版本矩阵）。本轮**只实现并验证 application 层事务**，不暴露 `POST /orders` 端点，避免产生一个无认证的订单创建入口。这是有意的顺序选择，已在 TE-20261127-12 标注。
+
+## OP-20261127-05：当前进度、缺陷与下一步审查
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-27 22:18–22:35 +08:00（Asia/Taipei） |
+| 分类 | REVIEW + TEST + GIT |
+| 授权边界 | 只审查与记录；不改业务代码/契约语义，不提交、不推送、不合并、不修改 GitHub 设置 |
+| 启动状态 | `feature/database-core` / `66910b1`；工作树干净；fetch 后相对 `origin/develop` ahead 10；本地 `develop` behind 12 |
+| GitHub | PR #2/#3 均 OPEN、MERGEABLE、REVIEW_REQUIRED、0 review、无 CI checks；请求 `Janovo2117` |
+| 审查结果 | 数据库/约束/并发基础较扎实，但契约未批准且实现未集成；登记 R6-01~R6-06，其中并发幂等、stayMode 校验、DAY_PASS 与默认测试隔离为优先修复项 |
+| 测试 | 默认测试 FAIL（退出码1）；真实 PostgreSQL `-Pdb` 回归 101/101 PASS（退出码0），边界见 TE-20261127-13 |
+| 文档同步 | 更新 DEVELOPMENT、CHANGELOG Known limitations、ISSUES、TEST_EVIDENCE、OPERATION_LOG、SKILL_COMPLIANCE、开发日志；TEAM_TASK_BOARD 无状态变化，未改；公共契约无语义变更 |
+| 外部操作 | 仅 `git fetch` 与只读 `gh pr view/list/status`；未留言、未 Review、未改 PR、未合并 |
+| 推荐顺序 | 先完成 PR #2 人工 Review → 修 R6-02~R6-05 并补测试 → 完成 BK-01 可用性与 BK-02 支付/取消/过期 → 接认证/HTTP → B 侧前端与 P0-B |
+
+## OP-20261127-06：不等待 Review，先修创建订单核心缺陷
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-27 22:30–22:40 +08:00（Asia/Taipei） |
+| 分类 | FIX + TEST + DB + GIT |
+| 用户授权 | `Janovo2117` Review 预计1–2天；明确要求先完成不依赖 Review 的后续工作 |
+| 范围 | 修 R6-02~R6-05 与请求内重复资源；不改公共契约、V1~V5、前端或B侧模块 |
+| 实施 | advisory transaction lock 串行同用户同键；调用现有 stayMode 支持关系；按上海时区计算 OVERNIGHT/DAY_PASS；默认上下文测试改 `*IT`；补输入边界 |
+| 测试 | 默认13/13、定向20/20、完整PostgreSQL 110/110，全部退出码0；TE-20261127-14 |
+| 文档 | 更新 DEVELOPMENT、任务板、CHANGELOG、ISSUES、TEST_EVIDENCE、OPERATION_LOG、SKILL_COMPLIANCE、开发日志 |
+| 契约/迁移 | 无契约语义变更；无 Flyway 变更；`contract-change` 不适用 |
+| 剩余 | BK-01 可用性/维修/开放规则；BK-02 支付/取消/过期/状态历史；认证/HTTP；前端 |
+
+## OP-20261127-07：BK-01 维修区间联动
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-27 22:40–22:47 +08:00（Asia/Taipei） |
+| 分类 | FIX + TEST + DB + GIT |
+| 用户授权 | Review 预计1–2天；继续完成不依赖 Review 的后续工作 |
+| 范围 | 在既有 V2 维修模型上接入创建订单校验；不改公共契约、迁移、枚举、端点或前端 |
+| 实施 | catalog 查询端口按资源和半开请求区间查询 `OPEN/IN_PROGRESS` 维修；booking 在任何订单写入前以 `RESOURCE_NOT_OPEN` 拒绝；完成/取消维修不阻断 |
+| 测试 | 定向22/22、默认13/13、完整PostgreSQL 112/112，全部退出码0；TE-20261127-15 |
+| 契约判断 | OVERNIGHT 开放规则校验粒度在候选契约中不明确，登记 R6-08，不擅自实现；`contract-change` 不适用 |
+| 文档 | 更新 DEVELOPMENT、任务板、CHANGELOG、ISSUES、TEST_EVIDENCE、OPERATION_LOG、SKILL_COMPLIANCE、开发日志 |
+| 剩余 | BK-01 独立可用性查询/开放规则；BK-02 支付/取消/过期/状态历史；认证/HTTP；前端 |
+
+## OP-20261127-08：第三次独立审计任务 B/C 整改
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-27 23:04–23:16 +08:00（Asia/Taipei） |
+| 分类 | FIX + TEST + DB + GIT |
+| 输入 | 用户提供第三次独立只读审计报告，明确授权任务 B/C |
+| 范围 | Jackson 3 JSON 序列化、真实资源名快照、两个新增 IT、Maven clean 与完整 PostgreSQL 回归；不改公共契约、Flyway、API或前端 |
+| 实施 | 移除手写 JSON 转义；catalog 资源快照携带 `resource_unit.name`；booking 写真实名称；新增控制字符 JSONB 与资源名两项 IT |
+| 单项测试 | 两个新增 IT 分别单独运行，均1/1 PASS、退出码0；含真实 LF 的规则描述成功写入并从 PostgreSQL JSONB 解码 |
+| clean 回归 | `mvn clean` 退出码0；陈旧报告消失；clean 后 `-Pdb` 114/114 PASS、退出码0；TE-20261127-16 |
+| Diff 门禁 | 检查完整代码/测试/文档 diff；`git diff --check` 无空白错误、退出码0，仅有既有 CRLF→LF 提示 |
+| 文档 | 更新 DEVELOPMENT、任务板、CHANGELOG、ISSUES、TEST_EVIDENCE、OPERATION_LOG、SKILL_COMPLIANCE、开发日志 |
+| 契约/迁移 | 只补齐已有 `resource_unit.name` → `item_name_snapshot` 数据链路；无 DB/API/ENUM/业务流程条文变化，`contract-change` 不适用 |
+| 剩余 | R6-08 开放规则待 Review；BK-02 支付/取消/过期；认证/HTTP；前端 |
+
+## OP-20261127-09：BK-02 模拟支付事务
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-27 23:17–23:30 +08:00（Asia/Taipei） |
+| 分类 | FEAT + TEST + DB + GIT |
+| 用户授权 | 明确要求继续后续任务；本轮选取可独立验证的模拟支付工作单元 |
+| 范围 | payment application/persistence、order 支付端口、lodging 确认端口及真实 PostgreSQL IT；不改公共契约、Flyway、HTTP或认证 |
+| 实施 | `FOR UPDATE` 锁定所有者订单；订单内串行支付；同键指纹校验；成功/失败记录；成功时同步订单、明细、住宿占用和三类历史 |
+| 并发防线 | 应用订单行锁保证同订单串行；数据库 `uq_payment_succeeded_per_order` 保持最终兜底；并发不同键成功测试仅一条成功支付 |
+| 测试 | 定向10/10、默认13/13、完整PostgreSQL 124/124，全部0失败/0跳过/退出码0；TE-20261127-17 |
+| Diff 门禁 | 完整审查21个 staged 文件（含全部新文件）；`git diff --cached --check` 无空白错误、退出码0，仅有既有行尾提示 |
+| 文档 | 更新 DEVELOPMENT、任务板、CHANGELOG、TEST_EVIDENCE、OPERATION_LOG、SKILL_COMPLIANCE、开发日志；无新增问题需写 ISSUES |
+| 契约/迁移 | 实现既有支付契约和状态机；未改 DB/API/ENUM/流程条文，`contract-change` 不适用 |
+| 剩余 | 取消/退款、过期释放、认证HTTP入口；开放规则 R6-08；前端 |
+
+## OP-20261127-10：BK-02 整单取消与模拟退款
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-27 23:27–23:35 +08:00（Asia/Taipei） |
+| 分类 | FEAT + TEST + DB + GIT |
+| 用户授权 | 模拟支付提交后继续 BK-02 后续工作 |
+| 范围 | booking 取消编排、order 取消端口、payment 退款、lodging 整单释放及 PostgreSQL IT；不改公共契约、Flyway、HTTP或认证 |
+| 实施 | 所有者订单 `FOR UPDATE`；仅 PENDING_PAYMENT/CONFIRMED 且无 IN_USE/FULFILLED 明细可取消；成功支付改 REFUNDED；状态与历史同事务同步 |
+| 幂等 | 取消无业务请求体；订单 CANCELLED 终态直接返回重放结果，仍要求非空 Idempotency-Key；并发取消由订单行锁串行且只写一次历史 |
+| 测试 | 定向16/16、默认13/13、完整PostgreSQL 130/130，全部0失败/0跳过/退出码0；TE-20261127-18 |
+| Diff 门禁 | 完整审查20个 staged 文件（含全部新文件）；`git diff --cached --check` 无空白错误、退出码0，仅有既有行尾提示 |
+| 文档 | 更新 DEVELOPMENT、任务板、CHANGELOG、TEST_EVIDENCE、OPERATION_LOG、SKILL_COMPLIANCE、开发日志；无新增问题需写 ISSUES |
+| 契约/迁移 | 实现既有整单取消/退款状态机；未改 DB/API/ENUM/流程条文，`contract-change` 不适用 |
+| 剩余 | 过期释放、认证HTTP入口；开放规则 R6-08；前端 |
+
+## OP-20261127-11：BK-02 待支付订单过期扫描
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-27 23:33–23:40 +08:00（Asia/Taipei） |
+| 分类 | FEAT + TEST + DB + GIT |
+| 用户授权 | 明确要求继续完成未完成任务；Review 仍异步等待，不阻塞不改契约的后续实现 |
+| 范围 | booking 过期编排、order 过期端口/持久化、Spring 定时启用及 PostgreSQL IT；不改公共契约、Flyway、HTTP或认证 |
+| 实施 | 定时事务每批领取最多100条已到期 PENDING_PAYMENT 订单；`FOR UPDATE SKIP LOCKED` 支持多实例竞争；订单/明细转 EXPIRED、住宿转 RELEASED并写三类历史 |
+| 测试隔离 | test profile 首次调度延迟1小时；IT 直接调用服务，验证到期、已确认过滤和重复扫描零写入 |
+| 测试 | 定向19/19、默认13/13、完整PostgreSQL 133/133，全部0失败/0错误/0跳过/退出码0；TE-20261127-19 |
+| Diff 门禁 | 完整审查14个 staged 文件（含4个新文件）；`git diff --cached --check` 无空白错误、退出码0 |
+| 文档 | 更新 DEVELOPMENT、任务板、CHANGELOG、TEST_EVIDENCE、OPERATION_LOG、SKILL_COMPLIANCE、开发日志；无新增问题需写 ISSUES |
+| 契约/迁移 | 实现既有 PENDING_PAYMENT→EXPIRED 与占用释放流程；未改 DB/API/ENUM/流程条文，`contract-change` 不适用 |
+| 剩余 | 认证HTTP入口；开放规则 R6-08；独立可用性查询；前端 |
+
+## OP-20261128-01：S4 JWT 安全边界与支付 HTTP
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-28 00:20–00:44 +08:00（Asia/Taipei） |
+| 分类 | SECURITY + FEAT + TEST + INTEGRATION + GIT |
+| 用户授权 | 同意按推荐继续认证基础与订单 HTTP；Review 仍异步等待 |
+| 启动状态 | `feature/database-core` / `97818a0`，工作树干净；fetch 后远端功能分支一致，相对 `origin/develop` ahead16/behind0；PR #3 待 Review |
+| 范围 | Security/JWT/CORS/统一401/403、访问令牌输出端口、模拟支付 Controller/DTO、真实 HTTP/PostgreSQL IT；不改公共契约、Flyway、注册/登录或不完整订单DTO |
+| 实施 | 无状态 JWT Resource Server；HS256环境密钥、最长30分钟；CUSTOMER/ADMIN路径授权；JWT `sub` 唯一提供 userId；支付继续在 application 做对象所有权二次校验 |
+| 测试 | 定向最终13/13、Web组合18/18、默认13/13、完整PostgreSQL146/146，最终均退出码0；首次缓存权限、DB沙箱权限、issuer格式及CORS Bean歧义失败均保留在 TE-20261128-01 |
+| 提交门禁 | 完整审查25个暂存文件（918新增/12删除）；敏感信息扫描只命中环境变量、占位符及测试专用密钥；`git diff --cached --check` 无输出、退出码0 |
+| 发现 | R6-11：认证与部分订单HTTP DTO不完整，停止对应实现并等待双方 Review；未修改候选契约 |
+| 文档 | 更新 README、DEVELOPMENT、任务板、ARCHITECTURE版本矩阵、CHANGELOG、ISSUES、TEST_EVIDENCE、OPERATION_LOG、SKILL_COMPLIANCE、开发日志和 `.env.example` |
+| 剩余 | R6-11 契约 Review 后实现登录/注册/当前用户/创建查询取消 HTTP；R6-08；独立可用性；前端 |
+
+## OP-20261128-02：JWT 与安全配置负面门禁
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-28 00:52–00:57 +08:00（Asia/Taipei） |
+| 分类 | SECURITY + TEST + FIX + GIT |
+| 用户授权 | 明确要求不等待审查，继续下一项工作 |
+| 启动状态 | `feature/database-core` / `765d3ab`；工作树干净；fetch后功能分支0/0、相对develop ahead17/behind0 |
+| 范围 | 安全配置fail-fast与JWT负面测试；不改API/DB/ENUM/Flyway或前端 |
+| 实施 | issuer限制为绝对HTTP(S) URI；CORS限制为不含用户信息/路径/查询/片段的HTTP(S) origin；补错误issuer、缺角色、错误签名HTTP反例 |
+| 测试 | 默认18/18、定向HTTP 14/14、完整PostgreSQL 152/152，均0失败/0错误/0跳过、退出码0；TE-20261128-02 |
+| 发现 | R6-12：旧配置只判非空，无法在启动期拒绝URI语义错误或危险CORS值；已修复并登记 |
+| 提交门禁 | 完整审查12个暂存文件（250新增/9删除）；敏感信息扫描仅命中测试专用密钥；`git diff --cached --check` 无输出、退出码0 |
+| 契约/迁移 | 未修改公共契约、迁移或状态机；`contract-change`不适用 |
+| 剩余 | R6-11、R6-08仍不猜测；下一步继续不依赖其裁定的安全/测试工作 |
+
+## OP-20261128-03：OpenAPI Bearer JWT 与 Swagger UI
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-28 01:02–01:08 +08:00（Asia/Taipei） |
+| 分类 | SECURITY + DOC/API-METADATA + TEST + GIT |
+| 用户授权 | 同意继续推荐的OpenAPI JWT安全声明与Swagger验证 |
+| 启动状态 | `feature/database-core` / `f288983`；工作树干净；fetch后功能分支0/0、相对develop ahead18/behind0 |
+| 范围 | 现有JWT认证的OpenAPI元数据、支付操作安全标记、Swagger UI/生成文档测试；不新增端点或改运行时授权/DTO/数据库 |
+| 实施 | 注册 `bearerAuth` HTTP bearer/JWT方案；仅模拟支付操作引用；不设置全局security requirement |
+| 测试 | WebContractIT 6/6、默认18/18、完整PostgreSQL 153/153，均0失败/0错误/0跳过、退出码0；TE-20261128-03 |
+| 发现 | 无新增业务缺陷；公开健康接口与受保护支付接口的文档边界正确 |
+| 提交门禁 | 完整审查11个暂存文件（149新增/4删除）；敏感信息扫描无命中；`git diff --cached --check` 无输出、退出码0 |
+| 契约/迁移 | 只同步既有认证事实到OpenAPI，不修改API字段/路径/错误码、DB/ENUM/流程或Flyway；`contract-change`不适用 |
+| 剩余 | 尚无登录取token闭环（R6-11）；未做人机浏览器点击测试 |
+
+## OP-20261128-04：安全响应头与文档暴露门禁
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-28 08:24–08:32 +08:00（Asia/Taipei） |
+| 分类 | SECURITY + CONFIG + TEST + GIT |
+| 用户授权 | 明确同意继续下一项，不等待 `Janovo2117` Review |
+| 启动状态 | `feature/database-core` / `e7e5d4e`；工作树干净；fetch后功能分支0/0、相对develop ahead19/behind0 |
+| 范围 | 运行时安全响应头、Swagger/OpenAPI部署默认关闭、启用/禁用真实HTTP测试；不改业务API、DB/ENUM/Flyway或前端 |
+| 实施 | 保留Spring默认cache/nosniff/HSTS逻辑；显式CSP、Referrer/Permissions Policy、DENY；文档仅由 `SNOWFIELD_OPENAPI_ENABLED=true` 开启，test profile显式开启 |
+| 测试 | 首次编译与首次缓存断言失败均保留；最终定向8/8、默认18/18、完整PostgreSQL155/155，均0失败/0错误/0跳过、退出码0；TE-20261128-04 |
+| 发现 | R6-13：部署默认暴露文档且浏览器纵深响应头不完整；已修复并登记；HSTS因本轮仅HTTP未断言 |
+| 提交门禁 | 完整审查15个暂存文件（208新增/4删除，含新增IT）；敏感信息模式扫描0命中；`git diff --cached --check`无输出、退出码0；不合并PR |
+| 契约/迁移 | 未修改公开路径/DTO/状态/错误码、DB/ENUM/流程或Flyway；`contract-change`不适用 |
+| 剩余 | R6-08/R6-11继续等待Review；反向代理响应头覆盖、HTTPS HSTS及浏览器CSP控制台仍NOT RUN |
+
+## OP-20261128-05：HSTS 与代理信任边界验证
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-28 09:08–09:15 +08:00（Asia/Taipei） |
+| 分类 | SECURITY + TEST + DOC + GIT |
+| 用户授权 | 同意继续上一轮推荐的HTTPS/HSTS与部署边界验证 |
+| 启动状态 | `feature/database-core` / `de067d6`；工作树干净；fetch后功能分支0/0、相对develop ahead20/behind0；PR #3仍OPEN/REVIEW_REQUIRED、0 review、0 checks |
+| 范围 | HSTS secure/HTTP分支测试与反向代理信任边界说明；不启用转发头信任、不配置证书/域名、不改API/DB/Flyway |
+| 实施 | 扩展WebContractIT直接调用应用实际FilterChainProxy，分别模拟secure与普通请求；文档明确代理终止TLS前必须先清洗外部转发头 |
+| 测试 | 首次因不存在的Boot测试注解包编译失败并保留；修正后定向8/8、默认18/18、全量PostgreSQL157/157，最终均退出码0；TE-20261128-05 |
+| 风险边界 | 真实TLS握手、CA证书、反向代理配置和外部HTTPS仍NOT RUN；未凭空选择 `server` 转发头策略 |
+| 提交门禁 | 完整审查10个暂存文件（140新增/5删除）；敏感信息模式扫描0命中；`git diff --cached --check`无输出、退出码0 |
+| 契约/迁移 | 仅测试与部署文档，无公开API/DTO/状态/错误码、DB/ENUM/流程或Flyway变更；`contract-change`不适用 |
+| 剩余 | 真实部署拓扑确定后补TLS/代理验收；R6-08/R6-11继续等待Review |
+
+## OP-20261128-06：支付幂等键长度门禁
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-28 18:54–19:03 +08:00（Asia/Taipei） |
+| 分类 | SECURITY + FIX + TEST + DOC + GIT |
+| 用户授权 | 同意继续后续工作，不等待 `Janovo2117` Review |
+| 启动状态 | `feature/database-core` / `0dd183f`；工作树干净；fetch后功能分支0/0、相对develop ahead21/behind0；GitHub只读核验因网络连接失败未取得新状态 |
+| 范围 | 既有支付HTTP的幂等键输入长度/数据库边界；不修改公开契约、V4迁移、认证、前端或代理配置 |
+| 实施 | `SimulatePaymentCommand`以code point计数最多128字符，`PaymentApplicationService`在锁和写库前返回`VALIDATION_FAILED`；新增application/HTTP正反例及非BMP字符数据库语义测试 |
+| 测试 | 修复前组合36项中2项失败、退出码1并暴露数据库异常/HTTP500；修复后组合36/36、Unicode定向21/21、默认18/18、全量PostgreSQL161/161，最终均退出码0；TE-20261128-06 |
+| 发现 | R6-14：运行时校验与V4 `varchar(128)`不一致；已修复并登记。API契约未明示长度，留待Review，不在本轮擅自改公共契约 |
+| 提交门禁 | 完整审查13个暂存文件（150新增/4删除）；敏感信息模式扫描0命中；`git diff --cached --check`无输出、退出码0 |
+| 契约/迁移 | 只把application校验对齐既有数据库事实；未修改API/DB/ENUM/流程条文或Flyway；`contract-change`不适用 |
+| 剩余 | R6-08/R6-11及API长度说明继续等待Review；下一独立单元可检查已有HTTP请求体/分页大小与滥用边界 |
+
+## OP-20261128-07：支付 HTTP 协议异常边界
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-28 19:24–19:32 +08:00（Asia/Taipei） |
+| 分类 | SECURITY + FIX + TEST + DOC + GIT |
+| 用户授权 | 同意继续不依赖 `Janovo2117` Review 的后续工作 |
+| 启动状态 | `feature/database-core` / `c80ce5d`；工作树干净；fetch后功能分支0/0、相对develop ahead22/behind0；PR #3为OPEN/REVIEW_REQUIRED、0 review、0 checks |
+| 范围 | 现有模拟支付端点的畸形JSON、缺失请求体、非法路径ID与错误媒体类型；不改API契约、错误码集合、数据库/Flyway、认证或前端 |
+| 实施 | 先以真实HTTP测试四类协议错误；定位`text/plain`落入通用500后，仅为`HttpMediaTypeNotSupportedException`增加既有400 `VALIDATION_FAILED`映射，并补handler单测 |
+| 测试 | 首次沙箱数据库连接失败20 errors；允许本机测试库后修复前20项中1失败；修复后定向24/24、默认19/19、全量PostgreSQL166/166，最终均退出码0；TE-20261128-07 |
+| 发现 | R6-15：错误媒体类型被误报500；已修复并登记。其他三类协议错误原实现已正确返回400，无额外改动 |
+| 提交门禁 | 完整审查12个暂存文件（161新增/6删除）；敏感信息模式扫描0命中；`git diff --cached --check`无输出、退出码0 |
+| 契约/迁移 | 复用既有`VALIDATION_FAILED`，未新增状态/字段/错误码或修改DB/ENUM/流程/Flyway；`contract-change`不适用 |
+| 剩余 | 全局请求体字节上限、频率限制及反向代理限制仍NOT RUN；R6-08/R6-11继续等待Review |
+
+## OP-20261128-08：支付 HTTP 方法与内容协商前置门禁
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-28 19:40–19:49 +08:00（Asia/Taipei） |
+| 分类 | SECURITY + FIX + TEST + DOC + GIT |
+| 用户授权 | 同意继续上一轮建议的HTTP方法与Accept协商边界 |
+| 启动状态 | `feature/database-core` / `32d7f1e`；工作树干净；fetch后功能分支0/0、相对develop ahead23/behind0；PR #3为OPEN/REVIEW_REQUIRED、0 review、0 checks |
+| 范围 | 现有模拟支付端点的错误方法和Accept内容协商；不新增端点/错误码，不改业务DTO、数据库/Flyway、认证或前端 |
+| 实施 | GET错误方法映射为标准405+既有校验信封；支付POST显式JSON consumes/produces，使不接受JSON的请求在Controller前无体406；单元与真实HTTP均覆盖零写入 |
+| 测试 | 修复前22项2失败；过渡复测27项1失败并暴露406后payment=1；最终定向28/28、默认21/21、全量PostgreSQL170/170，最终均退出码0；TE-20261128-08 |
+| 发现 | R6-16：响应内容协商发生在支付写入后，形成“客户端失败、数据库成功”；已通过映射条件前置修复。406无JSON体是Accept语义，不伪装统一信封 |
+| 提交门禁 | 完整审查13个暂存文件（168新增/7删除）；敏感信息模式扫描0命中；`git diff --cached --check`无输出、退出码0 |
+| 契约/迁移 | 只显式落实契约既有JSON媒体类型与POST方法；复用`VALIDATION_FAILED`，未新增公开字段/路径/状态或修改DB/ENUM/流程/Flyway；`contract-change`不适用 |
+| 剩余 | 请求大小、速率限制与代理改写仍NOT RUN；R6-08/R6-11继续等待Review |
+
+## OP-20261128-09：第四次审计非协作项整改
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-28 20:20–20:48 +08:00（Asia/Taipei） |
+| 分类 | SECURITY + FIX + TEST + MAINTENANCE + DOC + GIT |
+| 用户授权 | 阅读第四次独立审计，暂不处理协作部分，修复其他应修项并继续推进 |
+| 启动状态 | `feature/database-core` / `a486bf0`；工作树干净；首次fetch因`.git/FETCH_HEAD`沙箱权限失败，获准后成功；相对 `origin/develop` ahead24/behind0 |
+| 范围 | 仅处理审计P1-2 fail-open与P3-1调度证据；不拆PR、不改PR描述/分支保护/本地develop，不代替Review，不改公共契约或Flyway |
+| 实施 | `SecurityConfig` 改为未显式白名单路由默认认证；`SecurityPaymentWebIT`增加匿名401/认证404；新增独立 `OrderExpirySchedulingIT` 实测调度触发的订单/明细过期及住宿释放 |
+| 测试 | 默认21/21；定向真实PostgreSQL 24/24；全量PostgreSQL 172/172；全部退出码0；沙箱Docker管道权限失败单独记录且不归因代码；TE-20261128-09 |
+| 发现 | R6-17 fail-open与R6-18缺调度真实触发证据已整改；`@EnableScheduling`原实现存在，未做无效重复配置 |
+| 契约/迁移 | 只收紧未登记路由的认证默认值并补测试；契约已有的公开白名单不变；无API/DB/ENUM/流程/Flyway变更，`contract-change` 不适用 |
+| 文档 | 同步CHANGELOG、DEVELOPMENT、任务板、ISSUES、TEST_EVIDENCE、OPERATION_LOG、SKILL_COMPLIANCE与开发日志 |
+| 协作边界 | 按用户指示暂不处理审计中的PR #2/#3 Review、PR拆分/标题、第二作者及GitHub设置项；未将其记为解决 |
+| Git | 安全/调度单元提交为 `24e7d77`；后续与性能基线一并快进推送到 `origin/feature/database-core`，远端最终SHA `ee250b9`；未合并 |
+
+## OP-20261128-10：PERF-01 首批执行计划基线
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-28 20:50–20:55 +08:00（Asia/Taipei） |
+| 分类 | TEST + DB + PERFORMANCE + DOC + GIT |
+| 用户授权 | 审计非协作项修复后继续推进项目 |
+| 启动状态 | `feature/database-core` / `24e7d77`；工作树干净；相对 `origin/develop` ahead25/behind0 |
+| 范围 | 只新增测试库事务回滚型EXPLAIN脚本及证据；不改索引/迁移/契约/业务代码，不宣称生产SLA |
+| 实施 | 1万条合成资源/订单/占用/支付；`ANALYZE`后对过期锁定、住宿重叠、支付幂等查询执行 `EXPLAIN (ANALYZE, BUFFERS)`；硬校验库名并最终ROLLBACK |
+| 诊断 | 首次安全门禁因常量折叠除零失败；第二轮暴露`integer`字面量与Java long参数不一致；改`bigint`后住宿查询正确使用复合GiST |
+| 结果 | 最终退出码0；过期扫描0.164 ms、住宿重叠0.023 ms、支付幂等0.040 ms；均走索引；回滚后性能基线用户计数0；TE-20261128-10 |
+| 文档 | 同步CHANGELOG、DEVELOPMENT、任务板、TEST_EVIDENCE、OPERATION_LOG、SKILL_COMPLIANCE和开发日志；无新的可追踪产品缺陷，ISSUES无需修改 |
+| 边界 | JMeter、代表性数据、冷缓存、高并发锁等待与优化前后对照仍NOT RUN；PERF-01保持IN_PROGRESS |
+| Git | 性能基线单元提交为 `ee250b9`；`git push origin HEAD:feature/database-core` 快进成功（`a486bf0..ee250b9`），`git ls-remote` 核对远端SHA为 `ee250b9af4f34addfc1eb24514b3e7544dd463dc`；未改PR元数据或合并 |
+
+## OP-20261128-11：后端 PR 无改史堆叠拆分
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-28 21:02–21:08 +08:00（Asia/Taipei） |
+| 分类 | GIT + REVIEW + INTEGRATION + DOC |
+| 用户授权 | 明确要求更新PR标题/拆分，使队友能看到最新进度，并继续后续目标 |
+| 启动状态 | `feature/database-core` / `9a903d0`；工作树干净；远端同SHA；PR #3 为+11214/-87、107文件、标题/描述仅到S1~S3 |
+| 计划 | 用历史提交检查点建7层堆叠PR，不force push/rebase/cherry-pick；每层完整写六类PR信息；只对第一层请求Review |
+| 操作 | 新建6个远端检查点分支和PR #4~#9；将PR #3 base改为 `feature/security-core`，标题改为 `fix(web): harden HTTP boundaries and add performance baseline`，重写描述为最新范围/测试/风险/回滚/Review要点 |
+| 结果 | 7层链连续，单层910~2428行新增；#4已请求`Janovo2117` Review；#2/#3原请求保留；无Review/Approve、无checks、未合并；TE-20261128-11 |
+| 回滚 | 如需取消拆分，可将#3 base改回`develop`并关闭#4~#9；本轮未改写任何commit，无代码/数据回滚 |
+| 边界 | 未代替队友Review，未合并、未改分支保护/权限/仓库设置；PR #2候选契约仍是上游Review项 |
+
+## OP-20261128-12：PERF-01 执行计划规模矩阵
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-28 21:10–21:15 +08:00（Asia/Taipei） |
+| 分类 | TEST + DB + PERFORMANCE + DOC + GIT |
+| 用户授权 | PR拆分/标题更新后继续后续目标 |
+| 启动状态 | `feature/database-core` / `38ec062`；PR堆叠链已建立；本轮开始时仅性能脚本参数化改动未提交 |
+| 范围 | 扩展既有测试库回滚型EXPLAIN脚本并跑规模矩阵；不改索引、迁移、契约、业务代码，不安装工具或宣称生产SLA |
+| 实施 | 用psql `scale` 参数统一驱动1千/1万/5万造数与查询目标，并增加 `scale >= 2` 门禁；逐档运行 `EXPLAIN (ANALYZE, BUFFERS)`，再独立核验回滚；探测JMeter可用性 |
+| 结果 | 三档全部退出码0并ROLLBACK；50k下过期/住宿/支付分别0.094/0.024/0.018 ms且走预期索引；参数门禁有效输入退出0，非法0最终退出1且未造数；回滚后性能用户0、原订单1；JMeter未在PATH中，压测NOT RUN；TE-20261128-12 |
+| 提交门禁 | 完整审查8个修改文件；强凭据模式扫描0命中；`git diff --check` 无输出、退出码0 |
+| 文档 | 同步CHANGELOG、DEVELOPMENT、任务板、TEST_EVIDENCE、OPERATION_LOG、SKILL_COMPLIANCE和开发日志；无新产品缺陷，ISSUES无需修改 |
+| 边界 | 仍需代表性分布、冷缓存、并发锁等待、优化前后对照与真实HTTP/JMeter；PERF-01保持IN_PROGRESS |
+
+## OP-20261129-01：PERF-01 真实 HTTP/JMeter 健康基线
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-29 07:33–07:42 +08:00（Asia/Taipei） |
+| 分类 | TEST + PERFORMANCE + SECURITY + DOC + GIT |
+| 用户授权 | 明确同意继续完成下一步 |
+| 启动状态 | `feature/database-core` / `1f1d85e`；工作树干净；功能分支远端0/0；PR #3/#4 OPEN、0 review、0 checks |
+| 范围 | 新增公开健康接口JMeter计划与通用runner，下载JMeter到临时目录并实跑；不改API/DB/ENUM/流程契约、Flyway、业务代码或仓库依赖 |
+| 实施 | Apache官方JMeter 5.6.3 SHA-512校验通过；真实启动后端连接`snowfield_test`；计划断言200/成功信封；跑渐进与1秒ramp压力档；runner将JTL/日志/HTML全部写入外部结果目录 |
+| 失败与修复 | 首轮Wrapper相对路径失败、次轮JMX属性类型失败，均0请求；改绝对路径、`stringProp`与结果文件存在性门禁后通过；TE-20261129-01 |
+| 结果 | 渐进2000请求0错误；压力档200线程/4000请求0错误，平均13.402 ms、P95 50 ms、P99 170 ms、最大216 ms、约3831.418 req/s；runner日志隔离复测通过 |
+| 清理与边界 | 后端进程已关闭、8080监听0；无性能用户残留、原订单1；结果仅为健康HTTP基线，数据库业务HTTP/生产SLA仍未验证；JMeter二进制和报告未入库 |
+| 提交门禁 | 完整审查9个修改/新增文件；强凭据模式扫描0命中；`git diff --check`无输出、退出码0 |
+| 文档 | 同步CHANGELOG、DEVELOPMENT、任务板、TEST_EVIDENCE、OPERATION_LOG、SKILL_COMPLIANCE和开发日志；无新产品缺陷，ISSUES无需修改 |
+
+## OP-20261129-02：支付 HTTP 幂等并发 JMeter 基线
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-29 07:58–08:06 +08:00（Asia/Taipei） |
+| 分类 | TEST + DB + PERFORMANCE + SECURITY + DOC + GIT |
+| 用户授权 | 同意继续完成支付业务HTTP下一步 |
+| 启动状态 | `feature/database-core` / `1159c56`；工作树干净；功能分支远端0/0；PR #3 OPEN、0 review、0 checks |
+| 范围 | 新增支付幂等JMX、runner及`snowfield_test`定向setup/cleanup fixture；不改Java、Flyway、索引、API/DB/ENUM/流程契约或仓库依赖 |
+| 实施 | 进程内随机HS256密钥和短期CUSTOMER JWT；100线程并发重放1000次同键成功支付；断言响应后核对支付唯一性、三层状态与三类历史，最后定向清理 |
+| 结果 | 1000请求0错误，平均576.740 ms、P95 1135 ms、P99 1382 ms、最大1805 ms、约132.450 req/s；支付总数/成功数均1，状态全CONFIRMED、历史各1；TE-20261129-02 |
+| 安全与清理 | JWT不写入命令行/JMX/结果/日志；缺JWT runner提前拒绝；fixture orders/users/units最终均0；后端关闭、8080监听0 |
+| 边界 | 单订单同键短时锁竞争基线，不代表生产SLA；不同键、失败重试、长稳态和资源监控仍待后续；无新产品缺陷，ISSUES无需修改 |
+| 提交门禁 | 完整审查11个修改/新增文件；强凭据模式扫描0命中；JMX XML解析PASS；`git diff --check`无输出、退出码0 |
+| 文档 | 同步CHANGELOG、DEVELOPMENT、任务板、TEST_EVIDENCE、OPERATION_LOG、SKILL_COMPLIANCE和开发日志；ISSUES无需修改 |
+
+## OP-20261129-03：支付失败恢复路径 JMeter
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-29 13:51–13:54 +08:00（Asia/Taipei） |
+| 分类 | TEST + DB + PERFORMANCE + SECURITY + DOC + GIT |
+| 用户授权 | 同意继续完成下一步 |
+| 启动状态 | `feature/database-core` / `c978501`；工作树干净；功能分支远端0/0；PR #3 OPEN、10 commits、0 review、0 checks |
+| 范围 | 参数化既有支付JMX/runner并真实验证FAILURE重放与新键SUCCESS；不改Java、Flyway、API/DB/ENUM/流程契约、索引或依赖 |
+| 实施 | 进程内随机HS256密钥和短期CUSTOMER JWT；同一fixture顺序执行1000次失败同键重放与1000次新键成功重试；阶段间/最终核对支付、三层状态和历史 |
+| 结果 | 两阶段各1000请求、0错误；失败阶段仅1 FAILED且状态保持，成功阶段最终1 FAILED + 1 SUCCEEDED、三层CONFIRMED、历史各1；TE-20261129-03 |
+| 失败与复测 | Maven打包首次因沙箱`.m2`写权限失败，获准后同命令成功；测试显式跳过，仅作为启动包构建，不冒充测试通过 |
+| 清理与边界 | fixture orders/users/units均0，8080监听0；短时单订单顺序阶段不代表SLA，并发不同键同时到达、长稳态与资源监控仍待后续 |
+| 提交门禁 | 完整审查9个修改文件；强凭据模式扫描0命中；JMX XML与PowerShell解析通过；`git diff --check`无输出、退出码0 |
+| 文档 | 同步CHANGELOG、DEVELOPMENT、任务板、TEST_EVIDENCE、OPERATION_LOG、SKILL_COMPLIANCE和开发日志；ISSUES无需修改 |
+
+## OP-20261129-04：第五次审计后的队友任务分配与偏斜性能证据
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-29 14:36–14:45 +08:00（Asia/Taipei） |
+| 分类 | GIT + COLLABORATION + TEST + DB + PERFORMANCE + DOC |
+| 用户授权 | 根据第五次独立审计，在 GitHub 给暂时不能及时上线的队友布置任务，并继续推进成员A范围 |
+| 启动状态 | `feature/database-core` / `13f3933`；工作树干净；首次 fetch/GitHub 查询因沙箱权限与网络失败，获准后成功；`origin/feature/database-core...HEAD`为0/0，相对`origin/develop` ahead32/behind0；PR #2~#9仍0 review |
+| GitHub协作 | 创建 Issue #10 `INF-05 初始化 React/Vite/TypeScript/Ant Design` 并指派 `Janovo2117`；写明先Review PR #2、从最新develop派生、本人提交、lint/build、目标develop PR及不改公共契约边界；PR #2原有review request已确认存在 |
+| 成员A范围 | 扩展可回滚 `perf-baseline.sql`，将1万条住宿占用中的80%集中到单一热点资源且错开日期，验证偏斜分布下GiST选择；不改Flyway、索引、业务代码或公共契约 |
+| 结果 | 原有过期、普通住宿、支付查询均命中预期索引；热点资源查询继续使用`ex_lodging_reservation_no_overlap`，实际1行、Execution Time 0.075 ms；psql/管道退出码0；回滚后基线用户计数0、核验退出码0；TE-20261129-04 |
+| 原始产物 | `docs/testing/results/2026-11-29/perf-baseline-skewed-scale-10000.txt` 保存完整psql输出；此前JMeter临时JTL已清理，本轮没有伪造回填，代表性JTL摘要仍TODO |
+| 契约/迁移 | 未修改API/DB/ENUM/流程契约、DTO、Flyway或索引；`contract-change`不适用 |
+| 边界 | 合成1万条、单次热缓存短查询不代表生产SLA；真实业务偏斜、长稳态、资源监控、JTL摘要和优化前后对照仍NOT RUN |
+| 提交前门禁 | 完整审查脚本、原始输出及治理文档；强凭据模式扫描0命中；暂存后首次`git diff --cached --check`因psql表头5处行尾空格退出码2，机械清理后工作树及最终暂存复测均无输出、退出码0 |
+| Git闭环 | 性能与协作记录提交`4a3993f`并快进推送到`origin/feature/database-core`，本地/远端0/0；PR #3 head已核验为`4a3993f`且仍0 review；已追加证据评论，未合并或改仓库设置 |
+
+## OP-20261201-01：单人主责方案与进度重排
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 +08:00（Asia/Taipei） |
+| 分类 | DOC + DESIGN + REVIEW + GIT + COLLABORATION |
+| 用户授权 | 明确要求自己独立完成全部范围，保留队友 GitHub 名义身份，但不依赖其 Review 或批准 |
+| 启动状态 | `feature/database-core` / `81b0f10`；工作树干净；fetch 后相对 `origin/develop` ahead34/behind0、相对远端同名分支0/0；前端目录不存在 |
+| GitHub实况 | PR #2/#4 `REVIEW_REQUIRED`，#2~#9 OPEN 且0 review；Issue #10 原指派 `Janovo2117`；`develop` 保护要求1个 approving review 且 `enforce_admins=true` |
+| 方案变更 | 朱承威独立负责数据库、后端、前端、滑雪/缆车、装备、测试、报告和集成；`Janovo2117` 只保留名义协作者身份；负责人自审不得称为独立 Review |
+| 进度检查 | 任务板30项：DONE 7、IN_REVIEW 6、IN_PROGRESS 4、TODO 12、CANCELLED 1；V1~V5及住宿/支付/取消/过期 application 和支付HTTP已有证据，前端与P0-B仍未开始 |
+| 契约八项消费者 | DB/API/ENUM：仅改状态说明，无字段/约束/枚举语义变化；BUSINESS_FLOWS：无需修改，事务流程不变；DATABASE_DESIGN/CONTRACT_FREEZE/REQUIREMENTS/TEAM_TASK_BOARD：同步单人授权状态与门禁；无Flyway、DTO或代码变更 |
+| GitHub同步 | Issue #10 改派 `kamiweiwei12` 并新增方案变更评论；仍OPEN且INF-05仍TODO |
+| 验证 | `git diff --check` 无输出、退出码0；定向搜索未发现当前文档仍要求队友批准；TE-20261201-01 |
+| 边界 | 未运行产品测试；未修改分支保护、权限、PR review/merge、历史或全局Git配置；R7-01需另行明确授权 |
+
+## OP-20261201-02：develop 单人集成门禁调整
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 +08:00（Asia/Taipei） |
+| 分类 | GIT + MAINTENANCE + DOC |
+| 用户授权 | 在获知 `develop` 的1批准门禁后明确回复“授权，执行修改和继续开发” |
+| 修改 | PATCH `develop/protection/required_pull_request_reviews`，仅把 `required_approving_review_count` 从1设为0 |
+| 读回 | count=0、dismiss_stale=false、code_owner=false、last_push_approval=false、enforce_admins=true、force_push=false、deletions=false |
+| 风险控制 | 未删除分支保护，未开放强推/删除，未改协作者权限，未合并PR或冒用队友身份 |
+| 结果 | PASS；GitHub API修改与读回退出码0；R7-01关闭，TE-20261201-02 |
+
+## OP-20261201-03：D-007 价格规则语义与全量回归
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 11:20–11:32 +08:00（Asia/Taipei） |
+| 分类 | CONTRACT + BACKEND + DB + TEST + DOC + GIT |
+| 用户授权 | 继续开发；前端交互逻辑和界面审美必须先询问用户，其余范围可继续 |
+| 启动状态 | `feature/database-core` / `15e534a`；本轮未修改前端，Docker Desktop原未运行 |
+| 契约裁定 | D-007：`resource_type_id IS NULL AND stay_mode IS NULL` 为同营地全资源类型、全部受支持住宿模式通配；不跨营地，仍先校验模式支持，按显式priority选取并在最高优先级并列时报`PRICE_RULE_CONFLICT` |
+| 实施 | 同步DB/API/流程/需求/冻结/确认/决策消费者；为真实报价增加跨资源类型双空规则用例；保留已发布V3迁移不改checksum；修正R6-17后遗留的匿名404旧测试期待 |
+| 失败与复测 | 记录沙箱网络拒绝、5433未监听、Windows排除端口和首次全量172/173失败；改用5533恢复数据库，测试期待对齐后定向54/54与全量173/173通过；TE-20261201-03 |
+| 前端边界 | `frontend/`仍未创建；未决定信息架构、页面流程、组件交互、颜色、排版或视觉风格，后续进入前端前必须向用户确认 |
+| GitHub同步 | Issue #10 已追加执行边界评论：前端确认前不创建实现，交互与视觉不得由实现者自行决定 |
+| 文档 | 更新README、CHANGELOG、DEVELOPMENT、任务板、契约八项消费者及决策/问题/操作/测试/Skill/开发日志 |
+| Git边界 | 完整diff、凭据扫描和`git diff --check`通过后提交并显式推送同名功能分支；未合并PR、未改历史、未冒用队友身份 |
+
+## OP-20261201-04：D-008 开放规则落地
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 11:38–11:45 +08:00（Asia/Taipei） |
+| 分类 | CONTRACT + FEAT + DB + TEST + DOC + GIT |
+| 用户授权 | 先完成后端，再提供前端建议、参考网站、后续步骤与未完成清单 |
+| 启动状态 | `feature/database-core` / `44518f9`；工作树干净；远端同名0/0，相对origin/develop ahead36/behind0；PR #3 OPEN/CLEAN |
+| 决定 | D-008：无规则/明确关闭/最高优先级并列均不可售；OVERNIGHT校验到店日入住窗口；DAY_PASS校验同日完整区间 |
+| 实施 | catalog新增最高优先级规则查询与统一开放判断；booking在价格和写入前强制校验；所有创建订单fixture加入显式开放规则；不改V2迁移或表结构 |
+| 测试 | 定向27/27、默认21/21、PostgreSQL全量175/175；TE-20261201-04 |
+| 契约八项 | DB/API/流程/冻结/需求/任务板已同步；ENUM无新值、DATABASE_DESIGN无关系变化，故无需修改 |
+| 前端边界 | 未创建或修改前端；交互与视觉仍等待后端完成后的用户确认 |
+| 下一步 | 提交推送本单元后继续R6-11认证/用户/订单DTO与P0-A HTTP闭环 |
+
+## OP-20261201-05：D-009 认证HTTP闭环
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 11:49–11:57 +08:00（Asia/Taipei） |
+| 分类 | CONTRACT + FEAT + SECURITY + TEST + DOC + GIT |
+| 基线 | `feature/database-core` / `0411371`；D-008已推送且PR #3已同步证据 |
+| 决定 | 注册即登录；邮箱trim/lowercase；BCrypt输入8~64字符且UTF-8≤72字节；未知/错误/停用统一认证失败 |
+| 实施 | identity新增application端口/服务、MyBatis适配器、BCrypt适配器及注册/登录/当前用户Controller；新增两个稳定错误码；不改V1迁移 |
+| 测试 | 编译PASS；定向4/4、默认21/21、PostgreSQL全量179/179；首轮沙箱端口失败及首轮邮箱顺序3/4失败均如实记录并修复；TE-20261201-05 |
+| 契约同步 | API/流程/需求/冻结/确认/任务板/决策/问题已更新；DB/ENUM/ER无结构或枚举变化，明确不修改 |
+| 前端边界 | 未创建或修改前端；仅建立未来前端可消费的后端DTO |
+| 下一步 | 提交推送本单元后完成R6-11剩余Order/Cancel DTO与HTTP查询模型 |
+
+## OP-20261201-06：D-010/D-011 住宿订单 HTTP 闭环
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 12:42–12:55 +08:00（Asia/Taipei） |
+| 分类 | CONTRACT + FEAT + DB + SECURITY + TEST + DOC + GIT |
+| 基线 | `feature/database-core` / `c8fab86`；D-009已推送，工作树起始干净 |
+| 决定 | D-010将联系人姓名、电话与备注保存为订单快照；创建新单返回201、同键重放返回200；订单列表限本人，详情/取消限本人或管理员；当前仅非空住宿选择可创建。D-011移除数据库与实现从未支持的`UserStatus.LOCKED` |
+| 实施 | 新增V6迁移、订单创建/分页/详情/取消DTO与Controller、查询端口及MyBatis适配器；扩展创建/取消幂等键128码点校验、联系人校验、管理员取消及到期时间响应；不实现P0-B资源类型，不触碰前端 |
+| 数据迁移 | V6为既有订单从用户资料回填联系人；缺失电话使用明确占位值`UNSPECIFIED`，并保留默认值以兼容版本化SQL性能/测试fixture；HTTP新单仍强制提供有效联系人 |
+| 测试 | 编译与test-compile PASS；OrderWebIT首轮2/3（测试常量使用已弃用名称）后修正为3/3；默认21/21；真实PostgreSQL全量182/182；专用空库V1→V6和1/1启动测试通过；TE-20261201-06 |
+| 清理 | 专用数据库`snowfield_v6_clean_20261201`在验证后通过`dropdb --force`删除；主测试库保留schema v6 |
+| 契约同步 | API、DB、ENUM、需求、流程、冻结、确认、任务板、决策与问题记录同步；关系结构未新增实体，DATABASE_DESIGN无需变化 |
+| 前端边界 | 未创建或修改前端；页面信息架构、交互和视觉仍等待用户选择 |
+| 下一步 | 完成本单元Git闭环后继续公共目录、可用性与报价HTTP，再进入P0-B滑雪/缆车/装备/套餐后端 |
+
+## OP-20261201-07：D-012 公共目录、可用性与报价 HTTP
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 13:03–13:12 +08:00（Asia/Taipei） |
+| 分类 | CONTRACT + FEAT + SECURITY + TEST + DOC + GIT |
+| 基线 | `feature/database-core` / `4f69cce`；工作树干净；远端同名0/0；PR #3 OPEN且head已核对 |
+| 决定 | D-012：公共目录只返回启用对象；ID/金额字符串；可用性统一分页并过滤模式、容量、开放、维修和有效占用；报价返回逐资源逐日解释，查询不承诺占用 |
+| 实施 | 新增catalog浏览端口/服务/Mapper/Controller，booking可用性与报价编排、匿名安全白名单，lodging重叠查询端口；当前只开放住宿报价，其他选择422拒绝；无Flyway/枚举/ER变更 |
+| 测试过程 | 编译PASS；沙箱socket拒绝、默认5433拒绝、fixture列名、URL正号编码和可选resourceKind空值类型失败均保留；修复后定向3/3、默认21/21、最终全量185/185；TE-20261201-07 |
+| 并发边界 | 可用性和报价只是读取快照；创建仍事务内重算价格/开放/维修并由V5排斥约束防超卖，不以先查结果替代数据库正确性 |
+| 契约八项 | API/需求/冻结/确认/决策/任务板同步；DB、ENUM、DATABASE_DESIGN无结构/值/关系变化；BUSINESS_FLOWS已明确三者复用D-008且查询为快照，无需改写 |
+| 前端边界 | 未创建或修改前端；没有决定页面布局、交互路径或视觉样式 |
+| 下一步 | 完成Git闭环后进入P0-B滑雪票/课程/缆车后端，再做装备、套餐/价格日历与统计 |
+
+## OP-20261201-08：D-013 冬季活动与核销数据库地基
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 13:20–13:29 +08:00（Asia/Taipei） |
+| 分类 | CONTRACT + DB + TEST + DOC + GIT |
+| 基线 | `feature/database-core` / `8b20d5f`；远端同名分支已同步，PR #3 OPEN且无Review |
+| 决定 | D-013：先追加V7不可绕过约束，再实现P0-B Service/HTTP；令牌只存SHA-256摘要，核销按操作员幂等且单令牌至多一次成功 |
+| 实施 | 新增滑雪商品/场次/预约、缆车/时段/预约、核销令牌/事件表及FK/UQ/CHECK/部分唯一索引；新增真实PostgreSQL反例测试；不改V1~V6、不触碰前端 |
+| 测试过程 | 定向9/9、默认21/21；首次全量在沙箱内因`Permission denied: getsockopt`导致194项中173项上下文错误，沙箱外复测194/194；专用空库V1→V7 1/1；TE-20261201-08 |
+| 清理 | 专用数据库`snowfield_v7_clean_20261201`验证后通过`dropdb --force`删除，并查询确认不存在 |
+| 提交前门禁 | 完整检查全部15个变更文件；`git diff --check`无错误、退出码0；定向敏感信息搜索无命中 |
+| 契约八项 | DB/ENUM/冻结/确认/决策/任务板同步；API未新增实现，BUSINESS_FLOWS/DATABASE_DESIGN既有事务与关系已覆盖，REQUIREMENTS需求未变化，分别记录不改理由 |
+| 未完成边界 | 容量行锁、创建/取消增减、支付联动、令牌签发、核销HTTP/权限/409和并发测试均NOT RUN；三个业务任务保持IN_PROGRESS |
+| 前端边界 | 未创建或修改前端；没有决定页面布局、交互路径或视觉样式 |
+| 下一步 | 完成本单元Git闭环后实现SKI/LIFT/VER Service、HTTP与并发测试，再进入装备模块 |
+
+## OP-20261201-09：D-014 冬季公共目录与V8时段价格
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 13:32–13:42 +08:00（Asia/Taipei） |
+| 分类 | CONTRACT + DB + FEAT + SECURITY + TEST + DOC + GIT |
+| 基线 | `feature/database-core` / `04d15fd`；工作树起始干净；远端同名0/0；PR #3 OPEN、0 review |
+| 缺口 | FR-E要求缆车时段有价格，但V7及原DB契约无价格列；若直接实现订单会缺少服务端权威金额 |
+| 决定 | D-014追加V8 `lift_slot.base_price`，并固定三个匿名冬季目录接口的响应/分页/筛选；不修改已推送V7 |
+| 实施 | 新增winter端口/服务/MyBatis/Controller，安全白名单只开放三个GET；过滤非启用、非OPEN、满额和窗口外数据 |
+| 测试 | 默认21/21；定向首轮11/12测试预期错误、修正后12/12；全量197/197；空库V1→V8 1/1；TE-20261201-09 |
+| 清理 | 专用库`snowfield_v8_clean_20261201`验证后`dropdb --force`删除并确认不存在 |
+| 提交前门禁 | 完整检查全部变更及新增文件；`git diff --check`无错误、退出码0；敏感信息定向搜索无命中 |
+| 契约八项 | API/DB/冻结/确认/决策/任务板同步；ENUM无新值、ER关系不变、REQUIREMENTS/流程已有语义覆盖，分别不改 |
+| 未完成边界 | 下单/取消/过期容量变更、混合购物车、支付联动、核销和并发均NOT RUN；查询余量不构成预留 |
+| 前端边界 | 未创建或修改前端；未决定页面交互和视觉 |
+| 下一步 | 完成Git闭环后接入统一订单容量写事务 |
+
+## OP-20261201-10：D-015 统一冬季订单容量事务
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 14:07–14:38 +08:00（Asia/Taipei） |
+| 分类 | CONTRACT + FEAT + DB + INTEGRATION + TEST + DOC + GIT |
+| 基线 | `feature/database-core` / `8b1c6ef`；起始工作树干净；远端同名0/0；PR #3 OPEN、0 review |
+| 决定 | D-015：滑雪/缆车不另建订单；扩展既有POST /orders和同一幂等/支付边界；同营地、服务端计价、固定ID锁顺序、终态门禁内释放 |
+| 实施 | 新增winter容量端口/MyBatis适配器；扩展创建命令、HTTP DTO、详情查询、取消与过期编排；订单项复用V7 booking关系；无Flyway变更、无前端变更 |
+| 测试过程 | 编译PASS；沙箱socket失败与默认5433拒绝均保留；最终定向36/36、默认21/21；发现并修正既有调度测试首次扫描竞态，单类1/1及最终全量203/203；TE-20261201-10 |
+| 并发证据 | 8个独立幂等键并发购买容量3的同一场次：3成功、5稳定`CAPACITY_EXCEEDED`、最终reserved=3；使用真实PostgreSQL行锁 |
+| 契约同步 | API/DB/流程/冻结/确认/决策/任务板/开发日志/CHANGELOG同步；ENUM、ER、迁移、需求业务范围未改变 |
+| 前端边界 | 未创建或修改前端；没有决定页面分组、购买步骤、控件或视觉 |
+| 未完成边界 | 令牌签发/核销、装备、套餐、统计、JMeter创建与长稳态、前端和生产部署NOT RUN |
+| 下一步 | 完整diff与Git门禁后独立提交推送；后端下一单元优先完成VER-01核销闭环 |
+
+## OP-20261201-11：VER-01 文本核销码后端闭环
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 16:06–16:41 +08:00（Asia/Taipei） |
+| 分类 | CONTRACT + FEAT + DB + SECURITY + INTEGRATION + TEST + DOC + GIT |
+| 授权边界 | 负责人明确继续后端/数据库/测试/文档；四项契约歧义由用户选择；前端交互与视觉不得自行决定 |
+| 启动状态 | `feature/database-core` / `70b581d`；工作树干净；fetch后功能分支远端0/0；PR #3 OPEN、base `feature/security-core`、0 review、最新证据评论为D-015 |
+| 用户裁定 | ①支付响应一次性返回明文码；②按quantity签N个令牌；③有效期取场次/时段窗口；④无效令牌写REJECTED并返回新错误码。记为D-016~D-019 |
+| 契约八项消费者 | DB/API/ENUM/流程/冻结/确认/决策/任务板已改；CHANGELOG/DEVELOPMENT/开发日志/测试证据同步；`DATABASE_DESIGN`无新关系或候选码、`REQUIREMENTS`业务范围已覆盖，分别记录不改理由 |
+| 实施 | 追加V9 `failure_code`；新增verification模块(domain/application/infrastructure/api)；支付成功同事务签发、取消/退款VOID、`POST /verifications`限ADMIN、4个新错误码；REJECTED作为结果提交以保留审计 |
+| 测试 | 定向11/11+6/6、默认21/21、专用空库V1→V9 9/9、全量220/220；全量两次失败(并发断言归属不确定、List.of含null)均如实保留并修复复测；TE-20261201-11 |
+| 提交前门禁 | 完整diff与新增文件逐一检查；`git diff --check`退出0；敏感信息扫描无命中；未改V1~V8、未碰前端 |
+| Git边界 | 独立提交并显式推送`origin feature/database-core`；PR #3追加证据评论；不合并、不改保护、不冒用队友身份 |
+| 风险边界 | 签发/VOID生命周期为负责人裁定非独立Review；令牌有效期=场次窗口，未到场核销返回EXPIRED属预期；装备/套餐/统计/前端仍NOT RUN |
+
+## OP-20261201-12：EQ-01 装备数据库地基
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 16:49–17:15 +08:00（Asia/Taipei） |
+| 分类 | CONTRACT + DB + INTEGRATION + TEST + DOC + GIT |
+| 授权边界 | 负责人明确继续数据库/测试/文档；两项结构歧义由用户选择；前端交互与视觉不得自行决定 |
+| 启动状态 | `feature/database-core` / `cb60d89`；工作树干净；fetch后远端0/0；PR #3 OPEN、reviews空、无新提交 |
+| 用户裁定 | ①ASSET用rental_asset冗余区间列建排斥（非统一asset_reservation）；②BULK行锁+汇总不落库投影。记为D-020/D-021，另D-022裁定补建package_component与删除策略 |
+| 实施 | 追加V10七张装备表+package_component、两个GiST排斥、流水不可变触发器、闭合CHECK与RESTRICT删除策略；未改V1~V9 |
+| 测试 | 定向10/10、默认21/21、空库V1→V10 9/9、全量230/230；定向四轮失败均如实保留并修复；TE-20261201-12 |
+| 契约八项消费者 | DB/ENUM/流程/ER/冻结/确认/决策/任务板已改；API无端点/DTO变化、REQUIREMENTS FR-F已覆盖，均记录不改理由；CHANGELOG/DEVELOPMENT/开发日志/测试证据同步 |
+| 提交前门禁 | 完整diff与新增文件逐一检查；git diff --check退出0；敏感信息扫描无命中；只新增V10、未碰前端 |
+| Git边界 | 独立提交并显式推送`origin feature/database-core`；PR #3追加证据评论；不合并、不强推、不改保护或身份 |
+| 风险边界 | ASSET跨表排斥数据库不强制，EQ-02须应用层协同；仅数据库地基非业务实现；装备业务、套餐、统计、前端仍NOT RUN |
+
+## OP-20261201-13：EQ-02 装备租赁、取还与维修业务
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 17:16–17:59 +08:00（Asia/Taipei） |
+| 分类 | CONTRACT + FEAT + SECURITY + INTEGRATION + TEST + DOC + GIT |
+| 授权边界 | 负责人明确继续后端/数据库/测试/文档；四项业务歧义由用户选择；前端交互与视觉不得自行决定 |
+| 启动状态 | `feature/database-core` / `0f5a720`；工作树干净；fetch后远端0/0；PR #3 OPEN、reviews空、无新提交 |
+| 用户裁定 | ①按次计价；②押金计入应付总额；③下单服务端分配资产；④归还可选damage触发维修。记为D-023~D-026；另D-027由负责人裁定履约幂等语义 |
+| 实施 | 新增rental模块（目录/下单占用/取还维修/逾期扫描/Mapper与适配器/HTTP DTO）；统一订单启用`equipmentSelections`；BULK锁`equipment_stock`行、ASSET按排斥分配；押金并入单价；取消与过期释放写`RELEASE`；`/equipment/models`匿名白名单 |
+| 契约八项消费者 | API（装备段DTO与语义、D-027）/DB（履约时间边界与`updated_at`说明）/ENUM（已覆盖，不改）/流程（已覆盖，不改）/ER（无新关系，不改）/冻结与确认（已记录）/决策（D-023~D-027）/任务板（EQ-02 DONE）；CHANGELOG/DEVELOPMENT/开发日志/测试证据同步 |
+| 测试 | 定向13/13、默认21/21、全量243/243；定向四轮失败（URL时区加号、记录列序、取件时间约束、`equipment_asset`无`updated_at`）均如实保留并修复；另发现全量245含两个临时诊断类，删除后复跑243/243；TE-20261201-13 |
+| 提交前门禁 | 完整diff与新增文件逐一检查；`git diff --check`退出0；敏感信息扫描无命中；未新增/修改迁移；未碰前端；无临时诊断类残留 |
+| Git边界 | 独立提交并显式推送`origin feature/database-core`；PR #3追加证据评论；不合并、不强推、不改保护或身份 |
+| 风险边界 | D-027未实现履约端点响应重放；押金不单独退还；跨表维修-租赁冲突仅应用层协同；装备业务之外的套餐/统计/前端仍NOT RUN |
+
+## OP-20261201-14：D-028 装备履约一致性整改
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 18:38–19:00 +08:00（Asia/Taipei） |
+| 分类 | AUDIT + CONTRACT + FIX + INTEGRATION + TEST + DOC |
+| 授权边界 | 负责人审阅进度/缺陷后明确“同意，继续”；本轮修复已报告P1装备缺陷并同步文档，不合并PR、不改仓库设置、不重写历史 |
+| 启动状态 | `feature/database-core` / `771c936`；工作树干净；fetch后功能远端0/0；相对`origin/develop`领先46；本地分支跟踪配置仍指向origin/develop，未擅自修改 |
+| 缺陷分类 | R8-02未支付取件/订单项分裂；R8-03预订维修竞态与未来租赁冲突；R8-04维修流水/完成入口缺失；R8-05幂等键长度未落到Controller |
+| 实施 | 订单及订单项CONFIRMED门禁、IN_USE/FULFILLED历史；型号共享行锁和资产行锁；damage未来租赁/维修冲突回滚；手工维修进流水；新增完成维修端点、出流水与条件恢复资产；四端点1~128字符校验 |
+| 契约消费者 | API/DB/流程/冻结/需求/任务板已同步，D-028入决策日志；ENUMS与ER/数据库设计因无新状态/关系不改；前端不存在；CHANGELOG/DEVELOPMENT/问题/开发日志同步 |
+| 测试 | 编译一次失败后修复；容器名一次环境失败；定向19项一次断言码失败后19/19；默认21/21；真实PostgreSQL全量249/249；TE-20261201-14 |
+| Git边界 | 主修复提交`2f00a54`并显式推送`origin feature/database-core`；不合并、不强推、不改保护或身份 |
+| PR同步 | 读回PR #3为OPEN、base `feature/security-core`、25提交/142文件、0 Review、无CI check、mergeability UNKNOWN；已把过期标题/正文改为当前集成总览、D-028与249/249证据，并明确不可宣称可合并 |
+| 提交后复核 | 发现完成维修端点用空`PickupRequest`占位；改为真正无请求体POST，并复跑定向19/19、默认21/21、全量249/249 |
+| 风险边界 | 状态机幂等不重放原响应；无数据库跨表约束，正确性依赖所有相关写路径遵守共享型号锁；套餐、统计、前端和生产部署仍NOT RUN |

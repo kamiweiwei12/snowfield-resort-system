@@ -220,33 +220,1011 @@
 | Spring Boot/Java 编译与 JUnit | NOT RUN | 仓库无后端工程 |
 | React lint/build | NOT RUN | 仓库无前端工程 |
 
-## TE-20261126-11：合并、分支保护与仓库改名核验
+## TE-20261126-10：S1 工程骨架真实构建（含一次失败后修复）
 
 | 字段 | 内容 |
 |---|---|
-| 日期 | 2026-11-26 20:48 +08:00 |
-| 分支/HEAD | `docs/contract-freeze-v1` 创建前，本地处于 `feature/collaboration-prep` / `01a8d34` |
-| 命令 | `git fetch origin --prune`；`gh pr view 1 --json state,mergedAt,mergeCommit,reviews,reviewDecision`；`gh api .../branches`；`gh api .../branches/develop/protection`；`git log -1 --format='%H %p %s' origin/develop`；`git diff --stat 01a8d34 origin/develop`；`docker info --format '{{.ServerVersion}}'` |
-| 实际输出摘要 | `fetch` 输出 `9c9cd3c..3404221 develop`。PR #1 `state=MERGED`、`mergedAt=2026-11-26T12:47:47Z`、`reviewDecision=APPROVED`，唯一 review 为 `Janovo2117` / `APPROVED` / `commit_id=01a8d34` / 正文 `good`。合并提交 `3404221` 双亲为 `9c9cd3c 01a8d34`。`git diff --stat 01a8d34 origin/develop` 无输出（树一致）。分支保护：`develop` `required_approving_review_count=1`、`enforce_admins=true`、`allow_force_pushes=false`；`main` `protected=true`；feature 分支 `false`。Docker `29.6.1` |
-| 退出码 | 0（各命令） |
-| 结论 | PASS：证明合并真实发生、内容无丢失、保护规则已生效。**不证明**该 Review 有实质深度——正文仅 `good`，未对 D-001 服务层完整性、D-002 调度语义、R5-04 表态 |
+| 日期 | 2026-11-26 22:21–22:22 +08:00（Asia/Shanghai） |
+| 分支/HEAD | `feature/database-core` / `3404221` |
+| 环境 | Windows Git Bash；JDK 21.0.12；Maven Wrapper 3.9.16（`distributionType=only-script`） |
+| 命令 | `./mvnw -B test`（backend 目录） |
+| 第一次输出摘要 | Spring Boot 4.1.3 上下文加载成功（`Started SnowfieldApplicationTests`）；`SnowfieldApplicationTests`/`ApiResponseTest`/`GlobalExceptionHandlerTest` 通过；`ArchitectureTest` 4 条分层规则（R5/R7/R8/R9）因 S1 无 `domain/api/infrastructure.persistence` 包触发 `failOnEmptyShould` 报错 |
+| 第一次退出码 | 1（surefire 测试失败，非编译失败） |
+| 修复 | 对 4 条分层规则加 `.allowEmptyShould(true)`（S1 尚无可匹配类；业务模块创建后自动成为真约束） |
+| 第二次输出摘要 | `Tests run: 14, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS`；`Total time: 8.629 s` |
+| 第二次退出码 | 0 |
+| 结论 | PASS：证明 Spring Boot 4.1.3 + webmvc + validation + ArchUnit 在 Java 21 下真实编译与测试通过；不代表 MyBatis/Flyway/PostgreSQL 已接入（见 TE-20261126-11） |
 
-## TE-20261126-12：冻结状态一致性与文档检查
-
-| 字段 | 内容 |
-|---|---|
-| 日期 | 2026-11-26 20:56 +08:00 |
-| 分支/HEAD | `docs/contract-freeze-v1`（未提交工作区） |
-| 命令 | `grep -rn "FROZEN v1.0" --include="*.md" docs/ README.md`；`grep -rln "v1.0-rc" --include="*.md" . \| grep -v "docs/audit/"`；Markdown 内部链接脚本；`git diff --check` |
-| 实际输出摘要 | `FROZEN v1.0` 命中 9 处（四份契约、ER、需求、架构、范围、冻结记录、README）。`v1.0-rc` 残留 4 个文件：`CHANGELOG.md`（历史条目）、`CONTRACT_FREEZE.md`（版本记录）、`PHASE1_REVIEW.md`（历史说明+追加指针）、`PHASE2_CONFIRMATIONS.md`（历史确认表）——均为**有意保留的历史记录**。内部链接 `broken: none`；`git diff --check` 无空白错误 |
-| 退出码 | 0（各命令） |
-| 结论 | PASS：证明状态声明已一致切换，残留仅为追加式历史记录，未覆盖历史 |
-
-## TE-20261126-13：业务与运行时测试
+## TE-20261126-11：尚未运行
 
 | 类别 | 状态 | 原因 |
 |---|---|---|
-| PostgreSQL 空库迁移 | NOT RUN | 本分支不含工程与迁移 |
-| 排斥约束/部分唯一索引 DDL | NOT RUN | 同上 |
-| Spring Boot / JUnit | NOT RUN | 后端工程在 `feature/database-core` 分支中建立，不在本分支 |
-| React lint/build | NOT RUN | 无前端工程 |
+| MyBatis 4.1.0 集成 | NOT RUN | S3 才接入，尚未加入 pom |
+| Flyway/PostgreSQL 迁移 | NOT RUN | 契约冻结（PR #2）未完成，S3 才建迁移 |
+| Spring Security/JWT | NOT RUN | S4 才接入 |
+| 并发/性能测试 | NOT RUN | 无可运行业务 |
+
+## TE-20261126-12：治理 Skill 建立（文档任务）
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-26 22:5x +08:00（Asia/Shanghai） |
+| 分支/HEAD | `feature/database-core` / `2bce281` |
+| 命令 | `git diff --check` |
+| 输出摘要 | 无空白/冲突错误输出 |
+| 退出码 | 0 |
+| 结论 | PASS：本轮仅新增/修改文档与 Skill，无业务、数据库、并发测试需求（NOT NEEDED） |
+
+## TE-20261126-13：S2 依赖解析（MyBatis 4.1.0 / Flyway / PostgreSQL 驱动）
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-26 23:09–23:10 +08:00（Asia/Shanghai） |
+| 分支/HEAD | `feature/database-core` / `eb67a1d` |
+| 环境 | Windows；JDK 21.0.12；Maven 3.9.16（Wrapper 缓存）；Maven Central 联网 |
+| 命令 | `<maven>/mvn.cmd -B dependency:tree`（backend 目录） |
+| 输出摘要 | `mybatis-spring-boot-starter:4.1.0`、`mybatis:3.5.19`、`mybatis-spring:4.1.0`、`postgresql:42.7.14`、`spring-boot-starter-flyway:4.1.3`、`flyway-core:12.4.0`、`flyway-database-postgresql:12.4.0`；`BUILD SUCCESS` |
+| 退出码 | 0 |
+| 结论 | PASS：依赖可从 Maven Central 真实解析，版本与 `docs/ARCHITECTURE.md` §7 版本矩阵一致。仅证明「可解析」，不证明运行时兼容，后者见 TE-20261126-16 |
+
+## TE-20261126-14：首次运行数据库集成测试失败（保留失败记录）
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-26 23:11 +08:00（Asia/Shanghai） |
+| 分支/HEAD | `feature/database-core` |
+| 命令 | `mvn -B -Pdb verify` |
+| 失败摘要 | `FlywaySqlUnableToConnectToDbException` → `PSQLException`，`SQL State: 28P01`（password authentication failed for user "snowfield"）；`AppUserMapperIT` 6 errors、`FlywayMigrationIT` 9 errors |
+| 退出码 | 非 0 |
+| 根因（已定位） | 本机存在原生 PostgreSQL 18 服务（`postgresql-x64-18`，`D:\PostgreSQL`，PID 11152）监听 `0.0.0.0:5432`，与 Docker 容器端口映射冲突。Java 的 JDBC 连接实际到达本机 PG 18 实例而非容器，故密码必然不匹配。另发现 `localhost` 在 Windows 先解析为 `::1`，会命中 `pg_hba` 的 `scram-sha-256` 规则而非 `127.0.0.1` 的 `trust` 规则，加剧不一致 |
+| 处置 | 将容器端口由 5432 改为 5433（`${POSTGRES_PORT:-5433}`），JDBC URL 显式使用 `127.0.0.1:5433`；经原生 JDBC 探针确认两库均可连接。未修改、未停止本机原生 PostgreSQL 18 服务 |
+| 结论 | FAIL（保留），复测见 TE-20261126-16 |
+
+## TE-20261126-15：真实 PostgreSQL 连通性探针（根因确认）
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-26 23:21 +08:00（Asia/Shanghai） |
+| 命令 | `java -cp postgresql-42.7.14.jar T3.java`（JDK 21 单文件源码模式） |
+| 输出摘要 | `OK jdbc:postgresql://127.0.0.1:5433/snowfield_test db=snowfield_test`；`OK jdbc:postgresql://127.0.0.1:5433/snowfield db=snowfield` |
+| 退出码 | 0 |
+| 结论 | PASS：5433 端口下两个库均以 `snowfield` 账号 + `.env.example` 占位密码连接成功，证明 TE-20261126-14 的 28P01 由端口冲突而非代码或配置引起 |
+
+## TE-20261126-16：S2 数据库集成测试复测（Flyway + MyBatis + 约束；含默认构建）
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-26 23:22–23:24 +08:00（Asia/Shanghai） |
+| 分支/HEAD | `feature/database-core` |
+| 环境 | Windows；JDK 21.0.12；Maven 3.9.16；Docker 29.6.1；容器 `snowfield-db`（`postgres:16-alpine`，PostgreSQL 16.16，healthy，映射 `0.0.0.0:5433->5432`）；测试库 `snowfield_test` 由 `scripts/test-db-init.ps1` 创建 |
+| 命令 A | `mvn -B -Pdb test`（`db` profile 才包含 `*IT`） |
+| 命令 A 输出摘要 | `Migrating schema "public" to version "1 - baseline"`；`Successfully applied 1 migration to schema "public", now at version v1 (execution time 00:00.088s)`；`ArchitectureTest` 8、`ApiResponseTest` 2、`GlobalExceptionHandlerTest` 3、`AppUserMapperIT` 6、`FlywayMigrationIT` 9；合计 `Tests run: 28, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS` |
+| 命令 A 退出码 | 0 |
+| 命令 B | `mvn -B test`（默认构建，不连数据库） |
+| 命令 B 输出摘要 | `Tests run: 14, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS` |
+| 命令 B 退出码 | 0 |
+| 隔离性核对 | `snowfield`（开发库）`public` schema 表数 = `0`；`snowfield_test` 的 `flyway_schema_history` = `1|baseline|t` |
+| 结论 | PASS：证明 MyBatis 4.1.0 + Boot 4.1.3 + PostgreSQL 16 + Flyway 12.4.0 在 Java 21 下真实可用；V1 迁移在空测试库成功执行；唯一约束 `uq_app_user_email`、检查约束 `ck_app_user_email_lower`/`ck_app_user_status`、外键 `fk_user_role_user`、复合主键 `pk_user_role` 均能拒绝非法数据；失败语句不残留行；`#{}` 参数绑定生效。测试库与开发库隔离成立 |
+| 验证边界 | 本证据只覆盖 `app_user`/`role`/`user_role` 三张表与连通链路；营地/资源/价格/订单/库存等契约表 **NOT RUN**；并发、幂等、性能测试 **NOT RUN**（S3/S4 范围） |
+
+## TE-20261126-17：本任务未运行的测试
+
+| 类别 | 状态 | 原因 |
+|---|---|---|
+| 并发预订 / 超卖 | NOT RUN | 无业务表与业务用例 |
+| 订单幂等 / 支付 | NOT RUN | S4 范围 |
+| Spring Security / JWT | NOT RUN | S4 范围 |
+| 前端 lint/build | NOT RUN | 本次未触碰 `frontend/` |
+| JMeter / EXPLAIN 性能 | NOT RUN | 无真实业务数据 |
+
+## TE-20261126-18：springdoc 版本兼容性核查（拒绝不匹配版本）
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-26 23:36–23:38 +08:00（Asia/Shanghai） |
+| 目的 | 为 INF-04 引入 OpenAPI 文档，先核实版本与 Boot 4.1.3 同代 |
+| 方法 | 读取 Maven Central 上各版本 `springdoc-openapi-<v>.pom` 的 `parent.version` |
+| 输出摘要 | `3.0.3 -> parent Boot 4.0.5`；`3.1.1 -> parent Boot 4.1.0`；`3.2.0 -> parent Boot 4.1.2`；`3.2.1 -> parent Boot 4.2.0` |
+| 结论 | PASS（核查）：`3.2.0` 与本项目 Boot 4.1.3 同代，采用；`3.2.1` 已跳到 Boot 4.2.0，与 ADR-012「不用 Boot 4.2」冲突，**拒绝采用** |
+| 文档冲突登记 | `docs/ARCHITECTURE.md` 版本矩阵原写「springdoc 3.2.x」，未区分 3.2.0/3.2.1 的 Boot 代际差异，已在本轮修正为 3.2.0 并注明升级前须复核父 POM |
+
+## TE-20261126-19：真实 HTTP 契约测试（INF-04）
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-26 23:40–23:44 +08:00（Asia/Shanghai） |
+| 分支/HEAD | `feature/database-core` / `cf6a77b` + 本轮工作区改动 |
+| 环境 | Windows；JDK 21.0.12；Maven 3.9.16；`@SpringBootTest(webEnvironment=RANDOM_PORT)` 真实启动内嵌服务器；Jackson 3（`tools.jackson`） |
+| 命令 | `mvn -B -Pdb test`（含 `WebContractIT`） |
+| 首次失败（保留） | `No qualifying bean of type 'org.springframework.web.client.RestClient$Builder'` —— Boot 4 不再自动注册该 Builder，5 个用例全部 error，退出码 1 |
+| 修复 | 改用 `RestClient.create(baseUrl)`；JSON 解析由 `com.fasterxml.jackson` 切换为 Boot 4 的 `tools.jackson.databind.json.JsonMapper` |
+| 复测输出摘要 | `WebContractIT`：`Tests run: 5, Failures: 0, Errors: 0`；全量 `Tests run: 33, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS` |
+| 覆盖内容 | ① `/api/v1/health` 返回契约 §1 成功信封（`success/data/traceId/timestamp`，timestamp 匹配 `+08:00`）；② 每次请求 traceId 唯一；③ 未知路径返回 404 且 `error.code=RESOURCE_NOT_FOUND`、`fieldErrors` 为数组、`details` 为对象；④ 错误响应体不泄漏 `java.`/`org.springframework`/`edu.sysu`/`Exception`/`.java`/`SQL`；⑤ `/v3/api-docs` 返回 OpenAPI 3 文档且包含 `/api/v1/health` |
+| 退出码 | 0（`-Pdb` 与默认构建均为 0） |
+| 结论 | PASS：统一响应/异常/健康/OpenAPI 在真实 HTTP 线上格式与契约一致；安全要求「不泄漏内部细节」有可执行证据 |
+| 验证边界 | 仅覆盖平台级接口；业务端点（认证/订单/库存）尚未实现，**NOT RUN** |
+
+## TE-20261126-20：本轮未运行
+
+| 类别 | 状态 | 原因 |
+|---|---|---|
+| 业务端点 HTTP 测试 | NOT RUN | 认证/订单/库存接口未实现（S4/S5） |
+| Spring Security / JWT | NOT RUN | S4 范围 |
+| CORS 策略验证 | NOT RUN | 需前端源配置，S5 联调时验证 |
+| 前端 lint/build | NOT RUN | 未触碰 `frontend/` |
+
+## TE-20261127-01：DB-02/DB-03 迁移（V2/V3）在干净库全量执行
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-27 00:04–00:10 +08:00（Asia/Shanghai） |
+| 分支/HEAD | `feature/database-core` / `719e92e` + 本轮工作区改动 |
+| 环境 | Windows；JDK 21.0.12；Maven 3.9.16；`snowfield-db`（PostgreSQL 16.16, 5433）；测试库 `snowfield_test` **先 DROP 再 CREATE**，确保为空库 |
+| 命令 | `docker exec ... psql -c 'DROP DATABASE snowfield_test'` → `CREATE DATABASE`；`mvn -B -Pdb test` |
+| 输出摘要 | `Migrating schema "public" to version "1 - baseline"`、`"2 - campground and resource"`、`"3 - price rules and calendar"`；`Successfully applied 3 migrations to schema "public", now at version v3 (execution time 00:00.351s)`；合计 `Tests run: 54, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS` |
+| 退出码 | 0 |
+| 结论 | PASS：满足 AGENTS.md §4「迁移必须在干净数据库从 V1 全量成功执行」；V1→V2→V3 链式迁移无顺序依赖问题 |
+
+## TE-20261127-02：DB-02/DB-03 约束反例测试
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-27 00:06–00:09 +08:00（Asia/Shanghai） |
+| 命令 | `mvn -B -Pdb test -Dtest=ResourceAndPriceConstraintIT` |
+| 输出摘要 | `Tests run: 21, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS` |
+| 首次失败（保留） | `COMPILATION ERROR ... ResourceAndPriceConstraintIT.java:[247,16] 未报告的异常错误java.sql.SQLException` —— `holidayIsUniquePerCampgroundAndDate` 缺少 `throws SQLException`，退出码 1 |
+| 修复 | 为该测试方法补 `throws SQLException` |
+| 覆盖内容 | 营地：编码唯一、币种必须 CNY、时区必须 Asia/Shanghai；季节：`end<start` 被拒、同日边界合法；资源：`kind` 枚举、`base_capacity>0`、类型内编码唯一、`stay_mode` 枚举；开放规则：星期 1..7、`close_time>open_time`；维修：空区间被拒、合法区间通过；价格：`operation` 枚举、`value>=0`、`stay_mode` 枚举、**D-001 方案B 的 `resource_type_id=NULL` 允许**、`price_rule_weekday` 级联删除、节假日按营地+日期唯一 |
+| 退出码 | 0 |
+| 结论 | PASS：上述约束均由数据库真实拒绝/接受，证据来自反例而非代码阅读 |
+
+## TE-20261127-03：DB-02/DB-03 未覆盖范围
+
+| 类别 | 状态 | 原因 |
+|---|---|---|
+| 住宿时间排斥约束（`EXCLUDE USING gist`） | NOT RUN | 依赖 `lodging_reservation`（订单域 V4），S3 尚未建表 |
+| 住宿并发预订/超卖 | NOT RUN | 同上 |
+| 价格规则冲突检测（`PRICE_RULE_CONFLICT`） | NOT RUN | 属应用层报价逻辑（BK-01），尚未实现 |
+| `R5-04` 双空语义裁定 | OPEN | 契约未裁定，迁移刻意不加 CHECK，测试仅固定当前行为 |
+| 开发库 `snowfield` 迁移 | NOT RUN | 刻意不迁移开发库，只在隔离测试库验证 |
+
+## TE-20261127-04：DB-04 订单/支付迁移（V4）在干净库全量执行
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-27 10:04–10:08 +08:00（Asia/Shanghai） |
+| 分支/HEAD | `feature/database-core` / `f7c3ae3` + 本轮工作区改动 |
+| 环境 | Windows；JDK 21.0.12；Maven 3.9.16；`snowfield-db`（PostgreSQL 16.16, 5433，Up 11 hours healthy）；测试库**先 DROP 再 CREATE** |
+| 命令 | `DROP DATABASE snowfield_test` → `CREATE DATABASE`；`mvn -B -Pdb test`；`mvn -B test` |
+| 输出摘要 | `Migrating schema "public" to version "1..4"`；`Successfully applied 4 migrations to schema "public", now at version v4 (execution time 00:00.551s)`；合计 `Tests run: 74, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS` |
+| 默认构建 | `Tests run: 14, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS` |
+| 隔离性 | 开发库 `snowfield` 表数 = `0`；测试库 `flyway_schema_history` 中 `1/2/3/4` 均 `success = true` |
+| 退出码 | 0（两条命令均为 0） |
+| 结论 | PASS：V1→V2→V3→V4 链式迁移在空库全量成功，未污染开发库 |
+
+## TE-20261127-05：订单/支付/套餐/快照约束测试
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-27 10:06–10:08 +08:00（Asia/Shanghai） |
+| 命令 | `mvn -B -Pdb test -Dtest=OrderAndPaymentConstraintIT` |
+| 首次失败（保留） | `Tests run: 20, Failures: 1` —— `orderRejectsUnknownStatus` 断言「预期抛异常但未抛」，退出码 1 |
+| 根因 | 测试自身缺陷：辅助方法 `insertOrder(orderNo, idemKey, fingerprint)` 的第三个参数是**指纹**而非状态，导致测试实际插入了合法订单。**非产品代码缺陷** |
+| 修复 | 改为直接构造带 `status='PAID'` 的 INSERT 语句 |
+| 复测输出摘要 | `Tests run: 20, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS` |
+| 覆盖内容 | 订单：`order_no` 唯一、**创建幂等键作用域 `(user_id,key)`**（同用户复键冲突、跨用户可复用）、状态枚举、总额非负、币种必须 CNY；明细：`item_type` 五类枚举全接受、非法类型被拒、`quantity>0`、订单删除级联明细；支付：**幂等键作用域 `(order_id,key)`**（跨订单可复用、同订单复键冲突）、**`uq_payment_succeeded_per_order` 部分唯一索引保证一单一成功**、多次失败可重试、`method` 恒为 `SIMULATED`（拒真实支付）、`SUCCEEDED` 必须有 `paid_at`；套餐：优惠不得超过小计、`DISCOUNT_RATE` 不得超过 1；快照：被快照引用的价格规则不可删除（保证可追溯性） |
+| 退出码 | 0 |
+| 结论 | PASS：契约中「数据库负责不可绕过的完整性」的幂等作用域与单一成功支付两条硬约束均有反例证据 |
+| 验证边界 | 见 TE-20261127-06 |
+
+## TE-20261127-06：DB-04 本轮刻意未覆盖的范围
+
+| 类别 | 状态 | 原因 |
+|---|---|---|
+| `lodging_reservation` 住宿排斥约束 | NOT RUN | 按用户决定，需与 BK-03 并发测试（100 并发抢 1 资源）一起验证，单独建表会造成未验证的假象 |
+| `package_component` | NOT RUN | 外键指向 `ski_product`/`lift`/`equipment_model`，属 B 侧模块（SKI-01/LIFT-01/EQ-01）尚未建立 |
+| 订单并发/幂等运行时测试 | NOT RUN | 无业务用例，待 BK-02 |
+| 订单金额汇总一致性 | NOT RUN | 契约要求「服务层/过程校验」，应用层未实现 |
+
+### 关于「订单总额 = 明细小计 − 优惠」的数据库层处理
+
+契约原文为「订单总额为全部明细小计减去 `order_package.discount_amount` 之和且不得为负」，并要求「住宿逐日合计以 `price_snapshot_line` 汇总并在**服务层/过程**校验」。因此 V4 **未**在数据库用触发器强制跨行汇总（跨表聚合触发器会与 ADR-009 的事务编排设计冲突），只落地了可独立验证的局部不变量：`total_amount >= 0`、`quantity > 0`、`subtotal >= 0`、`discount_amount <= subtotal_before_discount`。跨行汇总一致性属 BK-02 的应用层职责，尚未实现也未验证。
+
+## TE-20261127-07：BK-03 住宿占用迁移（V5）在干净库全量执行
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-27 11:45–11:56 +08:00（Asia/Shanghai） |
+| 分支/HEAD | `feature/database-core` / `3540d59` + 本轮工作区改动 |
+| 环境 | Windows；JDK 21.0.12；Maven 3.9.16；`snowfield-db`（PostgreSQL 16.16, 5433，Up 12 hours healthy）；测试库**先 DROP 再 CREATE** |
+| 命令 | `DROP DATABASE snowfield_test` → `CREATE DATABASE`；`mvn -B -Pdb test`；`mvn -B test` |
+| 输出摘要 | `Migrating schema "public" to version "1..5"`；`Successfully applied 5 migrations to schema "public", now at version v5 (execution time 00:00.814s)`；合计 `Tests run: 89, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS` |
+| 默认构建 | `Tests run: 14, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS` |
+| 隔离性 | 开发库 `snowfield` 表数 = `0`；测试库 `flyway_schema_history` 中 `1..5` 均 `success = true` |
+| 退出码 | 0 |
+| 结论 | PASS：V1→V5 链式迁移在空库全量成功，开发库未被污染 |
+
+## TE-20261127-08：住宿排斥约束语义测试
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-27 11:46–11:47 +08:00（Asia/Shanghai） |
+| 命令 | `mvn -B -Pdb test -Dtest=LodgingExclusionConstraintIT` |
+| 首次失败（保留） | `Tests run: 11, Failures: 1` —— `emptyPeriodIsRejected` 期望错误消息含 `ck_lodging_reservation_period_nonempty`，实际 PostgreSQL 先触发 `ck_lodging_reservation_period_bounded`（`empty` 区间的 `lower()` 为 NULL）。**约束行为正确，是测试断言绑定了错误的约束名** |
+| 修复 | 改为断言 `ck_lodging_reservation_period_` 前缀（不绑定触发顺序），并新增 `unboundedPeriodIsRejected` 单独验证无界区间 |
+| 复测输出摘要 | `Tests run: 12, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS` |
+| 覆盖内容 | 重叠占用被拒（含完全包含）；**首尾相接的半开区间不算重叠**（`[start,end)` 语义）；**`RELEASED` 从排斥谓词排除**——释放后同区间可再次占用，避免已取消订单永久阻塞资源；不同资源单元同时段互不排斥；空区间被拒；无界区间被拒；非法占用状态被拒（`PENDING_PAYMENT` 不是 `OccupancyStatus`）；`order_item_id` 唯一；订单删除级联清除占用 |
+| 退出码 | 0 |
+| 结论 | PASS：契约「数据库负责不可绕过的完整性」在住宿占用上成立 |
+
+## TE-20261127-09：BK-03 一百并发抢单一住宿资源
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-27 11:48–11:55 +08:00（Asia/Shanghai） |
+| 验收标准 | `docs/testing/TEST_PLAN.md` §并发方案：「100 线程抢最后一个住宿资源：成功1，冲突99，无有效重叠」；任务板 BK-03：「100并发抢1资源仅1成功且无残留」 |
+| 命令 | `mvn -B -Pdb test -Dtest=LodgingConcurrencyIT`（连跑 4 轮：1 次初测 + 3 次稳定性复测） |
+| 测试设计 | **100 个线程各自从 Hikari 连接池取独立连接**并发 INSERT，用 `CountDownLatch` 同时放行；不使用单一测试事务模拟并发，确保真正触发数据库级竞争；100 个订单项预建，隔离出「占用插入」这一步 |
+| 首次错误（保留） | `concurrentBookingsOnDisjointPeriodsAllSucceed` 报 `date/time field value out of range: "2027-03-33T12:00+08"` —— 测试用 `1 + i*3` 手算日期，超出 3 月长度。**测试自身缺陷，非产品代码问题** |
+| 修复 | 改用 `LocalDate.of(2027,3,1).plusDays(i*3L)` 计算 |
+| 输出摘要 | 4 轮均为 `Tests run: 3, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS`；单轮耗时 11.70 / 12.02 / 12.00 s |
+| 断言结果 | 成功计数 = **1**；冲突计数 = **99**；其他失败 = **0**；数据库残留占用记录 = **1**；有效占用 = **1** |
+| 冲突判定 | SQLState `23P01`（排斥约束冲突），另将 `40001`/`40P01`（串行化失败/死锁）也计入「未抢到」；任何其他 SQLState 都会使测试失败 |
+| 退出码 | 0 |
+| 结论 | PASS：BK-03 验收标准达成——100 并发抢 1 资源仅 1 成功、99 冲突、无残留 |
+| 验证边界 | 验证的是**数据库排斥约束**这一层的正确性；应用层（HELD→CONFIRMED→RELEASED 状态流转、订单与占用同事务同步、可解释报价）尚未实现，属 BK-01/BK-02，**NOT RUN** |
+
+## TE-20261127-10：BK-03 本轮未覆盖范围
+
+| 类别 | 状态 | 原因 |
+|---|---|---|
+| 应用层订单创建/支付/取消事务 | NOT RUN | BK-02 未实现 |
+| 订单与占用状态同事务同步 | NOT RUN | 契约要求在同一业务事务内同步（ADR-009），应用层未实现 |
+| 可用性查询与维修/开放规则联动 | NOT RUN | BK-01 未实现 |
+| 200+ 并发压力（JMeter） | NOT RUN | PERF-01，需真实业务接口 |
+| 开发库迁移 | NOT RUN | 刻意只迁测试库 |
+
+## TE-20261127-11：BK-02 第一阶段——创建住宿订单事务编排
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-27 12:23–12:46 +08:00（Asia/Shanghai） |
+| 分支/HEAD | `feature/database-core` / `ee3606b` + 本轮工作区改动 |
+| 环境 | Windows；JDK 21.0.12；Maven 3.9.16；`snowfield-db`（PostgreSQL 16.16, 5433）；测试库**先 DROP 再 CREATE** |
+| 命令 | `mvn -B -Pdb test -Dtest=BookingApplicationServiceIT`；`mvn -B -Pdb test`；`mvn -B test` |
+| 输出摘要 | `Successfully applied 5 migrations`；`BookingApplicationServiceIT`：`Tests run: 12, Failures: 0, Errors: 0`；全量 `Tests run: 101, Failures: 0, Errors: 0, Skipped: 0`；默认构建 `Tests run: 14`；`BUILD SUCCESS` |
+| 退出码 | 0 |
+| 隔离性 | 开发库 `snowfield` 表数 = `0` |
+| 覆盖内容 | ① 单间住宿：建订单 + 1 明细 + 2 个服务日快照 + 1 条 HELD 占用，金额 `1280×2=2560.00`；② **多间房生成独立订单项与独立占用**（契约：每间房数量为 1）；③ **幂等重放**返回原订单不新建；④ **同键不同请求** → `IDEMPOTENCY_CONFLICT`；⑤ **重叠冲突整单回滚**——B 房已成功占用也要撤销，不留孤儿订单/明细/占用；⑥ `expectedTotal` 不匹配 → `PRICE_CHANGED` 且不建单；⑦ 同优先级两条规则 → `PRICE_RULE_CONFLICT`（不静默选胜者）；⑧ 高优先级规则胜出（`1280×1.5×2=3840.00`）；⑨ 起止倒置 → `INVALID_TIME_RANGE`；⑩ 不存在资源 → `RESOURCE_NOT_FOUND`；⑪ 超容量 → `VALIDATION_FAILED` |
+| 结论 | PASS：契约「混合购物车在单个事务内原子创建」与「价格服务端权威」两条核心要求均有可执行证据 |
+
+### 首次失败（保留）
+
+| 项 | 内容 |
+|---|---|
+| 现象 | `Tests run: 12, Failures: 1, Errors: 1`：`overlappingReservationRollsBackWholeOrder`、`multipleRoomsProduceSeparateItemsAndReservations` |
+| 报错 | `DataIntegrityViolationException: value too long for type character varying(128)`，位于 `OrderMapper.insertOrder` |
+| 根因 | **产品代码缺陷**：`CreateLodgingOrderCommand.fingerprint()` 把各住宿行原始拼接成字符串，两间房的指纹超过 `customer_order.create_request_fingerprint varchar(128)` 上限。两个测试失败同一根因 |
+| 修复 | 指纹改为 **SHA-256 十六进制摘要（定长 64 字符）**，并保持行序排序保证同一购物车不同顺序指纹一致 |
+| 复测 | `Tests run: 12, Failures: 0, Errors: 0`，两个用例同时转绿 |
+
+### 另一次编译期失败（保留）
+
+`CreateLodgingOrderCommand` 的两个辅助重载在 `command(key, line, null)` 处产生歧义（`null` 同时匹配 `String` 与 `LodgingLine`），编译失败。已把双行版本重命名为 `twoLineCommand`。
+
+## TE-20261127-12：BK-02 本轮未覆盖范围
+
+| 类别 | 状态 | 原因 |
+|---|---|---|
+| 模拟支付 `POST /orders/{id}/payments/simulate` | NOT RUN | BK-02 第二阶段 |
+| 取消订单 `POST /orders/{id}/cancel` | NOT RUN | BK-02 第二阶段 |
+| 过期扫描（15 分钟释放） | NOT RUN | 需要定时任务，BK-02 第二阶段 |
+| 订单/明细状态历史写入 | NOT RUN | 状态流转随支付与取消一并实现 |
+| HTTP 层下单接口 `POST /orders` | NOT RUN | 需先接 Spring Security（创建订单要求认证，S4）；本轮只验证 application 层事务 |
+| 套餐、滑雪、缆车、装备混购 | NOT RUN | 依赖 B 侧模块表与 `package_component` |
+| 容量资源（ski_session/lift_slot 行锁） | NOT RUN | SKI-01/LIFT-01 |
+
+## TE-20261127-13：当前进度复核与回归检查
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-27 22:22–22:25 +08:00（Asia/Taipei） |
+| 分支/HEAD | `feature/database-core` / `66910b1cacce7c2722f4f534a0f893a61311c102`；工作树在审查前干净；相对 `origin/develop` ahead 10 |
+| 环境 | Windows；Java 21.0.12；Maven Wrapper 3.9.16；`snowfield-db` PostgreSQL 16.16，容器 healthy，端口 5433 |
+| 默认测试命令 | 在 `backend/` 执行 `.\mvnw.cmd -B test`，未注入数据库凭据 |
+| 默认测试输出 | `Tests run: 14, Failures: 0, Errors: 1`；`SnowfieldApplicationTests.contextLoads` 因 Flyway 无法连接 PostgreSQL 失败；退出码 1 |
+| 默认测试结论 | **FAIL**：证明当前默认测试实际依赖数据库，和 POM/开发文档“默认不连数据库”的声明不一致；沙箱网络限制是本次连接失败的直接触发条件，但静态配置同时证明该测试会启动数据源/Flyway |
+| 数据库回归命令 | 从健康容器读取现有测试凭据但不输出密码，执行 `.\mvnw.cmd -B -Pdb test` |
+| 数据库回归输出 | Flyway 校验 5 个迁移，测试库已在 v5、无需迁移；`Tests run: 101, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS`；退出码 0 |
+| 数据库回归结论 | **PASS（有限边界）**：当前现有测试库上的 101 项回归通过；因为数据库不是本轮 DROP/CREATE 的干净库，不能把本条证据表述为空库全量迁移验证 |
+| GitHub | PR #2/#3 均 OPEN、MERGEABLE、`REVIEW_REQUIRED`、0 reviews、无 `statusCheckRollup`；均请求 `Janovo2117` Review |
+| 静态审查 | 发现 R6-02~R6-05；DAY_PASS、资源类型/模式兼容、并发幂等均无现有测试覆盖 |
+
+### 本轮未运行
+
+| 类别 | 状态 | 原因 |
+|---|---|---|
+| 干净库 DROP/CREATE 后 V1~V5 全量迁移 | NOT RUN | 本轮是进度审查，避免破坏正在共享使用的测试库；沿用既有 TE-20261127-11 证据，本条不重复声称 |
+| DAY_PASS 同日与跨时区边界 | NOT RUN | 现有测试未覆盖，已登记 R6-04 |
+| 同一创建幂等键并发 | NOT RUN | 现有测试仅顺序重放，已登记 R6-02 |
+| 前端/认证/支付/取消/过期/性能 | NOT RUN | 对应实现尚不存在或未进入本轮范围 |
+
+## TE-20261127-14：创建订单并发幂等、住宿模式、DAY_PASS 与默认测试隔离
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-27 22:33–22:37 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/database-core` / `66910b1` + 本轮工作区改动 |
+| 环境 | Windows；Java 21.0.12；Maven Wrapper 3.9.16；真实 PostgreSQL 16.16 测试库，schema 已在 v5 |
+| 默认命令 | 在 `backend/` 无数据库凭据执行 `.\mvnw.cmd -B test` |
+| 默认结果 | `Tests run: 13, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS`；退出码0 |
+| 定向命令 | `.\mvnw.cmd -B -Pdb test -Dtest=BookingApplicationServiceIT` |
+| 定向结果 | `Tests run: 20, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS`；退出码0 |
+| 完整命令 | `.\mvnw.cmd -B -Pdb test` |
+| 完整结果 | Flyway 成功校验5个迁移；`Tests run: 110, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS`；退出码0 |
+| 并发断言 | 同用户/同键/同请求8线程同时进入：仅1个结果 `replayed=false`、7个重放、数据库仅1张订单；同键异请求2线程：1成功、1稳定 `IDEMPOTENCY_CONFLICT` |
+| 模式/时间断言 | 不支持 DAY_PASS 的资源在写订单前返回 `RESOURCE_NOT_OPEN`；支持后同一业务日生成1条价格快照；跨 `-08:00` 输入偏移量仍归一到 `Asia/Shanghai` 正确服务日 |
+| 其他边界 | 同一请求非重叠重复资源被拒；空幂等键、人数0均返回 `VALIDATION_FAILED`，不依赖数据库异常 |
+| 结论 | PASS：R6-02~R6-05、R6-07 的修复均有真实可执行证据；公共契约状态仍为候选，结论不等于人工Review |
+| 验证边界 | 本轮未 DROP/CREATE 测试库，不新增/修改 Flyway；维修/开放规则、支付、取消、过期释放、HTTP/认证仍 NOT RUN |
+
+## TE-20261127-15：创建订单维修区间联动
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-27 22:41–22:43 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/database-core` / `68efd91` + 本轮工作区改动 |
+| 环境 | Windows；Java 21.0.12；Maven Wrapper 3.9.16；真实 PostgreSQL 16.16 测试库，schema 已在 v5 |
+| 定向命令 | `.\mvnw.cmd -B -Pdb test -Dtest=BookingApplicationServiceIT` |
+| 定向结果 | `Tests run: 22, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS`；退出码0 |
+| 默认命令 | 在 `backend/` 无数据库凭据执行 `.\mvnw.cmd -B test` |
+| 默认结果 | `Tests run: 13, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS`；退出码0 |
+| 完整命令 | `.\mvnw.cmd -B -Pdb test` |
+| 完整结果 | Flyway 成功校验5个迁移；`Tests run: 112, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS`；退出码0 |
+| 维修断言 | 与请求 `[startAt,endAt)` 重叠的 `IN_PROGRESS` 维修返回 `RESOURCE_NOT_OPEN`，且订单/占用均无残留；重叠的 `COMPLETED`、`CANCELLED` 不阻断创建 |
+| 结论 | PASS：创建住宿订单已接入有效维修区间阻断；未改变公共契约或 Flyway |
+| 验证边界 | 本轮未重建测试库；独立可用性查询、开放规则、支付、取消、过期释放、HTTP/认证仍 NOT RUN；开放规则语义见 R6-08 |
+
+## TE-20261127-16：Jackson 3 JSONB、真实资源名与 clean 全量回归
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-27 23:09–23:12 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/database-core` / `f28e8ad` + 本轮工作区改动 |
+| 环境 | Windows；Java 21.0.12；Maven Wrapper 3.9.16；Spring Boot 4.1.3；Jackson 3；真实 PostgreSQL 16.16 测试库，schema v5 |
+| JSONB 单项命令 | `.\mvnw.cmd -B -Pdb '-Dtest=BookingApplicationServiceIT#jacksonSerializesControlCharactersAndJsonbStoresRuleExplanation' test` |
+| JSONB 单项输出 | `Tests run: 1, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS`；`Total time: 17.258 s`；`TARGET_EXIT_CODE=0` |
+| JSONB 数据断言 | 规则描述为实际包含 LF 的 `跨行规则\n含"引号"、\反斜杠与中文`；订单成功创建；`price_explanation` 的 `jsonb_typeof` 为 `object`；用 `#>> '{explanation,0}'` 从 PostgreSQL 解码后包含原始规则描述（含真实换行） |
+| 资源名单项命令 | `.\mvnw.cmd -B -Pdb '-Dtest=BookingApplicationServiceIT#itemNameSnapshotUsesActualResourceUnitName' test` |
+| 资源名单项输出 | `Tests run: 1, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS`；`Total time: 13.093 s`；`TARGET_EXIT_CODE=0` |
+| 资源名数据断言 | 资源表 `resource_unit.name='甲'`；创建后查询 `order_item.item_name_snapshot`，实测等于 `甲`，不再生成“木屋资源 ID” |
+| clean 命令 | `.\mvnw.cmd -B clean` |
+| clean 完整结果 | Maven `clean:3.5.0:clean` 删除 `backend/target`；`BUILD SUCCESS`；`Total time: 0.758 s`；`CLEAN_EXIT_CODE=0`；随后核查 `DiagnosticProbeTest.txt` 与旧 `SnowfieldApplicationTests.txt` 均 `ABSENT` |
+| clean 后全量命令 | `.\mvnw.cmd -B -Pdb test`（凭据从本机健康容器环境注入但不输出） |
+| 编译/迁移输出 | clean 后重新编译30个主源码和13个测试源码；Flyway 连接 `snowfield_test` PostgreSQL 16.16，成功校验5个迁移，当前 schema v5、无需迁移 |
+| 各测试类完整汇总 | `ArchitectureTest 8`；`BookingApplicationServiceIT 24`；`ApiResponseTest 2`；`GlobalExceptionHandlerTest 3`；`AppUserMapperIT 6`；`SnowfieldApplicationIT 1`；`FlywayMigrationIT 9`；`LodgingConcurrencyIT 3`；`LodgingExclusionConstraintIT 12`；`OrderAndPaymentConstraintIT 20`；`ResourceAndPriceConstraintIT 21`；`WebContractIT 5`；各类均0失败/0错误/0跳过 |
+| Maven 最终原始汇总 | `Tests run: 114, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS`；`Total time: 01:10 min`；`Finished at: 2026-11-27T23:12:07+08:00`；`FULL_DB_EXIT_CODE=0` |
+| 报告目录终检 | surefire 仅含本次12个当前测试类报告；`DIAGNOSTIC_PROBE_FINAL=ABSENT`，`OLD_CONTEXT_REPORT_FINAL=ABSENT` |
+| 结论 | PASS：R6-09/R6-10 均有独立新增 IT 和 clean 后完整 PostgreSQL 回归证据；陈旧报告误导已消除 |
+| 验证边界 | 测试库未 DROP/CREATE；本条证明 clean 构建与当前 schema 回归，不替代既有空库迁移证据；支付/取消/过期、HTTP认证、开放规则仍 NOT RUN |
+
+## TE-20261127-17：模拟支付事务、幂等与并发成功唯一
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-27 23:23–23:25 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/database-core` / `24fdc40` + 本轮工作区改动 |
+| 环境 | Windows；Java 21.0.12；Maven Wrapper 3.9.16；真实 PostgreSQL 16.16 测试库，schema v5 |
+| 定向命令 | `.\mvnw.cmd -B -Pdb '-Dtest=PaymentApplicationServiceIT' test` |
+| 定向结果 | `Tests run: 10, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS`；`Total time: 17.300 s`；`TARGET_EXIT_CODE=0` |
+| 成功路径 | 模拟成功写一条 `SUCCEEDED/SIMULATED` 支付，金额等于订单总额；订单 `PENDING_PAYMENT→CONFIRMED`、明细 `HELD→CONFIRMED`、住宿占用 `HELD→CONFIRMED`，三类历史各写一次，订单版本递增 |
+| 失败/重试 | `FAILURE` 写 `FAILED` 且订单/明细/占用保持待支付；使用新键可再次尝试并成功 |
+| 幂等 | 同键同结果返回原支付且不重复写；同键异结果返回 `IDEMPOTENCY_CONFLICT`；成功后使用新键也返回既有成功支付，不新增记录 |
+| 权限/过期 | 非订单所有者得到 `ORDER_NOT_FOUND` 且无支付残留；已过期待支付订单得到 `ORDER_EXPIRED` 且无支付残留 |
+| 并发 | 同一订单两个不同幂等键并发模拟成功：两个调用返回同一 paymentId，恰好一个 `replayed=false`、一个 `replayed=true`；数据库仅一条 `SUCCEEDED`，三类状态历史各一条 |
+| 默认命令 | `.\mvnw.cmd -B test` |
+| 默认结果 | `Tests run: 13, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS`；`DEFAULT_EXIT_CODE=0` |
+| 全量命令 | `.\mvnw.cmd -B -Pdb test` |
+| 全量结果 | Flyway 成功校验5个迁移；`Tests run: 124, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS`；`Total time: 53.785 s`；`FULL_DB_EXIT_CODE=0` |
+| 结论 | PASS：模拟支付 application 事务、对象所有权、幂等、状态同步及并发成功唯一均有真实 PostgreSQL 证据 |
+| 验证边界 | 未新增 HTTP 接口或认证；取消、退款、过期扫描仍 NOT RUN；测试库未 DROP/CREATE，本条不替代空库迁移证据 |
+
+## TE-20261127-18：整单取消、模拟退款与并发幂等释放
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-27 23:29–23:31 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/database-core` / `6ca8c05` + 本轮工作区改动 |
+| 环境 | Windows；Java 21.0.12；Maven Wrapper 3.9.16；真实 PostgreSQL 16.16 测试库，schema v5 |
+| 定向命令 | `.\mvnw.cmd -B -Pdb '-Dtest=PaymentApplicationServiceIT' test` |
+| 定向结果 | `Tests run: 16, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS`；`Total time: 27.292 s`；`TARGET_EXIT_CODE=0` |
+| 待支付取消 | 订单 `PENDING_PAYMENT→CANCELLED`、明细 `HELD→CANCELLED`、住宿 `HELD→RELEASED`；三类历史各一条；无退款 |
+| 已支付取消 | 支付 `SUCCEEDED→REFUNDED`；订单/明细取消、住宿释放；支付与取消产生的两阶段历史均保留 |
+| 幂等/并发 | 重复取消返回终态且不重复写历史；两个不同键并发取消恰好一个执行、一个重放，订单及住宿历史各仅一条 |
+| 状态/权限 | 明细已 `IN_USE` 时返回 `INVALID_STATE_TRANSITION` 且成功支付、订单和占用保持原状；非所有者返回 `ORDER_NOT_FOUND` |
+| 默认命令 | `.\mvnw.cmd -B test` |
+| 默认结果 | `Tests run: 13, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS`；`DEFAULT_EXIT_CODE=0` |
+| 全量命令 | `.\mvnw.cmd -B -Pdb test` |
+| 全量结果 | Flyway 成功校验5个迁移；`Tests run: 130, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS`；`Total time: 01:14 min`；`FULL_DB_EXIT_CODE=0` |
+| 结论 | PASS：整单取消、模拟退款、所有权、非法状态回滚及并发一次释放均有真实 PostgreSQL 证据 |
+| 验证边界 | 取消没有业务请求体，终态提供重放语义；当前仍要求 Idempotency-Key 非空但未新增契约外取消事件表；HTTP认证与过期扫描仍 NOT RUN |
+
+## TE-20261127-19：待支付订单过期扫描与幂等释放
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-27 23:33–23:37 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/database-core` / `48a5aba` + 本轮工作区改动 |
+| 环境 | Windows；Java 21.0.12；Maven Wrapper 3.9.16；真实 PostgreSQL 16.16 测试库，schema v5 |
+| 定向命令 | `.\mvnw.cmd -B -Pdb '-Dtest=PaymentApplicationServiceIT' test` |
+| 定向结果 | `Tests run: 19, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS`；`Total time: 26.995 s`；`TARGET_EXIT_CODE=0` |
+| 到期断言 | 到期 `PENDING_PAYMENT` 订单转 `EXPIRED` 且版本递增；HELD 明细转 `EXPIRED`；住宿占用转 `RELEASED`；订单、明细、住宿三类历史各写一次 |
+| 幂等/过滤 | 第二次扫描返回0且不重复历史；即使 `expires_at` 已过，已支付 `CONFIRMED` 订单也不被扫描 |
+| 并发机制 | 每批最多100条，查询按订单号稳定排序并使用 `FOR UPDATE SKIP LOCKED`；与支付/取消的订单行锁互斥，多实例扫描跳过其他事务已领取行 |
+| 调度隔离 | 生产默认首次延迟/固定延迟均为60秒；测试 profile 把首次延迟设为3600000ms，集成测试直接调用服务，避免后台线程污染共享测试数据 |
+| 默认命令 | 在 `backend/` 执行 `.\mvnw.cmd -B test` |
+| 默认结果 | `Tests run: 13, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS`；`Total time: 7.593 s`；`DEFAULT_EXIT_CODE=0` |
+| 全量命令 | `.\mvnw.cmd -B -Pdb test` |
+| 全量结果 | Flyway 成功校验5个迁移；`Tests run: 133, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS`；`Total time: 01:19 min`；`Finished at: 2026-11-27T23:36:56+08:00`；`FULL_DB_EXIT_CODE=0` |
+| 结论 | PASS：待支付订单过期、状态历史、住宿释放、重复扫描幂等及非待支付过滤均有真实 PostgreSQL 证据 |
+| 验证边界 | 未实际等待墙钟触发调度，测试直接调用同一事务方法；未做多 JVM 实例竞争实测；测试库未 DROP/CREATE；HTTP/认证仍 NOT RUN |
+
+## TE-20261128-01：Spring Security/JWT 与模拟支付真实 HTTP
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-28 00:27–00:43 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/database-core` / `97818a0` + 本轮工作区改动；fetch 后与 `origin/feature/database-core` 一致、相对 `origin/develop` ahead16/behind0 |
+| 环境 | Windows；Java 21.0.12；Maven Wrapper 3.9.16；Spring Boot 4.1.3；Spring Security 7.1.3；真实 PostgreSQL 16.16 测试库，schema v5 |
+| 首次默认命令/失败 | `.\mvnw.cmd -B test` 在沙箱内首次执行；Maven 无权创建用户 `.m2` 的新依赖目录，`AccessDeniedException`；`BUILD FAILURE`；退出码1。获准写缓存并下载官方依赖后，同命令13/13 PASS、退出码0；这是环境权限失败，不冒充代码失败 |
+| 首次定向命令/失败 | `.\mvnw.cmd -B -Pdb '-Dtest=SecurityPaymentWebIT' test` 在沙箱内无法连接 `127.0.0.1:5433`，根因 `SocketException: Permission denied: getsockopt`；10项上下文错误、退出码1。获准访问本机测试库后复测10/10 PASS、退出码0 |
+| 扩展定向首次结果 | 增至13项后首次运行12通过/1错误、退出码1；错误为 issuer 普通字符串不能由 `Jwt.getIssuer()` 转为 URL。改成 URI issuer 后同命令 `Tests run: 13, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS`；`Total time: 18.868 s`；退出码0 |
+| CORS统一错误首次结果 | 为把未知Origin的默认纯文本403改为统一错误信封，首次加入自定义 `CorsFilter` 后应用上下文因存在2个 `CorsConfigurationSource` 候选而无法启动；`Tests run: 13, Failures: 0, Errors: 13, Skipped: 0`；退出码1。对项目配置源使用明确 `@Qualifier` 后复测 `Tests run: 13, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS`；`Total time: 32.187 s`；退出码0 |
+| CORS强化终检 | 增加“不返回 `Access-Control-Allow-Origin` 且响应正文不回显恶意Origin”断言后，再次执行同一定向命令；`Tests run: 13, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS`；`Total time: 23.239 s`；`Finished at: 2026-11-28T00:43:02+08:00`；退出码0 |
+| 安全断言 | 缺令牌→`AUTH_REQUIRED`；畸形/非法subject/非法role→`TOKEN_INVALID`；过期→`TOKEN_EXPIRED`；CUSTOMER访问admin→`ACCESS_DENIED`；ADMIN通过安全层后得到路由404；错误信封不泄漏异常/包名/SQL |
+| 令牌/密码/CORS | HS256密钥至少32字节且拒绝占位符；`iss/sub/roles/iat/exp` 验证；签发时效1800秒、无refresh；BCrypt strength12 单向哈希匹配；仅配置的 `http://localhost:5173` 预检通过，未知来源返回403与统一 `ACCESS_DENIED` JSON且不回显该Origin |
+| 支付 HTTP | Owner JWT 的 `sub` 被映射为 application userId；成功响应ID为字符串且无内部 `replayed` 字段；同HTTP幂等键重放仅1条支付；非Owner得到 `ORDER_NOT_FOUND`；缺幂等头/非法结果为 `VALIDATION_FAILED` 且不写支付 |
+| Web组合命令 | `.\mvnw.cmd -B -Pdb '-Dtest=SecurityPaymentWebIT,WebContractIT' test` |
+| Web组合结果 | `Tests run: 18, Failures: 0, Errors: 0, Skipped: 0`；既有健康、404、不泄漏内部信息和OpenAPI均未被安全过滤链破坏；`BUILD SUCCESS`；退出码0 |
+| 最终默认命令/结果 | `.\mvnw.cmd -B test`；`Tests run: 13, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS`；`Total time: 5.059 s`；`Finished at: 2026-11-28T00:40:11+08:00`；退出码0 |
+| 最终全量命令/结果 | `.\mvnw.cmd -B -Pdb test`；Flyway校验5个迁移，schema v5；`Tests run: 146, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS`；`Total time: 01:23 min`；`Finished at: 2026-11-28T00:41:43+08:00`；退出码0 |
+| 结论 | PASS：JWT验证/授权/CORS/统一安全错误与模拟支付真实HTTP均有可执行证据；失败与修复链均保留 |
+| 验证边界 | 测试库未DROP/CREATE；未实现注册/登录/当前用户、创建/查询/取消订单HTTP（R6-11）；未做登录限流、密钥轮换、真实前端或JMeter；这些均为 NOT RUN |
+
+## TE-20261128-02：JWT 错误签名/issuer 与安全配置 fail-fast
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-28 00:52–00:56 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/database-core` / `765d3ab` + 本轮工作区改动；fetch后与 `origin/feature/database-core` 一致，相对 `origin/develop` ahead17/behind0 |
+| 环境 | Windows；Java 21.0.12；Maven Wrapper 3.9.16；Spring Security 7.1.3；真实 PostgreSQL 16.16测试库，schema v5 |
+| 默认命令 | 在 `backend/` 执行 `.\mvnw.cmd -B test` |
+| 默认输出 | `SecurityConfigTest` 5/5；总计 `Tests run: 18, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS`；`Total time: 9.657 s`；退出码0 |
+| 配置断言 | 合法配置产生HmacSHA256密钥；缺失/短/占位密钥，缺失/相对/非HTTP issuer，缺失/零/超过30分钟TTL，通配/非HTTP/带路径CORS Origin均在启动配置阶段拒绝 |
+| 定向命令 | `.\mvnw.cmd -B -Pdb '-Dtest=SecurityPaymentWebIT' test` |
+| 定向输出 | `Tests run: 14, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS`；`Total time: 16.323 s`；退出码0 |
+| HTTP反例 | 使用有效密钥但错误issuer、缺失roles、另一密钥签名的token均返回401 `TOKEN_INVALID`，不泄漏验证细节 |
+| 全量命令 | `.\mvnw.cmd -B -Pdb test` |
+| 全量输出 | Flyway校验5个迁移、schema v5；`Tests run: 152, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS`；`Total time: 01:31 min`；`Finished at: 2026-11-28T00:56:40+08:00`；退出码0 |
+| 结论 | PASS：R6-12 配置错误在启动期失败，JWT错误issuer/角色/签名在真实HTTP边界稳定拒绝 |
+| 验证边界 | 未验证密钥轮换、外部密钥管理服务、登录限流或真实反向代理Origin；测试库未DROP/CREATE，本条不替代空库迁移证据 |
+
+## TE-20261128-03：OpenAPI Bearer JWT 与 Swagger UI
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-28 01:02–01:07 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/database-core` / `f288983` + 本轮工作区改动；fetch后与 `origin/feature/database-core` 一致，相对 `origin/develop` ahead18/behind0 |
+| 环境 | Windows；Java 21.0.12；Maven Wrapper 3.9.16；springdoc-openapi 3.2.0；真实 PostgreSQL 16.16测试库，schema v5 |
+| 定向命令 | `.\mvnw.cmd -B -Pdb '-Dtest=WebContractIT' test` |
+| 定向输出 | 强化Swagger UI断言后的最终结果：`Tests run: 6, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS`；`Total time: 13.180 s`；退出码0 |
+| 文档断言 | `/v3/api-docs` 存在 `components.securitySchemes.bearerAuth`，`type=http`、`scheme=bearer`、`bearerFormat=JWT`；模拟支付POST引用该方案；公开健康GET没有security字段 |
+| UI断言 | 未携带JWT访问 `/swagger-ui/index.html` 返回200及HTML，证明文档入口保持公开并可提供Authorize输入 |
+| 默认命令/结果 | `.\mvnw.cmd -B test`；`Tests run: 18, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS`；`Total time: 5.541 s`；退出码0 |
+| 全量命令/结果 | `.\mvnw.cmd -B -Pdb test`；Flyway校验5个迁移、schema v5；`Tests run: 153, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS`；`Total time: 01:16 min`；`Finished at: 2026-11-28T01:07:26+08:00`；退出码0 |
+| 结论 | PASS：Swagger UI与OpenAPI真实输出可表达现有JWT认证，且未把公开接口误标为全局认证 |
+| 验证边界 | 未进行浏览器人工点击Authorize；测试验证生成文档结构和UI页面可访问，不验证尚未实现的登录取token流程 |
+
+## TE-20261128-04：安全响应头与部署默认关闭 Swagger
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-28 08:27–08:31 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/database-core` / `e7e5d4e` + 本轮工作区改动；fetch后与 `origin/feature/database-core` 一致，相对 `origin/develop` ahead19/behind0 |
+| 环境 | Windows；Java 21.0.12；Maven Wrapper 3.9.16；Spring Boot 4.1.3；Spring Security 7.1.3；真实 PostgreSQL 16.16测试库，schema v5 |
+| 首次默认失败 | `.\mvnw.cmd -B test` 首次编译失败：Spring Security 7 的 `permissionsPolicy` 已弃用且链式调用停留在子配置，`frameOptions` 无法解析；`BUILD FAILURE`，退出码1。改用 `StaticHeadersWriter` 并拆分配置后复测18/18 PASS |
+| 默认命令/结果 | `.\mvnw.cmd -B test`；`Tests run: 18, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS`；`Total time: 9.048 s`；退出码0 |
+| 定向首次失败 | `.\mvnw.cmd -B -Pdb '-Dtest=WebContractIT,SwaggerDisabledWebIT' test`：禁用文档2项先通过，Swagger启用场景因静态资源实际仅返回 `Cache-Control: no-store`，原断言错误要求动态API的四项指令而1项失败；总计8项、1失败、退出码1 |
+| 定向最终结果 | 同命令复测；`Tests run: 8, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS`；`Total time: 14.151 s`；退出码0 |
+| 响应头断言 | 健康API含 `no-cache, no-store, max-age=0, must-revalidate`、`Pragma: no-cache`、`Expires: 0`；Swagger静态页含`no-store`；两者均含CSP、`nosniff`、`DENY`、`no-referrer`及禁用摄像头/麦克风/定位策略 |
+| 文档暴露断言 | test profile显式开启时OpenAPI与Swagger保持200；覆盖关闭属性的新上下文中 `/v3/api-docs` 与 `/swagger-ui/index.html` 均真实返回404；部署默认值由 `SNOWFIELD_OPENAPI_ENABLED:false` 控制 |
+| 全量命令/结果 | `.\mvnw.cmd -B -Pdb test`；Flyway校验5个迁移、schema v5；`Tests run: 155, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS`；`Total time: 01:19 min`；`Finished at: 2026-11-28T08:30:55+08:00`；退出码0 |
+| 结论 | PASS：运行时响应头、动态/静态缓存策略、文档显式启用与默认关闭均有真实HTTP证据；修复前失败如实保留 |
+| 验证边界 | HSTS只在HTTPS响应发送，本轮内嵌服务器为HTTP故未断言；未验证反向代理覆盖响应头，也未进行浏览器人工CSP控制台检查；测试库未DROP/CREATE |
+
+## TE-20261128-05：HSTS secure/HTTP 过滤链分支
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-28 09:11–09:14 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/database-core` / `de067d6` + 本轮工作区改动；fetch后与 `origin/feature/database-core` 一致，相对 `origin/develop` ahead20/behind0 |
+| 环境 | Windows；Java 21.0.12；Maven Wrapper 3.9.16；Spring Boot 4.1.3；Spring Security 7.1.3；真实 PostgreSQL 16.16测试库，schema v5 |
+| 首次定向失败 | `.\mvnw.cmd -B -Pdb '-Dtest=WebContractIT' test` 首次在testCompile失败：当前Boot依赖中不存在尝试使用的 `org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc`；`BUILD FAILURE`；退出码1。未增加依赖，改为直接调用应用实际 `FilterChainProxy` |
+| 定向复测 | 同命令；`WebContractIT` 8/8，0失败/0错误/0跳过；`BUILD SUCCESS`；`Total time: 13.011 s`；退出码0 |
+| HSTS断言 | secure request得到 `Strict-Transport-Security: max-age=31536000 ; includeSubDomains`；同一路径的普通HTTP request不含该头，符合Spring Security仅在HTTPS写HSTS的行为 |
+| 默认命令/结果 | `.\mvnw.cmd -B test`；`Tests run: 18, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS`；`Total time: 4.901 s`；退出码0 |
+| 全量命令/结果 | `.\mvnw.cmd -B -Pdb test`；Flyway校验5个迁移、schema v5；`Tests run: 157, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS`；`Total time: 01:07 min`；`Finished at: 2026-11-28T09:14:22+08:00`；退出码0 |
+| GitHub只读核验 | PR #3 为OPEN，base=`develop`、head=`feature/database-core`、`REVIEW_REQUIRED`、0 review、0 checks；未合并 |
+| 结论 | PASS：应用实际Spring Security过滤链的HSTS secure/HTTP分支已有自动化证据，且完整回归未受影响 |
+| 验证边界 | 测试以Mock servlet request模拟secure属性，不是TLS握手；真实域名/CA证书、边缘代理清洗、转发头策略与外部HTTPS响应均NOT RUN；不把本证据表述为生产HTTPS已部署 |
+
+## TE-20261128-06：支付幂等键数据库长度边界
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-28 18:54–19:00 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/database-core` / `0dd183f` + 本轮工作区改动；启动时工作树干净，fetch后与 `origin/feature/database-core` 一致，相对 `origin/develop` ahead21/behind0 |
+| 环境 | Windows；Java 21.0.12；Maven Wrapper 3.9.16；真实 PostgreSQL 16.16测试库，Flyway schema v5 |
+| 修复前命令 | `.\mvnw.cmd -B -Pdb '-Dtest=PaymentApplicationServiceIT,SecurityPaymentWebIT' test` |
+| 修复前实测 | `Tests run: 36, Failures: 2, Errors: 0, Skipped: 0`；application负例实际抛出 `DataIntegrityViolationException`，PostgreSQL报告 `value too long for type character varying(128)`；HTTP负例实际返回500/`INTERNAL_ERROR`；`BUILD FAILURE`；退出码1。同期128字符HTTP正例已通过 |
+| 修复后组合复测 | 同命令；`PaymentApplicationServiceIT` 20/20、`SecurityPaymentWebIT` 16/16，总计36/36；`BUILD SUCCESS`；`Total time: 31.930 s`；`Finished at: 2026-11-28T18:57:28+08:00`；退出码0 |
+| Unicode数据库语义 | `.\mvnw.cmd -B -Pdb '-Dtest=PaymentApplicationServiceIT' test`；新增128个非BMP Unicode code point键真实写入成功；21/21；`BUILD SUCCESS`；`Total time: 21.717 s`；`Finished at: 2026-11-28T18:58:21+08:00`；退出码0 |
+| 默认命令/结果 | `.\mvnw.cmd -B test`；`Tests run: 18, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS`；`Total time: 4.749 s`；`Finished at: 2026-11-28T18:58:36+08:00`；退出码0 |
+| 全量命令/结果 | `.\mvnw.cmd -B -Pdb test`；Flyway校验5个迁移、schema v5；`Tests run: 161, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS`；`Total time: 01:21 min`；`Finished at: 2026-11-28T19:00:07+08:00`；退出码0 |
+| 边界断言 | 128 ASCII字符经真实HTTP支付成功且仅一条payment；128非BMP Unicode字符经application成功入库；129 ASCII字符在锁/写库前抛`VALIDATION_FAILED`，真实HTTP为400且payment计数为0 |
+| 结论 | PASS：应用输入边界与既有V4 `varchar(128)`一致，异常输入不再下沉为数据库异常或HTTP 500；修复前失败如实保留 |
+| 验证边界 | 未修改API契约、V4迁移或数据库；API契约当前未明示128字符上限，是否公开补充需双人Review；未测试反向代理自身的请求头大小限制 |
+
+## TE-20261128-07：支付 HTTP 协议异常边界
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-28 19:26–19:30 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/database-core` / `c80ce5d` + 本轮工作区改动；启动时工作树干净；fetch后与 `origin/feature/database-core` 一致，相对 `origin/develop` ahead22/behind0 |
+| 环境 | Windows；Java 21.0.12；Maven Wrapper 3.9.16；Spring Boot 4.1.3/Tomcat 11.0.27；真实 PostgreSQL 16.16测试库，Flyway schema v5 |
+| 首次环境失败 | `.\mvnw.cmd -B -Pdb '-Dtest=SecurityPaymentWebIT' test` 在沙箱内无法建立数据库连接，ApplicationContext启动失败，20项全部error，`BUILD FAILURE`，退出码1；未到达新增断言，不归因为代码 |
+| 修复前真实HTTP | 以允许本机测试库连接的同一命令重跑：`Tests run: 20, Failures: 1, Errors: 0, Skipped: 0`；畸形JSON、缺失请求体、非法路径ID均通过；`text/plain` 实际返回500 `INTERNAL_ERROR`，预期400；`BUILD FAILURE`；`Total time: 20.223 s`；退出码1 |
+| 修复后定向命令 | `.\mvnw.cmd -B -Pdb '-Dtest=GlobalExceptionHandlerTest,SecurityPaymentWebIT' test` |
+| 修复后定向结果 | 单元4/4、真实HTTP20/20，总计24/24，0失败/0错误/0跳过；`BUILD SUCCESS`；`Total time: 24.817 s`；`Finished at: 2026-11-28T19:28:36+08:00`；退出码0 |
+| 默认命令/结果 | `.\mvnw.cmd -B test`；`Tests run: 19, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS`；`Total time: 5.335 s`；`Finished at: 2026-11-28T19:28:47+08:00`；退出码0 |
+| 全量命令/结果 | `.\mvnw.cmd -B -Pdb test`；Flyway校验5个迁移、schema v5；`Tests run: 166, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS`；`Total time: 01:22 min`；`Finished at: 2026-11-28T19:30:18+08:00`；退出码0 |
+| 边界断言 | 畸形JSON、缺失请求体、非法路径ID和`text/plain`均返回统一400 `VALIDATION_FAILED`，包含traceId且不泄漏内部信息；四类请求后payment均为0 |
+| 结论 | PASS：不支持的媒体类型不再落入500；既有其他协议异常路径保持稳定400，完整回归未受影响；两次失败均如实保留 |
+| 验证边界 | 仅验证现有模拟支付端点；未设置全局请求体字节上限、频率限制或代理限制，这些仍NOT RUN；未修改公开API、错误码集合、数据库或Flyway |
+
+## TE-20261128-08：支付 HTTP 方法与内容协商前置门禁
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-28 19:42–19:47 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/database-core` / `32d7f1e` + 本轮工作区改动；启动时工作树干净；fetch后与 `origin/feature/database-core` 一致，相对 `origin/develop` ahead23/behind0；PR #3 OPEN/REVIEW_REQUIRED、0 review、0 checks |
+| 环境 | Windows；Java 21.0.12；Maven Wrapper 3.9.16；Spring Boot 4.1.3/Tomcat 11.0.27；真实 PostgreSQL 16.16测试库，Flyway schema v5 |
+| 修复前命令 | `.\mvnw.cmd -B -Pdb '-Dtest=SecurityPaymentWebIT' test` |
+| 修复前结果 | `Tests run: 22, Failures: 2, Errors: 0, Skipped: 0`；GET错误方法实际500 `INTERNAL_ERROR`；`Accept: text/plain` 返回406但无法产生JSON信封；`BUILD FAILURE`；`Total time: 30.330 s`；退出码1 |
+| 过渡复测 | `.\mvnw.cmd -B -Pdb '-Dtest=GlobalExceptionHandlerTest,SecurityPaymentWebIT' test`；405映射修复后，406场景进一步证明响应失败时payment计数已为1而非0；总计27项、1失败；`BUILD FAILURE`；`Total time: 29.229 s`；退出码1 |
+| 最终定向结果 | 同一组合命令；handler 6/6、真实HTTP 22/22，总计28/28，0失败/0错误/0跳过；`BUILD SUCCESS`；`Total time: 28.934 s`；`Finished at: 2026-11-28T19:45:12+08:00`；退出码0 |
+| 默认命令/结果 | `.\mvnw.cmd -B test`；最终复测 `Tests run: 21, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS`；`Total time: 16.026 s`；`Finished at: 2026-11-28T19:49:26+08:00`；退出码0 |
+| 全量命令/结果 | `.\mvnw.cmd -B -Pdb test`；Flyway校验5个迁移、schema v5；`Tests run: 170, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS`；`Total time: 01:39 min`；`Finished at: 2026-11-28T19:47:17+08:00`；退出码0 |
+| 边界断言 | GET支付路径在Controller前返回405及`VALIDATION_FAILED`信封；不接受JSON的POST在Controller前返回无体406；两者payment均为0且无内部信息泄漏 |
+| 结论 | PASS：HTTP方法/内容协商错误不再误报500或在失败响应前产生支付副作用；两轮失败均保留 |
+| 验证边界 | 406无JSON信封是因为客户端明确拒绝`application/json`；服务端不违背Accept强行返回JSON。未测试代理层内容协商改写、请求大小或限流 |
+
+## TE-20261128-09：默认拒绝与过期调度真实触发
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-28 20:44–20:47 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/database-core` / `a486bf0` + 本轮工作区改动；fetch成功后相对 `origin/develop` ahead24/behind0 |
+| 环境 | Windows；Java 21.0.12；Maven Wrapper 3.9.16；Spring Boot 4.1.3/Spring Security 7.1.3；真实 PostgreSQL 16.16 `snowfield_test`，Flyway schema v5 |
+| 默认命令/结果 | `backend\\mvnw.cmd -B test`；`Tests run: 21, Failures: 0, Errors: 0, Skipped: 0`；`BUILD SUCCESS`；`Total time: 11.779 s`；结束于20:44:19；退出码0 |
+| 环境检查 | 沙箱内 `docker ps` 因 Docker named pipe 权限被拒，未执行数据库测试，不归因于代码；获准后仅从现有容器配置在进程内注入密码，未输出或写入凭据 |
+| 定向命令/结果 | `.\\mvnw.cmd -B -Pdb '-Dtest=SecurityPaymentWebIT,OrderExpirySchedulingIT' test`；调度IT 1/1、安全HTTP IT 23/23，合计24/24，0失败/0错误/0跳过；退出码0 |
+| 安全断言 | 匿名请求未登记 `/api/v1/not-registered` 返回401 `AUTH_REQUIRED`；合法CUSTOMER令牌请求同路由到达MVC并返回404 `RESOURCE_NOT_FOUND`，证明是默认认证门禁而非隐藏全部未登记路由 |
+| 调度断言 | 测试不直接调用 `expireDueOrders()`；由 `@EnableScheduling` 后台任务触发，订单/明细均转 `EXPIRED`、住宿占用转 `RELEASED`，订单与住宿历史各一条；固定间隔设为1小时，避免缓存测试上下文干扰其他IT |
+| 全量命令/结果 | `.\\mvnw.cmd -B -Pdb test`；17个测试集，`Tests run: 172, Failures: 0, Errors: 0, Skipped: 0`；Flyway校验5个迁移、schema v5；退出码0；最后报告于20:47:33产生 |
+| 结论 | PASS：安全路由由fail-open改为fail-closed，过期调度的真实触发和占用释放已有PostgreSQL可执行证据，完整回归未受影响 |
+| 验证边界 | 调度测试验证单JVM真实触发；多JVM调度器并发仍只由已有 `SKIP LOCKED` 事务测试间接覆盖，未启动多实例调度器 |
+
+## TE-20261128-10：首批 PostgreSQL 执行计划基线
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-28 20:50–20:55 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/database-core` / `24e7d77` + 新增脚本；启动时工作树干净，相对 `origin/develop` ahead25/behind0 |
+| 环境 | Windows + Docker Desktop；`snowfield-db` PostgreSQL 16.16；隔离库 `snowfield_test`；Flyway schema v5 |
+| 脚本 | `scripts/perf-baseline.sql`；先硬校验当前库名，再事务内TRUNCATE/造数/分析，最终ROLLBACK；合成1万个资源、订单、明细、占用和支付 |
+| 首次失败 | `Get-Content -Raw scripts/perf-baseline.sql | docker exec -i snowfield-db psql -X -U snowfield -d snowfield_test`；安全门禁用 `CASE` 的不可达常量除零分支，被规划器提前求值而 `ERROR: division by zero`；退出码3；未进入BEGIN、未改数据 |
+| 第二轮诊断 | 改为 `DO ... RAISE EXCEPTION` 安全门禁后脚本退出码0并ROLLBACK。住宿查询用未显式类型的 `5000` 字面量时被解析为`integer`，规划为Seq Scan、过滤9999行、执行0.998/1.119 ms；强制诊断也只按时间区间扫全部GiST条目，说明脚本未模拟Java `long` 参数类型 |
+| 最终命令 | 同一命令，将资源ID改为 `5000::bigint`后重跑；退出码0；psql最后输出 `ROLLBACK` |
+| 过期扫描 | `ix_order_pending_expiry` Index Scan + quicksort + LockRows；100行；shared hit=105；planning 0.245 ms，execution 0.164 ms |
+| 住宿重叠 | `ex_lodging_reservation_no_overlap` 复合GiST Index Scan，Index Cond同时含 `resource_unit_id` 和 `stay_period &&`；1行；shared hit=3；planning 0.291 ms，execution 0.023 ms；禁用Seq Scan的诊断对照仍为同一索引 |
+| 支付幂等 | `ix_payment_order_id` Index Scan，按order_id定位1行后校验idempotency key；shared hit=6；planning 0.246 ms，execution 0.040 ms |
+| 回滚核验 | 脚本后只读查询：`perf-baseline@example.com` 计数0，原测试订单计数仍为1；退出码0 |
+| 结论 | PASS：三条核心查询在1万条本机合成数据下均使用现有索引；诊断过程暴露并修正了SQL字面量类型与应用JDBC bigint参数不一致的证据偏差 |
+| 验证边界 | 本轮是单连接、热缓存、合成分布的微基准，不是生产SLA、压测或优化前后对照；JMeter、冷缓存、不同基数/选择率、并发锁等待仍NOT RUN |
+
+## TE-20261128-11：后端堆叠 PR 拆分与元数据核验
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-28 21:02–21:08 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/database-core` / `9a903d0`；启动与GitHub操作后本地工作树干净；远端功能分支同SHA |
+| 原始状态 | PR #3 base=`develop`、head=`feature/database-core`，27个提交、107个文件、+11214/-87，标题仍称S1/S2；`REVIEW_REQUIRED`、0 review、0 checks |
+| 方法 | 不cherry-pick、不force push、不改写历史；将现有提交 `d59c796/f7c3ae3/ee3606b/24fdc40/97818a0/0dd183f` 发布为检查点分支，创建6个中间PR，将原#3改为最终层 |
+| 链路 | #4 `develop→backend-foundation` → #5 `backend-foundation→backend-infrastructure` → #6 `backend-infrastructure→database-schema` → #7 `database-schema→booking-core` → #8 `booking-core→booking-lifecycle` → #9 `booking-lifecycle→security-core` → #3 `security-core→database-core` |
+| Diff核验 | #4 +1743/-54/27文件；#5 +1669/-28/26；#6 +1369/-2/11；#7 +2428/-36/31；#8 +1512/-7/33；#9 +1648/-15/29；#3 +910/-10/19；七层base/head连续 |
+| 描述核验 | #4~#9均含目标、堆叠依赖、范围、契约/迁移影响、真实测试证据、风险/未完成、回滚与Review要点；#3追加完整review顺序和172/172最新回归 |
+| Review请求 | #4 显式请求 `Janovo2117`；#2/#3原有请求保留；未一次向队友发送7个并行review请求 |
+| 结论 | PASS：GitHub实测显示7层堆叠PR范围连续，原#3标题、base和描述已与最新内容一致，且无历史改写/合并/分支删除 |
+| 验证边界 | 本证据验证PR结构/元数据，不代表队友已Review/Approve；当前status checks仍无结果，不宣称CI PASS |
+
+## TE-20261128-12：PostgreSQL 执行计划规模矩阵
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-28 21:10–21:15 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/database-core` / `38ec062` + 本轮脚本与文档改动；启动时仅 `scripts/perf-baseline.sql` 为本轮未提交修改 |
+| 环境 | Windows + Docker Desktop；`snowfield-db` PostgreSQL 16.16；隔离库 `snowfield_test`；Flyway schema v5 |
+| 脚本改动 | `scripts/perf-baseline.sql` 新增 psql `scale` 变量，默认10000；造数、到期样本和查询目标随规模变化；库名硬门禁、单事务及最终ROLLBACK保持不变 |
+| 命令 | `Get-Content -Raw -LiteralPath 'scripts/perf-baseline.sql' \| docker exec -i snowfield-db psql -X -U snowfield -d snowfield_test -v scale=<1000/10000/50000>` |
+| 1千条 | 退出码0；过期扫描 `ix_order_pending_expiry`，execution 0.108 ms；住宿 `ex_lodging_reservation_no_overlap`，0.017 ms；支付 `ix_payment_order_id`，0.013 ms；ROLLBACK |
+| 1万条 | 退出码0；过期扫描同索引0.085 ms；住宿同GiST索引0.043 ms；支付同索引0.017 ms；ROLLBACK |
+| 5万条 | 退出码0；过期扫描同索引0.094 ms；住宿同GiST索引0.024 ms；支付同索引0.018 ms；脚本墙钟5.91秒；ROLLBACK |
+| 参数门禁复测 | 增加 `scale >= 2` 校验后以 `scale=1000` 重跑，退出码0并ROLLBACK；首次 `scale=0` 拒绝虽输出错误但 `\\quit 3` 被当前psql忽略并返回0，改用 `RAISE EXCEPTION` 后再次复测返回错误且退出码1，未进入造数事务 |
+| 回滚核验 | `docker exec snowfield-db psql ... -Atc` 查询性能用户计数0、`customer_order` 原有计数1；退出码0 |
+| JMeter探测 | `Get-Command jmeter -ErrorAction SilentlyContinue` 返回 `JMETER_NOT_FOUND_IN_PATH`；命令退出码0，但JMeter场景为 **NOT RUN**，未安装依赖或虚构压测结果 |
+| 提交前门禁 | 完整审查8个修改文件；强凭据模式扫描0命中；`git diff --check` 无输出、退出码0 |
+| 结论 | PASS：脚本参数化及1千/1万/5万规模矩阵可重复执行，三类查询在三档热缓存合成数据中均采用预期索引，且测试数据全部回滚 |
+| 验证边界 | 单连接、热缓存、固定分布；不是生产SLA。冷缓存、代表性分布、并发锁等待、优化前后对照及真实HTTP/JMeter仍NOT RUN；本轮未改索引/迁移/业务代码，Maven回归NOT RUN，沿用TE-20261128-09的172/172代码基线 |
+
+## TE-20261129-01：真实后端健康接口 JMeter 基线
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-29 07:33–07:42 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/database-core` / `1f1d85e` + 本轮JMeter计划与runner；启动时工作树干净，fetch后 `origin/feature/database-core...HEAD` 为0/0 |
+| 环境 | Windows；Java 21.0.12；Spring Boot 4.1.3/Tomcat 11.0.27；PostgreSQL 16.16 `snowfield_test`、Flyway v5；Apache JMeter 5.6.3 CLI |
+| 工具来源 | 从 Apache 官方 `downloads.apache.org/jmeter/binaries/apache-jmeter-5.6.3.zip` 下载到临时目录，并与同目录官方 `.sha512` 比对；输出 `JMETER_SHA512_VERIFIED=True`，版本命令显示5.6.3，退出码0；二进制未写入仓库 |
+| 场景 | `GET /api/v1/health`；断言HTTP 200及响应含 `"success":true`；计划参数化host/port/threads/ramp/loops，keep-alive，连接/响应超时均5秒；JTL、JMeter日志和HTML报告只写调用方指定结果目录 |
+| 首次环境失败 | 后端 `Start-Process` 使用相对 `mvnw.cmd`，Windows解析不到文件；未启动后端、未发请求、未改数据库；工作流退出码1 |
+| 第二次计划失败 | 改绝对Wrapper路径后真实后端启动成功并连接PG/Flyway v5；JMX把可展开的threads/ramp误写为`intProp`，JMeter解析时报`NumberFormatException`，0样本；工作流退出码1；修改为`stringProp`并强化结果文件门禁 |
+| 渐进基线 | 200线程、10秒ramp、每线程10次，共2000样本；0错误；平均1.766 ms、P95 4 ms、最大39 ms、吞吐约203.169 req/s；JMeter与工作流退出码0 |
+| 压力档 | 200线程、1秒ramp、每线程20次，共4000样本；0错误；平均13.402 ms、P95 50 ms、P99 170 ms、最大216 ms、吞吐约3831.418 req/s；JMeter与工作流退出码0 |
+| runner复测 | 修正日志位置后以2线程×1次运行：2样本、0错误；JTL、HTML `index.html`、结果目录内`jmeter.log`均存在，仓库根目录`jmeter.log`不存在；退出码0 |
+| 结束核验 | 每轮均按启动PID关闭进程；最终8080监听计数0。测试库性能用户计数0、原`customer_order`计数1；JMX可被PowerShell XML解析；退出码0 |
+| 提交前门禁 | 完整审查9个修改/新增文件；强凭据模式扫描0命中；`git diff --check`无输出、退出码0 |
+| 结论 | PASS：仓库内JMeter计划和runner已对真实启动的后端完成200线程HTTP压力基线，并以响应断言、0错误及可复核JTL/HTML证明运行成功；两次前置失败均保留 |
+| 验证边界 | 仅公开健康端点，主要覆盖HTTP/Tomcat/Spring Security公开路径与统一响应，不执行数据库业务事务，不能证明支付/预订吞吐或生产SLA；本机热身、单机客户端与服务端。业务HTTP、冷缓存、长稳态、资源监控及优化前后对照仍NOT RUN；JMeter包扫描弃用警告不影响本轮结果 |
+| 其他测试 | 本轮不改Java/数据库/Flyway，Maven单元与PostgreSQL全量回归NOT RUN；最新代码证据仍为TE-20261128-09的172/172 |
+
+## TE-20261129-02：支付 HTTP 幂等并发 JMeter 基线
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-29 07:58–08:06 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/database-core` / `1159c56` + 本轮支付JMX、runner和fixture；启动时工作树干净，fetch后功能分支0/0，PR #3为OPEN、0 review、0 checks |
+| 环境 | Windows；Java 21.0.12；Spring Boot 4.1.3/Tomcat 11.0.27；PostgreSQL 16.16 `snowfield_test`、Flyway v5；已校验的Apache JMeter 5.6.3 CLI |
+| Fixture | `payment-fixture-setup.sql`只在`snowfield_test`运行，以稳定业务键定向清理旧fixture后创建1用户/营地/类型/资源/订单/明细/住宿；实测用户ID3、订单ID2，初始`PENDING_PAYMENT/HELD/HELD`且支付0；setup退出码0 |
+| 令牌边界 | 每轮随机生成至少32字节HS256密钥，后端与短期CUSTOMER JWT使用同一进程内密钥；JWT只经`SNOWFIELD_PERF_JWT`环境变量被JMX读取，不出现在命令行属性、JMX、JTL、JMeter日志、仓库或测试输出 |
+| 场景 | `POST /api/v1/orders/{id}/payments/simulate`，固定`Idempotency-Key=perf-http-payment-replay`与`desiredOutcome=SUCCESS`；100线程、1秒ramp、每线程10次，共1000次同键同请求并发重放；断言HTTP 200、成功信封、`SUCCEEDED` |
+| JMeter结果 | 1000样本、0错误；平均576.740 ms、P95 1135 ms、P99 1382 ms、最大1805 ms、吞吐约132.450 req/s；JMeter与工作流退出码0 |
+| 数据库断言 | 压测后订单/明细/住宿均`CONFIRMED`；`SUCCEEDED` payment恰好1、payment总数1；订单、明细、住宿转`CONFIRMED`历史各1；查询退出码0 |
+| 安全门禁复测 | 清除`SNOWFIELD_PERF_JWT`后调用runner，在启动JMeter和创建结果目录前按预期拒绝；`MISSING_TOKEN_REJECTED=True`，复测命令退出码0 |
+| 清理核验 | `payment-fixture-cleanup.sql`定向删除订单后依次删除fixture资源/类型/营地/用户；remaining orders/users/units均0；后端按PID关闭，8080监听0；cleanup与最终核验退出码0 |
+| 结论 | PASS：真实JWT保护的支付HTTP在100线程1000次同键并发重放下全部返回成功，且应用事务、数据库唯一约束、订单/明细/住宿状态与历史共同维持单一成功支付不变量 |
+| 验证边界 | 单一订单、同一幂等键、成功支付重放，锁竞争导致的延迟属于本机短时结果而非SLA；不同键并发、失败后重试、长稳态、CPU/内存/连接池监控及创建订单HTTP仍NOT RUN。支付不同键并发已有既有PostgreSQL IT但非本轮JMeter |
+| 其他测试 | 本轮只新增外部测试资产，不改Java/Flyway/业务契约；Maven全量回归NOT RUN，沿用TE-20261128-09的172/172代码基线 |
+| 提交前门禁 | 完整审查11个修改/新增文件；强凭据模式扫描0命中；JMX XML解析PASS；`git diff --check`无输出、退出码0 |
+
+## TE-20261129-03：支付失败重放与新键成功重试 JMeter
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-29 13:51–13:54 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/database-core` / `c978501` + 本轮JMX/runner参数化；启动时工作树干净，fetch后`origin/feature/database-core...HEAD`为0/0；PR #3 OPEN、10 commits、0 review、0 checks |
+| 环境 | Windows；Java 21.0.12；Spring Boot 4.1.3/Tomcat 11.0.27；PostgreSQL 16.16 `snowfield_test`、Flyway v5；已校验的Apache JMeter 5.6.3 CLI |
+| 测试资产 | `payment-idempotency.jmx`以`desiredOutcome`和`expectedStatus`属性参数化请求/断言；runner只暴露`SUCCESS|FAILURE`，并在本地派生对应`SUCCEEDED|FAILED`，保留原成功默认值 |
+| 构建首次失败 | 在`backend`目录执行`.\mvnw.cmd -B -DskipTests package`，因沙箱不能创建用户`.m2`插件目录而失败，退出码1；未启动应用、未发HTTP、未改测试库 |
+| 构建复测 | 获准写Maven缓存后同命令BUILD SUCCESS、退出码0；`Tests are skipped`，仅用于生成真实后端启动包，不作为单元测试证据 |
+| 令牌边界 | 进程内随机48字节材料生成HS256后端密钥和30分钟CUSTOMER JWT；JWT只经`SNOWFIELD_PERF_JWT`传给JMeter，不出现在命令行、JMX、JTL、日志、仓库或输出 |
+| 失败重放场景 | 同一订单、`desiredOutcome=FAILURE`、固定新键；100线程、1秒ramp、每线程10次，共1000次；断言HTTP 200、成功信封和`FAILED` |
+| 失败重放结果 | 1000样本、0错误；平均682.905 ms、P95 1758 ms、P99 2035 ms、最大2168 ms；JMeter摘要约121.5 req/s；runner与工作流退出码0 |
+| 失败后数据库断言 | `PENDING_PAYMENT|HELD|HELD`；payment总数1、FAILED 1、SUCCEEDED 0；订单/明细/住宿历史均0；查询退出码0 |
+| 新键成功场景 | 不重建订单，改用新Idempotency-Key和`desiredOutcome=SUCCESS`；100线程、1秒ramp、每线程10次，共1000次；断言HTTP 200、成功信封和`SUCCEEDED` |
+| 新键成功结果 | 1000样本、0错误；平均536.279 ms、P95 592 ms、P99 637 ms、最大1108 ms；JMeter摘要约148.9 req/s；runner与工作流退出码0 |
+| 最终数据库断言 | 订单/明细/住宿均CONFIRMED；payment总数2、FAILED 1、SUCCEEDED 1；订单/明细/住宿CONFIRMED历史各1；查询退出码0 |
+| 清理与结构检查 | fixture orders/users/units最终`0|0|0`，后端按PID关闭，8080监听0；JMX XML解析PASS，PowerShell runner解析错误0；cleanup及检查退出码0 |
+| 结论 | PASS：真实JWT保护的支付HTTP在高并发失败同键重放后只保存一次失败尝试，换用新键可成功支付，且最终唯一成功支付、三层状态与历史均符合候选契约 |
+| 验证边界 | 同一订单上的两个顺序阶段；未模拟失败与成功键同时到达、支付网关异常、长稳态、CPU/内存/连接池监控或多机客户端；本机短时结果不是生产SLA |
+| 其他测试 | 本轮不改Java/Flyway/公共契约；Maven单元与PostgreSQL全量回归NOT RUN，沿用TE-20261128-09的172/172代码基线 |
+| 提交前门禁 | 完整审查9个修改文件；强凭据模式扫描0命中；JMX XML解析PASS；PowerShell解析错误0；`git diff --check`无输出、退出码0 |
+
+## TE-20261129-04：热点资源偏斜 EXPLAIN 与原始输出入库
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-11-29 14:40–14:42 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/database-core` / `13f3933` + 本轮脚本修改；fetch后`origin/feature/database-core...HEAD`为0/0，相对`origin/develop` ahead32/behind0 |
+| 环境 | Windows PowerShell；Docker `snowfield-db`；PostgreSQL 16.16；隔离库`snowfield_test`；psql `ON_ERROR_STOP`；scale=10000 |
+| 命令 | `Get-Content -Raw scripts/perf-baseline.sql | docker exec -i snowfield-db psql -X -U snowfield -d snowfield_test -v scale=10000`，输出经`Tee-Object`保存到结果目录；随后查询基线用户计数 |
+| 数据分布 | 初始1万资源各1条占用；随后事务内把前8000条改为同一`resource_unit_id=1`，并按天错开为互不重叠区间，保留排斥约束合法性；`ANALYZE lodging_reservation`后查询热点资源中部日期 |
+| 结果 | 热点查询使用`Index Scan using ex_lodging_reservation_no_overlap`；估算1行/实际1行，shared hit=4，Planning Time 0.311 ms，Execution Time 0.075 ms；原过期部分索引、普通住宿GiST与支付索引也继续命中 |
+| 退出码/回滚 | psql管道退出码0；脚本最终`ROLLBACK`；随后`perf-baseline@example.com`计数0，核验退出码0 |
+| 原始证据 | `docs/testing/results/2026-11-29/perf-baseline-skewed-scale-10000.txt`（完整命令输出，未裁剪执行计划） |
+| 结论 | PASS：在本轮定义的1万条、80%集中于单资源但时间区间分散的合成偏斜场景中，住宿联合条件仍选择GiST索引，且事务数据未持久化 |
+| 验证边界 | 单机、热缓存、合成均匀时间序列且单次查询；不证明真实业务分布或生产SLA。JMeter临时JTL此前已清理，本轮未回填伪原始数据；代表性JTL摘要、长稳态、资源监控和优化前后对照NOT RUN |
+| 提交前门禁 | 完整diff与原始输出人工审查；强凭据模式扫描0命中；暂存后首次`git diff --cached --check`发现psql表头5处行尾空格并退出2，机械TrimEnd后工作树与最终暂存复测均无输出、退出码0；失败记录未被复测覆盖 |
+
+## TE-20261201-01：单人主责方案与状态一致性检查
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 +08:00（Asia/Taipei） |
+| 分支/HEAD | `feature/database-core` / `81b0f10` + 本轮文档工作区修改 |
+| 环境 | Windows PowerShell；GitHub CLI；仓库 `D:\Will\SYSU\数据库系统原理\大作业` |
+| 目标 | 验证真实 Git/GitHub 状态、任务板统计、单人门禁一致性、Issue #10 改派及 diff 空白格式 |
+| 命令 | `git fetch origin --prune`；Git 分支/HEAD/status/ahead-behind；`gh pr list ...`；`gh issue view/edit/comment 10 ...`；`gh api .../branches/develop/protection`；任务板 PowerShell 统计；定向 `rg`；`git diff --check` |
+| 实际输出摘要 | 当前分支 ahead34/behind0、远端同名0/0；PR #2~#9开放且0 review；`develop` 需1批准且enforce-admins；Issue #10改派为`kamiweiwei12`并有OWNER评论；任务板30项=7 DONE/6 IN_REVIEW/4 IN_PROGRESS/12 TODO/1 CANCELLED；`git diff --check`无输出 |
+| 退出码 | 最终组合静态检查 0；GitHub 改派/复核 0 |
+| 结论 | PASS：证明本轮治理文档、任务归属和GitHub Issue已同步，且格式检查通过；不证明产品功能、数据库、前端或CI通过，也不构成独立 Review |
+| 未运行 | 后端单元/集成、PostgreSQL、并发、JMeter、前端lint/build均NOT RUN；原因是本轮只改治理、状态说明和任务归属，未改产品代码/SQL/迁移 |
+
+## TE-20261201-02：develop 分支保护最小修改验证
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 +08:00（Asia/Taipei） |
+| 分支/HEAD | `feature/database-core` / `81b0f10` + 治理文档工作区修改 |
+| 环境 | GitHub API / repository owner authorization |
+| 命令 | `gh api --method PATCH .../branches/develop/protection/required_pull_request_reviews -F required_approving_review_count=0`；随后 GET `.../branches/develop/protection` |
+| 输出摘要 | PATCH 返回count=0；GET返回count=0、enforce_admins=true、allow_force_pushes=false、allow_deletions=false，其余Review选项false |
+| 退出码 | 0 |
+| 结论 | PASS：证明必需批准数已降为0且关键保护仍保留；不证明任何PR已满足测试、冲突或文档门禁 |
+| 产品测试 | NOT RUN；未改Java、SQL、Flyway、前端或运行时配置 |
+
+## TE-20261201-03：D-007 价格规则与 Web 安全契约回归
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 11:20–11:32 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/database-core` / `15e534a` + 本轮未提交工作区 |
+| 环境 | Windows；Java 21.0.12；Maven Wrapper 3.9.16；Docker Desktop；PostgreSQL 16.16 `snowfield_test`；Flyway schema v5；容器映射端口5533（5433落入Windows排除端口范围） |
+| D-007断言 | 双空规则可插入；同营地不同资源类型、受支持的OVERNIGHT请求匹配营地级FIXED规则；2个服务日总价`1776.00`且两条快照均引用规则；模式支持、优先级与并列冲突逻辑不变 |
+| 首次环境失败 | 沙箱定向测试因`Permission denied: getsockopt`导致46项上下文错误、退出1；获准后因127.0.0.1:5433未监听仍46项错误、退出1；启动Docker后发现5433处于Windows排除端口范围，改用5533并等待容器healthy。以上均为环境失败，不记为代码通过 |
+| 初始定向结果 | `BookingApplicationServiceIT` 25/25、`ResourceAndPriceConstraintIT` 21/21，合计46/46，退出0 |
+| 默认命令/结果 | `backend\.\mvnw.cmd -B test`；21/21，0失败/0错误/0跳过；`BUILD SUCCESS`；退出0 |
+| 首次全量结果 | `SNOWFIELD_TEST_DB_URL=jdbc:postgresql://127.0.0.1:5533/snowfield_test` 下执行 `.\mvnw.cmd -B -Pdb test`；172/173通过，`WebContractIT.unknownPathReturnsContractErrorEnvelope` 期待404但匿名请求按R6-17得到401；退出1 |
+| 修正与定向复测 | 只对齐测试期待为匿名401 `AUTH_REQUIRED`，已认证404仍由 `SecurityPaymentWebIT` 覆盖；`.\mvnw.cmd -B -Pdb "-Dtest=WebContractIT,ResourceAndPriceConstraintIT,BookingApplicationServiceIT" test` 共54/54；`BUILD SUCCESS`；退出0 |
+| 最终全量结果 | `.\mvnw.cmd -B -Pdb test`；17个测试集，173/173，0失败/0错误/0跳过；Flyway成功校验5个迁移、schema v5；`BUILD SUCCESS`；Total time 01:23；结束于11:32:29；退出0 |
+| 结论 | PASS：D-007 有数据库与真实报价证据，fail-closed Web契约测试与既有安全策略一致，默认及完整PostgreSQL门禁最终通过 |
+| 验证边界 | 未修改或重放V3迁移；本轮复用已有测试库而非DROP/CREATE空库；未测试前端、真实支付、生产负载或外部部署；Docker数据库容器继续在本机5533运行供后续开发 |
+
+## TE-20261201-04：D-008 开放规则与后端全量回归
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 11:41–11:45 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/database-core` / `44518f9` + 本轮D-008工作区 |
+| 环境 | Windows；Java 21.0.12；Maven Wrapper 3.9.16；PostgreSQL 16.16 `snowfield_test`，127.0.0.1:5533；Flyway schema v5 |
+| 定向命令 | `.\mvnw.cmd -B -Pdb "-Dtest=BookingApplicationServiceIT" test` |
+| 定向结果 | 27/27，0失败/0错误/0跳过；新增覆盖OVERNIGHT到店窗口、无规则关闭、最高优先级并列关闭；`BUILD SUCCESS`；退出0 |
+| 默认命令/结果 | `.\mvnw.cmd -B test`；21/21，`BUILD SUCCESS`；Total time 14.363s；结束11:43:09；退出0 |
+| 全量命令/结果 | `SNOWFIELD_TEST_DB_URL=jdbc:postgresql://127.0.0.1:5533/snowfield_test` 下 `.\mvnw.cmd -B -Pdb test`；17个测试集、175/175；Flyway校验5个迁移、schema v5；`BUILD SUCCESS`；Total time 01:51；结束11:45:11；退出0 |
+| 结论 | PASS：创建订单已强制D-008开放规则，支付、取消、过期、安全HTTP等既有路径均在显式开放fixture下完整回归 |
+| 验证边界 | 本轮未实现独立可用性/报价HTTP；未修改V2迁移；复用现有测试库而非空库重建；前端、生产部署和性能测试NOT RUN |
+
+## TE-20261201-05：注册、登录与当前用户HTTP
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 11:52–11:57 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/database-core` / `0411371` + D-009工作区 |
+| 环境 | Windows；Java21.0.12；Maven Wrapper3.9.16；PostgreSQL16.16 `snowfield_test` 127.0.0.1:5533；Flyway v5 |
+| 编译 | `.\mvnw.cmd -B -DskipTests compile`；71个生产源文件；BUILD SUCCESS；退出0 |
+| 环境失败 | 沙箱内定向测试因`SocketException: Permission denied: getsockopt`无法连接本机5533，4项上下文错误，退出1；未写成产品失败，获准在沙箱外复测 |
+| 行为失败 | 沙箱外首轮定向4项中3通过、1错误：`@Email`先于trim拒绝带空格邮箱；移动邮箱格式校验到规范化之后 |
+| 定向复测 | `.\mvnw.cmd -B -Pdb "-Dtest=IdentityWebIT" test`；4/4，0失败/0错误/0跳过；Total time17.525s；结束11:55:07；退出0 |
+| 默认回归 | `.\mvnw.cmd -B test`；21/21；架构/响应/异常/安全配置全部通过；Total time5.417s；结束11:55:24；退出0 |
+| 全量回归 | `.\mvnw.cmd -B -Pdb test`；18个测试集、179/179，0失败/0错误/0跳过；Flyway校验5个迁移、schema v5；Total time01:23；结束11:56:57；退出0 |
+| 结论 | PASS：邮箱规范化、强哈希、角色授予、JWT、当前用户、重复邮箱、通用认证失败和BCrypt字节边界均有真实HTTP/PostgreSQL证据 |
+| 验证边界 | 复用既有测试库而非空库重建；Order/Cancel HTTP、可用性/报价、前端、性能和生产部署NOT RUN |
+
+## TE-20261201-06：住宿订单 HTTP、权限、幂等与 V6 空库迁移
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 12:49–12:55 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/database-core` / `c8fab86` + 本轮未提交工作区 |
+| 环境 | Windows；Java 21.0.12；Maven Wrapper 3.9.16；Docker `snowfield-db` healthy；PostgreSQL 16.16，宿主端口5533；主测试库`snowfield_test` |
+| 编译 | `backend\.\mvnw.cmd -B -DskipTests compile`：80个生产源文件，BUILD SUCCESS，Total time 9.065s，结束12:49:28，退出0；`test-compile`：20个测试源文件，BUILD SUCCESS，退出0 |
+| 首次定向失败 | `OrderWebIT`首次3项中2通过、1失败；服务实际正确返回Spring 6.2的`UNPROCESSABLE_CONTENT`，测试仍引用已弃用的同值旧枚举名`UNPROCESSABLE_ENTITY`；退出1。仅修正测试常量，不修改运行时行为 |
+| 定向复测 | `OrderWebIT` 3/3，0失败/0错误/0跳过；Total time18.271s，结束12:51:43，退出0 |
+| 默认回归 | `.\mvnw.cmd -B test`：21/21，0失败/0错误/0跳过；Total time6.468s，结束12:51:56，退出0 |
+| 全量回归 | `SNOWFIELD_TEST_DB_URL=jdbc:postgresql://127.0.0.1:5533/snowfield_test`下执行`.\mvnw.cmd -B -Pdb test`：19个测试集、182/182，0失败/0错误/0跳过；Flyway验证6个迁移并升级/确认schema v6；Total time01:27，结束12:53:38，退出0 |
+| 空库迁移 | 预先确认专用库不存在后创建`snowfield_v6_clean_20261201`，以专用JDBC URL执行`SnowfieldApplicationIT`；Flyway从Empty Schema依次执行V1~V6，1/1通过，Total time9.188s，结束12:54:52，退出0；finally中`dropdb --force`成功删除 |
+| HTTP断言 | 创建返回201、同键同载荷重放200；分页/详情返回联系人快照与条目；其他用户看不到订单；管理员可取消并释放住宿占用；非空未实现选择在写入前以422 `PACKAGE_NOT_AVAILABLE`拒绝 |
+| 数据库断言 | 新订单保存联系人/备注快照与到期时间；管理员取消后订单、条目和住宿状态迁移且资源释放；V6可在空库从V1完整执行 |
+| 结论 | PASS：当前住宿范围的创建、重放、本人列表/详情、本人或管理员取消已通过真实JWT、HTTP和PostgreSQL验证，且V6空库迁移可重现 |
+| 验证边界 | 公共目录/可用性/报价HTTP、P0-B滑雪/缆车/装备/套餐、统计、JMeter创建订单压测、前端与生产部署均NOT RUN；本记录不把未实现范围称为完成 |
+
+## TE-20261201-07：公共目录、真实可用性与逐日解释报价
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 13:05–13:12 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/database-core` / `4f69cce` + 本轮未提交工作区 |
+| 环境 | Windows；Java 21.0.12；Maven Wrapper 3.9.16；Docker PostgreSQL 16.16；隔离库`snowfield_test`；实际宿主端口5533；Flyway schema v6 |
+| 编译 | `.\mvnw.cmd -B -DskipTests compile`：88个生产源文件，BUILD SUCCESS，Total time5.594s，结束13:05:34，退出0 |
+| 环境失败 | 首轮定向3项均因沙箱`Permission denied: getsockopt`无法建上下文，退出1；沙箱外未显式URL时3项均因默认5433拒绝，退出1；两次均未到代码断言 |
+| fixture失败 | 显式5533后3项setUp均因测试误用不存在的`price_rule.name`列失败，退出1；修正为真实`description`与`SEASON`值 |
+| 参数失败 | fixture修正后2/3通过，availability因URL中的`+08:00`未编码为`%2B`返回400；补ISO解析声明后仍2/3，确认是测试客户端URL编码而非服务时区转换；测试改用等价UTC `Z`时刻 |
+| 定向复测 | 首次`DiscoveryWebIT` 3/3，Total time24.066s，结束13:09:41，退出0；随后补可选`resourceKind`省略断言，首次发现PostgreSQL无法推断`? IS NULL`类型而2/3、退出1，两个占位符显式cast后最终3/3，Total time19.749s，结束13:17:14，退出0 |
+| 默认回归 | `.\mvnw.cmd -B test`：21/21，0失败/0错误/0跳过；含8项ArchUnit；Total time20.182s，结束13:10:21，退出0 |
+| 全量回归 | 修复可选参数绑定后显式5533执行`.\mvnw.cmd -B -Pdb test`：20个测试集、185/185，0失败/0错误/0跳过；Flyway验证6个迁移/schema v6；Total time01:25，结束13:18:50，退出0 |
+| HTTP/数据库断言 | 无JWT可读营地/类型/资源；可用性过滤OPEN维修和HELD重叠占用；报价`1280.00+100.00=1380.00`且返回规则解释；维修资源422；非空滑雪选择422且无业务写入 |
+| 结论 | PASS：P0-A目录、可用性和报价已通过匿名真实HTTP/PostgreSQL验证，并保持查询快照与创建并发裁决边界 |
+| 验证边界 | 当前候选资源先完整过滤再内存分页，适合课程规模但大数据量需SQL化；P0-B、套餐目录、价格日历、统计、创建JMeter、前端和生产部署NOT RUN |
+
+## TE-20261201-08：V7冬季活动、容量与核销约束
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 13:23–13:28 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/database-core` / `8b20d5f` + 本轮未提交工作区 |
+| 环境 | Windows；Java21.0.12；Maven Wrapper3.9.16；Docker`snowfield-db` healthy；PostgreSQL16.16；宿主端口5533 |
+| 定向约束 | 显式5533执行`WinterActivityConstraintIT`：9/9，0失败/0错误/0跳过；Flyway将主测试库v6迁移到v7；Total time21.712s，结束13:23:02，退出0 |
+| 默认回归 | `.\mvnw.cmd -B test`：21/21，0失败/0错误/0跳过；Total time6.145s，结束13:24:27，退出0 |
+| 环境失败 | 首次在沙箱内显式5533运行全量：网络策略返回`SocketException: Permission denied: getsockopt`，194项中173项上下文错误，退出1；未到达产品断言，保留为环境失败证据 |
+| 全量复测 | 获准在沙箱外以同一URL运行`.\mvnw.cmd -B -Pdb test`：194/194，0失败/0错误/0跳过；Flyway校验7个迁移/schema v7；Total time02:09，结束13:27:28，退出0 |
+| 空库迁移 | 预先查询确认`snowfield_v7_clean_20261201`不存在后创建；`SnowfieldApplicationIT`从Empty Schema依次执行V1~V7，1/1通过，Total time11.174s，结束13:28:21，退出0；随后`dropdb --force`并确认已删除 |
+| 数据库断言 | 商品/状态、场次/时段时间和容量、预约正数量/单订单项、令牌摘要/状态/有效期、操作员幂等、单令牌一次成功事件均有正反例 |
+| 静态门禁 | 完整diff逐文件检查；`git diff --check`无错误、退出码0；新增内容定向搜索密码/JWT/私钥模式无命中 |
+| 结论 | PASS：V7可从空库执行，冬季活动与核销的数据库不变量可复现；这不等于业务Service或HTTP完成 |
+| 验证边界 | 容量行锁、创建/取消增减、支付联动、令牌签发、核销权限/重复409 HTTP、容量并发、装备/套餐/统计、前端和生产部署均NOT RUN |
+
+## TE-20261201-09：V8缆车价格与冬季公共查询
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 13:36–13:41 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/database-core` / `04d15fd` + 本轮未提交工作区 |
+| 环境 | Windows；Java21.0.12；Maven Wrapper3.9.16；Docker PostgreSQL16.16；宿主端口5533 |
+| 默认回归 | `.\mvnw.cmd -B test`：重新编译93个生产源、23个测试源；21/21，Total time15.591s，结束13:36:38，退出0 |
+| 定向首轮 | `WinterActivityConstraintIT,WinterCatalogWebIT`共12项：11通过、1失败；实现按既有错误契约返回400 `INVALID_TIME_RANGE`，测试误期望422；退出1，未修改运行时行为 |
+| 定向复测 | 同命令12/12，0失败/0错误/0跳过；Flyway验证8迁移/schema v8；Total time22.830s，结束13:38:00，退出0 |
+| 全量回归 | `.\mvnw.cmd -B -Pdb test`：197/197，0失败/0错误/0跳过；Flyway验证8迁移/schema v8；Total time02:22，结束13:40:36，退出0 |
+| 空库迁移 | 预先确认`snowfield_v8_clean_20261201`不存在后创建；`SnowfieldApplicationIT`从Empty Schema执行V1~V8，1/1通过，Total time9.795s，结束13:41:13，退出0；随后删除并确认不存在 |
+| HTTP/数据库断言 | 匿名读取启用商品；商品类型过滤；非OPEN/满额场次时段排除；剩余容量正确；V8缆车价格`68.00`输出；错误类型/时间窗返回稳定码 |
+| 静态门禁 | 完整diff与新增文件逐一检查；`git diff --check`无错误、退出码0；密码/JWT/私钥模式定向搜索无命中 |
+| 结论 | PASS：冬季公共目录与V8时段价格可复现，完整回归未破坏既有功能 |
+| 验证边界 | 响应余量是快照；下单行锁、取消/过期释放、支付联动、核销、容量并发、前端和生产部署均NOT RUN |
+
+## TE-20261201-10：统一冬季订单容量事务
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 14:16–14:38 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/database-core` / `8b1c6ef` + 本轮未提交工作区 |
+| 环境 | Windows；Java21.0.12；Maven Wrapper3.9.16；Docker`snowfield-db` healthy；PostgreSQL16.16；实际宿主端口5533；schema v8 |
+| 编译 | `.\mvnw.cmd -q -DskipTests compile`及`test-compile`均退出0 |
+| 环境失败 | 首轮定向30项在沙箱内因`Permission denied: getsockopt`无法建上下文、退出1；获准后仍按默认5433连接而被拒绝、30项未启动且退出1；`docker ps`确认健康容器映射5533，均未到产品断言 |
+| 首次定向 | 显式5533运行`BookingApplicationServiceIT`：30/30，0失败/0错误；Total time35.922s，结束14:17:32，退出0 |
+| 最终定向 | 补过期释放与HTTP混合订单后首次34/34；完整diff审查再修正旧住宿指纹兼容并增加停用营地/已开场断言后复测36/36，0失败/0错误；Total time38.165s，结束14:30:38，退出0 |
+| 默认回归 | `.\mvnw.cmd -B test`：21/21，0失败/0错误/0跳过；Total time6.321s，结束14:21:03，退出0 |
+| 全量时序失败 | 新增2项边界断言后的203项全量中202通过；`OrderExpirySchedulingIT`把首次扫描设为启动后1秒、后续1小时，首次扫描先于测试订单创建，5秒窗口内订单保持`PENDING_PAYMENT/version=0/HELD`；单类复现1/1失败，确认是测试调度竞态而非提前/重复释放；退出1 |
+| 调度复测 | 将测试专用initial/fixed delay改为100ms后，`OrderExpirySchedulingIT` 1/1通过，验证真实调度、订单/明细终态、住宿释放及两类历史；Total time17.721s，结束14:34:55，退出0 |
+| 全量回归 | 修复调度测试竞态后显式5533运行`.\mvnw.cmd -B -Pdb test`：203/203，0失败/0错误/0跳过；Flyway验证8迁移/schema v8；Total time02:49，结束14:37:55，退出0 |
+| 核心断言 | 住宿+滑雪2份+缆车1份生成同一订单3明细/总额1570.00；容量不足时订单/住宿/容量全回滚；8并发抢3容量严格3成功5个`CAPACITY_EXCEEDED`；取消重放和过期重扫均只释放一次；HTTP详情返回ski/lift关系 |
+| 迁移边界 | 本单元未修改Flyway或数据库结构；复用D-014已通过的专用空库V1→V8证据，故新的空库创建为NOT RUN/不适用 |
+| 结论 | PASS：滑雪与缆车已接入唯一订单事务，容量锁、混合原子性、取消/过期释放及真实HTTP可复现 |
+| 未验证 | 令牌签发/核销、装备、套餐、JMeter创建场景、长稳态/资源监控、前端及生产部署均NOT RUN |
+
+## TE-20261201-11：VER-01 文本核销码后端闭环
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 16:28–16:41 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/database-core` / `70b581d` + 本轮未提交工作区 |
+| 环境 | Windows；Java21.0.12；Maven Wrapper3.9.16；Docker`snowfield-db` healthy；PostgreSQL16.16；实际宿主端口5533（docker ps确认），非默认5433 |
+| 编译 | `.\mvnw.cmd -B -DskipTests compile`：108个生产源，BUILD SUCCESS，退出0 |
+| 定向-application | `SNOWFIELD_TEST_DB_URL=...5533/snowfield_test .\mvnw.cmd -B -Pdb "-Dtest=VerificationApplicationIT" test`：11/11，0失败/0错误/0跳过；Flyway验证9迁移/schema v9；退出0 |
+| 定向-HTTP | 同URL `-Dtest=VerificationWebIT`：6/6，0失败/0错误/0跳过；真实随机端口Tomcat；退出0 |
+| 默认回归 | `.\mvnw.cmd -B test`：21/21（含ArchUnit 8规则，模块依赖无环），退出0 |
+| 全量首次失败 | 全量220项中1失败：`VerificationApplicationIT.concurrentVerificationAcceptsExactlyOnce`断言`e1`必为null，但两线程竞争下异常归属不确定；退出1，如实保留 |
+| 全量二次失败 | 修正为统计恰好一个ALREADY_VERIFIED后，第228行`List.of(e1.get(),e2.get())`含null元素抛NPE；退出1，如实保留 |
+| 全量最终 | 修正null处理后显式5533运行`.\mvnw.cmd -B -Pdb test`：220/220，0失败/0错误/0跳过；Flyway验证9迁移/schema v9；Total time02:35，结束16:41:34，退出0 |
+| 空库迁移 | 创建专用空库`snowfield_v9_clean_20261201`后运行`FlywayMigrationIT`：从Empty Schema执行V1~V9，9/9通过，schema v9，退出0；随后`DROP DATABASE ... WITH (FORCE)`删除并以`pg_database`查询确认不存在 |
+| 核心断言 | 支付成功按quantity签N个(2滑雪+1缆车=3)；SHA-256摘要落库、`token_hash LIKE 'SF-%'`为0证明明文不落库；同键支付重放id不重签；ADMIN核销返回USED/ACCEPTED；同键重放事件数保持1；不同键重复返回ALREADY_VERIFIED；同键异请求IDEMPOTENCY_CONFLICT；VOID写REJECTED且failure_code=VERIFICATION_CODE_VOID并支持重放；未知码404不写事件；取消仅VOID未用令牌；两管理员并发( HTTP 与 application 双层)恰好一个ACCEPTED、另一个409；数据库部分唯一索引兜底 |
+| 静态门禁 | 完整diff与新增文件逐一检查；`git diff --check`无错误、退出码0；密码/JWT/私钥模式定向搜索无命中；未改V1~V8迁移；未触碰前端 |
+| 结论 | PASS：VER-01签发/明文交付/有效期/作废/ADMIN核销/幂等/权限/并发在真实HTTP与PostgreSQL可复现 |
+| 验证边界 | 令牌有效期等于场次窗口，未到场(窗口未开始)核销返回EXPIRED属D-018预期；装备、套餐、统计、JMeter创建场景、长稳态/资源监控、前端与生产部署均NOT RUN |
+
+### TE-20261201-11 追加：端口注入架构修正后复测
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 16:41–16:47 +08:00（Asia/Taipei） |
+| 变更 | 提交前完整diff自检发现`VerificationIssuePort`定义但无实现、payment/booking直接依赖具体类，违反依赖倒置；改为`VerificationApplicationService implements VerificationIssuePort`，两模块注入端口接口 |
+| 默认复测 | `.\mvnw.cmd -B test`：21/21（ArchUnit 8规则模块依赖无环），退出0 |
+| 定向复测 | `-Dtest=VerificationApplicationIT,VerificationWebIT`：17/17，退出0 |
+| 最终全量 | `.\mvnw.cmd -B -Pdb test`显式5533：220/220，0失败/0错误/0跳过；Flyway验证9迁移/schema v9；Total time02:46，结束16:46:57，退出0 |
+| 结论 | PASS：架构修正未引入回归；以本条220/220为本轮最终全量证据 |
+
+## TE-20261201-12：EQ-01 装备数据库地基（V10）
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 17:05–17:1X +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/database-core` / `cb60d89` + 本轮未提交工作区 |
+| 环境 | Windows；Java21.0.12；Maven Wrapper3.9.16；Docker`snowfield-db` healthy；PostgreSQL16.16；实际宿主端口5533 |
+| 空库迁移 | 创建专用空库`snowfield_v10_clean_20261201`后运行`FlywayMigrationIT`：从Empty Schema执行V1~V10，9/9通过，schema v10，退出0；随后DROP DATABASE并确认库计数0 |
+| 定向首轮失败 | `EquipmentConstraintIT`首次编译失败：`insertTwoRentals()`返回类型long/long[]不匹配、4处测试方法缺throws声明；如实保留 |
+| 定向二轮失败 | 型号code查询用`BULK-MODEL`而插入用`B-MODEL`，10项全部setUp无结果；如实保留 |
+| 定向三轮失败 | 10项中2失败1错误：终态测试用同一(rental_id,asset_id)主键重复插入；重叠测试SQL列作用域错误；如实保留 |
+| 定向四轮失败 | 10项中1失败：倒置区间被PostgreSQL range构造器先于CHECK拒绝，错误消息不含约束名；如实保留 |
+| 定向最终 | `.\mvnw.cmd -B -Pdb "-Dtest=EquipmentConstraintIT" test`：10/10，0失败/0错误/0跳过；退出0 |
+| 默认回归 | `.\mvnw.cmd -B test`：21/21（含ArchUnit 8规则），退出0 |
+| 核心断言 | tracking_mode/价格/押金/状态闭合枚举；0<=maintenance<=total且型号库存UQ；ASSET重叠有效租期触发`ex_rental_asset_no_overlap`、接壤区间允许、终态租期不阻塞；维修重叠触发`ex_equipment_maintenance_no_overlap`、维修cost/状态闭合；`inventory_movement`触发器禁止UPDATE/DELETE且order_item/model RESTRICT；`package_component`单目标CHECK与四外键；两事务争抢同一资产重叠区间恰好1成功1冲突 |
+| 空库/迁移边界 | 本轮只追加V10，未改V1~V9；`package_component`为V4延后表，现四类目标外键齐全后补齐 |
+| 全量回归 | `.\mvnw.cmd -B -Pdb test`显式5533：230/230，0失败/0错误/0跳过；Flyway验证10迁移/schema v10；Total time03:23，结束17:14:48，退出0 |
+| 结论 | PASS：V10装备地基、BULK不变量、ASSET/维修排斥、流水不可变与并发在真实PostgreSQL可复现 |
+| 验证边界 | EQ-02 租赁/取还/维修业务、跨表维修-租赁协同、套餐成交、统计、前端与生产部署均NOT RUN |
+
+## TE-20261201-13：EQ-02 装备租赁、取还与维修业务
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 17:26–17:58 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/database-core` / `0f5a720` + 本轮未提交工作区 |
+| 环境 | Windows；Java21.0.12；Maven Wrapper3.9.16；Docker`snowfield-db` healthy；PostgreSQL16.16；实际宿主端口5533 |
+| 编译 | `.\mvnw.cmd -B -DskipTests compile`：BUILD SUCCESS，退出0 |
+| 定向首轮失败 | `RentalWebIT` 7项中4通过3失败：catalog 400（查询串中`+08:00`的`+`被解码为空格）、pickup 500、catalog 记录列顺序与`EquipmentModelViewRow`字段错位；如实保留 |
+| 定向二轮失败 | 修URL编码后catalog转500（同上列顺序问题）；修`findModels`列序后pickup仍500；如实保留 |
+| 定向三轮失败 | 临时在`GlobalExceptionHandler`打印堆栈（随后立即还原）定位：`ck_equipment_rental_pickup`要求`picked_up_at>=lower(rental_period)`，而测试租期在未来；改为服务端前置校验400并新增“未开始取件”用例；如实保留 |
+| 定向四轮失败 | 归还+损坏500：`equipment_asset`无`updated_at`列，`updateAssetStatus`报错；移除该列写入后修复；如实保留 |
+| 定向最终 | `.\mvnw.cmd -B -Pdb "-Dtest=RentalWebIT" test`：13/13，0失败/0错误/0跳过，退出0 |
+| 默认回归 | `.\mvnw.cmd -B test`：21/21（含ArchUnit 8规则，模块依赖无环），退出0 |
+| 全量含调试类 | 首次全量245/245通过，但仍在类路径包含两个临时诊断类；如实保留并说明 |
+| 全量最终 | 删除临时诊断类后显式5533运行`.\mvnw.cmd -B -Pdb test`：243/243，0失败/0错误/0跳过；Flyway验证9迁移/schema v10；退出0 |
+| 核心断言 | 匿名目录可用量按重叠租赁/维修实时计算；BULK下单锁`equipment_stock`行、超额5>4返回409`INVENTORY_INSUFFICIENT`；ASSET 3>2返回409；维修区间覆盖后该资产被排除且仅分配A-2，第二个订单409；押金计入总额（BULK 150/件、ASSET 300/件）；取消写1条`RELEASE`并置`CANCELLED`；取件写`PICK_UP`且响应含`modelName`与`assets`；归还damage建`OPEN`维修、资产转`MAINTENANCE`、写`RETURN`+`MAINTENANCE_IN`；逾期扫描首次1次、再次0次且无`RELEASE`；重复取件第二次400`INVALID_STATE_TRANSITION`且`PICK_UP`流水仍为1；两个并发订单各4件争抢BULK可用4，恰好1成功1个409，最终`RESERVED`数量合计4 |
+| 静态门禁 | `git diff --check`退出0；敏感信息扫描无命中；本轮未新增或修改Flyway迁移（仍V1~V10）；未触碰前端 |
+| 结论 | PASS：装备目录、统一订单装备选择、取还维修、逾期扫描、跨表冲突协同与并发防超卖在真实HTTP与PostgreSQL可复现 |
+| 验证边界 | D-027登记：履约端点未实现“同键重放原响应/同键异请求冲突”，改为状态机幂等语义；押金随整单收取与整单退款，归还时不单独退押金；“恰好截止”与并发逾期扫描、套餐、统计、JMeter创建场景、前端与生产部署均NOT RUN |
+
+### TE-20261201-13 追加：逾期调度与测试隔离
+
+| 字段 | 内容 |
+|---|---|
+| 变更 | `application-test.yml` 增加 `snowfield.rental-overdue-initial-delay-ms` / `rental-overdue-scan-ms` = 3600000，与既有 `order-expiry-initial-delay-ms` 一致，避免长套件期间后台扫描共享测试数据造成竞态 |
+| 最终全量 | 配置调整后显式5533运行`.\mvnw.cmd -B -Pdb test`：243/243，0失败/0错误/0跳过；Flyway验证9迁移/schema v10；BUILD SUCCESS，退出0 |
+| 结论 | PASS：本条243/243为本轮最终全量证据；配置仅降低测试期后台调度频率，不改变业务截止时刻语义 |
+
+## TE-20261201-14：D-028 装备履约一致性修复
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 18:43–19:00 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/database-core` / `771c936` + 本轮未提交工作区；fetch后`origin/feature/database-core...HEAD=0/0` |
+| 环境 | Windows；Java21.0.12；Maven Wrapper3.9.16；Docker`snowfield-db` healthy；PostgreSQL16.16；实际宿主端口5533（仓库默认5433，运行时显式URL） |
+| 编译首次失败 | `-DskipTests compile`因`RentalFulfillmentService`漏导入嵌套`Asset/Maintenance`类型产生5个`cannot find symbol`，退出1；补导入后复跑118个生产源BUILD SUCCESS，退出0 |
+| 测试编译 | `-DskipTests test-compile`：27个测试源BUILD SUCCESS，退出0 |
+| 环境首次失败 | 首次定向复测错误引用不存在的`snowfield-postgres`容器，命令退出1；`docker ps -a`确认实际健康容器为`snowfield-db`、映射5533，纠正后继续。未把环境失败写成代码通过 |
+| 定向旧阶段 | 完成主要修复后`RentalWebIT` 17/17通过；追加维修重叠与幂等键边界后首次19项中18通过1失败：行为已返回400且零写入，但测试误期望`VALIDATION_ERROR`而实际公共码为`VALIDATION_FAILED`，退出1 |
+| 定向最终 | 修正测试期望后 `-Dtest=RentalWebIT`：19/19，0失败/0错误/0跳过；Flyway验证10迁移/schema v10；退出0 |
+| 默认回归 | `.\mvnw.cmd -B test`：21/21，含ArchUnit 8条规则、模块依赖无环；退出0 |
+| 全量回归 | 显式5533运行`.\mvnw.cmd -B -Pdb test`：249/249，0失败/0错误/0跳过；Flyway验证10迁移/schema v10；Total time04:18，结束19:00:12，退出0 |
+| 核心断言 | 未支付订单不能取件；取件/归还驱动订单项CONFIRMED→IN_USE→FULFILLED；取件后整单取消被拒；损坏维修覆盖未来租赁时归还整体回滚；预订与维修并发恰好一个201一个409；重叠维修返回409而非约束500；手工维修与完成维修分别写MAINTENANCE_IN/OUT，完成后资产恢复AVAILABLE；129字符幂等键在零写入前返回400 |
+| 迁移/枚举 | 未新增或修改Flyway迁移，仍V1~V10；未新增公共枚举值；D-028为应用事务与API增量契约 |
+| 结论 | PASS：R8-02~R8-05在真实HTTP/PostgreSQL中修复并完成全量回归 |
+| 验证边界 | 装备履约仍不提供“同键重放原响应”；逾期恰好截止/并发扫描、套餐成交、统计、JMeter创建场景、前端与生产部署仍NOT RUN |
+
+### TE-20261201-14 追加：完成维修端点无请求体契约
+
+| 字段 | 内容 |
+|---|---|
+| 发现 | 提交后完整diff复核发现完成维修端点复用了空`PickupRequest`占位，会让OpenAPI暗示无意义JSON请求体 |
+| 修正 | 移除`consumes`和`@RequestBody`，HTTP测试改为真正无body的POST；响应与D-028状态机不变 |
+| 定向复测 | `RentalWebIT` 19/19，真实HTTP/PostgreSQL，退出0 |
+| 默认复测 | `.\mvnw.cmd -B test` 21/21，退出0 |
+| 最终全量 | `.\mvnw.cmd -B -Pdb test` 249/249，0失败/0错误/0跳过；Flyway 10迁移/schema v10；Total time04:01，结束19:11:55，退出0 |
+| 结论 | PASS：本追加条目为D-028最终测试证据 |

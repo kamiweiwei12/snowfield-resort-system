@@ -1,17 +1,20 @@
 # 公共 ENUM 契约
 
-状态：`FROZEN v1.0`（2026-11-26）。枚举值在数据库、Java DTO、OpenAPI和TypeScript中必须完全一致。数据库优先使用 `varchar + CHECK`，便于 Flyway 演进；不自行创建同义值。
+状态：`CANDIDATE v1.0-rc / OWNER-AUTHORIZED FOR IMPLEMENTATION`。D-011已将未被数据库支持且从未使用的`LOCKED`移除，UserStatus与V1统一。枚举值在数据库、Java DTO、OpenAPI和TypeScript中必须完全一致。
 
 | 枚举 | 值 |
 |---|---|
 | UserRole | `CUSTOMER`, `ADMIN` |
-| UserStatus | `ACTIVE`, `LOCKED`, `DISABLED` |
+| UserStatus | `ACTIVE`, `DISABLED` |
 | StayMode | `OVERNIGHT`, `DAY_PASS` |
 | ResourceKind | `GRASS_SITE`, `PLATFORM_SITE`, `RV_SITE`, `HOMESTAY_ROOM`, `CABIN` |
 | ResourceStatus | `ACTIVE`, `MAINTENANCE`, `INACTIVE`, `RETIRED` |
 | OrderStatus | `PENDING_PAYMENT`, `CONFIRMED`, `IN_USE`, `COMPLETED`, `CANCELLED`, `EXPIRED` |
 | OrderItemStatus | `HELD`, `CONFIRMED`, `IN_USE`, `FULFILLED`, `CANCELLED`, `EXPIRED` |
 | OrderItemType | `LODGING`, `SKI_TICKET`, `SKI_LESSON`, `LIFT_SLOT`, `EQUIPMENT_RENTAL` |
+| SkiProductKind | `SKI_TICKET`, `SKI_LESSON` |
+| SkiProductStatus | `ACTIVE`, `INACTIVE` |
+| LiftStatus | `ACTIVE`, `INACTIVE` |
 | PaymentStatus | `PENDING`, `SUCCEEDED`, `FAILED`, `REFUNDED` |
 | PriceRuleType | `WEEKEND`, `SEASON`, `HOLIDAY`, `SPECIAL_DATE`, `MANUAL_OVERRIDE` |
 | PriceOperation | `FIXED`, `MULTIPLIER`, `ADDITION` |
@@ -48,6 +51,7 @@ EXPIRED         -> (terminal)
 - 状态改变必须由后端用例完成，前端不得直接提交任意目标状态。
 - `RentalStatus` 转换：`RESERVED -> PICKED_UP | CANCELLED`，`PICKED_UP -> RETURNED | OVERDUE`，`OVERDUE -> RETURNED`；`RETURNED/CANCELLED` 为终态。
 - `OVERDUE` 表示已取件且达到或超过应还时刻但尚未归还。依据已批准的D-002方案A，由后端定时任务幂等写入；逾期不释放库存，只有实际归还才释放。
+- V10 装备表使用本契约既有枚举：`EquipmentTrackingMode` 对应 `equipment_model.tracking_mode`，`EquipmentAssetStatus` 对应 `equipment_asset.status`，`RentalStatus` 同时约束 `equipment_rental.status` 与冗余的 `equipment_rental_asset.status`，`MaintenanceStatus` 对应 `equipment_maintenance.status`，`InventoryMovementType` 对应 `inventory_movement.movement_type`。未新增枚举值；各表以 `varchar + CHECK` 落库并与 Java/OpenAPI/TypeScript 同源。
 
 ## 占用与核销状态说明
 
@@ -55,3 +59,4 @@ EXPIRED         -> (terminal)
 - 住宿排斥约束只在 `HELD/CONFIRMED/IN_USE` 三个状态下生效；`RELEASED` 必须从排斥谓词中排除，否则已取消订单将永久阻塞同一资源。
 - `OccupancyStatus` 转换：`HELD -> CONFIRMED | RELEASED`，`CONFIRMED -> IN_USE | RELEASED`，`IN_USE -> RELEASED`；`RELEASED` 为终态。
 - `VerificationResult` 是 `verification_event.result` 的取值域。同一 `token_id` 至多存在一条 `ACCEPTED` 事件，由部分唯一索引 `UNIQUE(token_id) WHERE result='ACCEPTED'` 在数据库层强制；`REJECTED` 事件不受该约束，可多次记录用于审计。
+- `VerificationStatus` 转换：`UNUSED → USED | VOID`，`USED` 与 `VOID` 为终态。支付成功签发为 `UNUSED`；成功核销改 `USED`；订单取消/退款把 `UNUSED` 改 `VOID`。`PENDING_PAYMENT` 过期订单不签发令牌。没有新增枚举值；V9 的 `failure_code` 是事件列，不是枚举。

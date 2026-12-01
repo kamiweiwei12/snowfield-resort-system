@@ -1,26 +1,90 @@
 # 开发计划、环境与风险
 
-## 当前仓库状态（2026-11-25）
+## 当前仓库状态（2026-12-01 更新）
 
-- 启动时目录为空且不是 Git 仓库，无 README、AGENTS、Skills、依赖、数据库或提交历史。
-- 已确认本机 Git 2.48.1、Java 21.0.12、Node.js 24.14.1、npm 11.11.0、Docker 29.6.1 可用。
-- 本阶段初始化 Git 和文档骨架，不安装依赖、不启动数据库、不声称存在业务测试结果。
+- 公共契约仍是`v1.0-rc`；D-007~D-028已关闭已知认证、住宿、冬季活动、核销与装备语义缺口。套餐、统计和前端尚未完成，暂不升级正式冻结版。
+- 后端 S1/S2 及当前住宿/支付/安全已按历史提交拆为 7 层堆叠 PR：#4 基础架构 → #5 数据库/HTTP基础设施 → #6 V4/V5 schema → #7 创建订单 → #8 支付/取消/过期 → #9 JWT/部署安全 → #3 HTTP边界/性能；#4 已请求 `Janovo2117` 按顺序 review，尚未集成到 `develop`。
+- 数据库已实现V1~V10（V9核销failure_code；V10装备地基与package_component补建）；专用空库V1→V10已验证。P0-A、冬季匿名查询、统一滑雪/缆车/装备下单事务、文本核销与装备履约闭环已接入；D-028修复后真实PostgreSQL全量249/249通过（TE-20261201-14）。
+- BK-01/BK-02及统一订单HTTP已闭环：住宿、滑雪、缆车、装备可单独或混合创建，服务端重算价格，容量/库存行锁防超卖，取消/过期精确释放；只有套餐数组仍在写库前拒绝。
+- 前端工程尚未创建；INF-05 及后续全部前端、滑雪/缆车、装备任务由朱承威接管。Issue #10 已从 `Janovo2117` 改派给 `kamiweiwei12` 并留下方案变更评论；仍为 OPEN，不能写成已开工或完成。
+- 默认测试保持无数据库构建：21 个单元/架构/安全配置测试通过；数据库上下文门禁仅在 `-Pdb` 运行，并已实测定时过期与占用释放（TE-20261128-09）。
+- PERF-01 已建立SQL规模矩阵、80% 占用集中到单一热点资源的偏斜数据场景、健康HTTP基线和支付数据库业务JMeter场景：偏斜场景在1万条占用下仍命中住宿 GiST，完整 psql 输出已入库；同键成功重放、同键失败重放及失败后新键成功重试均以100线程/1000请求验证为0错误，最终支付和订单三层状态符合幂等契约（TE-20261128-12、TE-20261129-01/02/03/04）。结果均为本机短时合成基线，不代表生产SLA；代表性JTL摘要、预订创建HTTP、长稳态、资源监控与优化前后对照仍待后续。
 
-## 第2阶段状态（2026-11-25）
+## S2 数据库环境（已验证）
 
-- GitHub远端已接入，`main`、`develop` 和协作准备feature分支已推送。
-- 18项业务确认及D-001..D-005已追加记录，公共契约已于 2026-11-26 经 `Janovo2117` 在 PR #1 中 Approve 并合入 `develop`，升为 `v1.0` 冻结版。
-- A为朱承威（24325352），B为袁顺熙（24325311）。
-- 基础工程尚未初始化，以下构建/运行命令仍不得记录为通过。
+仓库默认把容器映射到 **5433**。当前 Windows 主机的 Docker 实际映射因系统保留端口为 **5533 → 5432**；运行测试前以 `docker ps` 为准，并显式设置 `SNOWFIELD_TEST_DB_URL=jdbc:postgresql://127.0.0.1:<实际端口>/snowfield_test`。不要把当前机器的5533写成跨环境固定值。
 
-## 建议工程初始化（第二阶段）
+```powershell
+# 1. 准备环境变量（首次）
+Copy-Item .env.example .env
 
-1. 从已存在的 `develop` 派生 `feature/database-core` 与 `feature/frontend`。
-2. 生成 Spring Boot Maven 工程，仅加入已冻结依赖；禁用任何自动 DDL。
-3. 建立 Docker Compose PostgreSQL 和独立测试数据库。
-4. 以已确认契约创建 V1/V2 Flyway 基线与种子数据。
-5. 建立 React/Vite/TypeScript 工程和契约类型目录。
-6. 先完成健康检查、迁移测试和统一响应，再做业务。
+# 启动后端前必须在当前终端/IDE注入真实值；不要把真实密钥提交到 .env.example。
+$env:SNOWFIELD_DB_PASSWORD = "<local-db-password>"
+$env:SNOWFIELD_JWT_SECRET = "<at-least-32-random-bytes>"
+# 仅在受控本地环境需要接口文档时开启；部署默认 false。
+$env:SNOWFIELD_OPENAPI_ENABLED = "true"
+
+# 2. 启动数据库（映射 5433 -> 容器 5432）
+docker compose up -d db
+
+# 3. 创建隔离测试库 snowfield_test（幂等）
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/test-db-init.ps1
+
+# 可回滚的执行计划基线；scale 默认10000，可改为1000/50000等不小于2的整数
+Get-Content -Raw scripts/perf-baseline.sql |
+  docker exec -i snowfield-db psql -X -U snowfield -d snowfield_test -v scale=10000
+
+# 后端已在目标端口启动后运行；JMeter二进制不入库，必须从Apache下载并校验签名/哈希
+$jmeterResults = Join-Path $env:TEMP ("snowfield-jmeter-health-" + (Get-Date -Format "yyyyMMdd-HHmmss"))
+.\scripts\run-jmeter-health.ps1 `
+  -JMeterHome "<path-to-apache-jmeter-5.6.3>" `
+  -Threads 200 -RampSeconds 1 -Loops 20 `
+  -ResultsDirectory $jmeterResults
+
+# 支付幂等场景需要先在snowfield_test执行专用setup，并通过进程环境提供短期CUSTOMER JWT；
+# runner不会把令牌写入命令行、JMX、JTL或JMeter日志，结束后必须执行定向cleanup。
+Get-Content -Raw .\scripts\jmeter\payment-fixture-setup.sql |
+  docker exec -i snowfield-db psql -X -U snowfield -d snowfield_test
+$env:SNOWFIELD_PERF_JWT = "<temporary-customer-jwt>"
+$fixtureOrderId = 123 # 替换为setup输出的订单ID
+.\scripts\run-jmeter-payment.ps1 `
+  -JMeterHome "<path-to-apache-jmeter-5.6.3>" -OrderId $fixtureOrderId `
+  -IdempotencyKey "payment-attempt-1" -DesiredOutcome "SUCCESS" `
+  -Threads 100 -RampSeconds 1 -Loops 10 `
+  -ResultsDirectory (Join-Path $env:TEMP ("snowfield-jmeter-payment-" + (Get-Date -Format "yyyyMMdd-HHmmss")))
+Remove-Item Env:SNOWFIELD_PERF_JWT
+Get-Content -Raw .\scripts\jmeter\payment-fixture-cleanup.sql |
+  docker exec -i snowfield-db psql -X -U snowfield -d snowfield_test
+
+# 4. 默认构建（不连数据库）
+Push-Location backend
+.\mvnw.cmd -B test
+
+# 5. 数据库集成测试（必须显式 -Pdb）
+.\mvnw.cmd -B -Pdb test
+Pop-Location
+```
+
+- 开发库 `snowfield`、测试库 `snowfield_test` 分离，测试不得污染开发库。
+- 密码只通过环境变量 `SNOWFIELD_DB_PASSWORD` 注入，不写入仓库。
+- `SNOWFIELD_OPENAPI_ENABLED` 默认 `false`；只有受控本地开发需要 Swagger 时才设为 `true`。
+- 测试库证据见 `docs/audit/TEST_EVIDENCE.md` TE-20261126-16。
+
+## HTTPS 与反向代理边界
+
+- Spring Security 按规范只在安全请求上写入 HSTS；当前测试证明过滤链对 secure request 返回一年 `max-age` 与 `includeSubDomains`，普通 HTTP 不返回该头。
+- 当前仓库没有启用 `Forwarded`/`X-Forwarded-*` 信任。若以后由反向代理终止 TLS，必须先确定受信代理范围，并由最外层代理清除客户端自带的全部转发头，再选择 Boot 的转发头策略。
+- 在真实域名、CA证书和代理配置落地前，TLS握手、证书链、代理清洗及外部HTTPS响应仍为 `NOT RUN`；过滤链测试不能替代生产部署验收。
+- 依据：[Spring Security HSTS](https://docs.spring.io/spring-security/reference/features/exploits/headers.html)、[Spring Framework 转发头安全边界](https://docs.spring.io/spring/reference/web/webmvc/filters.html#filters-forwarded-headers)。
+
+## 单人执行顺序（2026-12-01 起）
+
+1. P0-A后端HTTP已经闭环并通过真实PostgreSQL回归。
+2. V7/V8数据库与公共查询完成后，继续按SKI/LIFT下单取消 → VER核销 → EQ → 套餐/价格日历 → Dashboard顺序实现P0-B/P1，全部复用统一订单和库存流水。
+3. 后端完成后向用户提交前端建议和参考网站；前端开工前先确认信息架构、核心页面交互流程和视觉方向。
+4. 确认后再从最新可集成基线创建`feature/frontend`，初始化冻结技术栈并进行真实接口联调。
+5. 完成创建订单 JMeter、长稳态/资源监控、干净环境重装、报告和演示证据。
+6. 每个单元继续走 feature PR、自审、测试和文档闭环；不得把无独立 Review 写成已独立审查。
 
 ## 里程碑
 
@@ -34,16 +98,18 @@
 | 12/29–12/31 | 性能与系统测试 | JMeter、EXPLAIN证据 |
 | 01/01–01/02 | 报告、视频、重装验证 | 3000字报告、干净环境复现 |
 
-## 测试命令（第二阶段建立后）
+## 测试命令（S2 起）
 
 ```powershell
-./mvnw test
-npm --prefix frontend run lint
-npm --prefix frontend run build
+Push-Location backend
+.\mvnw.cmd -B test              # 单元 + 架构测试，不连数据库
+.\mvnw.cmd -B -Pdb test         # 追加真实 PostgreSQL 集成测试（*IT）
+Pop-Location
+npm --prefix frontend run lint  # 前端工程建立后
 docker compose up -d db
 ```
 
-不得提前把这些命令写成已通过。
+不得提前把尚未执行的命令写成已通过。
 
 ## 主要风险
 
@@ -58,6 +124,6 @@ docker compose up -d db
 
 ## 第二阶段首批具体任务
 
-- A：建立 Spring Boot、Flyway/PostgreSQL、V1基础字典与用户权限、迁移测试。
-- B：建立 React/Vite/Ant Design、路由和 API client，依据契约实现登录/错误状态骨架。
-- 共同：`Janovo2117` 已在 PR #1 中 Approve `v1.0` 冻结契约（2026-11-26）；后续契约变更仍须另一成员在 PR 中审查，不得因首次冻结而免除流程。
+- 朱承威：独立完成数据库、后端、前端、滑雪/缆车、装备、测试、报告与集成。
+- `Janovo2117`：仅保留名义协作者身份；可自愿 Review，但不分配阻塞性任务。
+- 集成：项目内部与 GitHub `develop` 均不再要求队友批准；负责人仍通过 feature PR 集成，保留管理员保护、禁止强推/删除和完整测试证据。

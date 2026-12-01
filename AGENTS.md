@@ -4,18 +4,19 @@
 
 ## 0. 强制任务与Skill流程
 
-1. 每次任务开始前完整读取本文件，并按任务读取 `.agents/skills/` 下适用的 `SKILL.md`。
+1. 每次任务开始前完整读取本文件，并**先读取 `.agents/skills/project-governance/SKILL.md`**（每轮实质性工作的强制治理流程），再按任务读取其他适用的 `SKILL.md`。
 2. 公共契约修改使用 `contract-change`；Git/PR操作使用 `git-pr`；测试或检查证据使用 `test-evidence`。不适用的Skill也要在 `docs/audit/SKILL_COMPLIANCE.md` 记录理由。
 3. 操作前检查当前分支、HEAD、工作区和远端分歧，并在修改前说明计划和授权范围。
 4. 尽量最小化修改，不扩大用户授权的产品、代码、基础设施或外部操作范围。
 5. 完成后检查完整diff；不能只检查统计摘要。
 6. 执行适用测试并如实记录 `PASS`、`FAIL`、`NOT RUN` 或 `UNVERIFIED`。
 7. 同步更新 `CHANGELOG.md` 和受影响文档。
-8. 每次任务更新 `docs/audit/OPERATION_LOG.md`、`TEST_EVIDENCE.md` 和 `SKILL_COMPLIANCE.md`。
+8. 每次任务更新 `docs/audit/OPERATION_LOG.md`、`TEST_EVIDENCE.md` 和 `SKILL_COMPLIANCE.md`，并按需更新 `docs/development-log/`、`docs/TEAM_TASK_BOARD.md` 与 `CHANGELOG.md`。
 9. 提交前必须执行 `git diff --check`，并记录命令、实际输出摘要和退出码。
 10. 未经人工批准不得合并PR、修改分支保护、重写Git历史、冒用他人身份或修改全局Git配置。
 11. 遇到契约冲突、业务歧义、错误分支、远端分歧或超出授权范围时停止对应操作并询问。
 12. Skill与日志只能提供项目内可复核的过程证据，不能证明Codex隐藏思考过程，也不能替代独立人工审计。
+13. 每轮实质性工作须按 `project-governance` 执行启动检查（恢复状态/Git/任务板/开发日志）、任务分类与风险判断、文档同步、Git/GitHub/队友协作边界与结束闭环；危险操作（reset --hard、git clean、强推、改分支保护/权限/仓库设置、改历史、合并 PR）必须先说明风险并取得明确授权。
 
 ## 1. 技术栈（冻结）
 
@@ -23,7 +24,7 @@
 - Backend：Java 21 + Spring Boot + Spring Security + JWT + MyBatis + Bean Validation + Springdoc OpenAPI。
 - Database：PostgreSQL；Flyway 是唯一数据库结构迁移入口。
 - Test：JUnit、Spring Boot Test、Postman/Swagger UI、JMeter。
-- 禁止未经双方确认引入 ORM 自动建表、Redis、消息队列、微服务、真实支付、真实天气 API 或 AI 功能。
+- 禁止未经项目负责人明确确认引入 ORM 自动建表、Redis、消息队列、微服务、真实支付、真实天气 API 或 AI 功能。
 
 ## 2. 架构边界
 
@@ -32,7 +33,7 @@
 - 数据库负责不可绕过的完整性：主外键、唯一/检查约束、住宿时间排斥、关键库存不变量。
 - 一个用户体系、一个认证体系、一个订单主表、一个库存流水体系。业务扩展使用订单明细/资源占用表，不新建平行订单系统。
 
-## 2.1 双人及多Codex唯一事实源
+## 2.1 单人主责及多Codex唯一事实源
 
 - 数据库表、约束和关系以 `docs/DATABASE_CONTRACT.md` 为准。
 - API、DTO、响应和错误码以 `docs/API_CONTRACT.md` 为准。
@@ -40,7 +41,7 @@
 - 业务流程以 `docs/design/BUSINESS_FLOWS.md` 及冻结记录为准。
 - 任何成员或Codex不得重新设计第二套用户、认证、订单、库存、支付或价格体系。
 - Mock 数据必须严格符合API契约；后端完成后必须改为真实接口联调。
-- 核心共享表或API变更必须先提交设计变更，经另一成员确认后再实现。
+- 核心共享表或API变更必须先提交设计变更，由项目负责人留下可复核的批准记录后再实现；不以名义队友 Review 作为前置条件。
 
 ## 3. 代码规范
 
@@ -81,12 +82,12 @@
 - 禁止从过期feature分支继续派生新模块；禁止两个成员在同一feature分支并行提交未协调的公共文件。
 - `main` 只接受从已验证 `develop` 发起的版本PR；日常feature PR目标为 `develop`。
 
-## 7. 两人职责
+## 7. 单人主责与名义协作者
 
-- A（朱承威，24325352）：数据库、公共契约、认证、资源、价格、订单核心、并发、数据库高级特性。
-- B（袁顺熙，24325311）：前端、滑雪票/课程/缆车、装备资产/租赁/维修及对应后端测试。
-- 公共契约、ER图、订单关系、联调、系统测试、报告由双方共同确认。
-- B 的模块必须复用公共用户、订单和库存流水，不得另建同义体系。
+- 唯一执行负责人：朱承威（24325352，GitHub `kamiweiwei12`），负责数据库、后端、前端、滑雪票/课程/缆车、装备、测试、联调、报告和交付。
+- 名义协作者：袁顺熙（24325311，GitHub `Janovo2117`）仅保留仓库协作者/队友身份；其 Review、Approve、提交或在线响应均不是实施、契约裁定或集成的项目内前置条件。
+- 项目负责人可独立批准公共契约、ER图、订单关系、联调、系统测试和报告；必须保留决策、测试和完整 diff 证据，不得把自审写成独立 Review。
+- 原 B 范围由唯一执行负责人接管，仍必须复用公共用户、订单和库存流水，不得另建同义体系。
 
 ## 8. 测试门禁
 
@@ -99,7 +100,7 @@
 ## 9. 公共契约变更流程
 
 1. 在 PR 中说明原因、兼容性、数据迁移与受影响端。
-2. 由另一名成员确认。
+2. 由项目负责人确认；独立第二人 Review 为可选质量增强，不是门禁。
 3. 同一 PR 或有序 PR 同步数据库、枚举、API、DTO、前端类型、测试、文档。
 4. 合并前在干净环境验证 Flyway 与核心接口。
 

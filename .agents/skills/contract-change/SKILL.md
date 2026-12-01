@@ -25,7 +25,7 @@ description: Review and change Snowfield public database, API, enum, or business
    - `docs/REQUIREMENTS.md`（业务规则与验收场景）
    - `docs/TEAM_TASK_BOARD.md`（依赖与验收标准）
 6. 有两个合理方案且没有批准证据时，登记决策ID、选项和影响，保持 `PENDING/UNKNOWN`，暂停对应实现。
-7. 候选版本使用 `CANDIDATE/rc`；只有真实另一成员PR批准后才能标为正式冻结。
+7. 候选版本使用 `CANDIDATE/rc`；正式冻结需要项目负责人留下明确、可复核的批准记录。第二成员 PR Review 可作为独立质量证据，但不是单人主责模式下的必要条件；不得把自审描述成独立 Review。
 8. 更新 `CHANGELOG.md`、`docs/audit/OPERATION_LOG.md`、`TEST_EVIDENCE.md`、`SKILL_COMPLIANCE.md`、`ISSUES.md`，并记录实际命令和退出码。
 9. 检查完整diff、版本状态、内部链接和 `git diff --check`。
 
@@ -41,4 +41,4 @@ description: Review and change Snowfield public database, API, enum, or business
 - 变更记录包含原因、兼容性、版本、审批状态、影响和验证方式。
 - 8 项消费者清单已逐项勾选或写明“无需修改”理由，数据库契约、API、ENUM、业务流程与 ER 文档之间不存在已知未登记矛盾。
 - 待决项具有稳定ID且能在决策/问题日志中追踪。
-- diff检查和实际证据已记录；正式状态有可核验的PR批准依据。
+- diff检查和实际证据已记录；正式状态有可核验的项目负责人批准依据，并如实标明是否存在独立 Review。
