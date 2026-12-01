@@ -85,6 +85,11 @@ public class OrderController {
                         .map(line -> new CreateLodgingOrderCommand.LiftLine(
                                 positiveId(line.liftSlotId(), "liftSlotId"), line.quantity()))
                         .toList(),
+                safe(request.equipmentSelections()).stream()
+                        .map(line -> new CreateLodgingOrderCommand.EquipmentLine(
+                                positiveId(line.equipmentModelId(), "equipmentModelId"),
+                                line.startAt(), line.endAt(), line.quantity()))
+                        .toList(),
                 request.expectedTotal()));
         OrderResponse response = toResponse(queryService.findDetail(created.orderId(), userId, false));
         HttpStatus status = created.replayed() ? HttpStatus.OK : HttpStatus.CREATED;
@@ -165,9 +170,9 @@ public class OrderController {
     }
 
     private static void rejectUnsupportedSelections(CreateOrderRequest request) {
-        if (notEmpty(request.packageSelections()) || notEmpty(request.equipmentSelections())) {
+        if (notEmpty(request.packageSelections())) {
             throw new BusinessException(ErrorCode.PACKAGE_NOT_AVAILABLE,
-                    "套餐与装备订单项将在对应后端模块完成后启用");
+                    "套餐订单项将在对应后端模块完成后启用");
         }
     }
 

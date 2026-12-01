@@ -1169,3 +1169,32 @@
 | 全量回归 | `.\mvnw.cmd -B -Pdb test`显式5533：230/230，0失败/0错误/0跳过；Flyway验证10迁移/schema v10；Total time03:23，结束17:14:48，退出0 |
 | 结论 | PASS：V10装备地基、BULK不变量、ASSET/维修排斥、流水不可变与并发在真实PostgreSQL可复现 |
 | 验证边界 | EQ-02 租赁/取还/维修业务、跨表维修-租赁协同、套餐成交、统计、前端与生产部署均NOT RUN |
+
+## TE-20261201-13：EQ-02 装备租赁、取还与维修业务
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 17:26–17:58 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/database-core` / `0f5a720` + 本轮未提交工作区 |
+| 环境 | Windows；Java21.0.12；Maven Wrapper3.9.16；Docker`snowfield-db` healthy；PostgreSQL16.16；实际宿主端口5533 |
+| 编译 | `.\mvnw.cmd -B -DskipTests compile`：BUILD SUCCESS，退出0 |
+| 定向首轮失败 | `RentalWebIT` 7项中4通过3失败：catalog 400（查询串中`+08:00`的`+`被解码为空格）、pickup 500、catalog 记录列顺序与`EquipmentModelViewRow`字段错位；如实保留 |
+| 定向二轮失败 | 修URL编码后catalog转500（同上列顺序问题）；修`findModels`列序后pickup仍500；如实保留 |
+| 定向三轮失败 | 临时在`GlobalExceptionHandler`打印堆栈（随后立即还原）定位：`ck_equipment_rental_pickup`要求`picked_up_at>=lower(rental_period)`，而测试租期在未来；改为服务端前置校验400并新增“未开始取件”用例；如实保留 |
+| 定向四轮失败 | 归还+损坏500：`equipment_asset`无`updated_at`列，`updateAssetStatus`报错；移除该列写入后修复；如实保留 |
+| 定向最终 | `.\mvnw.cmd -B -Pdb "-Dtest=RentalWebIT" test`：13/13，0失败/0错误/0跳过，退出0 |
+| 默认回归 | `.\mvnw.cmd -B test`：21/21（含ArchUnit 8规则，模块依赖无环），退出0 |
+| 全量含调试类 | 首次全量245/245通过，但仍在类路径包含两个临时诊断类；如实保留并说明 |
+| 全量最终 | 删除临时诊断类后显式5533运行`.\mvnw.cmd -B -Pdb test`：243/243，0失败/0错误/0跳过；Flyway验证9迁移/schema v10；退出0 |
+| 核心断言 | 匿名目录可用量按重叠租赁/维修实时计算；BULK下单锁`equipment_stock`行、超额5>4返回409`INVENTORY_INSUFFICIENT`；ASSET 3>2返回409；维修区间覆盖后该资产被排除且仅分配A-2，第二个订单409；押金计入总额（BULK 150/件、ASSET 300/件）；取消写1条`RELEASE`并置`CANCELLED`；取件写`PICK_UP`且响应含`modelName`与`assets`；归还damage建`OPEN`维修、资产转`MAINTENANCE`、写`RETURN`+`MAINTENANCE_IN`；逾期扫描首次1次、再次0次且无`RELEASE`；重复取件第二次400`INVALID_STATE_TRANSITION`且`PICK_UP`流水仍为1；两个并发订单各4件争抢BULK可用4，恰好1成功1个409，最终`RESERVED`数量合计4 |
+| 静态门禁 | `git diff --check`退出0；敏感信息扫描无命中；本轮未新增或修改Flyway迁移（仍V1~V10）；未触碰前端 |
+| 结论 | PASS：装备目录、统一订单装备选择、取还维修、逾期扫描、跨表冲突协同与并发防超卖在真实HTTP与PostgreSQL可复现 |
+| 验证边界 | D-027登记：履约端点未实现“同键重放原响应/同键异请求冲突”，改为状态机幂等语义；押金随整单收取与整单退款，归还时不单独退押金；“恰好截止”与并发逾期扫描、套餐、统计、JMeter创建场景、前端与生产部署均NOT RUN |
+
+### TE-20261201-13 追加：逾期调度与测试隔离
+
+| 字段 | 内容 |
+|---|---|
+| 变更 | `application-test.yml` 增加 `snowfield.rental-overdue-initial-delay-ms` / `rental-overdue-scan-ms` = 3600000，与既有 `order-expiry-initial-delay-ms` 一致，避免长套件期间后台扫描共享测试数据造成竞态 |
+| 最终全量 | 配置调整后显式5533运行`.\mvnw.cmd -B -Pdb test`：243/243，0失败/0错误/0跳过；Flyway验证9迁移/schema v10；BUILD SUCCESS，退出0 |
+| 结论 | PASS：本条243/243为本轮最终全量证据；配置仅降低测试期后台调度频率，不改变业务截止时刻语义 |

@@ -984,3 +984,19 @@ booking/application/BookingApplicationService  (@Transactional)
 | 提交前门禁 | 完整diff与新增文件逐一检查；git diff --check退出0；敏感信息扫描无命中；只新增V10、未碰前端 |
 | Git边界 | 独立提交并显式推送`origin feature/database-core`；PR #3追加证据评论；不合并、不强推、不改保护或身份 |
 | 风险边界 | ASSET跨表排斥数据库不强制，EQ-02须应用层协同；仅数据库地基非业务实现；装备业务、套餐、统计、前端仍NOT RUN |
+
+## OP-20261201-13：EQ-02 装备租赁、取还与维修业务
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 17:16–17:59 +08:00（Asia/Taipei） |
+| 分类 | CONTRACT + FEAT + SECURITY + INTEGRATION + TEST + DOC + GIT |
+| 授权边界 | 负责人明确继续后端/数据库/测试/文档；四项业务歧义由用户选择；前端交互与视觉不得自行决定 |
+| 启动状态 | `feature/database-core` / `0f5a720`；工作树干净；fetch后远端0/0；PR #3 OPEN、reviews空、无新提交 |
+| 用户裁定 | ①按次计价；②押金计入应付总额；③下单服务端分配资产；④归还可选damage触发维修。记为D-023~D-026；另D-027由负责人裁定履约幂等语义 |
+| 实施 | 新增rental模块（目录/下单占用/取还维修/逾期扫描/Mapper与适配器/HTTP DTO）；统一订单启用`equipmentSelections`；BULK锁`equipment_stock`行、ASSET按排斥分配；押金并入单价；取消与过期释放写`RELEASE`；`/equipment/models`匿名白名单 |
+| 契约八项消费者 | API（装备段DTO与语义、D-027）/DB（履约时间边界与`updated_at`说明）/ENUM（已覆盖，不改）/流程（已覆盖，不改）/ER（无新关系，不改）/冻结与确认（已记录）/决策（D-023~D-027）/任务板（EQ-02 DONE）；CHANGELOG/DEVELOPMENT/开发日志/测试证据同步 |
+| 测试 | 定向13/13、默认21/21、全量243/243；定向四轮失败（URL时区加号、记录列序、取件时间约束、`equipment_asset`无`updated_at`）均如实保留并修复；另发现全量245含两个临时诊断类，删除后复跑243/243；TE-20261201-13 |
+| 提交前门禁 | 完整diff与新增文件逐一检查；`git diff --check`退出0；敏感信息扫描无命中；未新增/修改迁移；未碰前端；无临时诊断类残留 |
+| Git边界 | 独立提交并显式推送`origin feature/database-core`；PR #3追加证据评论；不合并、不强推、不改保护或身份 |
+| 风险边界 | D-027未实现履约端点响应重放；押金不单独退还；跨表维修-租赁冲突仅应用层协同；装备业务之外的套餐/统计/前端仍NOT RUN |

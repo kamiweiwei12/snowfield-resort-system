@@ -20,7 +20,7 @@ public record CreateOrderRequest(
         List<JsonNode> packageSelections,
         List<@Valid SkiSelectionRequest> skiSelections,
         List<@Valid LiftSelectionRequest> liftSelections,
-        List<JsonNode> equipmentSelections) {
+        List<@Valid EquipmentSelectionRequest> equipmentSelections) {
 
     public record ContactRequest(
             @NotBlank @Size(max = 64) String name,
@@ -42,6 +42,13 @@ public record CreateOrderRequest(
 
     public record LiftSelectionRequest(
             @NotBlank String liftSlotId,
+            @Positive int quantity) {
+    }
+
+    public record EquipmentSelectionRequest(
+            @NotBlank String equipmentModelId,
+            @NotNull OffsetDateTime startAt,
+            @NotNull OffsetDateTime endAt,
             @Positive int quantity) {
     }
 }

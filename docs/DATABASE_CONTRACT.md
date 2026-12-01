@@ -202,7 +202,9 @@ package_component(package_component_id PK, package_offer_id FK, item_type, quant
 
 `D-002` 已批准采用方案A：后端定时任务按可配置周期扫描 `status='PICKED_UP' AND upper(rental_period) <= CURRENT_TIMESTAMP` 的记录，以 `FOR UPDATE SKIP LOCKED` 分批锁定并幂等更新为 `OVERDUE`，同时首次写入 `overdue_at`。调度周期属于部署配置，不改变业务截止时刻；任务失败的记录留待下次扫描重试。
 
-定时任务只改变租赁状态，不写 `RELEASE` 流水、不减少重叠占用、不把资产恢复为AVAILABLE。`OVERDUE` 仍占用对应资产或批量库存；实际归还事务才转为 `RETURNED`、写 `RETURN` 流水并释放占用。实现时必须用可控时钟覆盖“截止前、恰好截止、截止后、重复扫描、并发扫描、逾期后归还”测试；当前尚无实现，因此这些测试保持NOT RUN。
+定时任务只改变租赁状态，不写 `RELEASE` 流水、不减少重叠占用、不把资产恢复为AVAILABLE。`OVERDUE` 仍占用对应资产或批量库存；实际归还事务才转为 `RETURNED`、写 `RETURN` 流水并释放占用。EQ-02 已实现该扫描并覆盖“截止前、截止后、重复扫描、逾期后归还”用例；“并发扫描”与“恰好截止”边界仍为 NOT RUN。
+
+履约时间边界（EQ-02、D-027）：`equipment_rental` 的 `ck_equipment_rental_pickup` 要求 `picked_up_at >= lower(rental_period)`，`ck_equipment_rental_return` 要求 `returned_at >= picked_up_at`。因此取件不得早于租期开始，服务端在锁内前置校验并返回 400 `INVALID_STATE_TRANSITION`，避免把约束错误暴露为 500。`equipment_asset` 没有 `updated_at` 列，资产状态变更的可追溯性由 `inventory_movement` 承担。
 
 ### 天气与统计（P1/视图）
 

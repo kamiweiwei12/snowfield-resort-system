@@ -22,6 +22,7 @@ public record CreateLodgingOrderCommand(
         List<LodgingLine> lodgings,
         List<SkiLine> skis,
         List<LiftLine> lifts,
+        List<EquipmentLine> equipments,
         String expectedTotal) {
 
     public CreateLodgingOrderCommand {
@@ -32,12 +33,20 @@ public record CreateLodgingOrderCommand(
         lodgings = lodgings == null ? List.of() : List.copyOf(lodgings);
         skis = skis == null ? List.of() : List.copyOf(skis);
         lifts = lifts == null ? List.of() : List.copyOf(lifts);
+        equipments = equipments == null ? List.of() : List.copyOf(equipments);
     }
 
     /** 兼容既有住宿用例的构造入口。 */
     public CreateLodgingOrderCommand(long userId, String idempotencyKey, Contact contact, String remark,
                                      List<LodgingLine> lodgings, String expectedTotal) {
-        this(userId, idempotencyKey, contact, remark, lodgings, List.of(), List.of(), expectedTotal);
+        this(userId, idempotencyKey, contact, remark, lodgings, List.of(), List.of(), List.of(), expectedTotal);
+    }
+
+    /** 兼容 D-015 冬季用例的构造入口。 */
+    public CreateLodgingOrderCommand(long userId, String idempotencyKey, Contact contact, String remark,
+                                     List<LodgingLine> lodgings, List<SkiLine> skis, List<LiftLine> lifts,
+                                     String expectedTotal) {
+        this(userId, idempotencyKey, contact, remark, lodgings, skis, lifts, List.of(), expectedTotal);
     }
 
     public record Contact(String name, String phone) {
@@ -56,6 +65,11 @@ public record CreateLodgingOrderCommand(
     }
 
     public record LiftLine(long liftSlotId, int quantity) {
+    }
+
+    /** 一行装备选择：客户端只选型号和租期，具体ASSET由服务端分配（D-025）。 */
+    public record EquipmentLine(long equipmentModelId, java.time.OffsetDateTime startAt,
+                                java.time.OffsetDateTime endAt, int quantity) {
     }
 
     /**
@@ -99,6 +113,16 @@ public record CreateLodgingOrderCommand(
         }
         lines.sort(String::compareTo);
         raw.append("lifts=").append(String.join(",", lines));
+        if (!equipments.isEmpty()) {
+            raw.append("|equipment-v1|equipments=");
+            lines.clear();
+            for (EquipmentLine line : equipments) {
+                lines.add(line.equipmentModelId() + ":" + line.startAt() + ":" + line.endAt()
+                        + ":" + line.quantity());
+            }
+            lines.sort(String::compareTo);
+            raw.append(String.join(",", lines));
+        }
         return sha256Hex(raw.toString());
     }
 

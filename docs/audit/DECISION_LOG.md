@@ -195,3 +195,43 @@
 - 外键策略：所有有交易历史的主数据/资产/订单项引用统一 `ON DELETE RESTRICT`（租赁与库存流水都是履约/审计事实，不允许靠删主数据清除）；唯一例外是 `equipment_rental_asset` 对 `rental_id` 用 `CASCADE`，它是纯从属关联，随租赁删除不丢事实。
 - 理由：数据库负责不可绕过的完整性；流水不可变通过触发器禁止 UPDATE/DELETE 实现，因此 `inventory_movement.order_item_id` 也必须 RESTRICT 而非 SET NULL（SET NULL 会修改流水，与不可变冲突）。
 - 影响：V10 迁移、DATABASE_DESIGN、约束反例测试。
+
+### D-023：装备租赁定价公式
+
+- 状态：`APPROVED_IN_RC`，2026-12-01（Asia/Taipei）。
+- 最终决定：按次计价，`subtotal = equipment_model.rental_price × quantity`；租期 `[startAt,endAt)` 只用于库存/资产占用判断和逾期截止，不改变金额。
+- 批准证据：项目负责人本轮明确选择“按次：单价×数量”。
+- 影响：订单重算、`price_explanation`、报价一致性、EQ-02 测试。不改 V10 表结构。
+
+### D-024：押金在 v1 的处理
+
+- 状态：`APPROVED_IN_RC`，2026-12-01（Asia/Taipei）。
+- 最终决定：`deposit_amount` 计入订单应付总额，即装备订单项 `unit_price = rental_price + deposit_amount`，`subtotal = unit_price × quantity`，`price_explanation` 分别保存租金与押金。因 v1 只有整单支付/整单退款，**押金随整单收取、整单取消时随整单退款，归还时不单独退还押金、不引入部分退款接口**。
+- 批准证据：项目负责人本轮明确选择“计入应付总额”；“归还时不单独退押金”为负责人据 v1 冻结边界的裁定，已留痕。
+- 风险：押金实际退还时机晚于归还，报告须如实说明；不宣称实现押金部分退款。
+- 影响：订单重算、DTO 不变（金额仍在 total_amount）、价格说明、测试。
+
+### D-025：ASSET 具体资产分配时机
+
+- 状态：`APPROVED_IN_RC`，2026-12-01（Asia/Taipei）。
+- 最终决定：下单时服务端按 `asset_id` 升序为 ASSET 型号分配未被有效租赁/有效维修占用且状态为 `AVAILABLE` 的具体资产并写 `equipment_rental_asset`；客户端只在 `EquipmentSelection` 提交型号，取件端点不接受指定资产。
+- 批准证据：项目负责人本轮明确选择“下单时服务端分配”。
+- 影响：创建订单事务、跨表冲突查询、取消释放、取件简化、测试。
+
+### D-026：归还损坏与维修触发
+
+- 状态：`APPROVED_IN_RC`，2026-12-01（Asia/Taipei）。
+- 最终决定：归还端点请求体可选 `damage:{description,cost}`；提供时归还事务成功后写 `equipment_maintenance(OPEN)`、资产转 `MAINTENANCE`、写 `MAINTENANCE_IN` 流水；不提供则只写 `RETURN` 流水。独立 `/admin/equipment/assets/{id}/maintenance` 继续可用于非归还场景。
+- 批准证据：项目负责人本轮明确选择“归还请求可选 damage 字段”。
+- 影响：归还 DTO、归还事务、库存流水、跨表冲突协同、测试。
+
+### D-027：装备履约端点的幂等语义与取件时间边界
+
+- 状态：`APPROVED_IN_RC`，2026-12-01（Asia/Taipei）。
+- 最终决定：
+  1. `POST /admin/equipment/rentals/{id}/pickup`、`.../return`、`/admin/equipment/assets/{id}/maintenance` 仍要求 ADMIN 与 `Idempotency-Key`（≤128），但幂等由**状态机 + 数据库约束**保证，不引入独立幂等结果表：重复取件/归还第二次返回 400 `INVALID_STATE_TRANSITION`，维修与有效租赁冲突返回 409 `INVENTORY_INSUFFICIENT`，均不产生第二条 `inventory_movement` 或第二次状态变更。
+  2. 不承诺“同键重放返回原响应”，改为如实描述为“重放返回稳定业务错误且无重复副作用”。
+  3. `ck_equipment_rental_pickup`（`picked_up_at >= lower(rental_period)`）保留为不可绕过的数据库边界；服务端在锁内前置校验，早于租期开始的取件返回 400 而非 500。
+- 理由：履约端点是单向状态转换，天然具备“重复执行无副作用”的幂等语义；为实现响应重放而新增响应快照表会引入第二套事实并与 v1 冻结边界不符。如实收敛契约优于承诺未实现能力。
+- 限制（须如实报告）：契约此前草拟的“同键重放原结果 / 同键异请求 `IDEMPOTENCY_CONFLICT`”在装备履约端点**未实现**，已改为上述语义；装备下单仍复用既有订单创建幂等（请求指纹 + 同键重放），不受影响。
+- 影响：`API_CONTRACT.md` 装备段、履约测试、报告的风险说明。

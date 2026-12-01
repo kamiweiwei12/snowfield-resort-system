@@ -192,7 +192,9 @@ v1只支持整单模拟支付和整单取消；没有订单项部分支付、部
 
 `POST /orders` 新建成功返回201，创建幂等重放返回200；响应均为完整`OrderResponse`。`GET /orders/me`使用统一`page=0&size=20`分页并返回`OrderSummaryResponse`；`size`范围1~100。详情和取消对非所有者统一返回404，避免泄漏订单存在性；ADMIN可查看和取消任意订单。取消响应为`CancelOrderResponse`。创建与取消的`Idempotency-Key`最多128个Unicode字符。
 
-当前统一订单实现已启用`lodgingSelections`、`skiSelections`和`liftSelections`，三类可单独或混合创建，且必须属于同一营地；至少一类非空。`packageSelections`和`equipmentSelections`仍必须为空，否则在任何订单写入前返回422 `PACKAGE_NOT_AVAILABLE`。后续模块继续按同一冻结DTO启用，不创建平行订单接口。
+当前统一订单实现已启用`lodgingSelections`、`skiSelections`、`liftSelections`和`equipmentSelections`，四类可单独或混合创建，且必须属于同一营地；至少一类非空。`packageSelections`仍必须为空，否则在任何订单写入前返回422 `PACKAGE_NOT_AVAILABLE`。后续套餐模块继续按同一冻结DTO启用，不创建平行订单接口。
+
+D-023/D-024 固定装备计价：按次 `rental_price × quantity`，押金 `deposit_amount` 计入应付总额，装备项 `unit_price = rental_price + deposit_amount`、`subtotal = unit_price × quantity`，`price_explanation` 分解租金与押金。v1 押金随整单收取与整单退款，归还时不单独退还。D-025 固定 ASSET 具体资产由服务端按下单时可用性分配，客户端只提交型号。BULK 按型号锁定库存、ASSET 按资产排斥；库存或资产不足返回409 `INVENTORY_INSUFFICIENT`。
 
 滑雪票/课程价格取下单时`ski_product.base_price`，缆车价格取`lift_slot.base_price`；`expectedTotal`与服务端重算不一致返回409 `PRICE_CHANGED`。创建事务按滑雪场次ID、缆车时段ID升序锁行并检查OPEN和剩余容量，容量不足返回409 `CAPACITY_EXCEEDED`；取消或待支付过期会在同一订单事务内精确释放容量，幂等重放不重复释放。
 
@@ -251,6 +253,27 @@ D-016/D-017/D-018/D-019 固定核销生命周期：文本码在模拟支付成�
 | POST | `/admin/equipment/assets/{id}/maintenance` | Admin | 建维修记录 |
 
 装备租赁响应中的 `status` 使用公共 `RentalStatus`。`OVERDUE` 由后端定时任务写入，不由客户端提交目标状态，也不提供“手工标记逾期”接口；逾期不会释放库存，实际归还后响应才变为 `RETURNED`。调度间隔内读取到的 `PICKED_UP` 可能尚未完成状态投影更新，权威逾期事实仍由 `rental_period` 截止时刻判断。
+
+```text
+PickupRequest                (可选，ASSET 与 BULK 共用)
+ReturnRequest
+  damage?:{description:string, cost?:string}   // D-026，cost 为十进制字符串
+MaintenanceRequest
+  startAt:datetime, endAt:datetime, description:string, cost?:string
+
+EquipmentRentalResponse
+  id:string, orderItemId:string, modelId:string, modelName:string,
+  trackingMode:"BULK"|"ASSET", rentalPeriod:{startAt,endAt}, quantity:int,
+  status:RentalStatus, pickedUpAt?:datetime, overdueAt?:datetime, returnedAt?:datetime,
+  assets?:string[]                                  // ASSET 模式分配的具体资产ID
+
+EquipmentModelResponse
+  id:string, campgroundId:string, code:string, name:string,
+  trackingMode:EquipmentTrackingMode, rentalPrice:string, depositAmount:string,
+  currency:"CNY", availableQuantity:int, status:string
+```
+
+三个管理端点要求 ADMIN 与 `Idempotency-Key`（≤128）。D-027 裁定：取件、归还与建维修的幂等由状态机和数据库约束保证——重复取件/归还第二次返回 400 `INVALID_STATE_TRANSITION`，维修区间与有效租赁冲突返回 409 `INVENTORY_INSUFFICIENT`，均不会产生第二条库存流水或第二次状态变更；因此 v1 不引入独立幂等结果表，也不承诺“同键重放返回原响应”。`ck_equipment_rental_pickup` 要求 `picked_up_at >= lower(rental_period)`，早于租期开始的取件由服务端前置校验返回 400 `INVALID_STATE_TRANSITION`，不把数据库约束错误暴露为 500。归还 damage 在归还事务成功后建 `OPEN` 维修记录并把资产转 `MAINTENANCE`、写 `MAINTENANCE_IN` 流水。跨表冲突（维修中资产被租、租赁中资产进入维修）由服务端事务内查询另一表协同拒绝，返回 `INVENTORY_INSUFFICIENT`；数据库两张排斥索引为各自表兜底。`assets` 返回 ASSET 模式已分配的具体资产ID（BULK 为空数组），`modelName` 取自 `equipment_model.name`。
 
 ### 管理端
 

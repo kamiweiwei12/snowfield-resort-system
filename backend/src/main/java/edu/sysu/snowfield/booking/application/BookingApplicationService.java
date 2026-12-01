@@ -22,6 +22,7 @@ import edu.sysu.snowfield.lodging.application.LodgingReservationPort;
 import edu.sysu.snowfield.order.application.OrderWritePort;
 import edu.sysu.snowfield.pricing.application.PricingQueryPort;
 import edu.sysu.snowfield.pricing.domain.PriceCalculator;
+import edu.sysu.snowfield.rental.application.RentalReservationPort;
 import edu.sysu.snowfield.winter.application.WinterReservationPort;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
@@ -48,6 +49,7 @@ public class BookingApplicationService {
     private final OrderWritePort orderWrite;
     private final LodgingReservationPort lodgingReservation;
     private final WinterReservationPort winterReservation;
+    private final RentalReservationPort rentalReservation;
     private final OrderNumberGenerator orderNumberGenerator;
 
     public BookingApplicationService(CatalogQueryPort catalogQuery,
@@ -55,12 +57,14 @@ public class BookingApplicationService {
                                      OrderWritePort orderWrite,
                                      LodgingReservationPort lodgingReservation,
                                      WinterReservationPort winterReservation,
+                                     RentalReservationPort rentalReservation,
                                      OrderNumberGenerator orderNumberGenerator) {
         this.catalogQuery = catalogQuery;
         this.pricingQuery = pricingQuery;
         this.orderWrite = orderWrite;
         this.lodgingReservation = lodgingReservation;
         this.winterReservation = winterReservation;
+        this.rentalReservation = rentalReservation;
         this.orderNumberGenerator = orderNumberGenerator;
     }
 
@@ -76,7 +80,8 @@ public class BookingApplicationService {
      */
     @Transactional
     public CreatedLodgingOrder createLodgingOrder(CreateLodgingOrderCommand command) {
-        if (command.lodgings().isEmpty() && command.skis().isEmpty() && command.lifts().isEmpty()) {
+        if (command.lodgings().isEmpty() && command.skis().isEmpty() && command.lifts().isEmpty()
+                && command.equipments().isEmpty()) {
             throw new BusinessException(ErrorCode.VALIDATION_FAILED, "至少需要一个可预订项目");
         }
         if (command.idempotencyKey() == null || command.idempotencyKey().isBlank()) {
@@ -88,7 +93,8 @@ public class BookingApplicationService {
         validateContact(command);
         if (command.lodgings().stream().anyMatch(java.util.Objects::isNull)
                 || command.skis().stream().anyMatch(java.util.Objects::isNull)
-                || command.lifts().stream().anyMatch(java.util.Objects::isNull)) {
+                || command.lifts().stream().anyMatch(java.util.Objects::isNull)
+                || command.equipments().stream().anyMatch(java.util.Objects::isNull)) {
             throw new BusinessException(ErrorCode.VALIDATION_FAILED, "订单项目不能为空");
         }
 
@@ -208,6 +214,55 @@ public class BookingApplicationService {
             total = total.add(subtotal);
         }
 
+        // 装备：固定锁顺序按 model_id 升序；锁定型号行、重算含押金的按次价、校验可用量。
+        List<EquipmentPricedLine> equipmentLines = new ArrayList<>();
+        Set<Long> equipmentIds = new HashSet<>();
+        for (var line : command.equipments().stream()
+                .sorted(java.util.Comparator.comparingLong(CreateLodgingOrderCommand.EquipmentLine::equipmentModelId))
+                .toList()) {
+            if (line.equipmentModelId() <= 0 || line.quantity() <= 0
+                    || !equipmentIds.add(line.equipmentModelId())) {
+                throw new BusinessException(ErrorCode.VALIDATION_FAILED, "装备型号ID和数量必须为正且不得重复");
+            }
+            if (line.startAt() == null || line.endAt() == null || !line.endAt().isAfter(line.startAt())) {
+                throw new BusinessException(ErrorCode.INVALID_TIME_RANGE, "装备租期区间无效");
+            }
+            if (!line.startAt().isAfter(OffsetDateTime.now())) {
+                throw new BusinessException(ErrorCode.RESOURCE_NOT_OPEN,
+                        "装备租期已开始或已结束：" + line.equipmentModelId());
+            }
+            var model = rentalReservation.lockModel(line.equipmentModelId())
+                    .orElseThrow(() -> new BusinessException(ErrorCode.RESOURCE_NOT_FOUND,
+                            "装备型号不存在或不可售：" + line.equipmentModelId()));
+            campgroundId = sameCampground(campgroundId, model.campgroundId());
+            if (!"ACTIVE".equals(model.status())) {
+                throw new BusinessException(ErrorCode.RESOURCE_NOT_OPEN, "装备型号未启用：" + line.equipmentModelId());
+            }
+            int available;
+            if ("BULK".equals(model.trackingMode())) {
+                rentalReservation.lockStock(line.equipmentModelId());
+                available = rentalReservation.bulkTotalMinusMaintenance(line.equipmentModelId())
+                        - rentalReservation.overlappingReserved(line.equipmentModelId(),
+                                line.startAt(), line.endAt());
+            } else {
+                available = rentalReservation.countAvailableAssets(line.equipmentModelId(),
+                        line.startAt(), line.endAt());
+            }
+            if (available < line.quantity()) {
+                throw new BusinessException(ErrorCode.INVENTORY_INSUFFICIENT,
+                        "装备可用量不足：" + line.equipmentModelId() + "，可用 " + available);
+            }
+            BigDecimal unitPrice = model.rentalPrice().add(model.depositAmount())
+                    .setScale(2, RoundingMode.HALF_UP);
+            BigDecimal subtotal = unitPrice.multiply(BigDecimal.valueOf(line.quantity()))
+                    .setScale(2, RoundingMode.HALF_UP);
+            equipmentLines.add(new EquipmentPricedLine(line, model.name(), model.trackingMode(),
+                    model.rentalPrice(), model.depositAmount(), unitPrice, subtotal,
+                    toJson(List.of("equipment_model.rental_price=" + model.rentalPrice().toPlainString(),
+                            "deposit_amount=" + model.depositAmount().toPlainString()))));
+            total = total.add(subtotal);
+        }
+
         total = total.setScale(2, RoundingMode.HALF_UP);
 
         if (command.expectedTotal() != null && !command.expectedTotal().isBlank()) {
@@ -256,6 +311,32 @@ public class BookingApplicationService {
                 winterReservation.reserveSki(itemId, priced.resourceId(), priced.quantity());
             } else {
                 winterReservation.reserveLift(itemId, priced.resourceId(), priced.quantity());
+            }
+        }
+
+        for (EquipmentPricedLine priced : equipmentLines) {
+            long itemId = orderWrite.createItem(new OrderWritePort.NewItem(
+                    orderId, "EQUIPMENT_RENTAL", priced.itemName(), "HELD", priced.line().quantity(),
+                    priced.unitPrice(), priced.subtotal(), priced.explanationJson()));
+            var line = priced.line();
+            long rentalId = rentalReservation.createRental(new RentalReservationPort.NewRental(
+                    itemId, line.equipmentModelId(), line.startAt(), line.endAt(),
+                    line.quantity(), "RESERVED"));
+            if ("ASSET".equals(priced.trackingMode())) {
+                for (int i = 0; i < line.quantity(); i++) {
+                    long assetId = rentalReservation.findAvailableAsset(line.equipmentModelId(),
+                            line.startAt(), line.endAt())
+                            .orElseThrow(() -> new BusinessException(ErrorCode.INVENTORY_INSUFFICIENT,
+                                    "可用资产不足：" + line.equipmentModelId()));
+                    rentalReservation.bindAsset(rentalId, assetId, line.startAt(), line.endAt(), "RESERVED");
+                    rentalReservation.recordMovement(new RentalReservationPort.NewMovement(
+                            line.equipmentModelId(), assetId, itemId, "RESERVE", 1, null,
+                            "EQUIPMENT_RESERVED"));
+                }
+            } else {
+                rentalReservation.recordMovement(new RentalReservationPort.NewMovement(
+                        line.equipmentModelId(), null, itemId, "RESERVE", line.quantity(), null,
+                        "EQUIPMENT_RESERVED"));
             }
         }
 
@@ -390,5 +471,13 @@ public class BookingApplicationService {
     private record WinterPricedLine(String itemType, String itemName, int quantity,
                                     BigDecimal unitPrice, BigDecimal subtotal,
                                     String explanationJson, long resourceId, boolean ski) {
+    }
+
+    /** 装备计价中间结果：unit_price = rental_price + deposit_amount（D-024）。 */
+    private record EquipmentPricedLine(CreateLodgingOrderCommand.EquipmentLine line,
+                                       String itemName, String trackingMode,
+                                       BigDecimal rentalPrice, BigDecimal depositAmount,
+                                       BigDecimal unitPrice, BigDecimal subtotal,
+                                       String explanationJson) {
     }
 }

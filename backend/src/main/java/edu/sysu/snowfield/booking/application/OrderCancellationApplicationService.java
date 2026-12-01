@@ -8,6 +8,7 @@ import edu.sysu.snowfield.common.web.ErrorCode;
 import edu.sysu.snowfield.lodging.application.LodgingReservationPort;
 import edu.sysu.snowfield.order.application.OrderCancellationPort;
 import edu.sysu.snowfield.payment.application.PaymentWritePort;
+import edu.sysu.snowfield.rental.application.RentalReservationPort;
 import edu.sysu.snowfield.verification.application.VerificationIssuePort;
 import edu.sysu.snowfield.winter.application.WinterReservationPort;
 
@@ -20,17 +21,20 @@ public class OrderCancellationApplicationService {
     private final LodgingReservationPort lodgingReservation;
     private final WinterReservationPort winterReservation;
     private final VerificationIssuePort verificationService;
+    private final RentalReservationPort rentalReservation;
 
     public OrderCancellationApplicationService(OrderCancellationPort orderCancellation,
                                                PaymentWritePort paymentWrite,
                                                LodgingReservationPort lodgingReservation,
                                                WinterReservationPort winterReservation,
-                                               VerificationIssuePort verificationService) {
+                                               VerificationIssuePort verificationService,
+                                               RentalReservationPort rentalReservation) {
         this.orderCancellation = orderCancellation;
         this.paymentWrite = paymentWrite;
         this.lodgingReservation = lodgingReservation;
         this.winterReservation = winterReservation;
         this.verificationService = verificationService;
+        this.rentalReservation = rentalReservation;
     }
 
     @Transactional
@@ -62,6 +66,7 @@ public class OrderCancellationApplicationService {
         orderCancellation.cancelOrderAndItems(order.orderId(), command.userId());
         lodgingReservation.releaseForOrder(order.orderId(), "ORDER_CANCELLED");
         winterReservation.releaseForOrder(order.orderId());
+        rentalReservation.releaseForOrder(order.orderId());
         verificationService.voidForOrder(order.orderId());
         return new CancelledOrder(order.orderId(), "CANCELLED", refunded, false);
     }

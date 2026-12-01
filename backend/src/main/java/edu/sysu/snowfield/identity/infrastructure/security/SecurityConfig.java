@@ -79,7 +79,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/register", "/api/v1/auth/login").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/campgrounds", "/api/v1/resource-types",
                                 "/api/v1/resources/*", "/api/v1/availability/resources",
-                                "/api/v1/ski/products", "/api/v1/ski/sessions", "/api/v1/lifts/slots").permitAll()
+                                "/api/v1/ski/products", "/api/v1/ski/sessions", "/api/v1/lifts/slots",
+                                "/api/v1/equipment/models").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/quotes").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/verifications").hasRole("ADMIN")
                         .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
