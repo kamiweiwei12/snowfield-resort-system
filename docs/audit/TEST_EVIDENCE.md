@@ -1323,6 +1323,7 @@
 | 范围 | `frontend/` ABSENT；`git diff --name-only` 对 `backend/**`、API/DB/ENUM/业务流程契约无输出；PASS |
 | 临时文件 | `.capture-temp-20261202/` 解析后定向删除并确认不存在；`.acl-diagnosis-20261201/` 未触碰；PASS |
 | `git diff --check` | 拆分复测无输出，退出码0；PASS |
+| 暂存门禁 | FAIL→PASS：首次暂存后 `git diff --cached --check` 报 `DESIGN_UNIFICATION.md:73: new blank line at EOF`；由于命令以分号连接，`0b1b535` 仍被创建。未改写历史；随后删除多余空行，以独立修复提交复测 |
 | 产品测试 | NOT RUN：无产品代码、依赖、迁移、SQL 或契约变更；前端工程不存在 |
 | Mermaid渲染 | NOT RUN：只做静态围栏检查，未运行 Mermaid CLI |
 | 结论 | PASS（研究证据边界、文档结构和修改范围）；不证明任何前端功能已实现 |

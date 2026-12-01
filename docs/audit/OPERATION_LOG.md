@@ -1107,4 +1107,5 @@ booking/application/BookingApplicationService  (@Transactional)
 | 临时数据 | `.capture-temp-20261202/` 为本轮创建，摘要后校验绝对路径仍在工作区内并定向递归删除；未提交第三方原文、CSS、字体、图片或脚本 |
 | 验证 | 首次组合脚本因PowerShell转义解析失败（无写入）；拆分复测为10份设计Markdown围栏成对、11个Mermaid块、16份变更Markdown相对链接存在、候选路由未进入主路由表；保护范围差异0；`frontend/` ABSENT；`git diff --check`退出0 |
 | Git边界 | 计划追加到 PR #12；不合并、不强推、不改保护/历史、不提交 `.acl-diagnosis-20261201/` |
+| 暂存门禁复盘 | 首次 `git diff --cached --check` 发现新文件 EOF 多余空行，但分号命令链仍创建 `0b1b535`；不 amend/重写历史，改用后续最小提交修复并复测 |
 | 下一步 | 等待明确授权合并 PR #12；合并后才从最新 `develop` 创建 `feature/frontend` |
