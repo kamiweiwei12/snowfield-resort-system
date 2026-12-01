@@ -2,7 +2,7 @@
 
 Snowfield Four-Season Resort Management System 是中山大学数据库系统课程设计项目。系统面向全年运营的山地度假营地，统一管理住宿/营位预订、季节价格、模拟支付、滑雪票与课程、缆车时段容量、装备租赁和运营统计。
 
-当前状态：**项目已改为朱承威单人主责，`Janovo2117` 仅保留名义协作者身份。** 公共契约仍为`v1.0-rc`。P0-A后端已具备匿名目录/真实可用性/可解释报价、注册/登录/当前用户、住宿创建/分页/详情/支付/取消/过期HTTP；真实PostgreSQL全量185项通过，V1→V6空库迁移已有独立证据。P0-B滑雪/缆车/装备/套餐、套餐目录/价格日历和统计仍待完成；前端尚未创建且不会在用户确认交互与视觉前开工。
+当前状态：**项目已改为朱承威单人主责，`Janovo2117` 仅保留名义协作者身份。** 公共契约仍为`v1.0-rc`。P0-A后端已具备匿名目录/真实可用性/可解释报价、注册/登录/当前用户、住宿创建/分页/详情/支付/取消/过期HTTP；V7已建立滑雪票/课程、缆车容量与文本码核销数据库地基。真实PostgreSQL全量194项通过，V1→V7空库迁移已有独立证据。P0-B的Service/HTTP/并发链路、装备/套餐、套餐目录/价格日历和统计仍待完成；前端尚未创建且不会在用户确认交互与视觉前开工。
 
 ## 冻结技术栈
 
@@ -36,7 +36,7 @@ Snowfield Four-Season Resort Management System 是中山大学数据库系统课
 
 ```text
 backend/                         Spring Boot + Security/JWT + MyBatis + Flyway
-  src/main/resources/db/migration/  V1~V6 Flyway SQL
+  src/main/resources/db/migration/  V1~V7 Flyway SQL
 frontend/                        React + TypeScript（尚未建立）
 docs/
   design/                       ER、流程和模块设计

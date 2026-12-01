@@ -12,6 +12,9 @@
 | OrderStatus | `PENDING_PAYMENT`, `CONFIRMED`, `IN_USE`, `COMPLETED`, `CANCELLED`, `EXPIRED` |
 | OrderItemStatus | `HELD`, `CONFIRMED`, `IN_USE`, `FULFILLED`, `CANCELLED`, `EXPIRED` |
 | OrderItemType | `LODGING`, `SKI_TICKET`, `SKI_LESSON`, `LIFT_SLOT`, `EQUIPMENT_RENTAL` |
+| SkiProductKind | `SKI_TICKET`, `SKI_LESSON` |
+| SkiProductStatus | `ACTIVE`, `INACTIVE` |
+| LiftStatus | `ACTIVE`, `INACTIVE` |
 | PaymentStatus | `PENDING`, `SUCCEEDED`, `FAILED`, `REFUNDED` |
 | PriceRuleType | `WEEKEND`, `SEASON`, `HOLIDAY`, `SPECIAL_DATE`, `MANUAL_OVERRIDE` |
 | PriceOperation | `FIXED`, `MULTIPLIER`, `ADDITION` |

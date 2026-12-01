@@ -901,3 +901,20 @@ booking/application/BookingApplicationService  (@Transactional)
 | 契约八项 | API/需求/冻结/确认/决策/任务板同步；DB、ENUM、DATABASE_DESIGN无结构/值/关系变化；BUSINESS_FLOWS已明确三者复用D-008且查询为快照，无需改写 |
 | 前端边界 | 未创建或修改前端；没有决定页面布局、交互路径或视觉样式 |
 | 下一步 | 完成Git闭环后进入P0-B滑雪票/课程/缆车后端，再做装备、套餐/价格日历与统计 |
+
+## OP-20261201-08：D-013 冬季活动与核销数据库地基
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 13:20–13:29 +08:00（Asia/Taipei） |
+| 分类 | CONTRACT + DB + TEST + DOC + GIT |
+| 基线 | `feature/database-core` / `8b20d5f`；远端同名分支已同步，PR #3 OPEN且无Review |
+| 决定 | D-013：先追加V7不可绕过约束，再实现P0-B Service/HTTP；令牌只存SHA-256摘要，核销按操作员幂等且单令牌至多一次成功 |
+| 实施 | 新增滑雪商品/场次/预约、缆车/时段/预约、核销令牌/事件表及FK/UQ/CHECK/部分唯一索引；新增真实PostgreSQL反例测试；不改V1~V6、不触碰前端 |
+| 测试过程 | 定向9/9、默认21/21；首次全量在沙箱内因`Permission denied: getsockopt`导致194项中173项上下文错误，沙箱外复测194/194；专用空库V1→V7 1/1；TE-20261201-08 |
+| 清理 | 专用数据库`snowfield_v7_clean_20261201`验证后通过`dropdb --force`删除，并查询确认不存在 |
+| 提交前门禁 | 完整检查全部15个变更文件；`git diff --check`无错误、退出码0；定向敏感信息搜索无命中 |
+| 契约八项 | DB/ENUM/冻结/确认/决策/任务板同步；API未新增实现，BUSINESS_FLOWS/DATABASE_DESIGN既有事务与关系已覆盖，REQUIREMENTS需求未变化，分别记录不改理由 |
+| 未完成边界 | 容量行锁、创建/取消增减、支付联动、令牌签发、核销HTTP/权限/409和并发测试均NOT RUN；三个业务任务保持IN_PROGRESS |
+| 前端边界 | 未创建或修改前端；没有决定页面布局、交互路径或视觉样式 |
+| 下一步 | 完成本单元Git闭环后实现SKI/LIFT/VER Service、HTTP与并发测试，再进入装备模块 |

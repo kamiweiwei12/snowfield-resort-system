@@ -142,18 +142,23 @@ WHERE (occupancy_status IN ('HELD','CONFIRMED','IN_USE'));
 ```text
 ski_product(ski_product_id PK, campground_id FK, code UQ, name, product_kind, base_price, status)
 ski_session(ski_session_id PK, ski_product_id FK, start_at, end_at, capacity, reserved_quantity, status,
-            UQ(ski_product_id, start_at), CHECK reserved between 0 and capacity)
-ski_booking(ski_booking_id PK, order_item_id UQ/FK, ski_session_id FK, quantity)
+            UQ(ski_product_id, start_at), CHECK end_at>start_at,
+            CHECK capacity>0, CHECK reserved between 0 and capacity)
+ski_booking(ski_booking_id PK, order_item_id UQ/FK, ski_session_id FK, quantity CHECK >0)
 lift(lift_id PK, campground_id FK, code UQ, name, status)
 lift_slot(lift_slot_id PK, lift_id FK, start_at, end_at, capacity, reserved_quantity, status,
-          UQ(lift_id, start_at), CHECK reserved between 0 and capacity)
-lift_booking(lift_booking_id PK, order_item_id UQ/FK, lift_slot_id FK, quantity)
-verification_token(token_id PK, order_item_id FK, token_hash UQ, status, valid_from, valid_until)
+          UQ(lift_id, start_at), CHECK end_at>start_at,
+          CHECK capacity>0, CHECK reserved between 0 and capacity)
+lift_booking(lift_booking_id PK, order_item_id UQ/FK, lift_slot_id FK, quantity CHECK >0)
+verification_token(token_id PK, order_item_id FK, token_hash UQ/CHECK lower SHA-256 hex,
+                   status, valid_from, valid_until CHECK valid_until>valid_from)
 verification_event(event_id PK, token_id FK, lift_slot_id FK NULL,
                    result CHECK VerificationResult, verified_at,
                    operator_id FK, idempotency_key, request_fingerprint,
                    UQ(operator_id, idempotency_key))
 ```
+
+V7将上述表落库。`ski_product.product_kind`使用`SkiProductKind`，商品和缆车启停分别使用`SkiProductStatus`、`LiftStatus`；场次/时段使用`CapacityStatus`。基础价格必须非负，容量必须为正，`reserved_quantity`必须始终位于`0..capacity`。令牌只保存64位小写SHA-256十六进制摘要，不保存可直接核销的明文；`idempotency_key`和`request_fingerprint`最长128字符。
 
 `result` 取值域为公共 `VerificationResult` 枚举（`ACCEPTED/REJECTED`）。除操作级幂等键 `UQ(operator_id, idempotency_key)` 外，“同一令牌至多一次成功核销”必须由数据库再兜底，不能只依赖服务层行锁与状态判断：
 
@@ -166,6 +171,8 @@ CREATE UNIQUE INDEX uq_verification_event_accepted_token
 该部分唯一索引对不同管理员、不同幂等键的并发核销同样生效；`REJECTED` 事件不受限制，可多次记录用于审计。业务侧仍须先锁令牌行、校验有效期与状态，再把状态改为 `USED` 并写成功事件，三步在同一事务内完成。
 
 容量事务锁定 `ski_session`/`lift_slot FOR UPDATE`，检查后原子递增。取消按业务占用记录精确递减并写流水/历史。
+
+V7仅完成不可绕过的数据库地基；容量行锁、统一订单创建/取消、令牌签发与核销HTTP仍必须由后续Service事务实现并测试，不能把结构迁移描述为业务链路已完成。
 
 ### 装备、资产、维修与库存流水
 

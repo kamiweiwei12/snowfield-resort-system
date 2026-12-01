@@ -459,3 +459,14 @@
 | git-pr | 本Skill、TEAM_WORKFLOW | 适用：后续独立提交/推送并同步PR #3 | 仅提交D-012后端与文档；不合并、不强推、不改保护或身份 | APPLIED |
 
 本记录不构成独立第二人Review；D-012为负责人授权实施，查询结果不替代数据库并发约束。
+
+## SC-20261201-08
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | AGENTS、本Skill、DEVELOPMENT、任务板、开发/操作/测试日志及Git状态 | 适用：P0-B跨订单/容量/核销数据库开发 | 从已推送8b20d5f恢复；限定后端数据库地基；任务保持IN_PROGRESS；同步强制文档并准备完整diff/Git闭环 | APPLIED |
+| contract-change | 本Skill及DB/API/ENUM/流程/ER/冻结/需求/任务板/确认/决策 | 适用：V7公共表、枚举和不变量 | DB/ENUM及状态文件同步；API尚无实现，流程/ER/需求既有内容覆盖且明确记录不改理由；只追加V7 | APPLIED |
+| test-evidence | 本Skill | 适用：真实PostgreSQL约束、失败复测与空库迁移 | 记录定向9项、默认21项、沙箱失败、全量194项、V1~V7空库及清理，未实现范围标NOT RUN | APPLIED；TE-20261201-08 |
+| git-pr | 本Skill、TEAM_WORKFLOW | 适用：本单元提交、推送和PR #3证据同步 | 仅提交V7数据库地基与文档；不合并、不强推、不改保护或冒用身份 | APPLIED |
+
+本记录不构成独立第二人Review；D-013只完成数据库开发单元，不把SKI/LIFT/VER业务任务写成完成。
