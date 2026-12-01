@@ -195,6 +195,7 @@ package_component(package_component_id PK, package_offer_id FK, item_type, quant
 ```
 
 - **D-020 ASSET 模式**：`equipment_rental_asset` 冗余 `rental_period` 与 `status`（由租赁事务与 `equipment_rental` 同步），对有效租期 `RESERVED/PICKED_UP/OVERDUE` 建部分 GiST 排斥 `(asset_id WITH =, rental_period WITH &&)`；`equipment_maintenance` 对 `OPEN/IN_PROGRESS` 维修区间单独建同形排斥。两张表排斥彼此独立，**数据库不能强制跨表“维修中资产不被租”**，必须由 EQ-02 在租赁/维修事务内查询另一张表协同拒绝并测试。不建统一 `asset_reservation` 表。
+- **D-028 跨表串行化**：ASSET 预订、手工维修和损坏归还建维修均先锁同一 `equipment_model` 行，再按 `asset_id` 锁资产并检查另一张区间表；不能使用“无共同锁的查询后插入”。维修完成在相同型号锁下把 `OPEN/IN_PROGRESS` 改为 `COMPLETED`、写 `MAINTENANCE_OUT`，且仅在不存在其他有效维修时恢复资产 `AVAILABLE`。此为应用事务不变量，不新增表、枚举或 Flyway 迁移。
 - **D-021 BULK 模式**：锁 `equipment_stock` 行，汇总重叠有效租赁数量；`available = total - maintenance - overlapping_reserved`，不把可用量落库为真值列。DB 只 CHECK `0<=maintenance<=total` 与数量正值。
 - 当前状态是便捷投影，库存流水不可变（触发器禁止 UPDATE/DELETE），用于解释每次变化。
 - **D-022**：`package_component` 在 V4 因目标表缺失而延后，V10 在 `equipment_model` 落地后补建，行级 CHECK 保证只有一个目标外键非空。
@@ -205,6 +206,8 @@ package_component(package_component_id PK, package_offer_id FK, item_type, quant
 定时任务只改变租赁状态，不写 `RELEASE` 流水、不减少重叠占用、不把资产恢复为AVAILABLE。`OVERDUE` 仍占用对应资产或批量库存；实际归还事务才转为 `RETURNED`、写 `RETURN` 流水并释放占用。EQ-02 已实现该扫描并覆盖“截止前、截止后、重复扫描、逾期后归还”用例；“并发扫描”与“恰好截止”边界仍为 NOT RUN。
 
 履约时间边界（EQ-02、D-027）：`equipment_rental` 的 `ck_equipment_rental_pickup` 要求 `picked_up_at >= lower(rental_period)`，`ck_equipment_rental_return` 要求 `returned_at >= picked_up_at`。因此取件不得早于租期开始，服务端在锁内前置校验并返回 400 `INVALID_STATE_TRANSITION`，避免把约束错误暴露为 500。`equipment_asset` 没有 `updated_at` 列，资产状态变更的可追溯性由 `inventory_movement` 承担。
+
+订单项履约边界（D-028）：装备取件要求 `customer_order.status=CONFIRMED` 且 `order_item.status=CONFIRMED`，随后订单项转 `IN_USE`；归还时转 `FULFILLED`。状态历史与租赁/流水写入同一事务，避免订单仍可取消但资产已取走的事实分裂。
 
 ### 天气与统计（P1/视图）
 

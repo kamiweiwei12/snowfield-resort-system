@@ -4,11 +4,10 @@ import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
-import java.util.Map;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
 
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.MediaType;
@@ -29,6 +28,7 @@ import edu.sysu.snowfield.common.web.ApiResponse;
 import edu.sysu.snowfield.rental.api.RentalApiDtos.EquipmentModelResponse;
 import edu.sysu.snowfield.rental.api.RentalApiDtos.EquipmentRentalResponse;
 import edu.sysu.snowfield.rental.api.RentalApiDtos.MaintenanceRequest;
+import edu.sysu.snowfield.rental.api.RentalApiDtos.MaintenanceResponse;
 import edu.sysu.snowfield.rental.api.RentalApiDtos.PickupRequest;
 import edu.sysu.snowfield.rental.api.RentalApiDtos.ReturnRequest;
 import edu.sysu.snowfield.rental.application.RentalCatalogPort.EquipmentModelView;
@@ -67,7 +67,7 @@ public class RentalController {
     @SecurityRequirement(name = "bearerAuth")
     public ApiResponse<EquipmentRentalResponse> pickup(
             @PathVariable long id,
-            @RequestHeader("Idempotency-Key") @NotBlank String idempotencyKey,
+            @RequestHeader("Idempotency-Key") @NotBlank @Size(max = 128) String idempotencyKey,
             @Valid @RequestBody(required = false) PickupRequest request,
             Authentication authentication) {
         return ApiResponse.ok(toResponse(fulfillmentService.pickup(id, operatorId(authentication))));
@@ -78,7 +78,7 @@ public class RentalController {
     @SecurityRequirement(name = "bearerAuth")
     public ApiResponse<EquipmentRentalResponse> returnRental(
             @PathVariable long id,
-            @RequestHeader("Idempotency-Key") @NotBlank String idempotencyKey,
+            @RequestHeader("Idempotency-Key") @NotBlank @Size(max = 128) String idempotencyKey,
             @Valid @RequestBody(required = false) ReturnRequest request,
             Authentication authentication) {
         RentalFulfillmentService.Damage damage = request == null || request.damage() == null
@@ -92,15 +92,29 @@ public class RentalController {
     @PostMapping(value = "/admin/equipment/assets/{id}/maintenance",
             consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     @SecurityRequirement(name = "bearerAuth")
-    public ApiResponse<Map<String, String>> maintenance(
+    public ApiResponse<MaintenanceResponse> maintenance(
             @PathVariable long id,
-            @RequestHeader("Idempotency-Key") @NotBlank String idempotencyKey,
+            @RequestHeader("Idempotency-Key") @NotBlank @Size(max = 128) String idempotencyKey,
             @Valid @RequestBody MaintenanceRequest request,
             Authentication authentication) {
         long maintenanceId = fulfillmentService.createMaintenance(id, request.startAt(), request.endAt(),
                 request.description(), request.cost(), operatorId(authentication));
-        return ApiResponse.ok(Map.of("maintenanceId", Long.toString(maintenanceId),
-                "assetId", Long.toString(id), "status", "MAINTENANCE"));
+        return ApiResponse.ok(new MaintenanceResponse(
+                Long.toString(maintenanceId), Long.toString(id), "OPEN"));
+    }
+
+    @PostMapping(value = "/admin/equipment/maintenance/{id}/complete",
+            consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    @SecurityRequirement(name = "bearerAuth")
+    public ApiResponse<MaintenanceResponse> completeMaintenance(
+            @PathVariable long id,
+            @RequestHeader("Idempotency-Key") @NotBlank @Size(max = 128) String idempotencyKey,
+            @Valid @RequestBody(required = false) PickupRequest request,
+            Authentication authentication) {
+        var completed = fulfillmentService.completeMaintenance(id, operatorId(authentication));
+        return ApiResponse.ok(new MaintenanceResponse(
+                Long.toString(completed.maintenanceId()), Long.toString(completed.assetId()),
+                completed.status()));
     }
 
     private static long operatorId(Authentication authentication) {

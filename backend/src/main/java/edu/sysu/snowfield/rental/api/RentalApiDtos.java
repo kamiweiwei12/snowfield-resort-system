@@ -6,6 +6,7 @@ import java.util.List;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
@@ -23,14 +24,17 @@ public final class RentalApiDtos {
 
     public record DamageRequest(
             @NotBlank @Size(max = 500) String description,
-            BigDecimal cost) {
+            @DecimalMin("0.00") BigDecimal cost) {
     }
 
     public record MaintenanceRequest(
             @NotNull OffsetDateTime startAt,
             @NotNull OffsetDateTime endAt,
             @NotBlank @Size(max = 500) String description,
-            BigDecimal cost) {
+            @DecimalMin("0.00") BigDecimal cost) {
+    }
+
+    public record MaintenanceResponse(String maintenanceId, String assetId, String status) {
     }
 
     public record EquipmentRentalResponse(

@@ -1198,3 +1198,22 @@
 | 变更 | `application-test.yml` 增加 `snowfield.rental-overdue-initial-delay-ms` / `rental-overdue-scan-ms` = 3600000，与既有 `order-expiry-initial-delay-ms` 一致，避免长套件期间后台扫描共享测试数据造成竞态 |
 | 最终全量 | 配置调整后显式5533运行`.\mvnw.cmd -B -Pdb test`：243/243，0失败/0错误/0跳过；Flyway验证9迁移/schema v10；BUILD SUCCESS，退出0 |
 | 结论 | PASS：本条243/243为本轮最终全量证据；配置仅降低测试期后台调度频率，不改变业务截止时刻语义 |
+
+## TE-20261201-14：D-028 装备履约一致性修复
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 18:43–19:00 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/database-core` / `771c936` + 本轮未提交工作区；fetch后`origin/feature/database-core...HEAD=0/0` |
+| 环境 | Windows；Java21.0.12；Maven Wrapper3.9.16；Docker`snowfield-db` healthy；PostgreSQL16.16；实际宿主端口5533（仓库默认5433，运行时显式URL） |
+| 编译首次失败 | `-DskipTests compile`因`RentalFulfillmentService`漏导入嵌套`Asset/Maintenance`类型产生5个`cannot find symbol`，退出1；补导入后复跑118个生产源BUILD SUCCESS，退出0 |
+| 测试编译 | `-DskipTests test-compile`：27个测试源BUILD SUCCESS，退出0 |
+| 环境首次失败 | 首次定向复测错误引用不存在的`snowfield-postgres`容器，命令退出1；`docker ps -a`确认实际健康容器为`snowfield-db`、映射5533，纠正后继续。未把环境失败写成代码通过 |
+| 定向旧阶段 | 完成主要修复后`RentalWebIT` 17/17通过；追加维修重叠与幂等键边界后首次19项中18通过1失败：行为已返回400且零写入，但测试误期望`VALIDATION_ERROR`而实际公共码为`VALIDATION_FAILED`，退出1 |
+| 定向最终 | 修正测试期望后 `-Dtest=RentalWebIT`：19/19，0失败/0错误/0跳过；Flyway验证10迁移/schema v10；退出0 |
+| 默认回归 | `.\mvnw.cmd -B test`：21/21，含ArchUnit 8条规则、模块依赖无环；退出0 |
+| 全量回归 | 显式5533运行`.\mvnw.cmd -B -Pdb test`：249/249，0失败/0错误/0跳过；Flyway验证10迁移/schema v10；Total time04:18，结束19:00:12，退出0 |
+| 核心断言 | 未支付订单不能取件；取件/归还驱动订单项CONFIRMED→IN_USE→FULFILLED；取件后整单取消被拒；损坏维修覆盖未来租赁时归还整体回滚；预订与维修并发恰好一个201一个409；重叠维修返回409而非约束500；手工维修与完成维修分别写MAINTENANCE_IN/OUT，完成后资产恢复AVAILABLE；129字符幂等键在零写入前返回400 |
+| 迁移/枚举 | 未新增或修改Flyway迁移，仍V1~V10；未新增公共枚举值；D-028为应用事务与API增量契约 |
+| 结论 | PASS：R8-02~R8-05在真实HTTP/PostgreSQL中修复并完成全量回归 |
+| 验证边界 | 装备履约仍不提供“同键重放原响应”；逾期恰好截止/并发扫描、套餐成交、统计、JMeter创建场景、前端与生产部署仍NOT RUN |

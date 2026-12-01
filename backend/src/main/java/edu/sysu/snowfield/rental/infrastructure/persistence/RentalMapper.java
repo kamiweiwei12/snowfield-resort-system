@@ -24,6 +24,12 @@ public interface RentalMapper {
             """)
     EquipmentModel lockModel(@Param("id") long id);
 
+    @Select("SELECT asset_id, model_id, status FROM equipment_asset WHERE asset_id = #{id}")
+    AssetRow findAsset(@Param("id") long id);
+
+    @Select("SELECT asset_id, model_id, status FROM equipment_asset WHERE asset_id = #{id} FOR UPDATE")
+    AssetRow findAssetForUpdate(@Param("id") long id);
+
     @Select("""
             SELECT COALESCE(sum(quantity), 0)::integer
             FROM equipment_rental
@@ -118,8 +124,12 @@ public interface RentalMapper {
     @Select("""
             SELECT er.rental_id, er.order_item_id, er.model_id, em.name AS model_name, em.tracking_mode,
                    lower(er.rental_period) AS start_at, upper(er.rental_period) AS end_at,
-                   er.quantity, er.status, er.picked_up_at, er.overdue_at, er.returned_at
-            FROM equipment_rental er JOIN equipment_model em ON em.model_id = er.model_id
+                   er.quantity, er.status, er.picked_up_at, er.overdue_at, er.returned_at,
+                   o.status AS order_status, oi.status AS order_item_status
+            FROM equipment_rental er
+            JOIN equipment_model em ON em.model_id = er.model_id
+            JOIN order_item oi ON oi.order_item_id = er.order_item_id
+            JOIN customer_order o ON o.order_id = oi.order_id
             WHERE er.rental_id = #{id} FOR UPDATE OF er
             """)
     RentalRow findRentalForUpdate(@Param("id") long id);
@@ -127,8 +137,12 @@ public interface RentalMapper {
     @Select("""
             SELECT er.rental_id, er.order_item_id, er.model_id, em.name AS model_name, em.tracking_mode,
                    lower(er.rental_period) AS start_at, upper(er.rental_period) AS end_at,
-                   er.quantity, er.status, er.picked_up_at, er.overdue_at, er.returned_at
-            FROM equipment_rental er JOIN equipment_model em ON em.model_id = er.model_id
+                   er.quantity, er.status, er.picked_up_at, er.overdue_at, er.returned_at,
+                   o.status AS order_status, oi.status AS order_item_status
+            FROM equipment_rental er
+            JOIN equipment_model em ON em.model_id = er.model_id
+            JOIN order_item oi ON oi.order_item_id = er.order_item_id
+            JOIN customer_order o ON o.order_id = oi.order_id
             WHERE er.rental_id = #{id}
             """)
     RentalRow findRental(@Param("id") long id);
@@ -160,11 +174,59 @@ public interface RentalMapper {
     int updateRentalAssetStatus(@Param("id") long id, @Param("status") String status);
 
     @Insert("""
+            INSERT INTO order_item_status_history
+              (order_item_id, from_status, to_status, changed_by, reason)
+            SELECT order_item_id, status, #{target}, #{operatorId}, #{reason}
+            FROM order_item
+            WHERE order_item_id = #{itemId} AND status = #{expected}
+            """)
+    int insertOrderItemTransition(@Param("itemId") long itemId, @Param("expected") String expected,
+                                  @Param("target") String target, @Param("operatorId") long operatorId,
+                                  @Param("reason") String reason);
+
+    @Update("""
+            UPDATE order_item SET status = #{target}
+            WHERE order_item_id = #{itemId} AND status = #{expected}
+            """)
+    int updateOrderItemStatus(@Param("itemId") long itemId, @Param("expected") String expected,
+                              @Param("target") String target);
+
+    @Insert("""
             INSERT INTO equipment_maintenance (asset_id, period, status, description, cost)
             VALUES (#{assetId}, tstzrange(#{from}, #{to}, '[)'), 'OPEN', #{description}, #{cost})
             """)
     @org.apache.ibatis.annotations.Options(useGeneratedKeys = true, keyProperty = "maintenanceId", keyColumn = "maintenance_id")
     int insertMaintenance(MaintenanceInsert maintenance);
+
+    @Select("""
+            SELECT m.maintenance_id, m.asset_id, a.model_id, m.status
+            FROM equipment_maintenance m
+            JOIN equipment_asset a ON a.asset_id = m.asset_id
+            WHERE m.maintenance_id = #{id}
+            """)
+    MaintenanceRow findMaintenance(@Param("id") long id);
+
+    @Select("""
+            SELECT m.maintenance_id, m.asset_id, a.model_id, m.status
+            FROM equipment_maintenance m
+            JOIN equipment_asset a ON a.asset_id = m.asset_id
+            WHERE m.maintenance_id = #{id} FOR UPDATE OF m, a
+            """)
+    MaintenanceRow findMaintenanceForUpdate(@Param("id") long id);
+
+    @Update("""
+            UPDATE equipment_maintenance SET status = 'COMPLETED', updated_at = now()
+            WHERE maintenance_id = #{id} AND status IN ('OPEN','IN_PROGRESS')
+            """)
+    int completeMaintenance(@Param("id") long id);
+
+    @Select("""
+            SELECT count(*)::integer FROM equipment_maintenance
+            WHERE asset_id = #{assetId} AND maintenance_id <> #{excludedId}
+              AND status IN ('OPEN','IN_PROGRESS')
+            """)
+    int countOtherActiveMaintenance(@Param("assetId") long assetId,
+                                    @Param("excludedId") long excludedId);
 
     @Update("UPDATE equipment_asset SET status = #{status} WHERE asset_id = #{id}")
     int updateAssetStatus(@Param("id") long id, @Param("status") String status);
@@ -222,7 +284,14 @@ public interface RentalMapper {
 
     record RentalRow(long rentalId, long orderItemId, long modelId, String modelName, String trackingMode,
                      OffsetDateTime startAt, OffsetDateTime endAt, int quantity, String status,
-                     OffsetDateTime pickedUpAt, OffsetDateTime overdueAt, OffsetDateTime returnedAt) {
+                     OffsetDateTime pickedUpAt, OffsetDateTime overdueAt, OffsetDateTime returnedAt,
+                     String orderStatus, String orderItemStatus) {
+    }
+
+    record AssetRow(long assetId, long modelId, String status) {
+    }
+
+    record MaintenanceRow(long maintenanceId, long assetId, long modelId, String status) {
     }
 
     record RentalSummary(long modelId, int quantity) {

@@ -99,6 +99,18 @@ public class RentalPersistenceAdapter implements RentalReservationPort, RentalFu
     // ---- RentalFulfillmentPort ----
 
     @Override
+    public Optional<Asset> findAsset(long assetId) {
+        RentalMapper.AssetRow row = mapper.findAsset(assetId);
+        return row == null ? Optional.empty() : Optional.of(new Asset(row.assetId(), row.modelId(), row.status()));
+    }
+
+    @Override
+    public Optional<Asset> findAssetForUpdate(long assetId) {
+        RentalMapper.AssetRow row = mapper.findAssetForUpdate(assetId);
+        return row == null ? Optional.empty() : Optional.of(new Asset(row.assetId(), row.modelId(), row.status()));
+    }
+
+    @Override
     public Optional<Rental> findRentalForUpdate(long rentalId) {
         return toRental(mapper.findRentalForUpdate(rentalId));
     }
@@ -130,12 +142,41 @@ public class RentalPersistenceAdapter implements RentalReservationPort, RentalFu
     }
 
     @Override
+    public int transitionOrderItem(long orderItemId, String expectedStatus, String targetStatus,
+                                   long operatorId, String reason) {
+        if (mapper.insertOrderItemTransition(orderItemId, expectedStatus, targetStatus, operatorId, reason) != 1) {
+            return 0;
+        }
+        return mapper.updateOrderItemStatus(orderItemId, expectedStatus, targetStatus);
+    }
+
+    @Override
     public long createMaintenance(long assetId, OffsetDateTime from, OffsetDateTime to,
                                   String description, java.math.BigDecimal cost) {
         RentalMapper.MaintenanceInsert insert = new RentalMapper.MaintenanceInsert(
                 assetId, from, to, description, cost);
         mapper.insertMaintenance(insert);
         return insert.getMaintenanceId();
+    }
+
+    @Override
+    public Optional<Maintenance> findMaintenance(long maintenanceId) {
+        return toMaintenance(mapper.findMaintenance(maintenanceId));
+    }
+
+    @Override
+    public Optional<Maintenance> findMaintenanceForUpdate(long maintenanceId) {
+        return toMaintenance(mapper.findMaintenanceForUpdate(maintenanceId));
+    }
+
+    @Override
+    public int completeMaintenance(long maintenanceId) {
+        return mapper.completeMaintenance(maintenanceId);
+    }
+
+    @Override
+    public int countOtherActiveMaintenance(long assetId, long excludedMaintenanceId) {
+        return mapper.countOtherActiveMaintenance(assetId, excludedMaintenanceId);
     }
 
     @Override
@@ -168,6 +209,12 @@ public class RentalPersistenceAdapter implements RentalReservationPort, RentalFu
         return row == null ? Optional.empty()
                 : Optional.of(new Rental(row.rentalId(), row.orderItemId(), row.modelId(), row.modelName(), row.trackingMode(),
                         row.startAt(), row.endAt(), row.quantity(), row.status(),
-                        row.pickedUpAt(), row.overdueAt(), row.returnedAt()));
+                        row.pickedUpAt(), row.overdueAt(), row.returnedAt(),
+                        row.orderStatus(), row.orderItemStatus()));
+    }
+
+    private static Optional<Maintenance> toMaintenance(RentalMapper.MaintenanceRow row) {
+        return row == null ? Optional.empty()
+                : Optional.of(new Maintenance(row.maintenanceId(), row.assetId(), row.modelId(), row.status()));
     }
 }

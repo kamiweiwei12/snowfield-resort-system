@@ -251,6 +251,7 @@ D-016/D-017/D-018/D-019 固定核销生命周期：文本码在模拟支付成�
 | POST | `/admin/equipment/rentals/{id}/pickup` | Admin | 取件 |
 | POST | `/admin/equipment/rentals/{id}/return` | Admin | 归还 |
 | POST | `/admin/equipment/assets/{id}/maintenance` | Admin | 建维修记录 |
+| POST | `/admin/equipment/maintenance/{id}/complete` | Admin | 完成维修 |
 
 装备租赁响应中的 `status` 使用公共 `RentalStatus`。`OVERDUE` 由后端定时任务写入，不由客户端提交目标状态，也不提供“手工标记逾期”接口；逾期不会释放库存，实际归还后响应才变为 `RETURNED`。调度间隔内读取到的 `PICKED_UP` 可能尚未完成状态投影更新，权威逾期事实仍由 `rental_period` 截止时刻判断。
 
@@ -260,6 +261,8 @@ ReturnRequest
   damage?:{description:string, cost?:string}   // D-026，cost 为十进制字符串
 MaintenanceRequest
   startAt:datetime, endAt:datetime, description:string, cost?:string
+MaintenanceResponse
+  maintenanceId:string, assetId:string, status:"OPEN"|"COMPLETED"
 
 EquipmentRentalResponse
   id:string, orderItemId:string, modelId:string, modelName:string,
@@ -273,7 +276,9 @@ EquipmentModelResponse
   currency:"CNY", availableQuantity:int, status:string
 ```
 
-三个管理端点要求 ADMIN 与 `Idempotency-Key`（≤128）。D-027 裁定：取件、归还与建维修的幂等由状态机和数据库约束保证——重复取件/归还第二次返回 400 `INVALID_STATE_TRANSITION`，维修区间与有效租赁冲突返回 409 `INVENTORY_INSUFFICIENT`，均不会产生第二条库存流水或第二次状态变更；因此 v1 不引入独立幂等结果表，也不承诺“同键重放返回原响应”。`ck_equipment_rental_pickup` 要求 `picked_up_at >= lower(rental_period)`，早于租期开始的取件由服务端前置校验返回 400 `INVALID_STATE_TRANSITION`，不把数据库约束错误暴露为 500。归还 damage 在归还事务成功后建 `OPEN` 维修记录并把资产转 `MAINTENANCE`、写 `MAINTENANCE_IN` 流水。跨表冲突（维修中资产被租、租赁中资产进入维修）由服务端事务内查询另一表协同拒绝，返回 `INVENTORY_INSUFFICIENT`；数据库两张排斥索引为各自表兜底。`assets` 返回 ASSET 模式已分配的具体资产ID（BULK 为空数组），`modelName` 取自 `equipment_model.name`。
+四个管理端点要求 ADMIN 与 `Idempotency-Key`（1~128字符）。D-027 裁定：取件、归还、建维修与完成维修的幂等由状态机和数据库约束保证——重复状态转换返回 400 `INVALID_STATE_TRANSITION`，维修区间与有效租赁/维修冲突返回 409 `INVENTORY_INSUFFICIENT`，均不会产生第二条库存流水或第二次状态变更；因此 v1 不引入独立幂等结果表，也不承诺“同键重放返回原响应”。`ck_equipment_rental_pickup` 要求 `picked_up_at >= lower(rental_period)`，早于租期开始的取件由服务端前置校验返回 400 `INVALID_STATE_TRANSITION`，不把数据库约束错误暴露为 500。
+
+D-028 固定装备履约闭环：只有订单和对应订单项均为 `CONFIRMED` 才可取件，取件把订单项改为 `IN_USE`，归还把它改为 `FULFILLED`，因此已取件装备会阻断整单取消。归还 damage 与手工建维修都在同一事务创建 `OPEN` 维修、把资产转为 `MAINTENANCE` 并写 `MAINTENANCE_IN`；damage 维修若覆盖后续有效租赁则整次归还回滚。预订与维修先锁同一 `equipment_model` 行，再检查另一张区间表，避免查询后写入竞态。完成维修只允许 `OPEN/IN_PROGRESS → COMPLETED`，写 `MAINTENANCE_OUT`；同资产无其他有效维修时恢复 `AVAILABLE`。`assets` 返回 ASSET 模式已分配的具体资产ID（BULK 为空数组），`modelName` 取自 `equipment_model.name`。
 
 ### 管理端
 
