@@ -1306,3 +1306,23 @@
 | 产品测试 | NOT RUN：未修改产品代码、依赖、迁移、SQL 或公共契约；前端工程不存在 |
 | Mermaid 渲染 | NOT RUN：只做围栏/结构静态检查，未安装或运行 Mermaid CLI；不得写成渲染通过 |
 | 结论 | PASS（文档一致性与范围）；不证明页面、接口或业务功能已实现 |
+
+## TE-20261202-01：前端设计统一文档与范围检查
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-02 01:28–01:29 +08:00（Asia/Taipei） |
+| 分支/基线 | `docs/frontend-design-research@033a933` + 本轮未提交设计统一差异 |
+| 环境 | Windows PowerShell；仓库根目录；`frontend/` 不存在 |
+| 外部请求 | 三站首页 `curl -L --compressed --max-time 45` 均退出0；Verbier/Campspot 为HTTP 200可读页面，Whistler响应内容不足且浏览器为官网错误页；结论分别记为可观察/访问受限，不把退出0等同于视觉验证 |
+| 浏览器观察 | Verbier/Campspot 首屏实际渲染；Whistler错误页实际渲染。只读观察，无表单提交、登录或数据传输 |
+| 围栏检查 | 3份设计主/历史文档 + `docs/design/frontend/*.md` 共10份；每份代码围栏总数为偶数，共11个 Mermaid 围栏；PASS |
+| 首次组合校验 | FAIL：PowerShell 在候选路由循环的反引号字符串处报 `Missing ')' in method call`，解析阶段终止，未执行文件写入；保留失败后拆分命令复测 |
+| 相对链接 | 16份本轮变更 Markdown 的非HTTP `.md` 相对链接无 `MISSING_LINK`；复测 PASS |
+| 路由一致性 | 主文档包含 `/stay/:resourceUnitId`、`/ski/rental`、`/login`、`/me/orders`、`/checkout`；`/auth/login` 只作为后端接口出现，不是前端 Route；PASS |
+| 范围 | `frontend/` ABSENT；`git diff --name-only` 对 `backend/**`、API/DB/ENUM/业务流程契约无输出；PASS |
+| 临时文件 | `.capture-temp-20261202/` 解析后定向删除并确认不存在；`.acl-diagnosis-20261201/` 未触碰；PASS |
+| `git diff --check` | 拆分复测无输出，退出码0；PASS |
+| 产品测试 | NOT RUN：无产品代码、依赖、迁移、SQL 或契约变更；前端工程不存在 |
+| Mermaid渲染 | NOT RUN：只做静态围栏检查，未运行 Mermaid CLI |
+| 结论 | PASS（研究证据边界、文档结构和修改范围）；不证明任何前端功能已实现 |

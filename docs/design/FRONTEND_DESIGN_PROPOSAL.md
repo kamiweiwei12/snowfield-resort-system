@@ -1,4 +1,7 @@
-# Snowfield Resort 前端设计方案（设计研究阶段产出）
+# Snowfield Resort 前端设计方案（历史研究参考）
+
+> **实施状态说明（2026-12-02，后加，不改动下文原有内容）**
+> 本文件现为 `REFERENCE ONLY / SUPERSEDED FOR IMPLEMENTATION`。其研究内容和 G1~G9 映射继续保留，但路由、色值、组件和优先级不得直接作为实现依据；唯一实施基线是 `docs/design/FRONTEND_DESIGN.md` 及 `docs/design/frontend/DESIGN_UNIFICATION.md`。
 
 > **并行版本说明（2026-12-01，后加，不改动下文原有内容）**
 > 本文件是同一设计研究阶段的**另一套并行产物**，与 `docs/design/FRONTEND_DESIGN.md` 及其 `docs/design/frontend/` 子目录**彼此独立、互不替代、互不干扰**，按用户要求两套分开保留。
@@ -6,8 +9,8 @@
 > - 参考站点证据的差异：本文件对 Whistler Blackcomb 首页记为可抓取；另一套在本轮实际抓取时得到该站点的错误页，故对 Whistler 只登记搜索摘要级证据。两者不合并、不互相改写。
 > - 两套均为**提案**，均未获用户确认，均未创建 `frontend/` 工程。
 
-状态：`DRAFT v0.1 / AWAITING USER CONFIRMATION`（2026-12-01）
-本方案是 INF-05 前端开工前的设计研究与方案，**不是已实现的功能**。未经用户确认前不得据此创建前端工程或编写业务代码；本阶段未修改任何后端、数据库、冻结契约或既有项目结构。
+历史状态：`DRAFT v0.1 / AWAITING USER CONFIRMATION`（2026-12-01）；当前状态：`REFERENCE ONLY`（2026-12-02）。
+本方案是 INF-05 前端开工前的历史研究产物，**不是已实现的功能，也不是当前实施基线**；本阶段未修改任何后端、数据库、冻结契约或既有项目结构。
 
 > 关联文档（2026-12-01 合并记录）：另一并行会话产出主文档 `docs/design/FRONTEND_DESIGN.md` + `docs/design/frontend/` 六份附录（含代码级端点核对与 F-01~F-13 问题登记），经用户裁定两套方案**合并保留、互为补充**：本文 Whistler Blackcomb 首页证据与视觉令牌/组件规划/开发批次为补充强项；对方文档 Campspot 深层页面证据与 23 端点代码核对为强项。问题跟踪以 `docs/audit/ISSUES.md` F-01~F-13 为唯一入口，本文 G1~G9 映射见 §9.2 附注。
 

@@ -1,6 +1,6 @@
 # 前端交互流程（Mermaid）
 
-状态：`PROPOSED / AWAITING OWNER CONFIRMATION`。所有流程图描述**拟实现的交互**，其中标注的接口均来自 `docs/API_CONTRACT.md`；尚不存在的接口以 `BLOCKED` 标出，不在此图内虚构。
+状态：`ACCEPTED / FLOW SOURCE OF TRUTH`（2026-12-02）。所有流程图描述**拟实现的交互**，其中标注的接口均来自 `docs/API_CONTRACT.md`；尚不存在的接口以 `BLOCKED` 标出，不在此图内虚构。
 
 ## 1. 用户端预订主流程
 

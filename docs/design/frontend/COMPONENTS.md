@@ -1,6 +1,6 @@
 # 前端组件规划
 
-状态：`PROPOSED / AWAITING OWNER CONFIRMATION`。组件列表是**规划**，本阶段不创建 `frontend/` 工程。
+状态：`ACCEPTED / COMPONENT SOURCE OF TRUTH`（2026-12-02）。组件列表仍是规划，尚未创建 `frontend/` 工程；历史研究中的同义组件名不得另建第二套实现。
 
 ## 0. 拆分原则（防止为组件化而组件化）
 

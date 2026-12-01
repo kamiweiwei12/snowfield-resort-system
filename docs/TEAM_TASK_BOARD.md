@@ -15,7 +15,7 @@
 | INF-02 | PostgreSQL Docker Compose | P0 | GOV-04 | A | 朱承威 | DONE | 健康检查通过；容器映射 5433（本机原生 PG18 占 5432）；见 TE-20261126-16 |
 | INF-03 | MyBatis/Flyway连接 | P0 | INF-01, INF-02 | A | 朱承威 | DONE | 空库迁移成功、禁用自动DDL、真实 PostgreSQL 28 测试通过（TE-20261126-16） |
 | INF-04 | 统一响应/异常/健康/OpenAPI | P0 | INF-01 | A | 朱承威 | DONE | 真实启动 HTTP 验证统一信封/404/安全头/Swagger默认关闭/`bearerAuth`；协议/方法/内容协商在业务写入前拒绝，未登记路由默认需认证，过滤链验证HSTS仅用于secure request（TE-20261128-04/05/07/08/09） |
-| INF-05 | 初始化React/Vite/TS/Ant Design | P0 | UI-04 | 负责人 | 朱承威 | TODO | 开工前先由用户确认信息架构、交互和视觉方向；Issue #10 已改派给 `kamiweiwei12`；确认后从最新可集成基线创建feature/frontend，lint/build通过并提PR |
+| INF-05 | 初始化React/Vite/TS/Ant Design | P0 | UI-04 | 负责人 | 朱承威 | TODO | 用户已于2026-12-02确认统一设计方向；仍须先明确授权合并设计PR #12，再从最新`develop`创建`feature/frontend`，lint/build通过并提PR；当前不得从docs分支直接派生 |
 | INF-06 | 前端路由/API客户端/状态页 | P0 | INF-04, INF-05 | 负责人 | 朱承威 | TODO | 页面结构、交互状态和视觉必须按用户确认方案实现；再验证用户/管理路由及Loading/Empty/Error/Success |
 | DB-01 | V1基础扩展/用户/角色迁移 | P0 | INF-03 | A | 朱承威 | IN_REVIEW | V1三表及注册/登录/当前用户真实HTTP已落地；邮箱规范化、BCrypt、角色授予与错误边界通过（TE-20261201-05） |
 | DB-02 | 营地/资源/开放规则迁移 | P0 | DB-01 | A | 朱承威 | IN_REVIEW | `V2__campground_and_resource.sql` 七表落地，干净库全量迁移成功；约束反例测试通过（TE-20261127-01/02） |
@@ -27,7 +27,7 @@
 | UI-01 | 登录和权限路由 | P0 | INF-06, DB-01 | 负责人 | 朱承威 | TODO | 真实API登录、401/403处理正确 |
 | UI-02 | 住宿搜索/报价/下单 | P0 | BK-02, UI-01 | 负责人 | 朱承威 | TODO | 主流程真实写库，四类页面状态完整 |
 | UI-03 | 我的订单/管理房态价格 | P0 | BK-02, UI-01 | 负责人 | 朱承威 | TODO | 分页、搜索、取消、日历真实API联调 |
-| UI-04 | 前端设计方案与契约核对 | P0 | 无 | 负责人 | 朱承威 | IN_REVIEW | 参考研究（A-FETCHED/B-SEARCH如实分级）、页面架构、C/B端流程、视觉规范、组件清单、契约核对与F-01~F-13登记齐备；两套并行产出经用户裁定**分开保留、互不干扰**：主交付`docs/design/FRONTEND_DESIGN.md`+`docs/design/frontend/`六份附录（F-01~F-13为正式问题编号），并行单文件方案`docs/design/FRONTEND_DESIGN_PROPOSAL.md`（沿用G1~G9）与补充核对`FRONTEND_DESIGN_RESEARCH.md`；**等用户确认设计方向与页面结构**后方可进入INF-05 |
+| UI-04 | 前端设计方案与契约核对 | P0 | 无 | 负责人 | 朱承威 | IN_REVIEW | 用户已于2026-12-02确认方向；`FRONTEND_DESIGN.md`+`docs/design/frontend/`七份附录为唯一实施基线，`PROPOSAL/RESEARCH`为历史参考；已用公开请求与浏览器观察补强三站证据并完成路由/令牌/组件/优先级统一，F-01~F-13仍为唯一正式编号。待PR #12明确授权合并后转DONE并进入INF-05 |
 | SKI-01 | 滑雪票/课程场次与容量 | P1 | GOV-04, DB-04 | 负责人 | 朱承威 | IN_REVIEW | 产品/场次、匿名查询、统一订单行锁、取消/过期释放及8并发抢3容量无超卖均通过；待负责人最终自审（TE-20261201-10） |
 | LIFT-01 | 缆车时段和预约容量 | P1 | SKI-01 | 负责人 | 朱承威 | IN_REVIEW | 时段价格/容量、匿名查询、统一订单行锁和取消/过期释放通过；待负责人最终自审（TE-20261201-10） |
 | VER-01 | 文本码核销 | P1 | SKI-01, LIFT-01 | 负责人 | 朱承威 | IN_REVIEW | 支付签发、明文一次性交付、权限、有效期、VOID/REJECTED、重复409、同键并发与真实HTTP/PostgreSQL已闭环（TE-20261201-11）；待负责人最终自审 |

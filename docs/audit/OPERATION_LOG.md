@@ -1093,3 +1093,18 @@ booking/application/BookingApplicationService  (@Transactional)
 | 验证 | 9 份设计 Markdown 围栏成对；11 个 Mermaid 块静态识别；相对 `.md` 链接均存在；`git diff --check` 退出0；产品测试 NOT RUN（无产品改动） |
 | Git边界 | 本轮文档澄清计划追加到 PR #12；不合并、不强推、不提交 `.acl-diagnosis-20261201/` |
 | 下一步 | 等待用户确认设计与 F-02/F-10/B端策略后再进入 INF-05 |
+
+## OP-20261202-01：官网公开资源观察与设计方案统一
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-02 00:53–01:29 +08:00（Asia/Taipei） |
+| 分类 | RESEARCH + DESIGN + DOC + GIT |
+| 启动状态 | `docs/frontend-design-research@033a933`，本地/远端分支与 `develop` 均无分歧；PR #12 OPEN→develop、3 commits、0 Review、0 CI；Issue #10 OPEN；只有既知 `.acl-diagnosis-20261201/` 未跟踪 |
+| 授权边界 | 用户允许公开网页请求分析与补充方案对比，要求统一后再开始；不授权复制第三方资产、绕过风控、修改冻结契约或自动合并 PR |
+| 外部观察 | Verbier/Campspot 首页 HTTP 200 且浏览器成功渲染；Whistler 浏览器仍为官网错误页。只读取公开 HTML 与其声明的少量核心 CSS；无登录/表单提交/Cookie 保存 |
+| 统一决定 | `FRONTEND_DESIGN.md` + 七份附录为唯一实施基线；两份补充文档降为 REFERENCE ONLY；路由、视觉令牌、组件、优先级和 F-01~F-13 编号统一 |
+| 临时数据 | `.capture-temp-20261202/` 为本轮创建，摘要后校验绝对路径仍在工作区内并定向递归删除；未提交第三方原文、CSS、字体、图片或脚本 |
+| 验证 | 首次组合脚本因PowerShell转义解析失败（无写入）；拆分复测为10份设计Markdown围栏成对、11个Mermaid块、16份变更Markdown相对链接存在、候选路由未进入主路由表；保护范围差异0；`frontend/` ABSENT；`git diff --check`退出0 |
+| Git边界 | 计划追加到 PR #12；不合并、不强推、不改保护/历史、不提交 `.acl-diagnosis-20261201/` |
+| 下一步 | 等待明确授权合并 PR #12；合并后才从最新 `develop` 创建 `feature/frontend` |

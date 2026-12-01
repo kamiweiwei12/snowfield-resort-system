@@ -1,4 +1,7 @@
-# Snowfield Resort 前端设计研究与方案
+# Snowfield Resort 前端设计研究与方案（历史研究参考）
+
+> **实施状态说明（2026-12-02，后加，不改动下文原有内容）**
+> 本文件现为 `REFERENCE ONLY / SUPERSEDED FOR IMPLEMENTATION`。其网站观察、页面候选与 FQ 映射继续保留，但冲突的路由、视觉令牌和优先级不得直接实现；唯一实施基线是 `docs/design/FRONTEND_DESIGN.md` 及 `docs/design/frontend/DESIGN_UNIFICATION.md`。
 
 > **并行版本说明（2026-12-01，后加，不改动下文原有内容）**
 > 本文件是同一设计研究阶段的**另一套并行产物**，与 `docs/design/FRONTEND_DESIGN.md` 及其 `docs/design/frontend/` 子目录**彼此独立、互不替代、互不干扰**，按用户要求两套分开保留。
@@ -6,7 +9,7 @@
 > - 参考站点证据的差异：另一套在本轮实际抓取 Whistler Blackcomb 时得到该站点错误页，故只登记搜索摘要级证据（`B-SEARCH`）。
 > - 两套均为**提案**，均未获用户确认，均未创建 `frontend/` 工程。
 
-状态：`PROPOSED / WAITING FOR OWNER CONFIRMATION`
+历史状态：`PROPOSED / WAITING FOR OWNER CONFIRMATION`；当前状态：`REFERENCE ONLY`（2026-12-02）
 日期：2026-12-01（Asia/Taipei）
 范围：前端正式开发前的研究、信息架构、流程、视觉与组件方案
 明确边界：本文不是前端实现，不代表页面、接口、套餐、统计或管理 CRUD 已完成；不修改数据库、后端、公共契约或现有项目结构。
@@ -523,4 +526,4 @@ flowchart TD
 
 - 已完成：参考研究、推荐方向、页面结构、C/B 页面清单、页面跳转、用户/管理流程、视觉规范、组件规划、优先级、契约核对、风险与实施计划。
 - 未完成且未声称完成：任何前端业务代码、页面实现、依赖安装、Mock、真实接口联调、前端测试、套餐、统计或管理 CRUD。
-- 当前状态：`WAITING FOR OWNER CONFIRMATION`。确认前暂停 INF-05/INF-06 正式开发。
+- 历史结论为 `WAITING FOR OWNER CONFIRMATION`；2026-12-02 已由统一决议取代。正式开发仍须先完成设计 PR 合并与分支门禁。

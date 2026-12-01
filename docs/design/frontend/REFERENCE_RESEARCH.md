@@ -1,30 +1,42 @@
 # 前端参考网站研究
 
-状态：`RESEARCH / OWNER-DRAFT`（2026-12-01）。本文只记录**实际抓取到的页面内容**与从中提炼的设计判断，不复制任何站点的代码、图片或文案，也不把站点未验证的能力写成事实。
+状态：`RESEARCH / VERIFIED AND UNIFIED`（2026-12-02）。本文只记录**实际抓取或渲染到的页面内容**与从中提炼的设计判断，不复制任何站点的代码、图片、字体或文案，也不把站点未验证的能力写成事实。
 
-> 并行版本说明：同一阶段另有 `docs/design/FRONTEND_DESIGN_RESEARCH.md` 一套并行产物，按用户要求分开保留、互不干扰。本文问题编号为 `F-*`（对应 `CONTRACT_AUDIT.md`），另一套使用 `G*`。
+> 统一说明：`docs/design/FRONTEND_DESIGN_RESEARCH.md` 与 `FRONTEND_DESIGN_PROPOSAL.md` 现作为历史研究来源保留；冲突结论已在 `DESIGN_UNIFICATION.md` 裁定，实施只使用 `F-*` 正式编号和主方案路由。
 
 ## 0. 证据等级与抓取方法
 
 | 等级 | 含义 |
 |---|---|
-| `A-FETCHED` | 本次通过网络抓取到真实页面正文/结构，可复核 |
+| `A-FETCHED` | 本次通过网络请求取得真实页面正文/结构，可复核 |
+| `A-RENDERED` | 本次通过浏览器实际渲染并观察可见页面，可复核 |
 | `B-SEARCH` | 未直接抓取正文，仅通过搜索结果摘要（标题+片段）确认页面存在与内容方向 |
 | `C-UNVERIFIED` | 传闻、记忆或推测，本轮已排除，不进入设计依据 |
 
 抓取方式与限制（必须如实记录）：
 
-- 使用本会话的网络抓取工具请求目标 URL，记录 HTTP 状态与返回正文摘要。
-- **未截图、未使用浏览器渲染**。各站点页面主体多为前端渲染，抓取获得的正文常被截断或只包含导航与首屏文本，例如 Verbier 4Vallées 商店在导航之后即出现 `(Content truncated)`。因此本文对“视觉设计”的描述**不包含**未取得的图片、配色数值、字阶像素值或动效参数；凡设计结论均出自可读的**信息结构、控件类型与交互流程**。
+- 2026-12-01 使用网络抓取工具请求目标 URL，记录 HTTP 状态与正文摘要；2026-12-02 又请求三个公开首页及其 HTML 明确引用的少量核心 CSS，并用浏览器观察 Verbier、Campspot 和 Whistler 当前可见首屏。
+- 公开请求只用于分析结构、字体分工、色彩倾向、圆角与间距规律；临时 HTML/CSS 在摘要完成后删除，不进入 Git。未登录、未提交表单、未绕过风控、未保存 Cookie，也未把第三方素材用于 Snowfield。
 - `whistlerblackcomb.com` 的网页型页面在抓取时返回站点自身的错误页（`The system cannot process your request ... support ID`），**未取得可读正文**；仅通过搜索索引摘要取得其首页与票务页的结构化片段，标为 `B-SEARCH`。该站点在本次研究中的可信度低于另外两个站点，方案中不以其为唯一依据。
-- 未下载、未入库任何第三方图片或字体。方案中所有视觉素材均为**本项目自绘/占位**。
+- 未下载或入库任何第三方图片、字体或可执行脚本。方案中所有视觉素材必须为**项目自有、合法授权、自绘或明确占位**。
+
+### 0.1 2026-12-02 公开资源观察摘要
+
+| 站点 | HTTP/渲染 | 可复核观察 | 证据边界 |
+|---|---|---|---|
+| Whistler Blackcomb | 请求退出 0，但浏览器显示官网错误页 | 只出现预订外壳样式引用与错误页 | 不能声称观察到真实首页构图、颜色或动效 |
+| Verbier | HTTP 200；浏览器成功 | 11 个 section、11 个 article；Raleway/Archivo 字体线索；高饱和红、黑白、近零圆角；移动首屏为雪山 + 强字标 + 住宿入口 | 色值和字体仅作研究事实，不复制 |
+| Campspot | HTTP 200；浏览器成功 | Where/When/Who/Search 搜索卡；主题色 `#047645`、CSS 品牌绿 `#287645`；KansasNew/Hanken Grotesk 双字体；4px 间距与分级圆角 | 不复制字体文件、品牌绿、图片或营销功能 |
+
+完整比较与统一取舍见 [DESIGN_UNIFICATION.md](./DESIGN_UNIFICATION.md)。
 
 ## 1. 概览
 
 | # | 站点 | 官方链接 | 与本项目的对应关系 | 证据等级 |
 |---|---|---|---|---|
 | R1 | Whistler Blackcomb | <https://www.whistlerblackcomb.com/> | 冬季滑雪度假区整体品牌、缆车票、住宿打包、雪况信息 | `B-SEARCH`（网页正文抓取失败） |
-| R2 | Verbier（vervier.com） | <https://www.verbier.com/> | 度假区门户：住宿/餐饮/装备租赁/滑雪票的**服务分类与统一预订入口** | `A-FETCHED` |
+| R2 | Verbier（用户指定 `.com`） | <https://www.verbier.com/> | 内容门户：住宿/餐饮/装备租赁/滑雪票的服务分类与导流 | `A-FETCHED`（2026-12-01 历史轮） |
+| R2b | Verbier Tourist Office | <https://www.verbier.ch/en/> | 官方目的地品牌、冬夏活动和住宿分类 | `A-FETCHED + A-RENDERED`（2026-12-02） |
 | R2a | Verbier 4Vallées 官方售票站 | <https://verbier4vallees.ch/en/online-shop/tickets> | 滑雪票**定价计算器 + 票种分组 + 在线购买**的后端商店形态 | `A-FETCHED`（导航与首屏，正文截断） |
 | R3 | Campspot | <https://www.campspot.com/> | 露营/房车/木屋**搜索、日期选择、筛选项、营地详情、选择具体营位** | `A-FETCHED` |
 | R3a | Campspot 管理软件站 | <https://software.campspot.com/> | 露营 PMS 的**运营管理端功能分组**（仅作为 B 端信息架构参考） | `A-FETCHED`（导航），功能细节 `B-SEARCH` |
@@ -32,7 +44,7 @@
 | R5 | Campspot 营位选择页 | <https://www.campspot.com/whispering-hills-rv-park/site/3176> | “选具体营位”的二级弹层：先选日期/人数，再选具体位置 | `A-FETCHED` |
 | R6 | Tourism Whistler | <https://www.whistler.com/skiing/lift-tickets/> | 滑雪票与住宿**打包销售**的另一种商业模式对照 | `B-SEARCH` |
 
-补充说明：Verbier 的滑雪票实际由两个不同站点承担——`verbier.com` 是度假区入口（内容+导流），`verbier4vallees.ch` 是缆车公司票价与商店。**这种“门户站与交易站分离”的模式本项目不采用**（单营地、单订单体系，见 §2.2）。记录这一点是为了说明参考站点的业务组织并非本项目目标。
+补充说明：研究中涉及三个不同主体/域名：用户指定的 `verbier.com` 内容门户、官方旅游站 `verbier.ch`、以及缆车公司票价与商店 `verbier4vallees.ch`。**这种多站导流模式本项目不采用**（Snowfield 维持单用户、单订单、单库存体系）。
 
 ## 2. R1 Whistler Blackcomb
 

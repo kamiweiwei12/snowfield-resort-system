@@ -1,9 +1,9 @@
 # Snowfield Resort 前端设计方案（阶段交付）
 
-状态：`PROPOSED / AWAITING USER CONFIRMATION`（2026-12-01）
-阶段：前端正式开发前的**设计研究阶段**。本文与其附录**不是已完成的代码、测试或业务功能**。尚未创建 `frontend/` 工程，未改动后端、数据库、迁移、冻结合同或现有项目结构。
+状态：`ACCEPTED / UNIFIED IMPLEMENTATION BASELINE`（2026-12-02）
+阶段：前端正式开发前的**设计研究与统一阶段已完成**。本文与其附录仍然**不是已完成的代码、测试或业务功能**；尚未创建 `frontend/` 工程，未改动后端、数据库、迁移、冻结合同或现有项目结构。用户已授权在设计统一并完成仓库门禁后开始 INF-05；PR 合并仍需单独明确授权。
 
-> **并行版本说明（2026-12-01）**：同一设计阶段另有一套并行产物 `docs/design/FRONTEND_DESIGN_PROPOSAL.md` 与 `docs/design/FRONTEND_DESIGN_RESEARCH.md`。经用户确认，两套**分开保留、互不干扰、互不替代**。本文这一套的问题编号为 `F-01~F-13`，并作为项目正式问题跟踪编号登记于 `docs/audit/ISSUES.md`；`PROPOSAL` 沿用 `G1~G9`，`RESEARCH` 的 `FQ-*` 只是补充核对标签并已映射到正式 `F-*`。两套在参考站点证据上存在差异（Whistler Blackcomb 抓取结果不同），均按各自实际执行如实记录，未相互改写。
+> **统一说明（2026-12-02）**：并行产物 `FRONTEND_DESIGN_PROPOSAL.md` 与 `FRONTEND_DESIGN_RESEARCH.md` 继续保留为研究来源，但不再是并列实施方案。路由、视觉令牌、组件、优先级和正式问题编号发生冲突时，以本文及 `docs/design/frontend/` 附录为唯一实施基线；取舍证据见 [DESIGN_UNIFICATION.md](./frontend/DESIGN_UNIFICATION.md)。正式问题编号仍只有 `F-01~F-13`。
 
 ---
 
@@ -13,7 +13,7 @@ C 端做“一本安静的雪山度假画册 + 一个常驻的预订搜索条”
 
 ## 1. 参考资料
 
-见 [REFERENCE_RESEARCH.md](./frontend/REFERENCE_RESEARCH.md)。本阶段实际抓取的站点：
+见 [REFERENCE_RESEARCH.md](./frontend/REFERENCE_RESEARCH.md) 与 [DESIGN_UNIFICATION.md](./frontend/DESIGN_UNIFICATION.md)。本阶段实际抓取/实访的站点：
 
 | 站点 | 链接 | 证据等级 | 抓取结果 |
 |---|---|---|---|
@@ -22,13 +22,14 @@ C 端做“一本安静的雪山度假画册 + 一个常驻的预订搜索条”
 | Campspot 营地详情 | <https://www.campspot.com/park/whispering-hills-rv-park> | `A-FETCHED` | 图集、设施、站内 Check Availability、按类型分组的可用营位与起价 |
 | Campspot 营位选择 | <https://www.campspot.com/whispering-hills-rv-park/site/3176> | `A-FETCHED` | 两步式“Trip Details → Choose your site”与地图/表格双视图 |
 | Campspot 管理软件 | <https://software.campspot.com/> | `A-FETCHED` | B 端功能分组（Growth / Management / Marketing / Guest / Data） |
-| Verbier 首页 | <https://www.verbier.com/> | `A-FETCHED` | 两段式导航（In resort / Ski & Snow）、购物车计数、单句主张 |
-| Verbier 滑雪票 | <https://www.verbier.com/ski-passes> | `A-FETCHED` | 页内锚点目录、Discover/Prices/Book 三段主张 |
-| Verbier 住宿列表 | <https://www.verbier.com/chalets> | `A-FETCHED` | 大图 + 名称 + View 的极简卡片（不带价格） |
+| Verbier（用户指定 `.com`） | <https://www.verbier.com/> | `A-FETCHED`（历史轮） | 内容门户、住宿与雪上服务导流；与官方旅游站分开记录 |
+| Verbier 首页 | <https://www.verbier.ch/en/> | `A-FETCHED + RENDERED` | 全幅山景、固定字标、季节标签、目的地/活动/住宿分区与首屏住宿入口 |
+| Verbier 滑雪活动 | <https://www.verbier.ch/en/discover/explore-activities/sports-activities/skiing-and-snowboarding/> | `A-FETCHED` | 滑雪票、雪况与活动分类入口 |
+| Verbier 住宿列表 | <https://www.verbier.ch/en/practice/stay-accommodation-and-workation/all-accommodation/> | `A-FETCHED` | 住宿类别与内容卡片 |
 | Verbier 4Vallées 商店 | <https://verbier4vallees.ch/en/online-shop/tickets> | `A-FETCHED` | 票种类别 + 区域 + 单/多日分组、天气与运营状态条 |
 | Whistler Blackcomb | <https://www.whistlerblackcomb.com/> | `B-SEARCH` | **网页正文抓取失败（站点错误页）**，仅搜索摘要 |
 
-未取得：三个站点的截图、色值、字号、动效参数。**本文所有视觉规范均为本项目原创**，不宣称与参考站点一致。详见 REFERENCE_RESEARCH §6“未取得或未验证的内容”。
+2026-12-02 又对官网公开 HTML/CSS 引用与浏览器渲染做了受控观察：Verbier/Campspot 成功，Whistler 仍被官网错误页拦截。观察到的第三方色值、字体与圆角只用于验证设计规律，**不会复制为本项目令牌或资产**；Snowfield 视觉规范仍为原创组合。
 
 ## 2. 最终推荐设计方向
 
@@ -199,16 +200,16 @@ B 端 `AdminLayout` / `AdminSidebar` / `AdminHeader` / `DashboardCard` / `StatTi
 
 ## 13. 风险与未确定问题
 
-### 13.1 需要用户决定的问题
+### 13.1 已确认的实施决定（2026-12-02）
 
 | # | 问题 | 建议默认值 |
 |---|---|---|
-| Q1 | 设计方向是否采用 “Alpine Clarity”？ | 采用 |
-| Q2 | 页面结构（C 端 12 页 / B 端 14 页）是否接受？ | 接受，B-03/B-06 先做有限版本 |
-| Q3 | 核销码“仅显示一次”（F-02）在 UI 上如何兜底？ | 支付成功页强制提示 + 一键复制 + 订单详情显示“已签发但明文不可再次查看” |
-| Q4 | F-10 的 `expectedTotal`：滑雪/缆车/装备无报价接口时前端如何取值？ | 前端按已知单价求和并提示“最终以服务端重算为准”；或提交前先补报价接口 |
-| Q5 | F-03/F-04/F-06 是否要在前端开工前补契约？ | 建议：P0 前端先做，P1 管理端前补 F-04/F-06 |
-| Q6 | 图片策略（F-07）：自绘分类插画是否可接受？ | 可接受（不引入第三方图片） |
+| Q1 | 设计方向 | 采用 “Alpine Clarity”，吸收 Campspot 搜索层级与 Verbier 目的地叙事 |
+| Q2 | 页面结构 | 接受主方案路由；补充方案的同义路由不实施 |
+| Q3 | 核销码“仅显示一次”（F-02） | 支付响应态强提示 + 一键复制；订单详情只说明已签发/不可再次查看，不伪造明文恢复 |
+| Q4 | F-10 `expectedTotal` | 住宿使用权威报价；其他类型暂用服务端已公开单价形成客户端估值并明确“以下单重算为准”，遇 `PRICE_CHANGED` 要求用户确认新价；不把估值称为权威报价 |
+| Q5 | F-03/F-04/F-06 | 不阻塞 INF-05 地基与已实现 P0 页面；阻塞对应统计、CRUD、装备管理页的真实功能 |
+| Q6 | 图片策略（F-07） | 只使用项目自有、合法授权或原创分类插画；没有素材时用明确标注的原创占位 |
 
 ### 13.2 风险
 
@@ -230,8 +231,8 @@ B 端 `AdminLayout` / `AdminSidebar` / `AdminHeader` / `DashboardCard` / `StatTi
 
 ## 14. 下一阶段实施计划
 
-1. **等待用户确认** §13.1 的 Q1~Q6。
-2. 确认后创建 `feature/frontend` 分支，从最新 `develop` 派生（`git fetch origin` → `develop` → `pull --ff-only`）。
+1. 将本统一基线更新到 PR #12，并完成自审与文档检查。
+2. 取得 PR #12 的明确合并授权并合入 `develop` 后，创建 `feature/frontend` 分支，从最新 `develop` 派生（`git fetch origin` → `develop` → `pull --ff-only`）。
 3. INF-05：`npm create vite@latest frontend -- --template react-ts`，安装 `antd`、`@ant-design/icons`、`react-router-dom`、`axios`、`echarts`、`echarts-for-react`；`tsconfig` 开 `strict`；配置 `vite.config.ts` 代理 `/api` 到后端；`npm run lint` 与 `npm run build` 必须通过。
 4. P0-b：按 C-01→C-02→C-03→C-07→C-08→C-09/C-10 顺序实现，每页验收 loading/empty/error/success 四态。
 5. P0-c：B-01/B-04/B-12 与管理员取消流程。
@@ -251,3 +252,4 @@ B 端 `AdminLayout` / `AdminSidebar` / `AdminHeader` / `DashboardCard` / `StatTi
 | [VISUAL_SPEC.md](./frontend/VISUAL_SPEC.md) | 双端视觉规范与设计令牌 |
 | [COMPONENTS.md](./frontend/COMPONENTS.md) | 组件清单、职责、拆分原则、基础设施模块 |
 | [CONTRACT_AUDIT.md](./frontend/CONTRACT_AUDIT.md) | 与 DB/API/ENUM/流程的逐项核对与问题登记 |
+| [DESIGN_UNIFICATION.md](./frontend/DESIGN_UNIFICATION.md) | 三套研究方案、公开请求观察与唯一实施基线的统一决议 |
