@@ -547,3 +547,61 @@
 | test-evidence | 本Skill | 适用：develop默认及PostgreSQL全量门禁 | 记录命令、环境、退出码、21/21与249/249、Flyway10迁移以及无CI/Review边界 | APPLIED；TE-20261201-15 |
 
 本记录仅证明负责人授权下的项目内集成过程，不构成独立第二人Review或CI证据。
+
+## SC-20261201-16
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | AGENTS、本Skill、DEVELOPMENT、任务板、开发/操作/问题日志、契约与Git/GitHub状态 | 适用：设计研究、契约核对与文档同步 | 恢复真实状态（分支/HEAD/工作树/远端/Issue #10）；任务分类RESEARCH+DESIGN+DOC+GIT；核对契约不改语义；同步强制文档并执行diff门禁 | APPLIED |
+| contract-change | API/DB/ENUM/流程/冻结（只读核对） | 不适用：本轮不修改任何契约语义，仅登记G1~G9缺口待后续任务裁定 | 未修改公共契约事实源 | NOT APPLICABLE |
+| git-pr | 本Skill、TEAM_WORKFLOW | 适用：docs分支提交/推送 | 记录分支/HEAD/远端；仅提交设计文档与治理日志；不合并、不强推、不改保护或身份 | APPLIED |
+| test-evidence | 本Skill | 适用：记录无产品代码轮的NOT RUN边界与外部调研证据 | 记录参考站访问成败、`git diff --check`与后端测试NOT RUN | APPLIED；TE-20261201-16 |
+
+本记录不构成独立第二人Review；设计方案待用户确认，不视为已批准实施。
+
+## SC-20261201-17
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | 本Skill、开发/操作/问题日志、Git状态 | 适用：发现他人/并行会话未提交改动后的暂停、报告与用户裁定执行 | 识别交错改动→暂停提交→AskUserQuestion由用户裁定「合并保留两套」→去重与补登→diff门禁 | APPLIED |
+| contract-change | 未读取 | 不适用：本轮不修改任何契约语义 | 未修改公共契约事实源 | NOT APPLICABLE |
+| git-pr | 本Skill、TEAM_WORKFLOW | 适用：docs分支提交/推送与PR创建 | 提交合并后的完整工作区、推送、创建目标develop的PR；不合并、不强推、不改保护或身份 | APPLIED |
+| test-evidence | 本Skill | 适用：记录无产品代码轮的NOT RUN边界与冲突核验 | 记录grep核验、diff --check与后端NOT RUN | APPLIED；TE-20261201-17 |
+
+本记录不构成独立第二人Review；合并方式为用户明确裁定，非代理自行决定。
+
+## SC-20261201-17
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | AGENTS、本Skill、DEVELOPMENT、任务板、`development-log/2026-12.md`（前段）、OPERATION_LOG、ISSUES、契约（API/DB/ENUM/流程/需求/范围）与 Git 状态 | 适用：设计研究、契约核对、文档同步 | 恢复真实状态（分支/HEAD/工作树/远端/`frontend/` 不存在）；任务分类 RESEARCH+DESIGN+DOC；核对契约后只登记缺口不改语义；发现并行产物后按用户裁定"两套分开、互不干扰"处理，未删除/覆盖任何他人或既有内容 | APPLIED |
+| contract-change | API/DB/ENUM/流程/需求/范围（只读） | 不适用：本轮**未修改任何契约语义**，仅登记前端可交付性缺口 F-01~F-12 待后续裁定 | 未改动 API_CONTRACT、DATABASE_CONTRACT、ENUMS、BUSINESS_FLOWS 任何一行 | NOT APPLICABLE（只读核对） |
+| test-evidence | 本Skill | 适用：记录无产品代码轮的 NOT RUN 边界与外部调研证据 | 记录三站抓取成功/失败/404、curl 失败、围栏配对检查、`git diff --check` 退出码与后端测试 NOT RUN | APPLIED；TE-20261201-17 |
+| git-pr | 本Skill、TEAM_WORKFLOW | 适用：docs 分支提交/推送与 PR | 记录分支/HEAD/远端；仅提交设计文档与治理日志；不合并、不强推、不改保护、不冒用身份 | 该受限子会话曾因 `.git/index.lock` 权限而 BLOCKED；后续并行治理会话成功提交/推送 `d684d38`、`01e9345` 并创建 PR #12，最终为 APPLIED |
+| diagnose-windows-sandbox-acl | SKILL.md 与其脚本 | 适用：`.git` 目录写入被拒 | 单次授权运行；`.git` 缺 WRITE_OWNER → 补授并验证 verified；受限模式复跑仍被拒，按 Skill 要求在报告中说明并交还用户决定 | APPLIED；修复已验证但原始受限操作仍失败 |
+
+本记录只证明项目内可复核过程，不构成独立第二人 Review。设计方案（`F-*` 与 `G*` 两套并行）均待用户确认，均不视为已批准实施；`frontend/` 工程未创建。
+
+## SC-20261201-18
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | AGENTS、本Skill、DEVELOPMENT、任务板、TEAM_WORKFLOW、契约、最新开发/操作/问题日志及 Git/GitHub 状态 | 适用：并行设计收口、文档一致性、问题登记与 PR 状态核对 | 恢复真实 HEAD/远端/PR/Issue；识别并保留他人/并行修改；只改设计与治理文档；记录 F-13 与验证边界 | APPLIED |
+| contract-change | 本Skill及 API/DB/ENUM/流程/冻结/需求（只读） | 不适用：发现并登记 F-13，但本轮禁止且未修改公共契约语义 | 对照 Controller 与 API 契约；把差异记入 ISSUES，留待后续批准流程 | NOT APPLICABLE（只读核对） |
+| test-evidence | 本Skill | 适用：文档结构、链接、范围、diff 检查与 NOT RUN 边界 | 记录围栏/Mermaid静态检查、相对链接、正式编号、范围和 `git diff --check`，产品测试如实 NOT RUN | APPLIED；TE-20261201-18 |
+| git-pr | 本Skill、TEAM_WORKFLOW、PR #12 实时状态 | 适用：追加文档提交与推送到既有 PR | 核实分支/HEAD/远端/PR；只暂存明确文档；计划常规提交推送，不合并、不强推、不改保护或身份 | APPLIED（提交结果以本轮 Git 输出为准） |
+| computer-use | bundled Skill、guidance、confirmations | 适用：实访参考网站并观察桌面/移动布局 | 只读访问 Whistler/Verbier/Campspot；Whistler 风控失败如实记录，Verbier/Campspot 观察成功；未提交表单或传输数据 | APPLIED |
+
+本记录不构成独立 Review；浏览器截图仅作临时观察，未复制第三方图片/代码进仓库。F-13 是问题登记，不是已批准的契约变更。
+
+## SC-20261202-01
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | AGENTS、本Skill、DEVELOPMENT、任务板、TEAM_WORKFLOW、最新设计/开发/审计记录及 Git/GitHub 状态 | 适用：研究、跨文档统一、开工门禁与 PR 更新 | 恢复分支/远端/PR/Issue；识别既知未跟踪目录；先统一文档，不越过 PR 合并门禁创建前端工程 | APPLIED |
+| computer-use | bundled Skill、guidance、confirmations | 适用：真实浏览器观察三站首屏 | 只读观察 Verbier/Campspot/Whistler；未登录、提交表单、接受权限或绕过网站错误页 | APPLIED |
+| test-evidence | 本Skill | 适用：记录外部请求、文档结构、范围与 NOT RUN 边界 | 记录三站请求/渲染差异、围栏、链接、路由、保护范围、临时文件删除和 `git diff --check` | APPLIED；TE-20261202-01 |
+| git-pr | 本Skill、TEAM_WORKFLOW、PR #12 实时状态 | 适用：更新既有设计 PR | fetch 后确认双方无分歧；只暂存明确文档；`0b1b535`/`4087174` 常规推送；同步并回读 PR 描述；不合并、不强推、不改保护 | APPLIED；PR #12 OPEN |
+| contract-change | 未触发语义修改 | 不适用：本轮只记录/统一消费者设计，F-01~F-13 状态未改，公共契约零差异 | 未修改 API_CONTRACT、DATABASE_CONTRACT、ENUMS、BUSINESS_FLOWS | NOT APPLICABLE |
+
+本记录不构成独立 Review，也不把对第三方 HTML/CSS 的观察当作复制授权。用户已批准统一方向，但 PR 合并仍按 Git 门禁单独授权。

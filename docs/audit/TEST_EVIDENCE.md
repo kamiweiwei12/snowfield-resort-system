@@ -1246,3 +1246,84 @@
 | CI/Review边界 | 所有相关PR均无CI check与独立Review；负责人自审和本地回归不能表述为独立审计 |
 | 结论 | PASS：完整后端提交历史已集成到develop，目标分支真实回归通过 |
 | 未验证 | 套餐、统计、前端、创建订单JMeter、长稳态、资源监控、生产部署仍NOT RUN |
+
+## TE-20261201-16：FE-00 前端设计研究轮（文档与研究，无产品代码变更）
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 22:00–22:40 +08:00 |
+| 范围 | 设计文档与治理日志；未修改后端/前端代码、迁移或SQL |
+| 后端测试 | NOT RUN：本轮无产品代码变更；最后有效回归仍为TE-20261201-15（develop默认21/21、真实PostgreSQL 249/249） |
+| 外部调研证据 | WebFetch真实访问：whistlerblackcomb.com首页PASS、verbier.com首页与/ski-passes PASS、campspot.com首页PASS；whistlerblackcomb.com/plan-your-trip/lift-access/lift-tickets.aspx与campspot.com/search抓取失败（客户端渲染SPA），标记UNVERIFIED，未写入虚构内容 |
+| 静态检查 | `git diff --check`无输出，退出码0 |
+| 结论 | NOT RUN（无适用产品测试）；研究与文档产出可复核，不宣称任何功能已实现 |
+
+## TE-20261201-17：UI-04 并行产出合并轮（文档去重，无产品代码变更）
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 22:20–22:45 +08:00 |
+| 范围 | 治理文档去重与交叉引用；未修改后端/前端代码、迁移或SQL |
+| 后端测试 | NOT RUN：本轮无产品代码变更；最后有效回归仍为TE-20261201-15（develop默认21/21、真实PostgreSQL 249/249） |
+| 冲突核验 | `git status`/`git diff --stat`/双侧标记grep确认两套产出交错共存、无互相覆盖；另一会话声称的OP/TE/SC条目经grep确认不存在，已如实补登 |
+| 静态检查 | `git diff --check`无输出，退出码0 |
+| 结论 | NOT RUN（无适用产品测试）；合并过程可复核 |
+| 并行版本说明（后加） | 本条目描述的是 `docs/design/FRONTEND_DESIGN_PROPOSAL.md` / `FRONTEND_DESIGN_RESEARCH.md` 那一套并行产物的调研轮。经用户确认两套分开保留。另一套（`docs/design/FRONTEND_DESIGN.md` + `docs/design/frontend/`，问题编号 `F-01~F-12`）的实际抓取证据见下一条 TE-20261201-17；两套对 Whistler Blackcomb 的抓取结果不同，各自如实记录，未相互改写 |
+
+## TE-20261201-17：前端设计研究轮（并行版本，文档与研究，无产品代码变更）
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 22:01–22:30 +08:00（Asia/Taipei） |
+| 范围 | `docs/design/FRONTEND_DESIGN.md`、`docs/design/frontend/*.md`、`docs/audit/ISSUES.md`（F-01~F-12）与治理日志；**未修改**后端代码、迁移、SQL、`frontend/`（不存在）、API/DB/ENUM/业务流程契约 |
+| 起始状态 | `docs/frontend-design-research` / `6e6964f`，与 `origin/develop` 同点；工作树干净；`git branch -vv` 显示该本地分支无上游与历史提交 |
+| 外部调研 · 成功 | `campspot.com/`、`campspot.com/search?campsiteCategory=Lodging`、`campspot.com/park/whispering-hills-rv-park`、`campspot.com/whispering-hills-rv-park/site/3176`、`software.campspot.com/`：均 HTTP 200 且正文可读（`A-FETCHED`） |
+| 外部调研 · 成功 | `verbier.com/`、`verbier.com/ski-passes`、`verbier.com/chalets`：HTTP 200 且主导航/正文可读；`verbier4vallees.ch/en/online-shop/tickets` 与 `/en/useful-information/faqs`：HTTP 200，正文部分截断（`A-FETCHED`） |
+| 外部调研 · 失败 | `whistlerblackcomb.com` 首页、`/plan-your-trip/lift-access/tickets.aspx`、`/plan-your-trip/lodging.aspx`、`/llms.txt`：HTTP 200 但正文为站点错误页（`The system cannot process the request ... support ID`），**未取得可读内容**；仅以搜索索引摘要作为 `B-SEARCH` 证据，未虚构布局或视觉 |
+| 外部调研 · 其他 | `verbier.com/ski-hire` 返回 **HTTP 404**，如实记录；“Ski Hire”实际指向首页锚点与外部站点 |
+| 客户端抓取尝试 | `curl` 因本机 schannel 凭证错误（`SEC_E_NO_CREDENTIALS`）失败，退出码 2，未产生任何文件；改用会话抓取工具完成 |
+| 静态检查 | 代码围栏配对：FLOWS.md 5 个 `mermaid` 块/10 个围栏成对，FRONTEND_DESIGN.md 8 个围栏成对 |
+| Mermaid 渲染 | NOT RUN：本机无 Mermaid CLI/渲染器，语法正确性未经渲染验证 |
+| 前端 lint/build/test | NOT RUN：`frontend/` 工程不存在，本轮不创建 |
+| 后端测试 | NOT RUN：未修改任何后端代码、迁移或 SQL；最后有效回归仍为 TE-20261201-15（默认 21/21、真实 PostgreSQL 249/249） |
+| `git diff --check` | 无输出，退出码 0 |
+| 结论 | NOT RUN（无适用产品测试）。文档产出可复核，不宣称任何页面、接口或功能已实现 |
+| Git 提交门禁 | **该受限子会话 BLOCKED**：`git add -A` 首次成功（索引出现 `MM` 混合态），随后 `.git` 变为不可写，`git add`/`commit`/`reset`/`stash` 均因 `index.lock` 权限失败（退出128）；ACL补授验证通过但受限模式复跑仍失败。后续并行治理会话已成功提交/推送 `d684d38`、`01e9345` 并创建 PR #12；故障证据保留，但不再作为任务最终门禁状态 |
+| 备份与恢复 | `.acl-diagnosis-20261201/acl-backup-cff8ef187d9c428d91a653426618965a.json` 及其 `.ps1` 恢复脚本保留在仓库根目录（未纳入 git），可回滚本次权限修改 |
+
+## TE-20261201-18：UI-04 文档一致性与范围检查
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 23:47–23:52 +08:00（Asia/Taipei） |
+| 分支/基线 | `docs/frontend-design-research@01e9345` + 本轮未提交文档差异；远端同名分支已跟踪 |
+| 环境 | Windows PowerShell；工作目录为仓库根目录；`frontend/` 不存在 |
+| 围栏检查 | 读取 3 份设计主文档与 `docs/design/frontend/*.md` 共9份；每份 `^``` ` 总数均为偶数；共识别11个 `mermaid` 围栏；PASS，命令退出0 |
+| 相对链接检查 | 对所有本轮变更 Markdown 解析非HTTP/锚点/mailto的 `.md` 相对链接并解析绝对路径；无 `MISSING_LINK`；PASS |
+| 正式问题一致性 | `FRONTEND_DESIGN`、`PROPOSAL`、`RESEARCH`、`CONTRACT_AUDIT`、ISSUES、任务板、DEVELOPMENT、CHANGELOG 均可检索 F-13；FQ-01 映射到 F-13；PASS |
+| 范围检查 | `frontend/` 为 ABSENT；`git diff --name-only` 对 `backend/**`、四份公共契约和业务流程无输出；PASS |
+| `git diff --check` | 无输出，退出码0；PASS |
+| 产品测试 | NOT RUN：未修改产品代码、依赖、迁移、SQL 或公共契约；前端工程不存在 |
+| Mermaid 渲染 | NOT RUN：只做围栏/结构静态检查，未安装或运行 Mermaid CLI；不得写成渲染通过 |
+| 结论 | PASS（文档一致性与范围）；不证明页面、接口或业务功能已实现 |
+
+## TE-20261202-01：前端设计统一文档与范围检查
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-02 01:28–01:29 +08:00（Asia/Taipei） |
+| 分支/基线 | `docs/frontend-design-research@033a933` + 本轮未提交设计统一差异 |
+| 环境 | Windows PowerShell；仓库根目录；`frontend/` 不存在 |
+| 外部请求 | 三站首页 `curl -L --compressed --max-time 45` 均退出0；Verbier/Campspot 为HTTP 200可读页面，Whistler响应内容不足且浏览器为官网错误页；结论分别记为可观察/访问受限，不把退出0等同于视觉验证 |
+| 浏览器观察 | Verbier/Campspot 首屏实际渲染；Whistler错误页实际渲染。只读观察，无表单提交、登录或数据传输 |
+| 围栏检查 | 3份设计主/历史文档 + `docs/design/frontend/*.md` 共10份；每份代码围栏总数为偶数，共11个 Mermaid 围栏；PASS |
+| 首次组合校验 | FAIL：PowerShell 在候选路由循环的反引号字符串处报 `Missing ')' in method call`，解析阶段终止，未执行文件写入；保留失败后拆分命令复测 |
+| 相对链接 | 16份本轮变更 Markdown 的非HTTP `.md` 相对链接无 `MISSING_LINK`；复测 PASS |
+| 路由一致性 | 主文档包含 `/stay/:resourceUnitId`、`/ski/rental`、`/login`、`/me/orders`、`/checkout`；`/auth/login` 只作为后端接口出现，不是前端 Route；PASS |
+| 范围 | `frontend/` ABSENT；`git diff --name-only` 对 `backend/**`、API/DB/ENUM/业务流程契约无输出；PASS |
+| 临时文件 | `.capture-temp-20261202/` 解析后定向删除并确认不存在；`.acl-diagnosis-20261201/` 未触碰；PASS |
+| `git diff --check` | 拆分复测无输出，退出码0；PASS |
+| 暂存门禁 | FAIL→PASS：首次暂存后 `git diff --cached --check` 报 `DESIGN_UNIFICATION.md:73: new blank line at EOF`；由于命令以分号连接，`0b1b535` 仍被创建。未改写历史；随后删除多余空行，以独立修复提交复测 |
+| 产品测试 | NOT RUN：无产品代码、依赖、迁移、SQL 或契约变更；前端工程不存在 |
+| Mermaid渲染 | NOT RUN：只做静态围栏检查，未运行 Mermaid CLI |
+| 结论 | PASS（研究证据边界、文档结构和修改范围）；不证明任何前端功能已实现 |

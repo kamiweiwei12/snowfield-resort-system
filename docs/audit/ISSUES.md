@@ -48,5 +48,18 @@
 | R8-03 | HIGH | 维修与资产预订只有跨表查询、没有共同锁；并发时可能两边同时通过，损坏返还也可能覆盖未来租赁 | 预订/维修统一锁equipment_model，锁资产后检查另一表；损坏维修冲突整次回滚 | booking/rental事务、并发测试 | 同一资产同时被租和维修，或归还破坏后续订单 | 预订/维修并发恰好一个201一个409；未来租赁冲突回滚；TE-20261201-14 | 朱承威 | REMEDIATED；全量249/249 |
 | R8-04 | MEDIUM | 手工维修不写MAINTENANCE_IN，且没有完成维修端点，资产可能永久停留MAINTENANCE | 手工建维修写入流水；新增完成端点及OPEN/IN_PROGRESS→COMPLETED、MAINTENANCE_OUT和条件恢复AVAILABLE | rental API/application/persistence、契约 | 审计流水不完整、资产无法恢复可租 | 进出流水、重复状态、资产恢复真实HTTP测试；TE-20261201-14 | 朱承威 | REMEDIATED；全量249/249 |
 | R8-05 | MEDIUM | 装备管理端点虽公开幂等键≤128，但Controller只校验非空 | 四个端点统一`@Size(max=128)`，在业务写入前返回400 `VALIDATION_FAILED` | rental Controller、HTTP测试 | 129字符请求可能进入持久层或产生不一致错误 | 129字符零维修/零流水；TE-20261201-14 | 朱承威 | REMEDIATED；全量249/249 |
+| F-01 | P2 | `GET /orders/me` 无状态/关键字筛选参数，契约无订单过滤DTO | 前端先做当前页客户端筛选；是否增加`status`/`orderNo`参数待负责人批准，不自行改契约 | API_CONTRACT、订单查询 | C-09 无法服务端筛选 | 契约审查；前端方案CONTRACT_AUDIT §5 | 朱承威 | OPEN（设计阶段登记） |
+| F-02 | P1 | `OrderResponse`不含核销码，明文仅在支付成功响应中出现一次；刷新/换设备后用户无法再查看自己的核销码 | 待负责人决定：接受“仅一次”并强化现场核验提示，或走`contract-change`增加不含明文的令牌状态查询 | API_CONTRACT、payment/verification | C-08/C-10 用户体验与现场核销 | 契约审查；CONTRACT_AUDIT §2.7/§5 | 朱承威 | OPEN；本阶段未改契约 |
+| F-03 | P1 | `GET /admin/statistics/overview`只有路径，无DTO；FR-G五类指标无字段；`v_*`视图仍为候选 | 待统计口径确定后再定DTO并实现前端图表，不编造字段 | API_CONTRACT、reporting、FR-G | B-02/B-13不可实现 | 契约审查；CONTRACT_AUDIT §2.9 | 朱承威 | OPEN |
+| F-04 | P1 | `/admin/resources`、`/admin/resource-open-rules`、`/admin/price-rules`、`/admin/orders`、`/admin/ski-sessions`、`/admin/lift-slots`只有路径，方法/请求体/响应/分页未定义 | 需先走`contract-change`定义DTO，再实现B-05/B-07/B-08/B-09/B-03 | API_CONTRACT、admin端点 | 管理端CRUD不可实现 | 契约审查；CONTRACT_AUDIT §5 | 朱承威 | OPEN |
+| F-05 | P2 | 无“按资源查询占用/维修区间”接口，房态日历无法区分HELD/CONFIRMED/维修 | 建议新增管理端占用查询端点；期间B-06标记BLOCKED | API_CONTRACT、catalog/booking | B-06不可实现 | 契约审查；CONTRACT_AUDIT §5 | 朱承威 | OPEN |
+| F-06 | P1 | 装备管理只有写动作，无租赁列表/资产列表查询接口，前端无法获得`rentalId`/`assetId` | 建议新增`GET /admin/equipment/rentals`、`/assets`等查询端点 | API_CONTRACT、rental | B-10/B-11取件归还不可操作 | 契约审查；CONTRACT_AUDIT §5 | 朱承威 | OPEN |
+| F-07 | P3 | 资源/商品/装备型号均无图片字段，C端无法展示真实图片 | 本期用自绘分类插画并标注“示意图”，不使用第三方图片 | DATABASE_CONTRACT、catalog | C-01~C-06视觉表现 | 设计取舍记录；CONTRACT_AUDIT §2.2 | 朱承威 | ACCEPTED_DESIGN_TRADEOFF |
+| F-08 | P2 | `OrderItemResponse`只有`lodging/ski/lift`子对象，缺少`equipment` | 建议契约补充装备子对象（型号、租期、数量、状态） | API_CONTRACT、booking API | C-10/B-04看不到装备租期与状态 | 契约审查；CONTRACT_AUDIT §2.5 | 朱承威 | OPEN |
+| F-09 | P3 | 装备租赁可能为`OVERDUE`，但用户订单详情无装备子对象，看不到逾期提示 | 随F-08一并解决 | API_CONTRACT、rental | 用户无法感知逾期 | 契约审查；CONTRACT_AUDIT §5 | 朱承威 | OPEN |
+| F-10 | P2 | `POST /quotes`只接受住宿数组，滑雪/缆车/装备无报价接口；而`POST /orders`要求必填`expectedTotal` | 前端暂按已知单价求和并提示以服务端重算为准；建议增加四类报价或允许`expectedTotal`为空 | API_CONTRACT、booking | C-07可能频繁触发`PRICE_CHANGED` | 契约审查与代码核对；CONTRACT_AUDIT §5 | 朱承威 | OPEN |
+| F-11 | P3 | `GET /price-calendar`契约定义但未实现 | 随F-04一并处理 | API_CONTRACT、pricing | B-07预览不可用 | 代码端点检索；CONTRACT_AUDIT §1 | 朱承威 | OPEN |
+| F-12 | P3 | `GET /packages`契约定义但未实现 | 随PKG-01处理 | API_CONTRACT、pricing | 套餐入口暂不做 | 代码端点检索；CONTRACT_AUDIT §1 | 朱承威 | OPEN |
+| F-13 | P2 | `GET /equipment/models` 已实现，但 `API_CONTRACT.md` 未写 Controller 实际要求的 `campgroundId/from/to`、时间窗口校验及数组响应语义 | 后续走 `contract-change` 同步既有实现，不在前端猜字段；实现前沿用代码事实并显式标注契约缺口 | API_CONTRACT、rental API | C-06 无法仅凭公共契约无歧义联调 | Controller/API 契约交叉核对；FRONTEND_DESIGN_RESEARCH §12.2 | 朱承威 | OPEN；本阶段未改契约 |
 
 关闭规则：`RESOLVED_IN_RC` 不是正式关闭；项目负责人批准、适用测试及合并证据齐全后才可改为 `CLOSED`。独立第二人 Review 可作为附加证据，但不是必要条件。
