@@ -470,3 +470,14 @@
 | git-pr | 本Skill、TEAM_WORKFLOW | 适用：本单元提交、推送和PR #3证据同步 | 仅提交V7数据库地基与文档；不合并、不强推、不改保护或冒用身份 | APPLIED |
 
 本记录不构成独立第二人Review；D-013只完成数据库开发单元，不把SKI/LIFT/VER业务任务写成完成。
+
+## SC-20261201-09
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | AGENTS、本Skill、DEVELOPMENT、任务板、契约/日志/Git状态 | 适用：新迁移、公共HTTP和安全边界 | 从已推送04d15fd恢复；先识别价格缺口；限定后端；保持任务IN_PROGRESS并同步强制文档 | APPLIED |
+| contract-change | 本Skill及DB/API/ENUM/流程/ER/冻结/需求/任务板/确认/决策 | 适用：V8价格列与公共响应DTO | 追加V8并同步API/DB；ENUM无新值，ER关系/需求/流程不变且记录理由 | APPLIED |
+| test-evidence | 本Skill | 适用：真实匿名HTTP、迁移、失败复测与完整回归 | 记录21默认、11/12失败、12/12复测、197全量、V1~V8空库和NOT RUN边界 | APPLIED；TE-20261201-09 |
+| git-pr | 本Skill、TEAM_WORKFLOW | 适用：独立提交/推送及PR #3证据 | 只提交D-014；不合并、不强推、不改保护或身份 | APPLIED |
+
+本记录不构成独立第二人Review；公共查询结果不替代下单容量锁。

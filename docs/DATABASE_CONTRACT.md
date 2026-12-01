@@ -146,7 +146,7 @@ ski_session(ski_session_id PK, ski_product_id FK, start_at, end_at, capacity, re
             CHECK capacity>0, CHECK reserved between 0 and capacity)
 ski_booking(ski_booking_id PK, order_item_id UQ/FK, ski_session_id FK, quantity CHECK >0)
 lift(lift_id PK, campground_id FK, code UQ, name, status)
-lift_slot(lift_slot_id PK, lift_id FK, start_at, end_at, capacity, reserved_quantity, status,
+lift_slot(lift_slot_id PK, lift_id FK, start_at, end_at, capacity, reserved_quantity, base_price, status,
           UQ(lift_id, start_at), CHECK end_at>start_at,
           CHECK capacity>0, CHECK reserved between 0 and capacity)
 lift_booking(lift_booking_id PK, order_item_id UQ/FK, lift_slot_id FK, quantity CHECK >0)
@@ -158,7 +158,7 @@ verification_event(event_id PK, token_id FK, lift_slot_id FK NULL,
                    UQ(operator_id, idempotency_key))
 ```
 
-V7将上述表落库。`ski_product.product_kind`使用`SkiProductKind`，商品和缆车启停分别使用`SkiProductStatus`、`LiftStatus`；场次/时段使用`CapacityStatus`。基础价格必须非负，容量必须为正，`reserved_quantity`必须始终位于`0..capacity`。令牌只保存64位小写SHA-256十六进制摘要，不保存可直接核销的明文；`idempotency_key`和`request_fingerprint`最长128字符。
+V7将上述表落库，V8为`lift_slot`追加非负`base_price numeric(12,2)`，使缆车价格按具体时段保存。`ski_product.product_kind`使用`SkiProductKind`，商品和缆车启停分别使用`SkiProductStatus`、`LiftStatus`；场次/时段使用`CapacityStatus`。基础价格必须非负，容量必须为正，`reserved_quantity`必须始终位于`0..capacity`。令牌只保存64位小写SHA-256十六进制摘要，不保存可直接核销的明文；`idempotency_key`和`request_fingerprint`最长128字符。
 
 `result` 取值域为公共 `VerificationResult` 枚举（`ACCEPTED/REJECTED`）。除操作级幂等键 `UQ(operator_id, idempotency_key)` 外，“同一令牌至多一次成功核销”必须由数据库再兜底，不能只依赖服务层行锁与状态判断：
 

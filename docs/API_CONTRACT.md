@@ -116,6 +116,20 @@ SkiSelection
 LiftSelection
   liftSlotId:string, quantity:int
 
+SkiProductResponse
+  id:string, campgroundId:string, code:string, name:string,
+  productKind:SkiProductKind, basePrice:string, currency:"CNY"
+
+SkiSessionResponse
+  id:string, productId:string, productCode:string, productName:string,
+  productKind:SkiProductKind, startAt:datetime, endAt:datetime,
+  capacity:int, remainingCapacity:int, basePrice:string, currency:"CNY"
+
+LiftSlotResponse
+  id:string, liftId:string, liftCode:string, liftName:string,
+  startAt:datetime, endAt:datetime, capacity:int, remainingCapacity:int,
+  basePrice:string, currency:"CNY"
+
 EquipmentSelection
   equipmentModelId:string, startAt:datetime, endAt:datetime, quantity:int
 
@@ -200,6 +214,8 @@ PaymentResponse
 | GET | `/ski/sessions` | Public | 可用课程/票务场次 |
 | GET | `/lifts/slots` | Public | 缆车时段及剩余容量 |
 | POST | `/verifications` | Admin | 核销票/预约码 |
+
+公共查询参数：`/ski/products`要求`campgroundId`，可选`productKind`；`/ski/sessions`和`/lifts/slots`要求`campgroundId/from/to`并使用统一`page/size`分页，场次查询另可选`productKind`。`from/to`为带偏移量时刻且`to>from`。只返回营地/商品/缆车启用、场次/时段为`OPEN`且`remainingCapacity>0`的数据；时间窗口按`startAt >= from AND startAt < to`筛选。查询结果是快照，不能替代下单事务的容量行锁。
 
 核销契约：
 

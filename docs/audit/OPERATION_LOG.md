@@ -918,3 +918,21 @@ booking/application/BookingApplicationService  (@Transactional)
 | 未完成边界 | 容量行锁、创建/取消增减、支付联动、令牌签发、核销HTTP/权限/409和并发测试均NOT RUN；三个业务任务保持IN_PROGRESS |
 | 前端边界 | 未创建或修改前端；没有决定页面布局、交互路径或视觉样式 |
 | 下一步 | 完成本单元Git闭环后实现SKI/LIFT/VER Service、HTTP与并发测试，再进入装备模块 |
+
+## OP-20261201-09：D-014 冬季公共目录与V8时段价格
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 13:32–13:42 +08:00（Asia/Taipei） |
+| 分类 | CONTRACT + DB + FEAT + SECURITY + TEST + DOC + GIT |
+| 基线 | `feature/database-core` / `04d15fd`；工作树起始干净；远端同名0/0；PR #3 OPEN、0 review |
+| 缺口 | FR-E要求缆车时段有价格，但V7及原DB契约无价格列；若直接实现订单会缺少服务端权威金额 |
+| 决定 | D-014追加V8 `lift_slot.base_price`，并固定三个匿名冬季目录接口的响应/分页/筛选；不修改已推送V7 |
+| 实施 | 新增winter端口/服务/MyBatis/Controller，安全白名单只开放三个GET；过滤非启用、非OPEN、满额和窗口外数据 |
+| 测试 | 默认21/21；定向首轮11/12测试预期错误、修正后12/12；全量197/197；空库V1→V8 1/1；TE-20261201-09 |
+| 清理 | 专用库`snowfield_v8_clean_20261201`验证后`dropdb --force`删除并确认不存在 |
+| 提交前门禁 | 完整检查全部变更及新增文件；`git diff --check`无错误、退出码0；敏感信息定向搜索无命中 |
+| 契约八项 | API/DB/冻结/确认/决策/任务板同步；ENUM无新值、ER关系不变、REQUIREMENTS/流程已有语义覆盖，分别不改 |
+| 未完成边界 | 下单/取消/过期容量变更、混合购物车、支付联动、核销和并发均NOT RUN；查询余量不构成预留 |
+| 前端边界 | 未创建或修改前端；未决定页面交互和视觉 |
+| 下一步 | 完成Git闭环后接入统一订单容量写事务 |

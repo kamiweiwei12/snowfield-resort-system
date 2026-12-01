@@ -108,6 +108,11 @@ class WinterActivityConstraintIT extends AbstractPostgresIntegrationTest {
                 VALUES (%d,'2027-12-21T09:00+08','2027-12-21T10:00+08',20,21)
                 """.formatted(liftId))).isInstanceOf(SQLException.class)
                 .hasMessageContaining("ck_lift_slot_reserved");
+        assertThatThrownBy(() -> execute("""
+                INSERT INTO lift_slot (lift_id,start_at,end_at,capacity,base_price)
+                VALUES (%d,'2027-12-22T09:00+08','2027-12-22T10:00+08',20,-0.01)
+                """.formatted(liftId))).isInstanceOf(SQLException.class)
+                .hasMessageContaining("ck_lift_slot_price");
     }
 
     @Test
