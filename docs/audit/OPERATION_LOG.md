@@ -1017,3 +1017,17 @@ booking/application/BookingApplicationService  (@Transactional)
 | PR同步 | 读回PR #3为OPEN、base `feature/security-core`、25提交/142文件、0 Review、无CI check、mergeability UNKNOWN；已把过期标题/正文改为当前集成总览、D-028与249/249证据，并明确不可宣称可合并 |
 | 提交后复核 | 发现完成维修端点用空`PickupRequest`占位；改为真正无请求体POST，并复跑定向19/19、默认21/21、全量249/249 |
 | 风险边界 | 状态机幂等不重放原响应；无数据库跨表约束，正确性依赖所有相关写路径遵守共享型号锁；套餐、统计、前端和生产部署仍NOT RUN |
+
+## OP-20261201-15：后端PR链集成到develop
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 20:00–20:09 +08:00（Asia/Taipei） |
+| 分类 | GIT + INTEGRATION + TEST + DOC |
+| 授权边界 | 负责人明确“批准”按正确依赖合并；不改保护/权限，不强推/rebase/删分支，不冒用Review |
+| 启动 | `feature/database-core@b267753`、工作树干净、远端0/0；读取AGENTS及project-governance/git-pr/test-evidence，contract-change因无契约语义变更不适用 |
+| 实际集成 | #2→develop=`bac23f8`；发现#4与旧契约/重复审计ID冲突后停止机械逐层合并；最终分支以`fdbf971`双亲ours merge吸收#2历史，#3改base为develop且CLEAN后合并=`157ac11` |
+| 分层收口 | #4由GitHub标记MERGED；#5~#9的head逐一证明为develop祖先后关闭为superseded；未删除任何分支 |
+| 验证 | develop默认21/21、PostgreSQL249/249、Flyway10迁移/schema v10；TE-20261201-15 |
+| 风险 | 无独立Review或CI；ours merge只用于保留已被后续决策取代的#2历史可达性，当前树内容未变化；该选择已用双亲与空tree delta验证 |
+| 后续 | 文档收口通过独立docs PR进入develop；随后优先确认前端信息架构/视觉或继续PKG-01 |

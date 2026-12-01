@@ -10,6 +10,7 @@
 | GOV-04 | 冻结DB/API/ENUM v1 | P0 | GOV-03 | 负责人 | 朱承威 | IN_PROGRESS | D-001~D-004、D-007~D-011已批准；已登记语义缺口关闭，待P0-B消费者实现后升级正式冻结版 |
 | GOV-05 | R-3/R-4契约与审计整改 | P0 | GOV-03 | 负责人 | 朱承威 | IN_REVIEW | 八项缺口有处理记录、六类审计文件和三个项目Skill，等待负责人自审闭环 |
 | GOV-06 | 双人协作链路打通 | P0 | GOV-04 | — | 朱承威 | CANCELLED | 2026-12-01 改为单人主责；不再追求第二作者或队友 Review。历史堆叠 PR 保留，`develop` 必需批准数已调整为0 |
+| GOV-07 | 后端堆叠链集成到develop | P0 | GOV-04, GOV-05 | 负责人 | 朱承威 | DONE | #2→#3已合并；#4内容随#3进入develop，#5~#9确认为祖先后关闭为superseded；合并后21/21与249/249通过（TE-20261201-15） |
 | INF-01 | 初始化Spring Boot/Maven | P0 | GOV-04 | A | 朱承威 | DONE | Java21构建和基础JUnit通过（S1，`2bce281`，14 测试） |
 | INF-02 | PostgreSQL Docker Compose | P0 | GOV-04 | A | 朱承威 | DONE | 健康检查通过；容器映射 5433（本机原生 PG18 占 5432）；见 TE-20261126-16 |
 | INF-03 | MyBatis/Flyway连接 | P0 | INF-01, INF-02 | A | 朱承威 | DONE | 空库迁移成功、禁用自动DDL、真实 PostgreSQL 28 测试通过（TE-20261126-16） |
