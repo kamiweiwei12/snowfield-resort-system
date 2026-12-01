@@ -492,3 +492,14 @@
 | git-pr | 本Skill、TEAM_WORKFLOW | 适用：后续提交/推送和PR #3同步 | 仅提交D-015后端与文档；不合并、不强推、不改保护或身份 | APPLIED |
 
 本记录不构成独立第二人Review；用户授权负责人自审实施，前端设计未被本单元决定。
+
+## SC-20261201-11
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | AGENTS、本Skill、DEVELOPMENT、任务板、契约/决策/操作/测试日志与Git/GitHub状态 | 适用：新迁移、公共HTTP、安全与跨模块事务 | 从已推送70b581d恢复；fetch确认远端0/0与PR #3无新Review；四项歧义先请用户选择再实现；限定后端；同步强制文档 | APPLIED |
+| contract-change | 本Skill及DB/API/ENUM/流程/冻结/确认/决策/任务板 | 适用：V9 failure_code、PaymentResponse/核销DTO、新错误码 | 八项消费者逐项：DATABASE_CONTRACT加V9与签发/VOID规则；API_CONTRACT加verificationCodes/核销语义/4错误码；ENUMS加VerificationStatus转换；BUSINESS_FLOWS改核销流程；DATABASE_DESIGN无新关系或候选码故不改；CONTRACT_FREEZE加版本记录；REQUIREMENTS业务范围已覆盖故不改；TEAM_TASK_BOARD更新验收。保持v1.0-rc | APPLIED |
+| test-evidence | 本Skill | 适用：真实HTTP/PostgreSQL、迁移、并发与失败复测 | 记录环境/端口5533、定向11/11+6/6、默认21/21、空库V1→V9 9/9、全量两次失败与最终220/220、NOT RUN边界 | APPLIED_WITH_RETRIES；TE-20261201-11 |
+| git-pr | 本Skill、TEAM_WORKFLOW | 适用：后续提交/推送和PR #3证据同步 | 只提交VER-01后端与文档；显式推feature分支；不合并、不强推、不改保护或身份 | APPLIED |
+
+本记录只证明项目内可复核过程，不构成独立第二人Review；签发/VOID生命周期为负责人裁定，前端交互与视觉未被本单元决定。

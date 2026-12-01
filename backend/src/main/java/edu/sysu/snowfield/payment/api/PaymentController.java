@@ -49,6 +49,14 @@ public class PaymentController {
                 result.status(),
                 result.amount(),
                 result.method(),
-                result.paidAt()));
+                result.paidAt(),
+                result.verificationCodes().stream()
+                        .map(code -> new VerificationCodeResponse(
+                                Long.toString(code.tokenId()),
+                                Long.toString(code.orderItemId()),
+                                code.tokenCode(),
+                                code.validFrom(),
+                                code.validUntil()))
+                        .toList()));
     }
 }

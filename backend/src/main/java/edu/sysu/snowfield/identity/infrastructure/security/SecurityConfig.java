@@ -81,6 +81,7 @@ public class SecurityConfig {
                                 "/api/v1/resources/*", "/api/v1/availability/resources",
                                 "/api/v1/ski/products", "/api/v1/ski/sessions", "/api/v1/lifts/slots").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/quotes").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/verifications").hasRole("ADMIN")
                         .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/v1/users/me", "/api/v1/orders/**").authenticated()
                         .anyRequest().authenticated())

@@ -1,6 +1,7 @@
 package edu.sysu.snowfield.payment.application;
 
 import java.time.OffsetDateTime;
+import java.util.List;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -9,6 +10,8 @@ import edu.sysu.snowfield.common.web.BusinessException;
 import edu.sysu.snowfield.common.web.ErrorCode;
 import edu.sysu.snowfield.lodging.application.LodgingReservationPort;
 import edu.sysu.snowfield.order.application.OrderPaymentPort;
+import edu.sysu.snowfield.verification.application.VerificationIssuePort;
+import edu.sysu.snowfield.verification.application.VerificationIssuePort.IssuedCode;
 
 /** 模拟支付用例：锁订单并在单事务内同步支付、订单、明细与占用状态。 */
 @Service
@@ -18,15 +21,18 @@ public class PaymentApplicationService {
     private final PaymentWritePort paymentWrite;
     private final LodgingReservationPort lodgingReservation;
     private final PaymentNumberGenerator paymentNumberGenerator;
+    private final VerificationIssuePort verificationService;
 
     public PaymentApplicationService(OrderPaymentPort orderPayment,
                                      PaymentWritePort paymentWrite,
                                      LodgingReservationPort lodgingReservation,
-                                     PaymentNumberGenerator paymentNumberGenerator) {
+                                     PaymentNumberGenerator paymentNumberGenerator,
+                                     VerificationIssuePort verificationService) {
         this.orderPayment = orderPayment;
         this.paymentWrite = paymentWrite;
         this.lodgingReservation = lodgingReservation;
         this.paymentNumberGenerator = paymentNumberGenerator;
+        this.verificationService = verificationService;
     }
 
     @Transactional
@@ -70,13 +76,15 @@ public class PaymentApplicationService {
                 order.orderId(), paymentNo, status, order.totalAmount(),
                 command.idempotencyKey(), fingerprint, paidAt));
 
+        List<IssuedCode> issuedCodes = List.of();
         if (success) {
             orderPayment.confirmOrderAndItems(order.orderId(), command.userId());
             lodgingReservation.confirmForOrder(order.orderId());
+            issuedCodes = verificationService.issueForOrder(order.orderId());
         }
 
         return new PaymentResult(paymentId, paymentNo, order.orderId(), status,
-                order.totalAmount().toPlainString(), "SIMULATED", paidAt, false);
+                order.totalAmount().toPlainString(), "SIMULATED", paidAt, false, issuedCodes);
     }
 
     private static void validate(SimulatePaymentCommand command) {
@@ -95,7 +103,8 @@ public class PaymentApplicationService {
     }
 
     private static PaymentResult result(PaymentWritePort.ExistingPayment payment, boolean replayed) {
+        // 明文只在首次签发时交付；重放无法从 SHA-256 摘要重建，故为空（D-016）。
         return new PaymentResult(payment.paymentId(), payment.paymentNo(), payment.orderId(), payment.status(),
-                payment.amount().toPlainString(), "SIMULATED", payment.paidAt(), replayed);
+                payment.amount().toPlainString(), "SIMULATED", payment.paidAt(), replayed, List.of());
     }
 }

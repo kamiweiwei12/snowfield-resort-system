@@ -1118,3 +1118,34 @@
 | 迁移边界 | 本单元未修改Flyway或数据库结构；复用D-014已通过的专用空库V1→V8证据，故新的空库创建为NOT RUN/不适用 |
 | 结论 | PASS：滑雪与缆车已接入唯一订单事务，容量锁、混合原子性、取消/过期释放及真实HTTP可复现 |
 | 未验证 | 令牌签发/核销、装备、套餐、JMeter创建场景、长稳态/资源监控、前端及生产部署均NOT RUN |
+
+## TE-20261201-11：VER-01 文本核销码后端闭环
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 16:28–16:41 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/database-core` / `70b581d` + 本轮未提交工作区 |
+| 环境 | Windows；Java21.0.12；Maven Wrapper3.9.16；Docker`snowfield-db` healthy；PostgreSQL16.16；实际宿主端口5533（docker ps确认），非默认5433 |
+| 编译 | `.\mvnw.cmd -B -DskipTests compile`：108个生产源，BUILD SUCCESS，退出0 |
+| 定向-application | `SNOWFIELD_TEST_DB_URL=...5533/snowfield_test .\mvnw.cmd -B -Pdb "-Dtest=VerificationApplicationIT" test`：11/11，0失败/0错误/0跳过；Flyway验证9迁移/schema v9；退出0 |
+| 定向-HTTP | 同URL `-Dtest=VerificationWebIT`：6/6，0失败/0错误/0跳过；真实随机端口Tomcat；退出0 |
+| 默认回归 | `.\mvnw.cmd -B test`：21/21（含ArchUnit 8规则，模块依赖无环），退出0 |
+| 全量首次失败 | 全量220项中1失败：`VerificationApplicationIT.concurrentVerificationAcceptsExactlyOnce`断言`e1`必为null，但两线程竞争下异常归属不确定；退出1，如实保留 |
+| 全量二次失败 | 修正为统计恰好一个ALREADY_VERIFIED后，第228行`List.of(e1.get(),e2.get())`含null元素抛NPE；退出1，如实保留 |
+| 全量最终 | 修正null处理后显式5533运行`.\mvnw.cmd -B -Pdb test`：220/220，0失败/0错误/0跳过；Flyway验证9迁移/schema v9；Total time02:35，结束16:41:34，退出0 |
+| 空库迁移 | 创建专用空库`snowfield_v9_clean_20261201`后运行`FlywayMigrationIT`：从Empty Schema执行V1~V9，9/9通过，schema v9，退出0；随后`DROP DATABASE ... WITH (FORCE)`删除并以`pg_database`查询确认不存在 |
+| 核心断言 | 支付成功按quantity签N个(2滑雪+1缆车=3)；SHA-256摘要落库、`token_hash LIKE 'SF-%'`为0证明明文不落库；同键支付重放id不重签；ADMIN核销返回USED/ACCEPTED；同键重放事件数保持1；不同键重复返回ALREADY_VERIFIED；同键异请求IDEMPOTENCY_CONFLICT；VOID写REJECTED且failure_code=VERIFICATION_CODE_VOID并支持重放；未知码404不写事件；取消仅VOID未用令牌；两管理员并发( HTTP 与 application 双层)恰好一个ACCEPTED、另一个409；数据库部分唯一索引兜底 |
+| 静态门禁 | 完整diff与新增文件逐一检查；`git diff --check`无错误、退出码0；密码/JWT/私钥模式定向搜索无命中；未改V1~V8迁移；未触碰前端 |
+| 结论 | PASS：VER-01签发/明文交付/有效期/作废/ADMIN核销/幂等/权限/并发在真实HTTP与PostgreSQL可复现 |
+| 验证边界 | 令牌有效期等于场次窗口，未到场(窗口未开始)核销返回EXPIRED属D-018预期；装备、套餐、统计、JMeter创建场景、长稳态/资源监控、前端与生产部署均NOT RUN |
+
+### TE-20261201-11 追加：端口注入架构修正后复测
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 16:41–16:47 +08:00（Asia/Taipei） |
+| 变更 | 提交前完整diff自检发现`VerificationIssuePort`定义但无实现、payment/booking直接依赖具体类，违反依赖倒置；改为`VerificationApplicationService implements VerificationIssuePort`，两模块注入端口接口 |
+| 默认复测 | `.\mvnw.cmd -B test`：21/21（ArchUnit 8规则模块依赖无环），退出0 |
+| 定向复测 | `-Dtest=VerificationApplicationIT,VerificationWebIT`：17/17，退出0 |
+| 最终全量 | `.\mvnw.cmd -B -Pdb test`显式5533：220/220，0失败/0错误/0跳过；Flyway验证9迁移/schema v9；Total time02:46，结束16:46:57，退出0 |
+| 结论 | PASS：架构修正未引入回归；以本条220/220为本轮最终全量证据 |

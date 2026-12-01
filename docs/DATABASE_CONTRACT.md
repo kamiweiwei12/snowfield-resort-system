@@ -172,7 +172,9 @@ CREATE UNIQUE INDEX uq_verification_event_accepted_token
 
 容量事务锁定 `ski_session`/`lift_slot FOR UPDATE`，检查后原子递增。取消按booking数量精确递减；booking记录保留，释放原因与唯一终态由订单状态及`order_status_history`审计，不另造第二套冬季订单状态。
 
-V7提供不可绕过的数据库地基；D-015已实现滑雪/缆车容量行锁、统一订单创建及取消/过期释放，并用真实PostgreSQL混合事务和并发用例验证。令牌签发与核销HTTP仍必须由后续Service事务实现并测试，不能把表结构或下单链路描述为核销闭环已完成。
+V7提供不可绕过的数据库地基；D-015已实现滑雪/缆车容量行锁、统一订单创建及取消/过期释放，并用真实PostgreSQL混合事务和并发用例验证。
+
+`D-016~D-019` 追加 V9：为 `verification_event` 增加可空 `failure_code varchar(64)`，保存 `REJECTED` 事件的业务错误码（`VERIFICATION_CODE_EXPIRED`/`VERIFICATION_CODE_VOID`/`VERIFICATION_SLOT_MISMATCH`），使相同操作员幂等键重放可重现原失败；`ACCEPTED` 事件的该列为空。V9 不改 V1~V8 或既有约束。签发规则：支付成功事务内按订单项 `quantity` 生成 N 个令牌，`valid_from/until` 取关联 `ski_session`/`lift_slot` 的 `[start_at,end_at)`；取消/退款时 `UNUSED→VOID`，过期未签发不触发。核销事务先锁令牌行，再校验有效期、状态与适用时段，最后改 `USED` 并写事件，三步同事务；明文不落库，仅首次支付响应交付。
 
 ### 装备、资产、维修与库存流水
 

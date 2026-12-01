@@ -204,7 +204,12 @@ SimulatePaymentRequest
 
 PaymentResponse
   id:string, paymentNo:string, orderId:string, status:PaymentStatus,
-  amount:string, method:"SIMULATED", paidAt?:datetime
+  amount:string, method:"SIMULATED", paidAt?:datetime,
+  verificationCodes:VerificationCodeResponse[]
+
+VerificationCodeResponse
+  tokenId:string, orderItemId:string, tokenCode:string,
+  validFrom:datetime, validUntil:datetime
 ```
 
 订单和支付的 `Idempotency-Key` 均由调用方生成，但作用域独立：创建订单按“已认证用户+键”，模拟支付按“订单+键”。同键同规范化请求返回原结果；同键不同请求返回409 `IDEMPOTENCY_CONFLICT`。支付失败后可使用新键重试；一旦成功，后续新键请求返回既有成功支付，不新建记录。
@@ -232,7 +237,9 @@ VerificationResponse
   liftSlotId?:string, operatorId:string
 ```
 
-调用方必须提供 `Idempotency-Key`。作用域为“已认证管理员+键”；服务端保存请求指纹。同键同请求返回原成功响应，同键不同请求返回 `IDEMPOTENCY_CONFLICT`。不同键重复核销同一令牌返回 `ALREADY_VERIFIED`；令牌行锁、状态更新和成功事件写入必须在同一事务中完成。
+D-016/D-017/D-018/D-019 固定核销生命周期：文本码在模拟支付成功事务内按订单项 `quantity` 签发 N 个，明文仅在该首次成功支付的 `PaymentResponse.verificationCodes[]` 中一次性返回，数据库只保存 SHA-256 摘要；有效期等于适用 `ski_session`/`lift_slot` 的 `[startAt,endAt)`。支付幂等重放不重签，`verificationCodes` 为空数组。订单取消或模拟退款时把该订单 `UNUSED` 令牌置 `VOID`；待支付过期订单从未签发令牌，不触发 VOID。
+
+调用方必须提供 `Idempotency-Key`。作用域为“已认证管理员+键”（≤128 字符）；服务端保存请求指纹。同键同请求返回原响应（成功重放 `ACCEPTED`，失败重放原 `REJECTED` 错误码），同键不同请求返回 `IDEMPOTENCY_CONFLICT`。不同键重复核销同一令牌返回 `ALREADY_VERIFIED`；令牌行锁、有效期/状态/适用时段校验、状态改 `USED` 和成功事件写入必须在同一事务中完成。令牌已 `VOID`、当前时刻不在有效期或 `liftSlotId` 与实际适用时段不符时写 `REJECTED` 事件并返回对应错误；明文无法匹配任何令牌时返回 `VERIFICATION_CODE_NOT_FOUND`，因无 token_id 关联而不写事件。同一令牌至多一条 `ACCEPTED` 事件由数据库部分唯一索引兜底。
 
 ### 装备
 
@@ -270,8 +277,8 @@ VerificationResponse
 | 400 | `VALIDATION_FAILED`, `INVALID_TIME_RANGE`, `INVALID_STATE_TRANSITION` |
 | 401 | `AUTH_REQUIRED`, `INVALID_CREDENTIALS`, `TOKEN_INVALID`, `TOKEN_EXPIRED` |
 | 403 | `ACCESS_DENIED` |
-| 404 | `RESOURCE_NOT_FOUND`, `ORDER_NOT_FOUND` |
-| 409 | `BOOKING_CONFLICT`, `CAPACITY_EXCEEDED`, `INVENTORY_INSUFFICIENT`, `ALREADY_VERIFIED`, `IDEMPOTENCY_CONFLICT`, `PRICE_CHANGED`, `PRICE_RULE_CONFLICT`, `EMAIL_ALREADY_REGISTERED` |
+| 404 | `RESOURCE_NOT_FOUND`, `ORDER_NOT_FOUND`, `VERIFICATION_CODE_NOT_FOUND` |
+| 409 | `BOOKING_CONFLICT`, `CAPACITY_EXCEEDED`, `INVENTORY_INSUFFICIENT`, `ALREADY_VERIFIED`, `IDEMPOTENCY_CONFLICT`, `PRICE_CHANGED`, `PRICE_RULE_CONFLICT`, `EMAIL_ALREADY_REGISTERED`, `VERIFICATION_CODE_EXPIRED`, `VERIFICATION_CODE_VOID`, `VERIFICATION_SLOT_MISMATCH` |
 | 422 | `ORDER_EXPIRED`, `RESOURCE_NOT_OPEN`, `PACKAGE_NOT_AVAILABLE` |
 | 500 | `INTERNAL_ERROR` |
 

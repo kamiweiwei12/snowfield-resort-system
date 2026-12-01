@@ -952,3 +952,19 @@ booking/application/BookingApplicationService  (@Transactional)
 | 前端边界 | 未创建或修改前端；没有决定页面分组、购买步骤、控件或视觉 |
 | 未完成边界 | 令牌签发/核销、装备、套餐、统计、JMeter创建与长稳态、前端和生产部署NOT RUN |
 | 下一步 | 完整diff与Git门禁后独立提交推送；后端下一单元优先完成VER-01核销闭环 |
+
+## OP-20261201-11：VER-01 文本核销码后端闭环
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 16:06–16:41 +08:00（Asia/Taipei） |
+| 分类 | CONTRACT + FEAT + DB + SECURITY + INTEGRATION + TEST + DOC + GIT |
+| 授权边界 | 负责人明确继续后端/数据库/测试/文档；四项契约歧义由用户选择；前端交互与视觉不得自行决定 |
+| 启动状态 | `feature/database-core` / `70b581d`；工作树干净；fetch后功能分支远端0/0；PR #3 OPEN、base `feature/security-core`、0 review、最新证据评论为D-015 |
+| 用户裁定 | ①支付响应一次性返回明文码；②按quantity签N个令牌；③有效期取场次/时段窗口；④无效令牌写REJECTED并返回新错误码。记为D-016~D-019 |
+| 契约八项消费者 | DB/API/ENUM/流程/冻结/确认/决策/任务板已改；CHANGELOG/DEVELOPMENT/开发日志/测试证据同步；`DATABASE_DESIGN`无新关系或候选码、`REQUIREMENTS`业务范围已覆盖，分别记录不改理由 |
+| 实施 | 追加V9 `failure_code`；新增verification模块(domain/application/infrastructure/api)；支付成功同事务签发、取消/退款VOID、`POST /verifications`限ADMIN、4个新错误码；REJECTED作为结果提交以保留审计 |
+| 测试 | 定向11/11+6/6、默认21/21、专用空库V1→V9 9/9、全量220/220；全量两次失败(并发断言归属不确定、List.of含null)均如实保留并修复复测；TE-20261201-11 |
+| 提交前门禁 | 完整diff与新增文件逐一检查；`git diff --check`退出0；敏感信息扫描无命中；未改V1~V8、未碰前端 |
+| Git边界 | 独立提交并显式推送`origin feature/database-core`；PR #3追加证据评论；不合并、不改保护、不冒用队友身份 |
+| 风险边界 | 签发/VOID生命周期为负责人裁定非独立Review；令牌有效期=场次窗口，未到场核销返回EXPIRED属预期；装备/套餐/统计/前端仍NOT RUN |

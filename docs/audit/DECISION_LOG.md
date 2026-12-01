@@ -132,3 +132,39 @@
 - 事务与锁：服务端重算基础价；全部项目必须同营地；滑雪场次ID升序、缆车时段ID升序`FOR UPDATE`，检查OPEN与余量后递增；任一失败整单回滚。
 - 释放：整单取消或待支付过期在既有订单锁与唯一状态迁移门禁内，按预约数量精确递减；终态重放不重复释放。
 - 边界：本决定不包含令牌签发/核销、装备、套餐或任何前端交互/视觉方案。
+
+### D-016：核销码签发时机、明文交付与作废生命周期
+
+- 状态：`APPROVED_IN_RC`，2026-12-01（Asia/Taipei）。
+- 最终决定：文本核销码在**模拟支付成功的事务内**签发；明文码**仅在该首次成功支付的响应**中一次性返回（`PaymentResponse.verificationCodes[]`），数据库只保存 SHA-256 摘要，幂等重放支付因不重签而不返回明文。订单取消或模拟退款时，把该订单全部 `UNUSED` 令牌置为 `VOID`；`PENDING_PAYMENT` 过期订单从未签发令牌，不触发 VOID。
+- 批准证据：项目负责人在本轮任务中明确选择“支付响应一次性返回”；签发/VOID 生命周期由负责人按唯一事实源裁定并留痕，自审不等于独立 Review。
+- 理由：明文不落库意味着签发后无法重建；只能在签发那一刻交付。订单进入终态后令牌不应继续可用，VOID 提供可审计的失效状态。
+- 兼容性：新增 `PaymentResponse.verificationCodes` 可空数组（重放为空）与 `VerificationCodeResponse` DTO；不改 V7 表结构，不新增令牌状态。
+- 影响：API 契约、业务流程、支付 application、订单取消 application、支付/取消测试。
+
+### D-017：一个订单项的核销令牌数量
+
+- 状态：`APPROVED_IN_RC`，2026-12-01（Asia/Taipei）。
+- 最终决定：按订单项 `quantity` 签发 N 个令牌（买 3 张票即签 3 个），每个令牌独立明文摘要、独立有效期，核销一次消耗一份。
+- 批准证据：项目负责人本轮明确选择“按数量签 N 个”。
+- 理由：V7 `verification_token` 只有 `uq_verification_token_hash`，`order_item_id` 上仅为普通索引，结构天然支持一项多令牌；无需新迁移。整体核销会让 quantity>1 无法分次使用。
+- 兼容性：不改 V7 迁移、`verification_token` 列或约束。
+- 影响：签发 application、支付响应 DTO、核销并发测试。
+
+### D-018：令牌有效期取值
+
+- 状态：`APPROVED_IN_RC`，2026-12-01（Asia/Taipei）。
+- 最终决定：`valid_from = ski_session.start_at / lift_slot.start_at`，`valid_until = ski_session.end_at / lift_slot.end_at`，即令牌有效窗口等于其适用场次/时段半开区间。
+- 批准证据：项目负责人本轮明确选择“取关联场次/时段窗口”。
+- 理由：与“检查适用场次/时段”语义一致，避免固定时长与场次错配；V7 `ck_verification_token_time (valid_until > valid_from)` 自然满足。
+- 兼容性：不改表结构；有效期由签发服务从场次/时段权威时间写入。
+- 影响：签发 application、核销校验、边界测试。
+
+### D-019：无效令牌处理与 REJECTED 审计
+
+- 状态：`APPROVED_IN_RC`，2026-12-01（Asia/Taipei）。
+- 最终决定：令牌状态为 `VOID`、当前时刻不在 `[valid_from, valid_until)` 或 `liftSlotId` 与适用时段不符时，写 `REJECTED` 事件并返回新错误码；完全无法定位到令牌的明文码返回 `VERIFICATION_CODE_NOT_FOUND` 且不写事件（无 token_id 可关联）。新增 V9 为 `verification_event` 增加可空 `failure_code varchar(64)`，保存 REJECTED 的业务错误码，使同键重放能重现原失败；不改 V1~V8。
+- 批准证据：项目负责人本轮明确选择“写 REJECTED + 新错误码”；V9 列属于负责人裁定的小型缺口，已留决策与测试记录。
+- 新错误码：`VERIFICATION_CODE_NOT_FOUND`(404)、`VERIFICATION_CODE_EXPIRED`(409)、`VERIFICATION_CODE_VOID`(409)、`VERIFICATION_SLOT_MISMATCH`(409)；复用既有 `ALREADY_VERIFIED`(409) 与 `IDEMPOTENCY_CONFLICT`(409)。
+- 理由：既有 `TOKEN_INVALID/TOKEN_EXPIRED` 是认证令牌语义且为 401，不可复用；REJECTED 不占用“同一令牌至多一条 ACCEPTED”的部分唯一索引，可多次审计。
+- 影响：API 错误码表、V9 迁移、核销 application、错误映射与 HTTP 测试。

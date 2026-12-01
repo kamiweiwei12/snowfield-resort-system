@@ -58,3 +58,4 @@ EXPIRED         -> (terminal)
 - 住宿排斥约束只在 `HELD/CONFIRMED/IN_USE` 三个状态下生效；`RELEASED` 必须从排斥谓词中排除，否则已取消订单将永久阻塞同一资源。
 - `OccupancyStatus` 转换：`HELD -> CONFIRMED | RELEASED`，`CONFIRMED -> IN_USE | RELEASED`，`IN_USE -> RELEASED`；`RELEASED` 为终态。
 - `VerificationResult` 是 `verification_event.result` 的取值域。同一 `token_id` 至多存在一条 `ACCEPTED` 事件，由部分唯一索引 `UNIQUE(token_id) WHERE result='ACCEPTED'` 在数据库层强制；`REJECTED` 事件不受该约束，可多次记录用于审计。
+- `VerificationStatus` 转换：`UNUSED → USED | VOID`，`USED` 与 `VOID` 为终态。支付成功签发为 `UNUSED`；成功核销改 `USED`；订单取消/退款把 `UNUSED` 改 `VOID`。`PENDING_PAYMENT` 过期订单不签发令牌。没有新增枚举值；V9 的 `failure_code` 是事件列，不是枚举。
