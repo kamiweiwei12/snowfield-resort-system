@@ -503,3 +503,14 @@
 | git-pr | 本Skill、TEAM_WORKFLOW | 适用：后续提交/推送和PR #3证据同步 | 只提交VER-01后端与文档；显式推feature分支；不合并、不强推、不改保护或身份 | APPLIED |
 
 本记录只证明项目内可复核过程，不构成独立第二人Review；签发/VOID生命周期为负责人裁定，前端交互与视觉未被本单元决定。
+
+## SC-20261201-12
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | AGENTS、本Skill、DEVELOPMENT、任务板、契约/决策/操作/测试日志与Git/GitHub状态 | 适用：新迁移与数据库结构变更 | 从已推送cb60d89恢复；fetch确认远端0/0与PR #3无新Review；两项结构歧义先请用户选择再实现；限定后端数据库 | APPLIED |
+| contract-change | 本Skill及DB/API/ENUM/流程/ER/冻结/需求/任务板/确认/决策 | 适用：V10装备结构与package_component补建 | 八项消费者逐项：DATABASE_CONTRACT加V10结构与D-020~D-022；ENUMS补V10落库说明；BUSINESS_FLOWS加D-020/021落地；DATABASE_DESIGN补装备关系；CONTRACT_FREEZE加版本记录；REQUIREMENTS FR-F已覆盖不改；API_CONTRACT无端点/DTO变化不改；任务板更新。保持v1.0-rc | APPLIED |
+| test-evidence | 本Skill | 适用：真实PostgreSQL约束/排斥/并发/触发器与空库迁移 | 记录空库V1→V10 9/9、定向四轮失败与10/10、默认21/21、全量230/230及NOT RUN边界 | APPLIED_WITH_RETRIES；TE-20261201-12 |
+| git-pr | 本Skill、TEAM_WORKFLOW | 适用：后续提交/推送和PR #3证据同步 | 只提交EQ-01数据库地基；显式推feature分支；不合并、不强推、不改保护或身份 | APPLIED |
+
+本记录只证明项目内可复核过程，不构成独立第二人Review；ASSET跨表排斥限制已登记，前端交互与视觉未被本单元决定。

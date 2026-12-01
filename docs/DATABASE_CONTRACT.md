@@ -185,15 +185,20 @@ equipment_stock(stock_id PK, model_id UQ/FK, total_quantity, maintenance_quantit
 equipment_asset(asset_id PK, model_id FK, asset_code UQ, status, acquired_at, retired_at NULL)
 equipment_rental(rental_id PK, order_item_id UQ/FK, model_id FK, rental_period tstzrange,
                  quantity, status, picked_up_at NULL, overdue_at NULL, returned_at NULL)
-equipment_rental_asset(rental_id PK/FK, asset_id PK/FK)
+equipment_rental_asset(rental_id PK/FK, asset_id PK/FK, rental_period tstzrange, status)
 equipment_maintenance(maintenance_id PK, asset_id FK, period tstzrange, status, description, cost NULL)
 inventory_movement(movement_id PK, model_id FK, asset_id FK NULL, order_item_id FK NULL,
                    movement_type, quantity, occurred_at, operator_id FK NULL, note)
+package_component(package_component_id PK, package_offer_id FK, item_type, quantity,
+                  resource_type_id FK NULL, ski_product_id FK NULL,
+                  lift_id FK NULL, equipment_model_id FK NULL)
 ```
 
-- ASSET 模式：`equipment_rental_asset` 对有效租期建立资产+时间排斥（可能使用单独 `asset_reservation` 表以允许部分条件）。
-- BULK 模式：锁 `equipment_stock` 行，汇总重叠有效租赁数量；`available = total - maintenance - overlapping_reserved`，不把可用量作为独立真值列。
-- 当前状态是便捷投影，库存流水不可变，用于解释每次变化。
+- **D-020 ASSET 模式**：`equipment_rental_asset` 冗余 `rental_period` 与 `status`（由租赁事务与 `equipment_rental` 同步），对有效租期 `RESERVED/PICKED_UP/OVERDUE` 建部分 GiST 排斥 `(asset_id WITH =, rental_period WITH &&)`；`equipment_maintenance` 对 `OPEN/IN_PROGRESS` 维修区间单独建同形排斥。两张表排斥彼此独立，**数据库不能强制跨表“维修中资产不被租”**，必须由 EQ-02 在租赁/维修事务内查询另一张表协同拒绝并测试。不建统一 `asset_reservation` 表。
+- **D-021 BULK 模式**：锁 `equipment_stock` 行，汇总重叠有效租赁数量；`available = total - maintenance - overlapping_reserved`，不把可用量落库为真值列。DB 只 CHECK `0<=maintenance<=total` 与数量正值。
+- 当前状态是便捷投影，库存流水不可变（触发器禁止 UPDATE/DELETE），用于解释每次变化。
+- **D-022**：`package_component` 在 V4 因目标表缺失而延后，V10 在 `equipment_model` 落地后补建，行级 CHECK 保证只有一个目标外键非空。
+- 删除策略：有交易历史的主数据/资产/订单项引用统一 `ON DELETE RESTRICT`；仅 `equipment_rental_asset(rental_id)` 因纯从属关系用 `CASCADE`。`inventory_movement` 不可变，故 `order_item_id` 也必须 RESTRICT，不能用 SET NULL。
 
 `D-002` 已批准采用方案A：后端定时任务按可配置周期扫描 `status='PICKED_UP' AND upper(rental_period) <= CURRENT_TIMESTAMP` 的记录，以 `FOR UPDATE SKIP LOCKED` 分批锁定并幂等更新为 `OVERDUE`，同时首次写入 `overdue_at`。调度周期属于部署配置，不改变业务截止时刻；任务失败的记录留待下次扫描重试。
 

@@ -67,6 +67,10 @@
 | D-018 | 2026-12-01（Asia/Taipei） | 令牌有效期取值 | 取关联 ski_session/lift_slot 的 `[startAt,endAt)` | 项目负责人本轮明确选择 | v1.0-rc，负责人已批准 |
 | D-019 | 2026-12-01（Asia/Taipei） | 无效令牌处理 | VOID/过期/时段不符写 REJECTED 并返回新错误码；V9 增 failure_code 支持重放 | 项目负责人本轮明确选择写 REJECTED + 新错误码 | v1.0-rc，负责人已批准 |
 
+| D-020 | 2026-12-01（Asia/Taipei） | ASSET 资产+时间排斥落地 | rental_asset 冗余 period/status 建部分 GiST 排斥，维修单独排斥；跨表冲突由应用层协同 | 项目负责人本轮明确选择冗余区间列 | v1.0-rc，负责人已批准；跨表限制已登记 |
+| D-021 | 2026-12-01（Asia/Taipei） | BULK 可用库存强制程度 | 行锁+汇总推导，不落库投影；DB 只 CHECK 维修<=总量 | 项目负责人本轮明确选择 | v1.0-rc，负责人已批准 |
+| D-022 | 2026-12-01（Asia/Taipei） | V10 补建 package_component 与外键策略 | V10 补建四目标外键；交易事实统一 RESTRICT，纯从属 rental_asset CASCADE；流水触发器不可变 | 负责人按唯一事实源裁定，留下决策与测试记录 | v1.0-rc，负责人已批准 |
+
 上述决定均由项目负责人批准。2026-12-01 的单人主责决定使其不再等待 GitHub 第二人 Review；候选契约仍需关闭已登记缺口后才升级为无缺口正式冻结版。
 
 ## 2026-12-01 单人主责追加确认

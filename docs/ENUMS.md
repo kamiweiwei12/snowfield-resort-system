@@ -51,6 +51,7 @@ EXPIRED         -> (terminal)
 - 状态改变必须由后端用例完成，前端不得直接提交任意目标状态。
 - `RentalStatus` 转换：`RESERVED -> PICKED_UP | CANCELLED`，`PICKED_UP -> RETURNED | OVERDUE`，`OVERDUE -> RETURNED`；`RETURNED/CANCELLED` 为终态。
 - `OVERDUE` 表示已取件且达到或超过应还时刻但尚未归还。依据已批准的D-002方案A，由后端定时任务幂等写入；逾期不释放库存，只有实际归还才释放。
+- V10 装备表使用本契约既有枚举：`EquipmentTrackingMode` 对应 `equipment_model.tracking_mode`，`EquipmentAssetStatus` 对应 `equipment_asset.status`，`RentalStatus` 同时约束 `equipment_rental.status` 与冗余的 `equipment_rental_asset.status`，`MaintenanceStatus` 对应 `equipment_maintenance.status`，`InventoryMovementType` 对应 `inventory_movement.movement_type`。未新增枚举值；各表以 `varchar + CHECK` 落库并与 Java/OpenAPI/TypeScript 同源。
 
 ## 占用与核销状态说明
 

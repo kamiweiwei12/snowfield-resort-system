@@ -1149,3 +1149,23 @@
 | 定向复测 | `-Dtest=VerificationApplicationIT,VerificationWebIT`：17/17，退出0 |
 | 最终全量 | `.\mvnw.cmd -B -Pdb test`显式5533：220/220，0失败/0错误/0跳过；Flyway验证9迁移/schema v9；Total time02:46，结束16:46:57，退出0 |
 | 结论 | PASS：架构修正未引入回归；以本条220/220为本轮最终全量证据 |
+
+## TE-20261201-12：EQ-01 装备数据库地基（V10）
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 17:05–17:1X +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/database-core` / `cb60d89` + 本轮未提交工作区 |
+| 环境 | Windows；Java21.0.12；Maven Wrapper3.9.16；Docker`snowfield-db` healthy；PostgreSQL16.16；实际宿主端口5533 |
+| 空库迁移 | 创建专用空库`snowfield_v10_clean_20261201`后运行`FlywayMigrationIT`：从Empty Schema执行V1~V10，9/9通过，schema v10，退出0；随后DROP DATABASE并确认库计数0 |
+| 定向首轮失败 | `EquipmentConstraintIT`首次编译失败：`insertTwoRentals()`返回类型long/long[]不匹配、4处测试方法缺throws声明；如实保留 |
+| 定向二轮失败 | 型号code查询用`BULK-MODEL`而插入用`B-MODEL`，10项全部setUp无结果；如实保留 |
+| 定向三轮失败 | 10项中2失败1错误：终态测试用同一(rental_id,asset_id)主键重复插入；重叠测试SQL列作用域错误；如实保留 |
+| 定向四轮失败 | 10项中1失败：倒置区间被PostgreSQL range构造器先于CHECK拒绝，错误消息不含约束名；如实保留 |
+| 定向最终 | `.\mvnw.cmd -B -Pdb "-Dtest=EquipmentConstraintIT" test`：10/10，0失败/0错误/0跳过；退出0 |
+| 默认回归 | `.\mvnw.cmd -B test`：21/21（含ArchUnit 8规则），退出0 |
+| 核心断言 | tracking_mode/价格/押金/状态闭合枚举；0<=maintenance<=total且型号库存UQ；ASSET重叠有效租期触发`ex_rental_asset_no_overlap`、接壤区间允许、终态租期不阻塞；维修重叠触发`ex_equipment_maintenance_no_overlap`、维修cost/状态闭合；`inventory_movement`触发器禁止UPDATE/DELETE且order_item/model RESTRICT；`package_component`单目标CHECK与四外键；两事务争抢同一资产重叠区间恰好1成功1冲突 |
+| 空库/迁移边界 | 本轮只追加V10，未改V1~V9；`package_component`为V4延后表，现四类目标外键齐全后补齐 |
+| 全量回归 | `.\mvnw.cmd -B -Pdb test`显式5533：230/230，0失败/0错误/0跳过；Flyway验证10迁移/schema v10；Total time03:23，结束17:14:48，退出0 |
+| 结论 | PASS：V10装备地基、BULK不变量、ASSET/维修排斥、流水不可变与并发在真实PostgreSQL可复现 |
+| 验证边界 | EQ-02 租赁/取还/维修业务、跨表维修-租赁协同、套餐成交、统计、前端与生产部署均NOT RUN |

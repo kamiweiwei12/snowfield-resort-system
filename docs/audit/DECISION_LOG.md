@@ -168,3 +168,30 @@
 - 新错误码：`VERIFICATION_CODE_NOT_FOUND`(404)、`VERIFICATION_CODE_EXPIRED`(409)、`VERIFICATION_CODE_VOID`(409)、`VERIFICATION_SLOT_MISMATCH`(409)；复用既有 `ALREADY_VERIFIED`(409) 与 `IDEMPOTENCY_CONFLICT`(409)。
 - 理由：既有 `TOKEN_INVALID/TOKEN_EXPIRED` 是认证令牌语义且为 401，不可复用；REJECTED 不占用“同一令牌至多一条 ACCEPTED”的部分唯一索引，可多次审计。
 - 影响：API 错误码表、V9 迁移、核销 application、错误映射与 HTTP 测试。
+
+### D-020：ASSET 模式资产+时间排斥的数据库落地
+
+- 状态：`APPROVED_IN_RC`，2026-12-01（Asia/Taipei）。
+- 最终决定：在 `equipment_rental_asset` 增加冗余 `rental_period tstzrange` 与 `status varchar(16)` 两列，对有效租期（`RESERVED/PICKED_UP/OVERDUE`）建部分 GiST 排斥约束 `(asset_id WITH =, rental_period WITH &&)`；`equipment_maintenance` 单独对 `OPEN/IN_PROGRESS` 维修区间建同形排斥。不新增统一 `asset_reservation` 表。
+- 批准证据：项目负责人本轮明确选择“rental_asset 冗余区间列”。
+- 已知限制（如实登记）：两张表的排斥彼此独立，数据库不能强制“维修中的资产绝不被租”。租赁事务和维修事务必须在同一 Service 层查询另一张表的有效区间并协同拒绝；该限制由 EQ-02 业务与测试覆盖，不能宣称数据库层已完全禁止跨表冲突。
+- 理由：结构改动小、无需同步一张额外权威表；冗余列由租赁事务在写入时从 `equipment_rental.rental_period/status` 同步，订单取消/归还时同步更新。
+- 兼容性：新增 V10 迁移，不改 V1~V9；`equipment_rental_asset` 复合主键 `(rental_id, asset_id)` 不变。
+- 影响：DATABASE_CONTRACT、BUSINESS_FLOWS、DATABASE_DESIGN、V10 迁移、约束反例与并发测试、EQ-02 业务协同。
+
+### D-021：BULK 模式可用库存的数据库强制程度
+
+- 状态：`APPROVED_IN_RC`，2026-12-01（Asia/Taipei）。
+- 最终决定：不把可用量落库为真值列。预留时锁 `equipment_stock` 行，汇总时间重叠的有效租赁数量，`available = total_quantity - maintenance_quantity - overlapping_reserved` 在事务内计算；数据库以 CHECK 保证 `0 <= maintenance_quantity <= total_quantity` 与 quantity 正值。
+- 批准证据：项目负责人本轮明确选择“行锁 + 汇总，不落库投影”。
+- 理由：遵守契约“不把可用量作为独立真值列”；避免投影列与租赁真值漂移。
+- 兼容性：V10 的 `equipment_stock` 只有 `total_quantity`、`maintenance_quantity` 两列，与契约一致。
+- 影响：DATABASE_CONTRACT、BUSINESS_FLOWS、V10 迁移、EQ-02 库存锁定与并发测试。
+
+### D-022：V10 补建 package_component 与装备外键策略
+
+- 状态：`APPROVED_IN_RC`，2026-12-01（Asia/Taipei）。
+- 最终决定：V4 因 ski_product/lift/equipment_model 未建而故意延后 `package_component`，V7 已补前两者、V10 补齐 `equipment_model` 后再建 `package_component`，使契约中四处目标外键（resource_type/ski_product/lift/equipment_model）全部可建，且一行只有一个目标外键非空的 CHECK 生效。
+- 外键策略：所有有交易历史的主数据/资产/订单项引用统一 `ON DELETE RESTRICT`（租赁与库存流水都是履约/审计事实，不允许靠删主数据清除）；唯一例外是 `equipment_rental_asset` 对 `rental_id` 用 `CASCADE`，它是纯从属关联，随租赁删除不丢事实。
+- 理由：数据库负责不可绕过的完整性；流水不可变通过触发器禁止 UPDATE/DELETE 实现，因此 `inventory_movement.order_item_id` 也必须 RESTRICT 而非 SET NULL（SET NULL 会修改流水，与不可变冲突）。
+- 影响：V10 迁移、DATABASE_DESIGN、约束反例测试。

@@ -968,3 +968,19 @@ booking/application/BookingApplicationService  (@Transactional)
 | 提交前门禁 | 完整diff与新增文件逐一检查；`git diff --check`退出0；敏感信息扫描无命中；未改V1~V8、未碰前端 |
 | Git边界 | 独立提交并显式推送`origin feature/database-core`；PR #3追加证据评论；不合并、不改保护、不冒用队友身份 |
 | 风险边界 | 签发/VOID生命周期为负责人裁定非独立Review；令牌有效期=场次窗口，未到场核销返回EXPIRED属预期；装备/套餐/统计/前端仍NOT RUN |
+
+## OP-20261201-12：EQ-01 装备数据库地基
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 16:49–17:15 +08:00（Asia/Taipei） |
+| 分类 | CONTRACT + DB + INTEGRATION + TEST + DOC + GIT |
+| 授权边界 | 负责人明确继续数据库/测试/文档；两项结构歧义由用户选择；前端交互与视觉不得自行决定 |
+| 启动状态 | `feature/database-core` / `cb60d89`；工作树干净；fetch后远端0/0；PR #3 OPEN、reviews空、无新提交 |
+| 用户裁定 | ①ASSET用rental_asset冗余区间列建排斥（非统一asset_reservation）；②BULK行锁+汇总不落库投影。记为D-020/D-021，另D-022裁定补建package_component与删除策略 |
+| 实施 | 追加V10七张装备表+package_component、两个GiST排斥、流水不可变触发器、闭合CHECK与RESTRICT删除策略；未改V1~V9 |
+| 测试 | 定向10/10、默认21/21、空库V1→V10 9/9、全量230/230；定向四轮失败均如实保留并修复；TE-20261201-12 |
+| 契约八项消费者 | DB/ENUM/流程/ER/冻结/确认/决策/任务板已改；API无端点/DTO变化、REQUIREMENTS FR-F已覆盖，均记录不改理由；CHANGELOG/DEVELOPMENT/开发日志/测试证据同步 |
+| 提交前门禁 | 完整diff与新增文件逐一检查；git diff --check退出0；敏感信息扫描无命中；只新增V10、未碰前端 |
+| Git边界 | 独立提交并显式推送`origin feature/database-core`；PR #3追加证据评论；不合并、不强推、不改保护或身份 |
+| 风险边界 | ASSET跨表排斥数据库不强制，EQ-02须应用层协同；仅数据库地基非业务实现；装备业务、套餐、统计、前端仍NOT RUN |

@@ -91,6 +91,8 @@ stateDiagram-v2
 
 归还检查发现损坏时，在归还事务后创建维修记录，资产进入 MAINTENANCE；维修完成后写 `MAINTENANCE_OUT` 并恢复 AVAILABLE。维修区间与租赁区间都参与资产可用性判断。
 
+D-020 落地：ASSET 模式的有效租期（`RESERVED/PICKED_UP/OVERDUE`）在 `equipment_rental_asset` 冗余区间与状态并由部分 GiST 排斥防同一资产重叠出租，`equipment_maintenance` 的有效维修区间单独排斥。因两表排斥相互独立，租赁/维修事务必须在同一事务内查询另一张表的有效区间协同拒绝（数据库不强制跨表冲突），EQ-02 必须为此写测试。D-021 落地：BULK 模式锁 `equipment_stock` 行汇总重叠租赁，可用量在事务内推导、不落库。库存流水不可变，由触发器禁止 UPDATE/DELETE。
+
 `D-002` 已批准采用定时扫描：后端按可配置周期查询已到 `rental_period` 上界且状态为 `PICKED_UP` 的租赁，分批锁定后幂等转为 `OVERDUE` 并记录首次逾期时刻。重复或并发扫描不产生第二次转换；失败记录由下次扫描重试。逾期不写释放流水，实际归还后才转 `RETURNED` 并释放库存。
 
 ```text

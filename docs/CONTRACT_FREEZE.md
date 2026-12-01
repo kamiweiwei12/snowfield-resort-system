@@ -69,6 +69,13 @@
 - 核销：ADMIN+`Idempotency-Key`，同键重放原结果，不同键重复令牌 `ALREADY_VERIFIED`；`VOID`/过期/时段不符写 `REJECTED` 事件并返回新错误码；V9 增 `failure_code` 保存 REJECTED 原因。
 - 版本仍 `v1.0-rc`：装备、套餐消费者未实现，不提前升级正式冻结；负责人自审不写成独立 Review。
 
+## D-020~D-022 装备数据库地基（2026-12-01）
+
+- ASSET 模式：`equipment_rental_asset` 冗余 `rental_period/status` 并对有效租期建部分 GiST 排斥，`equipment_maintenance` 单独建有效维修排斥；数据库不强制跨表冲突，EQ-02 须在事务内协同查询并测试。
+- BULK 模式：锁 `equipment_stock` 汇总重叠租赁推导可用量，不落库投影。
+- V10 补建 `package_component`（V4 延后，现四类目标外键齐全）；删除策略统一 RESTRICT，纯从属 rental_asset 用 CASCADE；库存流水触发器禁止 UPDATE/DELETE。
+- 版本仍 `v1.0-rc`：EQ-02 业务、套餐、统计未实现，不升级正式冻结；负责人自审不写成独立 Review。
+
 ## 契约修改流程
 
 1. 从最新 `develop` 创建 `docs/contract-<topic>` 或对应feature分支。
@@ -88,3 +95,4 @@
 - `v1.0-rc` D-014修订（2026-12-01）：新增V8缆车时段价格及三个匿名冬季目录接口；订单/取消/核销事务仍未完成。
 - `v1.0-rc` D-015修订（2026-12-01）：滑雪/缆车接入统一订单创建、详情、取消/过期释放与并发门禁；核销、装备和套餐仍待实现。
 - `v1.0-rc` D-016~D-019修订（2026-12-01）：固定核销签发/明文交付/有效期/作废与 REJECTED 审计，追加 V9 `failure_code`；仍需真实 HTTP/PostgreSQL 闭环与并发证据后才宣称 VER-01 完成。
+- `v1.0-rc` D-020~D-022修订（2026-12-01）：追加 V10 装备结构与排斥/库存不变量、补建 package_component；仅数据库地基，EQ-02 租赁/取还/维修业务仍未实现。
