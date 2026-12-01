@@ -6,6 +6,11 @@
 
 ### Added
 
+- 新增前端设计方案（研究阶段，仅文档）：`docs/design/FRONTEND_DESIGN.md` 与 `docs/design/frontend/` 下的参考网站研究、页面架构、交互流程（Mermaid）、双端视觉规范、组件规划、契约核对六份文档；未创建 `frontend/` 工程，未写业务代码。
+- 参考研究以真实抓取为证据并分级：Campspot（首页/搜索/营地详情/营位选择/管理软件站）与 Verbier（首页/滑雪票/住宿列表/4Vallées 商店）为 `A-FETCHED`；Whistler Blackcomb 网页正文抓取失败，仅搜索摘要 `B-SEARCH`；未截图、未提取第三方设计令牌。
+- 代码核对整理出已实现的 23 个后端端点清单，并据此登记前端可交付性问题 F-01~F-12（`docs/audit/ISSUES.md`），未修改 API/DB/ENUM/业务流程契约。
+- 任务板新增 UI-04「前端设计方案与契约核对」（IN_REVIEW），INF-05 依赖改为 UI-04，仍为 TODO。
+- 并行会话产出的互补单文件方案 `docs/design/FRONTEND_DESIGN_PROPOSAL.md`：Whistler Blackcomb 首页（对方抓取失败处由本轮补齐）/ Verbier / Campspot 真实调研（两个 SPA 子页如实标记 UNVERIFIED）、C/B 端页面架构与 Mermaid 跳转图、双端视觉令牌、组件清单、开发批次与契约核对（登记 G1~G9，与 F-01~F-12 对照互补）；经用户裁定两套方案合并保留，均未变更冻结契约。
 - 增加 2026-12-01 单人主责执行方案：朱承威接管原 A/B 全部模块，`Janovo2117` 仅保留名义协作者身份。
 - 登记 GitHub `develop` 调整前要求1个 approving review 且 `enforce_admins=true`，与单人集成流程存在真实平台冲突。
 - D-007 明确 `price_rule.resource_type_id` 与 `stay_mode` 同时为空表示同一营地全部资源类型、全部受支持住宿模式的通配规则，并增加真实 PostgreSQL 报价回归。

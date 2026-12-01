@@ -1246,3 +1246,45 @@
 | CI/Review边界 | 所有相关PR均无CI check与独立Review；负责人自审和本地回归不能表述为独立审计 |
 | 结论 | PASS：完整后端提交历史已集成到develop，目标分支真实回归通过 |
 | 未验证 | 套餐、统计、前端、创建订单JMeter、长稳态、资源监控、生产部署仍NOT RUN |
+
+## TE-20261201-16：FE-00 前端设计研究轮（文档与研究，无产品代码变更）
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 22:00–22:40 +08:00 |
+| 范围 | 设计文档与治理日志；未修改后端/前端代码、迁移或SQL |
+| 后端测试 | NOT RUN：本轮无产品代码变更；最后有效回归仍为TE-20261201-15（develop默认21/21、真实PostgreSQL 249/249） |
+| 外部调研证据 | WebFetch真实访问：whistlerblackcomb.com首页PASS、verbier.com首页与/ski-passes PASS、campspot.com首页PASS；whistlerblackcomb.com/plan-your-trip/lift-access/lift-tickets.aspx与campspot.com/search抓取失败（客户端渲染SPA），标记UNVERIFIED，未写入虚构内容 |
+| 静态检查 | `git diff --check`无输出，退出码0 |
+| 结论 | NOT RUN（无适用产品测试）；研究与文档产出可复核，不宣称任何功能已实现 |
+
+## TE-20261201-17：UI-04 并行产出合并轮（文档去重，无产品代码变更）
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 22:20–22:45 +08:00 |
+| 范围 | 治理文档去重与交叉引用；未修改后端/前端代码、迁移或SQL |
+| 后端测试 | NOT RUN：本轮无产品代码变更；最后有效回归仍为TE-20261201-15（develop默认21/21、真实PostgreSQL 249/249） |
+| 冲突核验 | `git status`/`git diff --stat`/双侧标记grep确认两套产出交错共存、无互相覆盖；另一会话声称的OP/TE/SC条目经grep确认不存在，已如实补登 |
+| 静态检查 | `git diff --check`无输出，退出码0 |
+| 结论 | NOT RUN（无适用产品测试）；合并过程可复核 |
+| 并行版本说明（后加） | 本条目描述的是 `docs/design/FRONTEND_DESIGN_PROPOSAL.md` / `FRONTEND_DESIGN_RESEARCH.md` 那一套并行产物的调研轮。经用户确认两套分开保留。另一套（`docs/design/FRONTEND_DESIGN.md` + `docs/design/frontend/`，问题编号 `F-01~F-12`）的实际抓取证据见下一条 TE-20261201-17；两套对 Whistler Blackcomb 的抓取结果不同，各自如实记录，未相互改写 |
+
+## TE-20261201-17：前端设计研究轮（并行版本，文档与研究，无产品代码变更）
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 22:01–22:30 +08:00（Asia/Taipei） |
+| 范围 | `docs/design/FRONTEND_DESIGN.md`、`docs/design/frontend/*.md`、`docs/audit/ISSUES.md`（F-01~F-12）与治理日志；**未修改**后端代码、迁移、SQL、`frontend/`（不存在）、API/DB/ENUM/业务流程契约 |
+| 起始状态 | `docs/frontend-design-research` / `6e6964f`，与 `origin/develop` 同点；工作树干净；`git branch -vv` 显示该本地分支无上游与历史提交 |
+| 外部调研 · 成功 | `campspot.com/`、`campspot.com/search?campsiteCategory=Lodging`、`campspot.com/park/whispering-hills-rv-park`、`campspot.com/whispering-hills-rv-park/site/3176`、`software.campspot.com/`：均 HTTP 200 且正文可读（`A-FETCHED`） |
+| 外部调研 · 成功 | `verbier.com/`、`verbier.com/ski-passes`、`verbier.com/chalets`：HTTP 200 且主导航/正文可读；`verbier4vallees.ch/en/online-shop/tickets` 与 `/en/useful-information/faqs`：HTTP 200，正文部分截断（`A-FETCHED`） |
+| 外部调研 · 失败 | `whistlerblackcomb.com` 首页、`/plan-your-trip/lift-access/tickets.aspx`、`/plan-your-trip/lodging.aspx`、`/llms.txt`：HTTP 200 但正文为站点错误页（`The system cannot process the request ... support ID`），**未取得可读内容**；仅以搜索索引摘要作为 `B-SEARCH` 证据，未虚构布局或视觉 |
+| 外部调研 · 其他 | `verbier.com/ski-hire` 返回 **HTTP 404**，如实记录；“Ski Hire”实际指向首页锚点与外部站点 |
+| 客户端抓取尝试 | `curl` 因本机 schannel 凭证错误（`SEC_E_NO_CREDENTIALS`）失败，退出码 2，未产生任何文件；改用会话抓取工具完成 |
+| 静态检查 | 代码围栏配对：FLOWS.md 5 个 `mermaid` 块/10 个围栏成对，FRONTEND_DESIGN.md 8 个围栏成对 |
+| Mermaid 渲染 | NOT RUN：本机无 Mermaid CLI/渲染器，语法正确性未经渲染验证 |
+| 前端 lint/build/test | NOT RUN：`frontend/` 工程不存在，本轮不创建 |
+| 后端测试 | NOT RUN：未修改任何后端代码、迁移或 SQL；最后有效回归仍为 TE-20261201-15（默认 21/21、真实 PostgreSQL 249/249） |
+| `git diff --check` | 无输出，退出码 0 |
+| 结论 | NOT RUN（无适用产品测试）。文档产出可复核，不宣称任何页面、接口或功能已实现 |

@@ -1031,3 +1031,50 @@ booking/application/BookingApplicationService  (@Transactional)
 | 验证 | develop默认21/21、PostgreSQL249/249、Flyway10迁移/schema v10；TE-20261201-15 |
 | 风险 | 无独立Review或CI；ours merge只用于保留已被后续决策取代的#2历史可达性，当前树内容未变化；该选择已用双亲与空tree delta验证 |
 | 后续 | 文档收口通过独立docs PR进入develop；随后优先确认前端信息架构/视觉或继续PKG-01 |
+
+## OP-20261201-16：FE-00 前端设计调研与方案
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 22:00–22:40 +08:00 |
+| 分类 | RESEARCH + DESIGN + DOC + GIT |
+| 授权边界 | 用户明确指派前端设计研究阶段；禁止编写正式前端业务代码，禁止修改后端、数据库、冻结契约或现有项目结构 |
+| 启动状态 | `docs/frontend-design-research` / `6e6964f`（与develop同点）；工作树干净；gh已认证kamiweiwei12；无OPEN PR；Issue #10 OPEN且指派kamiweiwei12；`frontend/`不存在 |
+| 实施 | 真实访问3个推荐网站并记录证据；产出FRONTEND_DESIGN_PROPOSAL.md（参考研究/设计方向/页面架构/跳转图/C端与B端流程/双端视觉规范/组件清单/优先级/契约核对/风险/下阶段计划）；登记G1~G9契约缺口且不修改契约 |
+| 参考站证据 | Whistler首页、Verbier首页与/ski-passes、Campspot首页：PASS；Whistler购票子页与Campspot /search为客户端渲染抓取失败：UNVERIFIED，未虚构 |
+| 测试 | 后端测试NOT RUN（未改代码/迁移/SQL）；`git diff --check`退出0 |
+| Git边界 | 仅在本docs分支提交推送设计文档与治理日志；不合并、不改保护、不冒用身份 |
+| 风险边界 | 方案待用户确认；确认前不创建`frontend/`；本记录不构成独立Review |
+| 下一步 | 等待用户确认/修订设计方向与页面结构 |
+
+## OP-20261201-17：UI-04 并行会话产出合并与治理记录去重
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 22:20–22:45 +08:00 |
+| 分类 | DOC + GIT + MAINTENANCE |
+| 授权边界 | 用户面对两套并行设计产出明确裁定「合并保留两套」；不删改另一会话文档，不合并PR、不改仓库设置 |
+| 触发 | 发现另一并行会话在同一分支完成同一设计研究任务，双方未提交改动在工作区交错；按治理§14暂停提交并报告用户 |
+| 实施 | 任务板FE-00行删除、UI-04行扩展涵盖两套文档；CHANGELOG/DEVELOPMENT互引去重；补登另一会话声称但未实际写入的OP/TE/SC审计条目；FRONTEND_DESIGN_PROPOSAL.md追加G/F缺口映射 |
+| 保留事实 | 另一会话7份文档（FRONTEND_DESIGN.md+frontend/六份）与ISSUES F-01~F-12原样保留；FRONTEND_DESIGN_RESEARCH.md来源无法完全确认，按早期草稿保留待用户裁定 |
+| 测试 | 后端NOT RUN（无产品代码变更）；`git diff --check`退出0 |
+| Git边界 | 独立提交并推送本docs分支、创建目标develop的PR；不合并、不强推、不改保护或身份 |
+| 风险边界 | 另一会话若仍在线可能继续改动工作区；本记录不构成独立Review |
+| 下一步 | 用户终审两套方案后进入INF-05确认流程 |
+
+## OP-20261201-17：前端设计研究（并行版本，F-01~F-12）
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 22:01–22:30 +08:00（Asia/Taipei） |
+| 分类 | RESEARCH + DESIGN + DOC |
+| 授权边界 | 用户指派前端设计研究阶段：可研究参考网站、产出方案文档、同步治理记录；**禁止**编写正式前端业务代码，禁止修改后端、数据库、冻结契约或现有项目结构 |
+| 启动状态 | `docs/frontend-design-research` / `6e6964f`（与 `origin/develop` 同点）；工作树干净；`frontend/` 不存在；任务板 INF-05 = TODO |
+| 与 OP-20261201-16 的关系 | 两条记录对应同一设计阶段的两套**并行产物**。用户明确裁定"两套分开不要相互干扰"：不删除、不覆盖、不合并任一套；`G1~G9` 保留在原文档内，**正式问题跟踪编号采用 F-01~F-12**（已登记 `docs/audit/ISSUES.md`） |
+| 实际实施 | 抓取 5 个 Campspot 页、4 个 Verbier/4Vallées 页（`A-FETCHED`）；Whistler Blackcomb 4 个 URL 正文为站点错误页，降级为搜索摘要 `B-SEARCH`；`verbier.com/ski-hire` 返回 404 如实记录；代码检索确认 23 个已实现端点与 `SecurityConfig` 白名单；产出 1 份总方案 + 6 份附录文档 |
+| 契约处理 | **零修改**。F-02（`OrderResponse` 无核销码）、F-10（滑雪/缆车/装备无报价接口而 `expectedTotal` 必填）为代码核对结论；F-03（统计 DTO）、F-04（管理端 CRUD DTO）、F-06（装备查询缺失）为接口不可交付结论，全部登记待负责人裁定 |
+| 测试 | 文档静态检查 PASS（围栏配对）；Mermaid 渲染 NOT RUN（无渲染器）；前端 lint/build NOT RUN（工程不存在）；后端测试 NOT RUN（未改代码），末次结果 TE-20261201-15 |
+| `git diff --check` | 无输出，退出码 0 |
+| Git边界 | 计划在 `docs/frontend-design-research` 独立提交并显式推送，创建目标 `develop` 的 PR；**不合并、不强推、不改保护、不冒用身份**；并行产物仅添加版本说明，未删除或改写其既有内容 |
+| 风险边界 | 方案未经用户确认；证据不含截图与设计令牌测量；`frontend/` 未创建；本记录不构成独立 Review |
+| 下一步 | 等待用户确认设计方向、页面结构与关键交互（尤其 F-02/F-10 的处理方式） |
