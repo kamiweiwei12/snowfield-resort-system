@@ -7,7 +7,8 @@
 ### Added
 
 - 增加 2026-12-01 单人主责执行方案：朱承威接管原 A/B 全部模块，`Janovo2117` 仅保留名义协作者身份。
-- 登记 GitHub `develop` 当前要求 1 个 approving review 且 `enforce_admins=true`，与单人集成流程的真实平台冲突。
+- 登记 GitHub `develop` 调整前要求1个 approving review 且 `enforce_admins=true`，与单人集成流程存在真实平台冲突。
+- D-007 明确 `price_rule.resource_type_id` 与 `stay_mode` 同时为空表示同一营地全部资源类型、全部受支持住宿模式的通配规则，并增加真实 PostgreSQL 报价回归。
 
 - 初始化空仓库的第一阶段设计与协作基线。
 - 建立需求、架构、数据库/API/枚举契约初稿。
@@ -73,13 +74,14 @@
 - 新增 `V5__lodging_reservation.sql`：`lodging_reservation` 与 `lodging_reservation_status_history`；落地契约核心的住宿时间排斥约束 `EXCLUDE USING gist (resource_unit_id WITH =, stay_period WITH &&) WHERE occupancy_status IN ('HELD','CONFIRMED','IN_USE')`，`RELEASED` 排除在谓词外。
 - 新增 `LodgingExclusionConstraintIT`：12 个排斥约束语义测试（重叠/包含/首尾相接/RELEASED 释放/跨资源/空区间/无界区间/非法状态/一单一占用/级联清除）。
 - 新增 `LodgingConcurrencyIT`：**100 并发抢 1 资源**真实验证（独立连接并发），成功 1 / 冲突 99 / 无残留；另有 20 个互不重叠并发窗口全部成功的反向验证。
-- 新增 `WebContractIT`：以 `RANDOM_PORT` 真实启动内嵌服务器，验证统一成功信封、错误信封、404→`RESOURCE_NOT_FOUND` 映射、错误响应不泄漏堆栈/SQL/内部包名、OpenAPI 文档可访问且含健康接口。
+- 新增 `WebContractIT`：以 `RANDOM_PORT` 真实启动内嵌服务器，验证统一成功信封、匿名未登记路由401错误信封、错误响应不泄漏堆栈/SQL/内部包名、OpenAPI 文档可访问且含健康接口；已认证未登记路由404边界由 `SecurityPaymentWebIT` 覆盖。
 
 ### Changed
 
 - 将公共契约门禁由“必须另一成员批准”改为“项目负责人明确批准并留证；独立第二人 Review 可选”，同时保留 `v1.0-rc` 和已登记语义缺口。
 - 将任务板、协作流程、开发顺序和项目 Skill 调整为单人主责；取消 GOV-06 双人提交/Review 目标，原 B 范围全部改派给朱承威。
 - 经负责人明确授权，将 GitHub `develop` 的必需批准数从1调整为0；保留管理员保护、禁止强推和禁止删除。
+- 对齐 fail-closed 安全边界后的 Web 契约测试：匿名访问未登记 API 返回401 `AUTH_REQUIRED`，有效身份到达 MVC 后才返回404 `RESOURCE_NOT_FOUND`。
 
 - 将未经双人Review的公共契约纠正为v1.0-rc候选状态。
 - 订单调整为支持多间住宿、套餐与单选项混合购物车，并统一一次整单支付。

@@ -825,3 +825,19 @@ booking/application/BookingApplicationService  (@Transactional)
 | 读回 | count=0、dismiss_stale=false、code_owner=false、last_push_approval=false、enforce_admins=true、force_push=false、deletions=false |
 | 风险控制 | 未删除分支保护，未开放强推/删除，未改协作者权限，未合并PR或冒用队友身份 |
 | 结果 | PASS；GitHub API修改与读回退出码0；R7-01关闭，TE-20261201-02 |
+
+## OP-20261201-03：D-007 价格规则语义与全量回归
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 11:20–11:32 +08:00（Asia/Taipei） |
+| 分类 | CONTRACT + BACKEND + DB + TEST + DOC + GIT |
+| 用户授权 | 继续开发；前端交互逻辑和界面审美必须先询问用户，其余范围可继续 |
+| 启动状态 | `feature/database-core` / `15e534a`；本轮未修改前端，Docker Desktop原未运行 |
+| 契约裁定 | D-007：`resource_type_id IS NULL AND stay_mode IS NULL` 为同营地全资源类型、全部受支持住宿模式通配；不跨营地，仍先校验模式支持，按显式priority选取并在最高优先级并列时报`PRICE_RULE_CONFLICT` |
+| 实施 | 同步DB/API/流程/需求/冻结/确认/决策消费者；为真实报价增加跨资源类型双空规则用例；保留已发布V3迁移不改checksum；修正R6-17后遗留的匿名404旧测试期待 |
+| 失败与复测 | 记录沙箱网络拒绝、5433未监听、Windows排除端口和首次全量172/173失败；改用5533恢复数据库，测试期待对齐后定向54/54与全量173/173通过；TE-20261201-03 |
+| 前端边界 | `frontend/`仍未创建；未决定信息架构、页面流程、组件交互、颜色、排版或视觉风格，后续进入前端前必须向用户确认 |
+| GitHub同步 | Issue #10 已追加执行边界评论：前端确认前不创建实现，交互与视觉不得由实现者自行决定 |
+| 文档 | 更新README、CHANGELOG、DEVELOPMENT、任务板、契约八项消费者及决策/问题/操作/测试/Skill/开发日志 |
+| Git边界 | 完整diff、凭据扫描和`git diff --check`通过后提交并显式推送同名功能分支；未合并PR、未改历史、未冒用队友身份 |

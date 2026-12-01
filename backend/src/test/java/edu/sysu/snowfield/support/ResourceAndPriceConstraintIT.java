@@ -217,9 +217,8 @@ class ResourceAndPriceConstraintIT extends AbstractPostgresIntegrationTest {
     }
 
     @Test
-    void priceRuleBothNullIsCurrentlyPermitted() {
-        // ISSUES R5-04 在 v1.0-rc 仍未裁定；本迁移刻意不加 CHECK，此处固定当前实际行为，
-        // 便于将来契约裁定后以新迁移显式变更，而不是悄悄改变语义。
+    void campgroundWideAllModePriceRuleIsPermittedPerD007() {
+        // D-007：两个范围维度同时为空 = 同营地全资源类型、全住宿模式通配。
         assertThatCode(() -> execute("""
                 INSERT INTO price_rule (campground_id, resource_type_id, stay_mode, rule_type, operation, value, priority, valid_from, valid_to)
                 VALUES (%d, NULL, NULL, 'SEASON', 'MULTIPLIER', 1.30, 100, '2026-12-01', '2026-12-31')

@@ -61,3 +61,12 @@
 - 审批边界：负责人可独立裁定公共契约并实施，但必须保留决策、测试、完整 diff 和审计证据；负责人自审不得写成独立 Review，任何代理不得冒用 `Janovo2117`。
 - GitHub 边界：用户随后明确授权执行修改；2026-12-01 已将 `develop` 的 required approving review count 从1调整为0，同时保留 `enforce_admins=true`、禁止强推和禁止删除。
 - 影响：AGENTS、项目 Skills、契约状态、团队流程、任务板、开发计划、README、审计记录和 Issue #10 归属；Issue #10 已改派给 `kamiweiwei12` 并保留变更评论。
+
+### D-007：price_rule 两个范围维度同时为空的语义
+
+- 状态：`APPROVED_IN_RC`，2026-12-01（Asia/Taipei）。
+- 最终决定：`resource_type_id IS NULL AND stay_mode IS NULL` 表示同一 `campground_id` 下全部资源类型、全部住宿模式的通用规则。
+- 批准边界：项目负责人已授权单人继续所有非前端交互/审美开发；本决定属于既有后端价格语义澄清，不决定页面呈现。
+- 理由：V3 已允许该数据，报价 SQL 已把两个 NULL 维度作为通配，既有创建订单测试也使用此类规则；正式定义现状避免迁移校验变化和隐式行为。
+- 不变量：先确认资源类型支持请求住宿模式；规则不可跨营地；宽范围不自动优先，仍按显式 `priority`；最高优先级并列继续返回 `PRICE_RULE_CONFLICT`。
+- 影响：数据库/API契约、业务流程、需求、价格查询说明、PostgreSQL/创建订单测试；不修改V3迁移内容或表结构。

@@ -1,6 +1,6 @@
 # 数据库公共契约
 
-状态：`CANDIDATE v1.0-rc / OWNER-AUTHORIZED FOR IMPLEMENTATION`。项目负责人已授权单人按本文实施，不要求另一成员 PR Review；R5-04、R6-08、R6-11 等已登记缺口裁定前，不得宣称无缺口正式冻结。
+状态：`CANDIDATE v1.0-rc / OWNER-AUTHORIZED FOR IMPLEMENTATION`。项目负责人已授权单人按本文实施，不要求另一成员 PR Review；R5-04 已由 D-007 关闭，R6-08、R6-11 等已登记缺口裁定前，不得宣称无缺口正式冻结。
 
 ## 1. 全局规则
 
@@ -56,6 +56,8 @@ price_rule_date(price_rule_id PK/FK, service_date PK)
 - “同一有效报价单元”定义为一个具体的 `(campground_id, resource_type_id, stay_mode, service_date)`。先找出该单元全部匹配规则；若最高 `priority` 上多于一条，则即使规则分别来自全营地、资源类型或日期范围等不同声明范围，也构成冲突。管理端发布检查必须检测规则有效集合的交集；报价端发现冲突返回 `PRICE_RULE_CONFLICT`，不得以创建时间或主键静默选胜者。v1.0-rc不叠加规则。
 
 `D-001` 已批准采用方案B：允许 `resource_type_id IS NULL AND stay_mode IS NOT NULL`，用于全营地DAY_PASS或OVERNIGHT规则。`stay_mode`始终受公共StayMode枚举/CHECK约束；由于宽范围规则允许资源类型为空，`price_rule` 不对 `(resource_type_id, stay_mode)` 建立复合外键。资源类型级规则在管理端发布时必须校验 `(resource_type_id, stay_mode)` 存在于 `resource_type_stay_mode`，报价查询也必须再次限制为该资源类型实际支持的模式；不得把全营地规则应用到不支持该模式的资源类型。
+
+`D-007` 明确 `resource_type_id IS NULL AND stay_mode IS NULL` 表示“同一营地全部资源类型、全部住宿模式”的通用规则。它仍只会应用于目标资源类型实际支持的请求模式；`campground_id` 不可为空，因此不会跨营地生效。该规则与更窄范围规则同时匹配时不自动让窄规则优先，仍统一按 `priority` 选择；最高优先级并列时返回 `PRICE_RULE_CONFLICT`。
 
 ### 套餐目录
 

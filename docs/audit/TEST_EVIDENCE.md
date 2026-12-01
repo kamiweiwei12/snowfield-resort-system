@@ -981,3 +981,20 @@
 | 退出码 | 0 |
 | 结论 | PASS：证明必需批准数已降为0且关键保护仍保留；不证明任何PR已满足测试、冲突或文档门禁 |
 | 产品测试 | NOT RUN；未改Java、SQL、Flyway、前端或运行时配置 |
+
+## TE-20261201-03：D-007 价格规则与 Web 安全契约回归
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 11:20–11:32 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/database-core` / `15e534a` + 本轮未提交工作区 |
+| 环境 | Windows；Java 21.0.12；Maven Wrapper 3.9.16；Docker Desktop；PostgreSQL 16.16 `snowfield_test`；Flyway schema v5；容器映射端口5533（5433落入Windows排除端口范围） |
+| D-007断言 | 双空规则可插入；同营地不同资源类型、受支持的OVERNIGHT请求匹配营地级FIXED规则；2个服务日总价`1776.00`且两条快照均引用规则；模式支持、优先级与并列冲突逻辑不变 |
+| 首次环境失败 | 沙箱定向测试因`Permission denied: getsockopt`导致46项上下文错误、退出1；获准后因127.0.0.1:5433未监听仍46项错误、退出1；启动Docker后发现5433处于Windows排除端口范围，改用5533并等待容器healthy。以上均为环境失败，不记为代码通过 |
+| 初始定向结果 | `BookingApplicationServiceIT` 25/25、`ResourceAndPriceConstraintIT` 21/21，合计46/46，退出0 |
+| 默认命令/结果 | `backend\.\mvnw.cmd -B test`；21/21，0失败/0错误/0跳过；`BUILD SUCCESS`；退出0 |
+| 首次全量结果 | `SNOWFIELD_TEST_DB_URL=jdbc:postgresql://127.0.0.1:5533/snowfield_test` 下执行 `.\mvnw.cmd -B -Pdb test`；172/173通过，`WebContractIT.unknownPathReturnsContractErrorEnvelope` 期待404但匿名请求按R6-17得到401；退出1 |
+| 修正与定向复测 | 只对齐测试期待为匿名401 `AUTH_REQUIRED`，已认证404仍由 `SecurityPaymentWebIT` 覆盖；`.\mvnw.cmd -B -Pdb "-Dtest=WebContractIT,ResourceAndPriceConstraintIT,BookingApplicationServiceIT" test` 共54/54；`BUILD SUCCESS`；退出0 |
+| 最终全量结果 | `.\mvnw.cmd -B -Pdb test`；17个测试集，173/173，0失败/0错误/0跳过；Flyway成功校验5个迁移、schema v5；`BUILD SUCCESS`；Total time 01:23；结束于11:32:29；退出0 |
+| 结论 | PASS：D-007 有数据库与真实报价证据，fail-closed Web契约测试与既有安全策略一致，默认及完整PostgreSQL门禁最终通过 |
+| 验证边界 | 未修改或重放V3迁移；本轮复用已有测试库而非DROP/CREATE空库；未测试前端、真实支付、生产负载或外部部署；Docker数据库容器继续在本机5533运行供后续开发 |

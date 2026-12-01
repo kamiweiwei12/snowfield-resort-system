@@ -83,16 +83,16 @@ class WebContractIT {
     }
 
     @Test
-    void unknownPathReturnsContractErrorEnvelope() throws Exception {
+    void anonymousUnknownPathReturnsContractAuthEnvelope() throws Exception {
         assertThatThrownBy(() -> client().get().uri("/api/v1/does-not-exist").retrieve().toEntity(String.class))
                 .isInstanceOf(HttpClientErrorException.class)
                 .satisfies(thrown -> {
                     HttpClientErrorException ex = (HttpClientErrorException) thrown;
-                    assertThat(ex.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+                    assertThat(ex.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
                     try {
                         JsonNode body = JSON.readTree(ex.getResponseBodyAsString());
                         assertThat(body.get("success").asBoolean()).isFalse();
-                        assertThat(body.get("error").get("code").asText()).isEqualTo("RESOURCE_NOT_FOUND");
+                        assertThat(body.get("error").get("code").asText()).isEqualTo("AUTH_REQUIRED");
                         assertThat(body.get("error").get("fieldErrors").isArray()).isTrue();
                         assertThat(body.get("error").get("details").isObject()).isTrue();
                         assertThat(body.get("traceId").asText()).isNotBlank();
@@ -106,7 +106,7 @@ class WebContractIT {
     void errorResponseDoesNotLeakInternals() throws Exception {
         try {
             client().get().uri("/api/v1/does-not-exist").retrieve().toEntity(String.class);
-            throw new AssertionError("预期 404");
+            throw new AssertionError("预期 401");
         } catch (HttpClientErrorException ex) {
             String raw = ex.getResponseBodyAsString();
             // 安全要求：不泄漏堆栈、SQL、内部包名或文件路径。

@@ -173,7 +173,7 @@ VerificationResponse
 
 管理资源、价格、场次、时段、装备和订单统一放在 `/admin/**`，CRUD 使用复数名词；删除有历史的主数据改为停用。
 
-`/admin/price-rules` 允许 `resourceTypeId` 为空而 `stayMode` 非空，以表达全营地住宿模式规则；当两者均非空时，发布服务必须确认该组合存在于 `resource_type_stay_mode`。报价端再次按资源类型支持模式过滤，并继续执行 `PRICE_RULE_CONFLICT` 检查。
+`/admin/price-rules` 允许 `resourceTypeId` 为空而 `stayMode` 非空，以表达全营地指定住宿模式规则；两者都为空时表达同营地全部资源类型、全部住宿模式的通用规则。当两者均非空时，发布服务必须确认该组合存在于 `resource_type_stay_mode`。报价端始终先确认目标资源类型支持请求模式，再匹配宽范围规则，并继续执行 `PRICE_RULE_CONFLICT` 检查。宽范围规则不具有隐式优先权，仍以显式 `priority` 为准。
 
 ```text
 /admin/resources

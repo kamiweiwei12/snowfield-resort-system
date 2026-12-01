@@ -21,7 +21,7 @@ public interface PriceRuleMapper {
      * <ul>
      *   <li>同营地、已启用、日期在有效期内</li>
      *   <li>资源类型为本类型，或为 NULL（D-001 方案B 全营地规则）</li>
-     *   <li>stay_mode 为本模式，或为 NULL</li>
+     *   <li>stay_mode 为本模式，或为 NULL（D-007 全模式通配）</li>
      *   <li>若规则配置了星期限制，则当日星期必须命中</li>
      *   <li>若规则配置了特定日期，则当日必须命中</li>
      * </ul>

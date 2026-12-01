@@ -404,3 +404,14 @@
 | contract-change | 本轮未重新触发八项业务语义流程 | 不适用：只同步审批/集成门禁状态，不改变DB/API/ENUM/业务流程语义 | 未改字段、约束、DTO、枚举、事务或Flyway | NOT APPLICABLE |
 
 本记录不构成独立审查；平台批准数为0不替代负责人自审、测试和完整diff检查。
+
+## SC-20261201-03
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | `AGENTS.md`、本Skill、DEVELOPMENT、任务板、开发/操作/问题/测试/Skill日志 | 适用：契约裁定、后端测试修正、数据库验证、文档与Git闭环 | 恢复分支/HEAD/工作区与授权边界；限定不触碰前端决策；同步强制文档并准备完整diff检查 | APPLIED |
+| contract-change | 本Skill、DB/API/ENUM/BUSINESS_FLOWS、DATABASE_DESIGN、CONTRACT_FREEZE、REQUIREMENTS、任务板及确认/决策记录 | 适用：关闭R5-04并定义D-007公开价格规则语义 | 同步受影响消费者；ENUM与ER无字段/关系变化并保持不改；不修改既有V3迁移 | APPLIED |
+| test-evidence | 本Skill | 适用：PostgreSQL报价、Web安全、环境失败与全量门禁 | 保留三类环境失败及首次172/173失败；记录46项、21项、54项与最终173项结果、退出码和验证边界 | APPLIED；TE-20261201-03 |
+| git-pr | 本Skill、TEAM_WORKFLOW、Git状态 | 适用：本轮提交与推送；不涉及合并 | 核实当前分支和远端关系；提交前执行完整diff与空白检查；不合并、不强推、不改保护或身份 | APPLIED |
+
+本记录只证明列出的项目内步骤，不证明隐藏思考过程，也不构成独立第二人 Review。

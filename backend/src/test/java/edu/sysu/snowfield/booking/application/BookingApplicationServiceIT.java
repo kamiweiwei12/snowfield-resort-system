@@ -209,6 +209,23 @@ class BookingApplicationServiceIT extends AbstractPostgresIntegrationTest {
     }
 
     @Test
+    void campgroundWideAllModeRuleAppliesPerD007() throws SQLException {
+        insertRule("MANUAL_OVERRIDE", "FIXED", "888.00", 100);
+
+        CreatedLodgingOrder created = bookingService.createLodgingOrder(
+                command("idem-d007-global-rule",
+                        line(cabinA, "2027-01-10T15:00+08", "2027-01-12T12:00+08"), null));
+
+        // resource_type_id/stay_mode 均为 NULL 的规则对同营地 OVERNIGHT 生效：888 × 2晚。
+        assertThat(new BigDecimal(created.totalAmount())).isEqualByComparingTo("1776.00");
+        assertThat(scalar("""
+                SELECT count(*) FROM price_snapshot_line
+                WHERE order_item_id IN (SELECT order_item_id FROM order_item WHERE order_id = %d)
+                  AND rule_id IS NOT NULL
+                """.formatted(created.orderId()))).isEqualTo(2);
+    }
+
+    @Test
     void invalidTimeRangeIsRejected() {
         var command = command("idem-10", line(cabinA, "2027-01-12T15:00+08", "2027-01-10T12:00+08"), null);
 

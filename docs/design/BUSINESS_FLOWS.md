@@ -10,7 +10,7 @@ sequenceDiagram
     participant DB as PostgreSQL
     C->>UI: 选择多间住宿、套餐和单选商品
     UI->>API: 查询可用资源/报价
-    API->>DB: 开放规则+维修+有效占用+价格规则
+    API->>DB: 开放规则+维修+有效占用+价格规则（NULL维度为营地级通配）
     DB-->>API: 可用资源和逐日价格
     API-->>UI: 价格预览+逐项解释
     C->>UI: 确认下单
