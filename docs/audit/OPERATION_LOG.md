@@ -1013,5 +1013,6 @@ booking/application/BookingApplicationService  (@Transactional)
 | 实施 | 订单及订单项CONFIRMED门禁、IN_USE/FULFILLED历史；型号共享行锁和资产行锁；damage未来租赁/维修冲突回滚；手工维修进流水；新增完成维修端点、出流水与条件恢复资产；四端点1~128字符校验 |
 | 契约消费者 | API/DB/流程/冻结/需求/任务板已同步，D-028入决策日志；ENUMS与ER/数据库设计因无新状态/关系不改；前端不存在；CHANGELOG/DEVELOPMENT/问题/开发日志同步 |
 | 测试 | 编译一次失败后修复；容器名一次环境失败；定向19项一次断言码失败后19/19；默认21/21；真实PostgreSQL全量249/249；TE-20261201-14 |
-| Git边界 | 截至本日志尚未提交/推送；后续仅允许常规提交和显式推送当前feature，不合并、不强推、不改保护或身份 |
+| Git边界 | 主修复提交`2f00a54`并显式推送`origin feature/database-core`；不合并、不强推、不改保护或身份 |
+| PR同步 | 读回PR #3为OPEN、base `feature/security-core`、25提交/142文件、0 Review、无CI check、mergeability UNKNOWN；已把过期标题/正文改为当前集成总览、D-028与249/249证据，并明确不可宣称可合并 |
 | 风险边界 | 状态机幂等不重放原响应；无数据库跨表约束，正确性依赖所有相关写路径遵守共享型号锁；套餐、统计、前端和生产部署仍NOT RUN |
