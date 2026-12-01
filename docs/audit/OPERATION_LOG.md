@@ -1078,3 +1078,18 @@ booking/application/BookingApplicationService  (@Transactional)
 | Git边界 | 计划在 `docs/frontend-design-research` 独立提交并显式推送，创建目标 `develop` 的 PR；**不合并、不强推、不改保护、不冒用身份**；并行产物仅添加版本说明，未删除或改写其既有内容 |
 | 风险边界 | 方案未经用户确认；证据不含截图与设计令牌测量；`frontend/` 未创建；本记录不构成独立 Review |
 | 下一步 | 等待用户确认设计方向、页面结构与关键交互（尤其 F-02/F-10 的处理方式） |
+| Git 提交阻塞 | 该受限子会话中 `git add`/`commit`/`stash` 均因 `Unable to create '.git/index.lock': Permission denied` 失败（退出码 128）。已用 `diagnose-windows-sandbox-acl` 定位并补授 WRITE_OWNER，恢复脚本在 `.acl-diagnosis-20261201/`；受限模式仍拒绝写入。未执行 `reset --hard`、`clean`、强推或改历史。**后续并行治理会话成功提交并推送 `d684d38`、`01e9345`，创建 PR #12；本格只保留故障发生时的证据，不代表最终 Git 状态。** |
+
+## OP-20261201-18：UI-04 补充契约核对与 PR 状态收口
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 23:47–23:52 +08:00（Asia/Taipei） |
+| 分类 | RESEARCH + DESIGN + DOC + GIT |
+| 启动状态 | `docs/frontend-design-research@01e9345`，跟踪同名远端；PR #12 OPEN→develop、2提交、0 Review、0 CI；工作区存在并行会话遗留的日志修改与未跟踪 `.acl-diagnosis-20261201/`，均先识别归属后处理 |
+| 授权边界 | 继续完成设计研究和治理闭环；不写前端业务代码，不改后端/数据库/Flyway/冻结契约，不合并 PR、不改保护/权限/历史 |
+| 实施 | 保留两套并行设计；统一正式问题入口为 F-01~F-13；G/FQ 仅作内部标签。对照 `RentalController` 与 API 契约登记 F-13：装备型号查询实际要求 `campgroundId/from/to`，契约未列请求参数 |
+| 历史澄清 | 早期受限子会话的 index.lock 故障保留为真实失败证据；当前 Git 事实为 `d684d38`/`01e9345` 已推送且 PR #12 已创建，故补充时态限定而不删除故障记录 |
+| 验证 | 9 份设计 Markdown 围栏成对；11 个 Mermaid 块静态识别；相对 `.md` 链接均存在；`git diff --check` 退出0；产品测试 NOT RUN（无产品改动） |
+| Git边界 | 本轮文档澄清计划追加到 PR #12；不合并、不强推、不提交 `.acl-diagnosis-20261201/` |
+| 下一步 | 等待用户确认设计与 F-02/F-10/B端策略后再进入 INF-05 |

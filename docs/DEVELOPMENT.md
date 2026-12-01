@@ -3,7 +3,7 @@
 ## 当前仓库状态（2026-12-01 更新）
 
 - 前端设计方案研究阶段已完成并提交评审：主交付为 `docs/design/FRONTEND_DESIGN.md` 及 `docs/design/frontend/` 六份附录（参考研究、页面架构、流程、视觉规范、组件、契约核对）；同一阶段另有并行会话产出的单文件方案 `docs/design/FRONTEND_DESIGN_PROPOSAL.md` 与 `docs/design/FRONTEND_DESIGN_RESEARCH.md`，经用户裁定**两套分开保留、互不替代**。该阶段**只产出文档**，`frontend/` 工程仍不存在，INF-05 仍为 TODO，正式开发等待用户确认设计方向。
-- 代码核对确认后端已实现 23 个端点；前端可交付性缺口 F-01~F-12 已登记于 `docs/audit/ISSUES.md`，其中 F-02/F-03/F-04/F-06 为 P1 级阻塞，**未修改任何公共契约**。
+- 代码核对确认后端已实现 23 个端点；前端可交付性缺口 F-01~F-13 已登记于 `docs/audit/ISSUES.md`，其中 F-02/F-03/F-04/F-06 为 P1 级阻塞，F-13 记录装备公共查询参数未写入 API 契约；**未修改任何公共契约**。
 
 - 公共契约仍是`v1.0-rc`；D-007~D-028已关闭已知认证、住宿、冬季活动、核销与装备语义缺口。套餐、统计和前端尚未完成，暂不升级正式冻结版。
 - 后端堆叠链已集成到 `develop`：公共契约PR #2合并为`bac23f8`，最终集成PR #3合并为`157ac11`；#4因head已随#3进入develop被GitHub标记MERGED，#5~#9在逐一确认head均为develop祖先后关闭为superseded。全链无独立Review或CI，合并后默认21/21、真实PostgreSQL 249/249通过（TE-20261201-15）。

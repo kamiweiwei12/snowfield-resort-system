@@ -27,7 +27,7 @@
 | UI-01 | 登录和权限路由 | P0 | INF-06, DB-01 | 负责人 | 朱承威 | TODO | 真实API登录、401/403处理正确 |
 | UI-02 | 住宿搜索/报价/下单 | P0 | BK-02, UI-01 | 负责人 | 朱承威 | TODO | 主流程真实写库，四类页面状态完整 |
 | UI-03 | 我的订单/管理房态价格 | P0 | BK-02, UI-01 | 负责人 | 朱承威 | TODO | 分页、搜索、取消、日历真实API联调 |
-| UI-04 | 前端设计方案与契约核对 | P0 | 无 | 负责人 | 朱承威 | IN_REVIEW | 参考研究（A-FETCHED/B-SEARCH如实分级）、页面架构、C/B端流程、视觉规范、组件清单、契约核对与F-01~F-12登记齐备；两套并行产出经用户裁定**分开保留、互不干扰**：主交付`docs/design/FRONTEND_DESIGN.md`+`docs/design/frontend/`六份附录（F-01~F-12为正式问题编号），并行单文件方案`docs/design/FRONTEND_DESIGN_PROPOSAL.md`（沿用G1~G9）；**等用户确认设计方向与页面结构**后方可进入INF-05 |
+| UI-04 | 前端设计方案与契约核对 | P0 | 无 | 负责人 | 朱承威 | IN_REVIEW | 参考研究（A-FETCHED/B-SEARCH如实分级）、页面架构、C/B端流程、视觉规范、组件清单、契约核对与F-01~F-13登记齐备；两套并行产出经用户裁定**分开保留、互不干扰**：主交付`docs/design/FRONTEND_DESIGN.md`+`docs/design/frontend/`六份附录（F-01~F-13为正式问题编号），并行单文件方案`docs/design/FRONTEND_DESIGN_PROPOSAL.md`（沿用G1~G9）与补充核对`FRONTEND_DESIGN_RESEARCH.md`；**等用户确认设计方向与页面结构**后方可进入INF-05 |
 | SKI-01 | 滑雪票/课程场次与容量 | P1 | GOV-04, DB-04 | 负责人 | 朱承威 | IN_REVIEW | 产品/场次、匿名查询、统一订单行锁、取消/过期释放及8并发抢3容量无超卖均通过；待负责人最终自审（TE-20261201-10） |
 | LIFT-01 | 缆车时段和预约容量 | P1 | SKI-01 | 负责人 | 朱承威 | IN_REVIEW | 时段价格/容量、匿名查询、统一订单行锁和取消/过期释放通过；待负责人最终自审（TE-20261201-10） |
 | VER-01 | 文本码核销 | P1 | SKI-01, LIFT-01 | 负责人 | 朱承威 | IN_REVIEW | 支付签发、明文一次性交付、权限、有效期、VOID/REJECTED、重复409、同键并发与真实HTTP/PostgreSQL已闭环（TE-20261201-11）；待负责人最终自审 |

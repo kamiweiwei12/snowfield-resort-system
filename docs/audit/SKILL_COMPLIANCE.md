@@ -577,6 +577,19 @@
 | project-governance | AGENTS、本Skill、DEVELOPMENT、任务板、`development-log/2026-12.md`（前段）、OPERATION_LOG、ISSUES、契约（API/DB/ENUM/流程/需求/范围）与 Git 状态 | 适用：设计研究、契约核对、文档同步 | 恢复真实状态（分支/HEAD/工作树/远端/`frontend/` 不存在）；任务分类 RESEARCH+DESIGN+DOC；核对契约后只登记缺口不改语义；发现并行产物后按用户裁定"两套分开、互不干扰"处理，未删除/覆盖任何他人或既有内容 | APPLIED |
 | contract-change | API/DB/ENUM/流程/需求/范围（只读） | 不适用：本轮**未修改任何契约语义**，仅登记前端可交付性缺口 F-01~F-12 待后续裁定 | 未改动 API_CONTRACT、DATABASE_CONTRACT、ENUMS、BUSINESS_FLOWS 任何一行 | NOT APPLICABLE（只读核对） |
 | test-evidence | 本Skill | 适用：记录无产品代码轮的 NOT RUN 边界与外部调研证据 | 记录三站抓取成功/失败/404、curl 失败、围栏配对检查、`git diff --check` 退出码与后端测试 NOT RUN | APPLIED；TE-20261201-17 |
-| git-pr | 本Skill、TEAM_WORKFLOW | 适用：docs 分支提交/推送与 PR | 记录分支/HEAD/远端；仅提交设计文档与治理日志；不合并、不强推、不改保护、不冒用身份 | APPLIED（提交阶段待执行，见本轮 Git 报告） |
+| git-pr | 本Skill、TEAM_WORKFLOW | 适用：docs 分支提交/推送与 PR | 记录分支/HEAD/远端；仅提交设计文档与治理日志；不合并、不强推、不改保护、不冒用身份 | 该受限子会话曾因 `.git/index.lock` 权限而 BLOCKED；后续并行治理会话成功提交/推送 `d684d38`、`01e9345` 并创建 PR #12，最终为 APPLIED |
+| diagnose-windows-sandbox-acl | SKILL.md 与其脚本 | 适用：`.git` 目录写入被拒 | 单次授权运行；`.git` 缺 WRITE_OWNER → 补授并验证 verified；受限模式复跑仍被拒，按 Skill 要求在报告中说明并交还用户决定 | APPLIED；修复已验证但原始受限操作仍失败 |
 
 本记录只证明项目内可复核过程，不构成独立第二人 Review。设计方案（`F-*` 与 `G*` 两套并行）均待用户确认，均不视为已批准实施；`frontend/` 工程未创建。
+
+## SC-20261201-18
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | AGENTS、本Skill、DEVELOPMENT、任务板、TEAM_WORKFLOW、契约、最新开发/操作/问题日志及 Git/GitHub 状态 | 适用：并行设计收口、文档一致性、问题登记与 PR 状态核对 | 恢复真实 HEAD/远端/PR/Issue；识别并保留他人/并行修改；只改设计与治理文档；记录 F-13 与验证边界 | APPLIED |
+| contract-change | 本Skill及 API/DB/ENUM/流程/冻结/需求（只读） | 不适用：发现并登记 F-13，但本轮禁止且未修改公共契约语义 | 对照 Controller 与 API 契约；把差异记入 ISSUES，留待后续批准流程 | NOT APPLICABLE（只读核对） |
+| test-evidence | 本Skill | 适用：文档结构、链接、范围、diff 检查与 NOT RUN 边界 | 记录围栏/Mermaid静态检查、相对链接、正式编号、范围和 `git diff --check`，产品测试如实 NOT RUN | APPLIED；TE-20261201-18 |
+| git-pr | 本Skill、TEAM_WORKFLOW、PR #12 实时状态 | 适用：追加文档提交与推送到既有 PR | 核实分支/HEAD/远端/PR；只暂存明确文档；计划常规提交推送，不合并、不强推、不改保护或身份 | APPLIED（提交结果以本轮 Git 输出为准） |
+| computer-use | bundled Skill、guidance、confirmations | 适用：实访参考网站并观察桌面/移动布局 | 只读访问 Whistler/Verbier/Campspot；Whistler 风控失败如实记录，Verbier/Campspot 观察成功；未提交表单或传输数据 | APPLIED |
+
+本记录不构成独立 Review；浏览器截图仅作临时观察，未复制第三方图片/代码进仓库。F-13 是问题登记，不是已批准的契约变更。

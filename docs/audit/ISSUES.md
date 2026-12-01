@@ -60,5 +60,6 @@
 | F-10 | P2 | `POST /quotes`只接受住宿数组，滑雪/缆车/装备无报价接口；而`POST /orders`要求必填`expectedTotal` | 前端暂按已知单价求和并提示以服务端重算为准；建议增加四类报价或允许`expectedTotal`为空 | API_CONTRACT、booking | C-07可能频繁触发`PRICE_CHANGED` | 契约审查与代码核对；CONTRACT_AUDIT §5 | 朱承威 | OPEN |
 | F-11 | P3 | `GET /price-calendar`契约定义但未实现 | 随F-04一并处理 | API_CONTRACT、pricing | B-07预览不可用 | 代码端点检索；CONTRACT_AUDIT §1 | 朱承威 | OPEN |
 | F-12 | P3 | `GET /packages`契约定义但未实现 | 随PKG-01处理 | API_CONTRACT、pricing | 套餐入口暂不做 | 代码端点检索；CONTRACT_AUDIT §1 | 朱承威 | OPEN |
+| F-13 | P2 | `GET /equipment/models` 已实现，但 `API_CONTRACT.md` 未写 Controller 实际要求的 `campgroundId/from/to`、时间窗口校验及数组响应语义 | 后续走 `contract-change` 同步既有实现，不在前端猜字段；实现前沿用代码事实并显式标注契约缺口 | API_CONTRACT、rental API | C-06 无法仅凭公共契约无歧义联调 | Controller/API 契约交叉核对；FRONTEND_DESIGN_RESEARCH §12.2 | 朱承威 | OPEN；本阶段未改契约 |
 
 关闭规则：`RESOLVED_IN_RC` 不是正式关闭；项目负责人批准、适用测试及合并证据齐全后才可改为 `CLOSED`。独立第二人 Review 可作为附加证据，但不是必要条件。

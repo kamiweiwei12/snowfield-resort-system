@@ -204,6 +204,7 @@
 | **F-10** | MEDIUM | `POST /orders` 的 `expectedTotal` 为必填字符串，但若用户尚未报价（例如只加购了滑雪票，前端无法获得票务报价接口），前端需要自行求和才能提交 | C-07 | 目前 `POST /quotes` 只接受住宿数组（其他非空返回 422），滑雪/缆车/装备**没有报价接口**。前端只能用“单项已知价格 × 数量”求和，属于**客户端估值**，与服务端重算可能不一致，进而触发 `PRICE_CHANGED`。建议增加覆盖四类的报价能力或明确“expectedTotal 可为空” |
 | **F-11** | LOW | `GET /price-calendar` 在契约中有定义但**未实现**，B-07 的预览功能不可用 | B-07 | 随 F-04 一并处理 |
 | **F-12** | LOW | `GET /packages` 契约定义但未实现 | 无（页面暂不做套餐） | 随 PKG-01 处理 |
+| **F-13** | MEDIUM | `GET /equipment/models` 已实现且 Controller 要求 `campgroundId/from/to`，但 `API_CONTRACT.md` 只列端点与响应 DTO，没有请求参数、时间窗口校验和“数组非分页”语义 | C-06 | 后续走 `contract-change` 把已实现行为同步为公共请求契约；前端开工前不得自行改名为 `startAt/endAt` |
 
 严重度口径与 `docs/audit/ISSUES.md` 一致：`P0` 安全/数据损坏、`P1` 核心正确性/阻塞、`P2` 功能/质量、`P3` 优化。上表使用 `HIGH/MEDIUM/LOW` 表示对**前端可交付性**的阻塞程度，映射关系：HIGH→P1、MEDIUM→P2、LOW→P3。
 

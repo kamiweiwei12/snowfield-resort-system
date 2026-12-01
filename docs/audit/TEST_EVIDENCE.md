@@ -1288,3 +1288,21 @@
 | 后端测试 | NOT RUN：未修改任何后端代码、迁移或 SQL；最后有效回归仍为 TE-20261201-15（默认 21/21、真实 PostgreSQL 249/249） |
 | `git diff --check` | 无输出，退出码 0 |
 | 结论 | NOT RUN（无适用产品测试）。文档产出可复核，不宣称任何页面、接口或功能已实现 |
+| Git 提交门禁 | **该受限子会话 BLOCKED**：`git add -A` 首次成功（索引出现 `MM` 混合态），随后 `.git` 变为不可写，`git add`/`commit`/`reset`/`stash` 均因 `index.lock` 权限失败（退出128）；ACL补授验证通过但受限模式复跑仍失败。后续并行治理会话已成功提交/推送 `d684d38`、`01e9345` 并创建 PR #12；故障证据保留，但不再作为任务最终门禁状态 |
+| 备份与恢复 | `.acl-diagnosis-20261201/acl-backup-cff8ef187d9c428d91a653426618965a.json` 及其 `.ps1` 恢复脚本保留在仓库根目录（未纳入 git），可回滚本次权限修改 |
+
+## TE-20261201-18：UI-04 文档一致性与范围检查
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 23:47–23:52 +08:00（Asia/Taipei） |
+| 分支/基线 | `docs/frontend-design-research@01e9345` + 本轮未提交文档差异；远端同名分支已跟踪 |
+| 环境 | Windows PowerShell；工作目录为仓库根目录；`frontend/` 不存在 |
+| 围栏检查 | 读取 3 份设计主文档与 `docs/design/frontend/*.md` 共9份；每份 `^``` ` 总数均为偶数；共识别11个 `mermaid` 围栏；PASS，命令退出0 |
+| 相对链接检查 | 对所有本轮变更 Markdown 解析非HTTP/锚点/mailto的 `.md` 相对链接并解析绝对路径；无 `MISSING_LINK`；PASS |
+| 正式问题一致性 | `FRONTEND_DESIGN`、`PROPOSAL`、`RESEARCH`、`CONTRACT_AUDIT`、ISSUES、任务板、DEVELOPMENT、CHANGELOG 均可检索 F-13；FQ-01 映射到 F-13；PASS |
+| 范围检查 | `frontend/` 为 ABSENT；`git diff --name-only` 对 `backend/**`、四份公共契约和业务流程无输出；PASS |
+| `git diff --check` | 无输出，退出码0；PASS |
+| 产品测试 | NOT RUN：未修改产品代码、依赖、迁移、SQL 或公共契约；前端工程不存在 |
+| Mermaid 渲染 | NOT RUN：只做围栏/结构静态检查，未安装或运行 Mermaid CLI；不得写成渲染通过 |
+| 结论 | PASS（文档一致性与范围）；不证明页面、接口或业务功能已实现 |

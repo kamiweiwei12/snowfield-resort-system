@@ -2,14 +2,14 @@
 
 > **并行版本说明（2026-12-01，后加，不改动下文原有内容）**
 > 本文件是同一设计研究阶段的**另一套并行产物**，与 `docs/design/FRONTEND_DESIGN.md` 及其 `docs/design/frontend/` 子目录**彼此独立、互不替代、互不干扰**，按用户要求两套分开保留。
-> - 问题编号：本套沿用 `G1~G9`；另一套使用 `F-01~F-12`。项目正式问题跟踪编号以 `F-01~F-12`（已登记于 `docs/audit/ISSUES.md`）为准。
+> - 问题编号：本套沿用 `G1~G9`；另一套使用 `F-01~F-13`。项目正式问题跟踪编号以 `F-01~F-13`（已登记于 `docs/audit/ISSUES.md`）为准；新增 F-13 来自 `FRONTEND_DESIGN_RESEARCH.md` 对装备公共查询参数的代码/契约交叉核对。
 > - 参考站点证据的差异：本文件对 Whistler Blackcomb 首页记为可抓取；另一套在本轮实际抓取时得到该站点的错误页，故对 Whistler 只登记搜索摘要级证据。两者不合并、不互相改写。
 > - 两套均为**提案**，均未获用户确认，均未创建 `frontend/` 工程。
 
 状态：`DRAFT v0.1 / AWAITING USER CONFIRMATION`（2026-12-01）
 本方案是 INF-05 前端开工前的设计研究与方案，**不是已实现的功能**。未经用户确认前不得据此创建前端工程或编写业务代码；本阶段未修改任何后端、数据库、冻结契约或既有项目结构。
 
-> 关联文档（2026-12-01 合并记录）：另一并行会话产出主文档 `docs/design/FRONTEND_DESIGN.md` + `docs/design/frontend/` 六份附录（含代码级端点核对与 F-01~F-12 问题登记），经用户裁定两套方案**合并保留、互为补充**：本文 Whistler Blackcomb 首页证据与视觉令牌/组件规划/开发批次为补充强项；对方文档 Campspot 深层页面证据与 23 端点代码核对为强项。问题跟踪以 `docs/audit/ISSUES.md` F-01~F-12 为唯一入口，本文 G1~G9 映射见 §9.2 附注。
+> 关联文档（2026-12-01 合并记录）：另一并行会话产出主文档 `docs/design/FRONTEND_DESIGN.md` + `docs/design/frontend/` 六份附录（含代码级端点核对与 F-01~F-13 问题登记），经用户裁定两套方案**合并保留、互为补充**：本文 Whistler Blackcomb 首页证据与视觉令牌/组件规划/开发批次为补充强项；对方文档 Campspot 深层页面证据与 23 端点代码核对为强项。问题跟踪以 `docs/audit/ISSUES.md` F-01~F-13 为唯一入口，本文 G1~G9 映射见 §9.2 附注。
 
 - 技术栈（冻结，不得更换）：React + TypeScript + Vite + Ant Design + ECharts + React Router + Axios。
 - 后端契约基线：`API_CONTRACT v1.0-rc`、`ENUMS v1.0-rc`、`DATABASE_CONTRACT v1.0-rc`。
@@ -394,7 +394,7 @@ flowchart TD
 
 另注意（非缺口，属设计约束）：URL 查询参数中带时区 `+` 必须编码为 `%2B`（D-012 备注）；金额字符串化；匿名可用性查询为 Public 但下单必须登录；B 端删除有历史的主数据一律「停用」而非删除（UI 只提供停用操作）。
 
-**附注（2026-12-01 合并）**：G1~G9 与并行会话登记在 `docs/audit/ISSUES.md` 的 F-01~F-12 的映射 — G1/G2→F-02、G3→F-04、G4→F-01/F-04、G5→F-03、G6→F-11、G7→F-06、G8→F-10、G9→F-12。F 侧另补充了本文未覆盖的 F-05（房态占用/维修区间查询）、F-07（图片字段）、F-08/F-09（`OrderItemResponse` 缺 `equipment` 子对象及逾期感知），问题跟踪一律以 ISSUES.md 为准。
+**附注（2026-12-01 合并）**：G1~G9 与并行会话登记在 `docs/audit/ISSUES.md` 的 F-01~F-13 的映射 — G1/G2→F-02、G3→F-04、G4→F-01/F-04、G5→F-03、G6→F-11、G7→F-06、G8→F-10、G9→F-12。F 侧另补充了本文未覆盖的 F-05（房态占用/维修区间查询）、F-07（图片字段）、F-08/F-09（`OrderItemResponse` 缺 `equipment` 子对象及逾期感知）、F-13（装备公共查询参数未写入 API 契约），问题跟踪一律以 ISSUES.md 为准。
 
 ---
 

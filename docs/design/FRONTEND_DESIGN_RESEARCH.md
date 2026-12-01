@@ -2,7 +2,7 @@
 
 > **并行版本说明（2026-12-01，后加，不改动下文原有内容）**
 > 本文件是同一设计研究阶段的**另一套并行产物**，与 `docs/design/FRONTEND_DESIGN.md` 及其 `docs/design/frontend/` 子目录**彼此独立、互不替代、互不干扰**，按用户要求两套分开保留。
-> - 问题编号：本套沿用 `G1~G9`；另一套使用 `F-01~F-12`。项目正式问题跟踪编号以 `F-01~F-12`（已登记于 `docs/audit/ISSUES.md`）为准。
+> - 问题编号：同套的 `FRONTEND_DESIGN_PROPOSAL.md` 沿用 `G1~G9`；本文的 `FQ-*` 仅是补充核对标签，不建立第三套正式问题编号。项目正式问题跟踪以 `F-01~F-13`（已登记于 `docs/audit/ISSUES.md`）为准，映射见本文 §12.2。
 > - 参考站点证据的差异：另一套在本轮实际抓取 Whistler Blackcomb 时得到该站点错误页，故只登记搜索摘要级证据（`B-SEARCH`）。
 > - 两套均为**提案**，均未获用户确认，均未创建 `frontend/` 工程。
 
@@ -154,7 +154,7 @@ flowchart LR
 | 住宿搜索 | `/stay?campgroundId&stayMode&startAt&endAt&guestCount&resourceKind&page&size` | 日期/人数/类型筛选、真实可用资源、分页 | `GET /resource-types`、`GET /availability/resources` `READY` | `SearchSummary`、`ResourceFilter`、`ResourceCard`、`AvailabilityIndicator`、`Pagination` | 详情；修改搜索 | P0 |
 | 住宿详情 | `/stay/resources/:id` | 资源信息、支持模式、容量、基础价、按当前条件报价 | `GET /resources/{id}`、`POST /quotes` `READY` | `ImagePlaceholder`、`ResourceFacts`、`DateRangePicker`、`PriceBreakdown`、`AddToCartBar` | 返回列表、加入购物车 | P0 |
 | 滑雪业务 | `/ski?campgroundId&from&to&productKind&page&size` | 票种/课程、场次、缆车时段、数量选择 | `GET /ski/products`、`GET /ski/sessions`、`GET /lifts/slots` `READY` | `ProductTabs`、`SessionCard`、`CapacityIndicator`、`QuantityStepper` | 加入购物车 | P0 |
-| 装备租赁 | `/equipment?campgroundId&startAt&endAt` | 型号、租期、实时可用量、数量选择 | `GET /equipment/models` `READY`，但查询参数尚未在 API 契约中完整列明，见 FQ-01 | `EquipmentModelCard`、`DateTimeRange`、`QuantityStepper` | 加入购物车 | P1/受阻 |
+| 装备租赁 | `/equipment?campgroundId&from&to` | 型号、租期、实时可用量、数量选择 | `GET /equipment/models` `READY`，实际 Controller 要求 `campgroundId/from/to`，但参数尚未在 API 契约中列明，见 FQ-01 / F-13 | `EquipmentModelCard`、`DateTimeRange`、`QuantityStepper` | 加入购物车 | P1/契约文档待同步 |
 | 套餐 | `/packages` | 套餐与组件展示 | `GET /packages`、套餐下单均 `CONTRACT ONLY` | `PackageCard`、`PackageComponentList` | 详情/购物车 | P2/暂不实现 |
 | 购物车 | `/cart` | 混合商品、单营地校验、数量/删除、预估总额 | `CLIENT`；住宿可 `POST /quotes`，完整混合报价仍 `GAP/CONTRACT ONLY` | `CartItem`、`CartGroup`、`PriceDisplay`、`EmptyState` | 返回选购、结算 | P0 |
 | 登录 | `/auth/login` | 邮箱/密码、returnTo、安全错误 | `POST /auth/login` `READY` | `AuthShell`、`LoginForm` | 原页面/首页 | P0 |
@@ -439,9 +439,11 @@ flowchart TD
 
 ### 12.2 缺口与待确认问题
 
+`FQ-*` 是本文内部的补充核对标签；正式追踪编号如下：FQ-01→F-13，FQ-02→F-02，FQ-03→F-10，FQ-04→F-03/F-04/F-11，FQ-05→F-04，FQ-06→F-06，FQ-07→F-07，FQ-08 为设计选择（不登记契约问题），FQ-09→F-01，FQ-10→F-03/F-11/F-12。
+
 | ID | 严重度 | 问题 | 影响 | 本阶段处理 |
 |---|---|---|---|---|
-| FQ-01 | P1 | `GET /equipment/models` 没有完整列出查询参数、分页与时间范围格式 | 装备页无法无歧义联调 | 记录；不猜字段，不改契约。 |
+| FQ-01 / F-13 | P2 | `GET /equipment/models` 的 Controller 实际要求 `campgroundId/from/to`，但 API 契约没有列出请求参数与时间窗口校验；响应是数组而非分页 | 前端只读代码才能联调，契约无法独立指导消费者 | 登记 F-13；本阶段不改契约，后续走 contract-change 同步请求语义。 |
 | FQ-02 | P1 | 支付后明文核销码仅首次返回，订单详情无令牌/核销状态；无法再次查看 | “订单核销信息查看”需求无法完整满足 | 支付结果页一次性展示；后续查看受阻，等待负责人决定安全产品语义。 |
 | FQ-03 | P1 | 混合购物车的统一公开报价响应只定义了住宿 `QuoteItemResponse`，当前 `/quotes` 也只启用住宿 | 购物车在下单前无法完整展示后端权威混合总价 | 前端不得自行成为成交价权威；结算阶段以 `POST /orders` 重算，需补契约后再优化。 |
 | FQ-04 | P1 | `/admin/resources`、开放规则、价格规则、场次、时段、装备模型/资产、统计等只有路径名，缺方法/DTO/分页/错误语义 | 大部分 B 端不能正式实现 | 路由与页面方案保留为 `BLOCKED`，不写请求。 |

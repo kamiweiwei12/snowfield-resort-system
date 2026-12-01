@@ -3,7 +3,7 @@
 状态：`PROPOSED / AWAITING USER CONFIRMATION`（2026-12-01）
 阶段：前端正式开发前的**设计研究阶段**。本文与其附录**不是已完成的代码、测试或业务功能**。尚未创建 `frontend/` 工程，未改动后端、数据库、迁移、冻结合同或现有项目结构。
 
-> **并行版本说明（2026-12-01）**：同一设计阶段另有一套并行产物 `docs/design/FRONTEND_DESIGN_PROPOSAL.md` 与 `docs/design/FRONTEND_DESIGN_RESEARCH.md`。经用户确认，两套**分开保留、互不干扰、互不替代**。本文这一套的问题编号为 `F-01~F-12`，并作为项目正式问题跟踪编号登记于 `docs/audit/ISSUES.md`；另一套沿用 `G1~G9` 且未登记到问题跟踪表。两套在参考站点证据上存在差异（Whistler Blackcomb 抓取结果不同），均按各自实际执行如实记录，未相互改写。
+> **并行版本说明（2026-12-01）**：同一设计阶段另有一套并行产物 `docs/design/FRONTEND_DESIGN_PROPOSAL.md` 与 `docs/design/FRONTEND_DESIGN_RESEARCH.md`。经用户确认，两套**分开保留、互不干扰、互不替代**。本文这一套的问题编号为 `F-01~F-13`，并作为项目正式问题跟踪编号登记于 `docs/audit/ISSUES.md`；`PROPOSAL` 沿用 `G1~G9`，`RESEARCH` 的 `FQ-*` 只是补充核对标签并已映射到正式 `F-*`。两套在参考站点证据上存在差异（Whistler Blackcomb 抓取结果不同），均按各自实际执行如实记录，未相互改写。
 
 ---
 
@@ -194,7 +194,7 @@ B 端 `AdminLayout` / `AdminSidebar` / `AdminHeader` / `DashboardCard` / `StatTi
 见 [CONTRACT_AUDIT.md](./frontend/CONTRACT_AUDIT.md)。结论：
 
 - 23 个后端端点已实现且有真实 HTTP/PostgreSQL 证据；前端 P0 主流程可以**完整闭环**。
-- **12 个契约问题**已登记（F-01~F-12），其中 4 个 HIGH：F-02（核销码不可再次查看）、F-03（统计 DTO）、F-04（管理端 CRUD DTO）、F-06（装备查询接口缺失）。
+- **13 个契约/消费者问题**已登记（F-01~F-13），其中 4 个 HIGH：F-02（核销码不可再次查看）、F-03（统计 DTO）、F-04（管理端 CRUD DTO）、F-06（装备查询接口缺失）；F-13 记录装备公共查询参数未写入 API 契约。
 - **未修改任何公共契约**。所有修复建议都标注为“待批准”。
 
 ## 13. 风险与未确定问题
@@ -237,7 +237,7 @@ B 端 `AdminLayout` / `AdminSidebar` / `AdminHeader` / `DashboardCard` / `StatTi
 5. P0-c：B-01/B-04/B-12 与管理员取消流程。
 6. 真实接口联调：启动 PostgreSQL + 后端，浏览器运行演示注册 → 搜索 → 下单 → 支付 → 核销 全链路，记录 `TE-*` 证据。
 7. 文档闭环：`docs/development-log/`、`TEAM_TASK_BOARD`、`CHANGELOG`、`OPERATION_LOG`、`TEST_EVIDENCE`、`SKILL_COMPLIANCE`。
-8. 契约缺口按 F-01~F-12 走 `contract-change` 流程，**不与前端实现混在同一 PR**。
+8. 契约缺口按 F-01~F-13 走 `contract-change` 流程，**不与前端实现混在同一 PR**。
 
 ---
 
