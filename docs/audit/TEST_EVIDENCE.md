@@ -1217,3 +1217,14 @@
 | 迁移/枚举 | 未新增或修改Flyway迁移，仍V1~V10；未新增公共枚举值；D-028为应用事务与API增量契约 |
 | 结论 | PASS：R8-02~R8-05在真实HTTP/PostgreSQL中修复并完成全量回归 |
 | 验证边界 | 装备履约仍不提供“同键重放原响应”；逾期恰好截止/并发扫描、套餐成交、统计、JMeter创建场景、前端与生产部署仍NOT RUN |
+
+### TE-20261201-14 追加：完成维修端点无请求体契约
+
+| 字段 | 内容 |
+|---|---|
+| 发现 | 提交后完整diff复核发现完成维修端点复用了空`PickupRequest`占位，会让OpenAPI暗示无意义JSON请求体 |
+| 修正 | 移除`consumes`和`@RequestBody`，HTTP测试改为真正无body的POST；响应与D-028状态机不变 |
+| 定向复测 | `RentalWebIT` 19/19，真实HTTP/PostgreSQL，退出0 |
+| 默认复测 | `.\mvnw.cmd -B test` 21/21，退出0 |
+| 最终全量 | `.\mvnw.cmd -B -Pdb test` 249/249，0失败/0错误/0跳过；Flyway 10迁移/schema v10；Total time04:01，结束19:11:55，退出0 |
+| 结论 | PASS：本追加条目为D-028最终测试证据 |

@@ -186,9 +186,11 @@ class RentalWebIT {
         assertThat(textScalar("SELECT status FROM order_item")).isEqualTo("FULFILLED");
 
         long maintenanceId = scalar("SELECT maintenance_id FROM equipment_maintenance");
-        ResponseEntity<String> completed = post(
-                "/api/v1/admin/equipment/maintenance/" + maintenanceId + "/complete",
-                admin, "complete-1", "{}");
+        ResponseEntity<String> completed = client().post()
+                .uri("/api/v1/admin/equipment/maintenance/{id}/complete", maintenanceId)
+                .header("Authorization", "Bearer " + admin)
+                .header("Idempotency-Key", "complete-1")
+                .retrieve().toEntity(String.class);
         assertThat(completed.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(textScalar("SELECT status FROM equipment_maintenance")).isEqualTo("COMPLETED");
         assertThat(textScalar("SELECT status FROM equipment_asset WHERE asset_id=" + assetId1))

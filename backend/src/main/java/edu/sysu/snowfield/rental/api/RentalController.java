@@ -104,12 +104,11 @@ public class RentalController {
     }
 
     @PostMapping(value = "/admin/equipment/maintenance/{id}/complete",
-            consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+            produces = MediaType.APPLICATION_JSON_VALUE)
     @SecurityRequirement(name = "bearerAuth")
     public ApiResponse<MaintenanceResponse> completeMaintenance(
             @PathVariable long id,
             @RequestHeader("Idempotency-Key") @NotBlank @Size(max = 128) String idempotencyKey,
-            @Valid @RequestBody(required = false) PickupRequest request,
             Authentication authentication) {
         var completed = fulfillmentService.completeMaintenance(id, operatorId(authentication));
         return ApiResponse.ok(new MaintenanceResponse(

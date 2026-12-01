@@ -532,7 +532,7 @@
 |---|---|---|---|---|
 | project-governance | AGENTS、本Skill、DEVELOPMENT、任务板、契约/决策/操作/测试日志与Git状态 | 适用：缺陷整改、跨模块事务、公共HTTP与文档状态修复 | 从已推送771c936恢复；检查分支/HEAD/工作区/远端分歧；先报告范围与授权；限制在装备后端、测试和文档；全量门禁闭环 | APPLIED |
 | contract-change | 本Skill及DB/API/ENUM/流程/ER/冻结/需求/任务板/决策 | 适用：新增维修完成端点并收紧装备生命周期 | API/DB/流程/冻结/需求/任务板同步D-028；ENUMS与ER/数据库设计因无新值、表或关系不改并记录理由；版本保持v1.0-rc | APPLIED |
-| test-evidence | 本Skill | 适用：真实HTTP/PostgreSQL、并发、回滚与失败复测 | 记录编译失败、容器名环境失败、19项断言失败与修复；最终定向19/19、默认21/21、全量249/249和NOT RUN边界 | APPLIED_WITH_RETRIES；TE-20261201-14 |
+| test-evidence | 本Skill | 适用：真实HTTP/PostgreSQL、并发、回滚与失败复测 | 记录编译失败、容器名环境失败、19项断言失败与修复；无请求体契约复核后再次定向19/19、默认21/21、全量249/249，并记录NOT RUN边界 | APPLIED_WITH_RETRIES；TE-20261201-14 |
 | git-pr | 本Skill、TEAM_WORKFLOW | 适用：检查分支/远端、常规提交推送与PR事实同步 | fetch确认远端功能分支0/0；主修复提交`2f00a54`并显式推送；读回并更新PR #3过期标题/正文；不合并、不改base/保护、不强推或改历史 | APPLIED |
 
 本记录只证明项目内可复核过程，不构成独立第二人Review；D-028为负责人批准的缺陷修复，前端交互与视觉未被本单元决定。

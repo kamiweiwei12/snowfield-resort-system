@@ -1015,4 +1015,5 @@ booking/application/BookingApplicationService  (@Transactional)
 | 测试 | 编译一次失败后修复；容器名一次环境失败；定向19项一次断言码失败后19/19；默认21/21；真实PostgreSQL全量249/249；TE-20261201-14 |
 | Git边界 | 主修复提交`2f00a54`并显式推送`origin feature/database-core`；不合并、不强推、不改保护或身份 |
 | PR同步 | 读回PR #3为OPEN、base `feature/security-core`、25提交/142文件、0 Review、无CI check、mergeability UNKNOWN；已把过期标题/正文改为当前集成总览、D-028与249/249证据，并明确不可宣称可合并 |
+| 提交后复核 | 发现完成维修端点用空`PickupRequest`占位；改为真正无请求体POST，并复跑定向19/19、默认21/21、全量249/249 |
 | 风险边界 | 状态机幂等不重放原响应；无数据库跨表约束，正确性依赖所有相关写路径遵守共享型号锁；套餐、统计、前端和生产部署仍NOT RUN |
