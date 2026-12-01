@@ -601,7 +601,7 @@
 | project-governance | AGENTS、本Skill、DEVELOPMENT、任务板、TEAM_WORKFLOW、最新设计/开发/审计记录及 Git/GitHub 状态 | 适用：研究、跨文档统一、开工门禁与 PR 更新 | 恢复分支/远端/PR/Issue；识别既知未跟踪目录；先统一文档，不越过 PR 合并门禁创建前端工程 | APPLIED |
 | computer-use | bundled Skill、guidance、confirmations | 适用：真实浏览器观察三站首屏 | 只读观察 Verbier/Campspot/Whistler；未登录、提交表单、接受权限或绕过网站错误页 | APPLIED |
 | test-evidence | 本Skill | 适用：记录外部请求、文档结构、范围与 NOT RUN 边界 | 记录三站请求/渲染差异、围栏、链接、路由、保护范围、临时文件删除和 `git diff --check` | APPLIED；TE-20261202-01 |
-| git-pr | 本Skill、TEAM_WORKFLOW、PR #12 实时状态 | 适用：更新既有设计 PR | fetch 后确认双方无分歧；计划只暂存明确文档、常规提交推送；不合并、不强推、不改保护 | APPLIED（提交结果以本轮 Git 输出为准） |
+| git-pr | 本Skill、TEAM_WORKFLOW、PR #12 实时状态 | 适用：更新既有设计 PR | fetch 后确认双方无分歧；只暂存明确文档；`0b1b535`/`4087174` 常规推送；同步并回读 PR 描述；不合并、不强推、不改保护 | APPLIED；PR #12 OPEN |
 | contract-change | 未触发语义修改 | 不适用：本轮只记录/统一消费者设计，F-01~F-13 状态未改，公共契约零差异 | 未修改 API_CONTRACT、DATABASE_CONTRACT、ENUMS、BUSINESS_FLOWS | NOT APPLICABLE |
 
 本记录不构成独立 Review，也不把对第三方 HTML/CSS 的观察当作复制授权。用户已批准统一方向，但 PR 合并仍按 Git 门禁单独授权。
