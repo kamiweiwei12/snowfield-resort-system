@@ -1,6 +1,6 @@
 # 项目范围与阶段门禁
 
-状态：`CANDIDATE v1.0-rc`，2026-11-25，等待另一成员真实 PR Review。
+状态：`CANDIDATE v1.0-rc / OWNER-AUTHORIZED FOR IMPLEMENTATION`，2026-12-01 起按单人主责执行；不要求另一成员 PR Review。
 
 ## 1. 产品目标
 

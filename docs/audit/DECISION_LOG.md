@@ -52,3 +52,12 @@
 ## 已有确认的引用
 
 18项业务确认的追加式证据见 `../PHASE2_CONFIRMATIONS.md`。本文件不重复改写历史提案。
+
+### D-006：单人主责与名义协作者边界
+
+- 状态：`APPROVED`，2026-12-01（Asia/Taipei）。
+- 最终决定：朱承威（`kamiweiwei12`）独立负责数据库、后端、前端、滑雪/缆车、装备、测试、报告和集成；袁顺熙（`Janovo2117`）仅保留名义队友与 GitHub 协作者身份。
+- 批准证据：项目负责人在本项目 Codex 任务中明确要求“自己独立完成”，并说明可不通过队友 Review 或批准执行全部范围。
+- 审批边界：负责人可独立裁定公共契约并实施，但必须保留决策、测试、完整 diff 和审计证据；负责人自审不得写成独立 Review，任何代理不得冒用 `Janovo2117`。
+- GitHub 边界：用户随后明确授权执行修改；2026-12-01 已将 `develop` 的 required approving review count 从1调整为0，同时保留 `enforce_admins=true`、禁止强推和禁止删除。
+- 影响：AGENTS、项目 Skills、契约状态、团队流程、任务板、开发计划、README、审计记录和 Issue #10 归属；Issue #10 已改派给 `kamiweiwei12` 并保留变更评论。

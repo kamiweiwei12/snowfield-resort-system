@@ -797,3 +797,31 @@ booking/application/BookingApplicationService  (@Transactional)
 | 边界 | 合成1万条、单次热缓存短查询不代表生产SLA；真实业务偏斜、长稳态、资源监控、JTL摘要和优化前后对照仍NOT RUN |
 | 提交前门禁 | 完整审查脚本、原始输出及治理文档；强凭据模式扫描0命中；暂存后首次`git diff --cached --check`因psql表头5处行尾空格退出码2，机械清理后工作树及最终暂存复测均无输出、退出码0 |
 | Git闭环 | 性能与协作记录提交`4a3993f`并快进推送到`origin/feature/database-core`，本地/远端0/0；PR #3 head已核验为`4a3993f`且仍0 review；已追加证据评论，未合并或改仓库设置 |
+
+## OP-20261201-01：单人主责方案与进度重排
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 +08:00（Asia/Taipei） |
+| 分类 | DOC + DESIGN + REVIEW + GIT + COLLABORATION |
+| 用户授权 | 明确要求自己独立完成全部范围，保留队友 GitHub 名义身份，但不依赖其 Review 或批准 |
+| 启动状态 | `feature/database-core` / `81b0f10`；工作树干净；fetch 后相对 `origin/develop` ahead34/behind0、相对远端同名分支0/0；前端目录不存在 |
+| GitHub实况 | PR #2/#4 `REVIEW_REQUIRED`，#2~#9 OPEN 且0 review；Issue #10 原指派 `Janovo2117`；`develop` 保护要求1个 approving review 且 `enforce_admins=true` |
+| 方案变更 | 朱承威独立负责数据库、后端、前端、滑雪/缆车、装备、测试、报告和集成；`Janovo2117` 只保留名义协作者身份；负责人自审不得称为独立 Review |
+| 进度检查 | 任务板30项：DONE 7、IN_REVIEW 6、IN_PROGRESS 4、TODO 12、CANCELLED 1；V1~V5及住宿/支付/取消/过期 application 和支付HTTP已有证据，前端与P0-B仍未开始 |
+| 契约八项消费者 | DB/API/ENUM：仅改状态说明，无字段/约束/枚举语义变化；BUSINESS_FLOWS：无需修改，事务流程不变；DATABASE_DESIGN/CONTRACT_FREEZE/REQUIREMENTS/TEAM_TASK_BOARD：同步单人授权状态与门禁；无Flyway、DTO或代码变更 |
+| GitHub同步 | Issue #10 改派 `kamiweiwei12` 并新增方案变更评论；仍OPEN且INF-05仍TODO |
+| 验证 | `git diff --check` 无输出、退出码0；定向搜索未发现当前文档仍要求队友批准；TE-20261201-01 |
+| 边界 | 未运行产品测试；未修改分支保护、权限、PR review/merge、历史或全局Git配置；R7-01需另行明确授权 |
+
+## OP-20261201-02：develop 单人集成门禁调整
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 +08:00（Asia/Taipei） |
+| 分类 | GIT + MAINTENANCE + DOC |
+| 用户授权 | 在获知 `develop` 的1批准门禁后明确回复“授权，执行修改和继续开发” |
+| 修改 | PATCH `develop/protection/required_pull_request_reviews`，仅把 `required_approving_review_count` 从1设为0 |
+| 读回 | count=0、dismiss_stale=false、code_owner=false、last_push_approval=false、enforce_admins=true、force_push=false、deletions=false |
+| 风险控制 | 未删除分支保护，未开放强推/删除，未改协作者权限，未合并PR或冒用队友身份 |
+| 结果 | PASS；GitHub API修改与读回退出码0；R7-01关闭，TE-20261201-02 |

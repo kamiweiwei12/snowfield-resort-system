@@ -954,3 +954,30 @@
 | 结论 | PASS：在本轮定义的1万条、80%集中于单资源但时间区间分散的合成偏斜场景中，住宿联合条件仍选择GiST索引，且事务数据未持久化 |
 | 验证边界 | 单机、热缓存、合成均匀时间序列且单次查询；不证明真实业务分布或生产SLA。JMeter临时JTL此前已清理，本轮未回填伪原始数据；代表性JTL摘要、长稳态、资源监控和优化前后对照NOT RUN |
 | 提交前门禁 | 完整diff与原始输出人工审查；强凭据模式扫描0命中；暂存后首次`git diff --cached --check`发现psql表头5处行尾空格并退出2，机械TrimEnd后工作树与最终暂存复测均无输出、退出码0；失败记录未被复测覆盖 |
+
+## TE-20261201-01：单人主责方案与状态一致性检查
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 +08:00（Asia/Taipei） |
+| 分支/HEAD | `feature/database-core` / `81b0f10` + 本轮文档工作区修改 |
+| 环境 | Windows PowerShell；GitHub CLI；仓库 `D:\Will\SYSU\数据库系统原理\大作业` |
+| 目标 | 验证真实 Git/GitHub 状态、任务板统计、单人门禁一致性、Issue #10 改派及 diff 空白格式 |
+| 命令 | `git fetch origin --prune`；Git 分支/HEAD/status/ahead-behind；`gh pr list ...`；`gh issue view/edit/comment 10 ...`；`gh api .../branches/develop/protection`；任务板 PowerShell 统计；定向 `rg`；`git diff --check` |
+| 实际输出摘要 | 当前分支 ahead34/behind0、远端同名0/0；PR #2~#9开放且0 review；`develop` 需1批准且enforce-admins；Issue #10改派为`kamiweiwei12`并有OWNER评论；任务板30项=7 DONE/6 IN_REVIEW/4 IN_PROGRESS/12 TODO/1 CANCELLED；`git diff --check`无输出 |
+| 退出码 | 最终组合静态检查 0；GitHub 改派/复核 0 |
+| 结论 | PASS：证明本轮治理文档、任务归属和GitHub Issue已同步，且格式检查通过；不证明产品功能、数据库、前端或CI通过，也不构成独立 Review |
+| 未运行 | 后端单元/集成、PostgreSQL、并发、JMeter、前端lint/build均NOT RUN；原因是本轮只改治理、状态说明和任务归属，未改产品代码/SQL/迁移 |
+
+## TE-20261201-02：develop 分支保护最小修改验证
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 +08:00（Asia/Taipei） |
+| 分支/HEAD | `feature/database-core` / `81b0f10` + 治理文档工作区修改 |
+| 环境 | GitHub API / repository owner authorization |
+| 命令 | `gh api --method PATCH .../branches/develop/protection/required_pull_request_reviews -F required_approving_review_count=0`；随后 GET `.../branches/develop/protection` |
+| 输出摘要 | PATCH 返回count=0；GET返回count=0、enforce_admins=true、allow_force_pushes=false、allow_deletions=false，其余Review选项false |
+| 退出码 | 0 |
+| 结论 | PASS：证明必需批准数已降为0且关键保护仍保留；不证明任何PR已满足测试、冲突或文档门禁 |
+| 产品测试 | NOT RUN；未改Java、SQL、Flyway、前端或运行时配置 |

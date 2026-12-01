@@ -1,6 +1,6 @@
 # 系统需求说明
 
-状态：`CANDIDATE v1.0-rc`，等待另一成员真实 PR Review。
+状态：`CANDIDATE v1.0-rc / OWNER-AUTHORIZED FOR IMPLEMENTATION`。项目负责人已授权单人实施，不要求另一成员 PR Review；已登记缺口仍须由负责人裁定并留证。
 
 ## 1. 参与者
 

@@ -1,6 +1,6 @@
 # 数据库公共契约
 
-状态：`CANDIDATE v1.0-rc`，等待另一成员真实 PR Review。本文是候选实现约束，不得据此宣称正式冻结或开始迁移。
+状态：`CANDIDATE v1.0-rc / OWNER-AUTHORIZED FOR IMPLEMENTATION`。项目负责人已授权单人按本文实施，不要求另一成员 PR Review；R5-04、R6-08、R6-11 等已登记缺口裁定前，不得宣称无缺口正式冻结。
 
 ## 1. 全局规则
 

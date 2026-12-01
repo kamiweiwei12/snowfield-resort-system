@@ -1,6 +1,6 @@
 # REST API 公共契约
 
-状态：`CANDIDATE v1.0-rc`，等待另一成员真实 PR Review。基础路径 `/api/v1`，媒体类型 `application/json`。
+状态：`CANDIDATE v1.0-rc / OWNER-AUTHORIZED FOR IMPLEMENTATION`。项目负责人已授权单人实施，不要求另一成员 PR Review；已登记 DTO 缺口仍须先由负责人裁定。基础路径 `/api/v1`，媒体类型 `application/json`。
 
 ## 1. 通用格式
 

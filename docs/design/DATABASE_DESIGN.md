@@ -1,6 +1,6 @@
 # ER图、关系模式与3NF分析
 
-状态：`CANDIDATE v1.0-rc`，等待另一成员真实 PR Review。为保持图可读，省略审计字段和部分候选实体；完整字段见数据库契约。
+状态：`CANDIDATE v1.0-rc / OWNER-AUTHORIZED FOR IMPLEMENTATION`。项目负责人已授权单人实施，不要求另一成员 PR Review。为保持图可读，省略审计字段和部分候选实体；完整字段见数据库契约。
 
 ## 概念 ER 图
 

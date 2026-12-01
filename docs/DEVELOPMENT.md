@@ -1,13 +1,12 @@
 # 开发计划、环境与风险
 
-## 当前仓库状态（2026-11-29 更新）
+## 当前仓库状态（2026-12-01 更新）
 
-- 公共契约仍是 `v1.0-rc`：PR #2 可合并但为 `REVIEW_REQUIRED`，0 review，等待 `Janovo2117`；尚不能称为正式冻结。
+- 公共契约仍是 `v1.0-rc`，但项目负责人已授权按当前基线独立实施；R5-04、R6-08、R6-11 仍需负责人裁定，因此尚不能称为无缺口正式冻结。2026-12-01 已将 `develop` 的必需批准数从1调整为0，独立第二人 Review 不再是平台或项目门禁；PR仍须负责人自审、测试和文档闭环。
 - 后端 S1/S2 及当前住宿/支付/安全已按历史提交拆为 7 层堆叠 PR：#4 基础架构 → #5 数据库/HTTP基础设施 → #6 V4/V5 schema → #7 创建订单 → #8 支付/取消/过期 → #9 JWT/部署安全 → #3 HTTP边界/性能；#4 已请求 `Janovo2117` 按顺序 review，尚未集成到 `develop`。
 - 数据库已实现 V1~V5；Spring Security/JWT 边界、Swagger/OpenAPI Bearer 声明和模拟支付 HTTP 入口已接入；支付幂等键、协议错误、错误方法及不接受JSON的内容协商均有写库前HTTP门禁；未显式白名单路由默认需认证，安全响应头与HSTS secure/HTTP分支已有过滤链验证，Swagger/OpenAPI部署默认关闭；真实 PostgreSQL `-Pdb` 回归 172 个测试通过（TE-20261128-09）。
 - BK-02 application 生命周期已完成，支付 HTTP 已验证从 JWT `sub` 获取用户并执行对象所有权/幂等检查；注册/登录、当前用户、创建/查询/取消订单 HTTP 因 DTO 契约不完整暂缓（R6-11）。BK-01 已接入维修阻断；独立可用性查询和开放规则语义仍有缺口。
-- 前端工程尚未创建。
-- INF-05 已通过 GitHub Issue #10 指派给 `Janovo2117`；要求先完成 PR #2 的真实 Review，再从最新 `develop` 派生 `feature/frontend` 并由本人提交。当前 Issue 为 OPEN，尚无前端提交，不能写成已开工或完成。
+- 前端工程尚未创建；INF-05 及后续全部前端、滑雪/缆车、装备任务由朱承威接管。Issue #10 已从 `Janovo2117` 改派给 `kamiweiwei12` 并留下方案变更评论；仍为 OPEN，不能写成已开工或完成。
 - 默认测试保持无数据库构建：21 个单元/架构/安全配置测试通过；数据库上下文门禁仅在 `-Pdb` 运行，并已实测定时过期与占用释放（TE-20261128-09）。
 - PERF-01 已建立SQL规模矩阵、80% 占用集中到单一热点资源的偏斜数据场景、健康HTTP基线和支付数据库业务JMeter场景：偏斜场景在1万条占用下仍命中住宿 GiST，完整 psql 输出已入库；同键成功重放、同键失败重放及失败后新键成功重试均以100线程/1000请求验证为0错误，最终支付和订单三层状态符合幂等契约（TE-20261128-12、TE-20261129-01/02/03/04）。结果均为本机短时合成基线，不代表生产SLA；代表性JTL摘要、预订创建HTTP、长稳态、资源监控与优化前后对照仍待后续。
 
@@ -78,14 +77,14 @@ Pop-Location
 - 在真实域名、CA证书和代理配置落地前，TLS握手、证书链、代理清洗及外部HTTPS响应仍为 `NOT RUN`；过滤链测试不能替代生产部署验收。
 - 依据：[Spring Security HSTS](https://docs.spring.io/spring-security/reference/features/exploits/headers.html)、[Spring Framework 转发头安全边界](https://docs.spring.io/spring/reference/web/webmvc/filters.html#filters-forwarded-headers)。
 
-## 建议工程初始化（第二阶段）
+## 单人执行顺序（2026-12-01 起）
 
-1. 从已存在的 `develop` 派生 `feature/database-core` 与 `feature/frontend`。
-2. 生成 Spring Boot Maven 工程，仅加入已冻结依赖；禁用任何自动 DDL。
-3. 建立 Docker Compose PostgreSQL 和独立测试数据库。
-4. 以已确认契约创建 V1/V2 Flyway 基线与种子数据。
-5. 建立 React/Vite/TypeScript 工程和契约类型目录。
-6. 先完成健康检查、迁移测试和统一响应，再做业务。
+1. 先由负责人裁定 R5-04、R6-08、R6-11，补齐双空价格规则、开放规则和 Auth/User/Order/Cancel DTO；同步八项契约消费者。
+2. 完成 P0-A 后端 HTTP 闭环：注册/登录、当前用户、可用性/报价、创建/查询/取消订单，并补真实 PostgreSQL/API 测试。
+3. 从最新可集成基线创建 `feature/frontend`，初始化 React/Vite/TypeScript/Ant Design，完成登录、住宿搜索、报价、下单和订单页真实联调。
+4. 再按 SKI/LIFT/VER → EQ → Dashboard 的顺序实现 P0-B/P1，全部复用统一订单和库存流水。
+5. 完成创建订单 JMeter、长稳态/资源监控、干净环境重装、报告和演示证据。
+6. 每个单元继续走 feature PR、自审、测试和文档闭环；不得把无独立 Review 写成已独立审查。
 
 ## 里程碑
 
@@ -125,6 +124,6 @@ docker compose up -d db
 
 ## 第二阶段首批具体任务
 
-- A：建立 Spring Boot、Flyway/PostgreSQL、V1基础字典与用户权限、迁移测试。
-- B：建立 React/Vite/Ant Design、路由和 API client，依据契约实现登录/错误状态骨架。
-- 共同：由 `Janovo2117` 审查已同步D-001/D-002的 `CONTRACT_FREEZE v1.0-rc` 并留下真实PR Review；等待期间只继续不改变候选契约语义的实现，正式集成仍需 Review。
+- 朱承威：独立完成数据库、后端、前端、滑雪/缆车、装备、测试、报告与集成。
+- `Janovo2117`：仅保留名义协作者身份；可自愿 Review，但不分配阻塞性任务。
+- 集成：项目内部与 GitHub `develop` 均不再要求队友批准；负责人仍通过 feature PR 集成，保留管理员保护、禁止强推/删除和完整测试证据。

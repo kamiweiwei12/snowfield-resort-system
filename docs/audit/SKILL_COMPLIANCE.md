@@ -382,3 +382,25 @@
 | contract-change | 未读取（本轮不适用） | 不适用：仅扩展事务内性能测试数据分布和协作记录 | 未修改API/DB/ENUM/流程契约、Flyway、DTO、索引或业务语义 | NOT APPLICABLE |
 
 本记录只证明列出的文件读取与项目内步骤，不证明模型隐藏思考过程，也不替代独立人工审计。
+
+## SC-20261201-01
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | `AGENTS.md`、本Skill、DEVELOPMENT、任务板、协作流程、开发/操作/问题日志 | 适用：进度审查、治理重排、GitHub任务归属和文档闭环 | 恢复本地/远端/PR/Issue/保护规则；分类DOC+DESIGN+REVIEW+GIT；同步强制文档并完整检查diff | APPLIED |
+| contract-change | 本Skill、DB/API/ENUM/BUSINESS_FLOWS、DATABASE_DESIGN、CONTRACT_FREEZE、REQUIREMENTS、任务板、确认/决策记录 | 有限适用：修改公共契约版本/审批状态，不改变具体业务语义 | 执行8项消费者检查；保持v1.0-rc；标记负责人授权实施与独立Review缺失；R5-04/R6-08/R6-11继续显式待决 | APPLIED_LIMITED |
+| git-pr | 本Skill、TEAM_WORKFLOW、Git/GitHub状态 | 适用：fetch、PR/保护规则核验及Issue #10改派 | 核实分支/HEAD/分歧；只改Issue任务归属和评论；未提交/推送/合并/改保护/改历史 | APPLIED |
+| test-evidence | 本Skill | 适用：记录文档静态检查、GitHub复核和NOT RUN边界 | 记录命令、输出摘要、退出码、任务板统计及产品测试未运行原因 | APPLIED；TE-20261201-01 |
+
+本记录只证明列出的文件读取与项目内步骤，不证明模型隐藏思考过程，也不构成独立人工审计或第二人 Review。
+
+## SC-20261201-02
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | AGENTS、本Skill、DEVELOPMENT、任务板、开发/操作/问题日志 | 适用：高风险仓库设置与治理闭环 | 恢复工作树和授权边界；仅修改批准数；读回其他保护；同步强制文档 | APPLIED |
+| git-pr | 本Skill、TEAM_WORKFLOW | 适用：修改分支保护 | 有明确人工授权；PATCH单一字段；未合并/改历史/强推/改权限；读回验证 | APPLIED |
+| test-evidence | 本Skill | 适用：GitHub规则修改验证 | 记录命令、返回值、退出码和不覆盖产品测试的边界 | APPLIED；TE-20261201-02 |
+| contract-change | 本轮未重新触发八项业务语义流程 | 不适用：只同步审批/集成门禁状态，不改变DB/API/ENUM/业务流程语义 | 未改字段、约束、DTO、枚举、事务或Flyway | NOT APPLICABLE |
+
+本记录不构成独立审查；平台批准数为0不替代负责人自审、测试和完整diff检查。
