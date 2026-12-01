@@ -1228,3 +1228,21 @@
 | 默认复测 | `.\mvnw.cmd -B test` 21/21，退出0 |
 | 最终全量 | `.\mvnw.cmd -B -Pdb test` 249/249，0失败/0错误/0跳过；Flyway 10迁移/schema v10；Total time04:01，结束19:11:55，退出0 |
 | 结论 | PASS：本追加条目为D-028最终测试证据 |
+
+## TE-20261201-15：后端PR链集成与develop回归
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 20:00–20:09 +08:00（Asia/Taipei） |
+| 授权 | 项目负责人在收到“按正确依赖顺序合并PR链”的明确请求后回复“批准”；授权合并，不包含强推、改历史、删分支或改保护 |
+| 起始状态 | `feature/database-core@b267753`，工作树干净，远端0/0；#2~#9均OPEN、0 Review、0 CI；起始拓扑#2/#4→develop，#5→#6→#7→#8→#9→#3逐层堆叠 |
+| #2 | 合并到develop，merge commit `bac23f80c07e80081a0c73e28331f7ea25c53a7a` |
+| 冲突与策略调整 | #2后#4变为CONFLICTING：旧FROZEN/双人门禁文档与当前v1.0-rc/单人主责状态冲突，且OP/TE/SC编号重复。未提交的#4冲突合并已`git merge --abort`；核对#4和#9 head均为最终分支祖先后，改为只在最终分支吸收develop历史 |
+| 历史吸收 | `fdbf971`为双亲ours merge，父提交`b267753`与`bac23f8`；`git diff HEAD^1 HEAD`无文件差异，证明未把已被D-007~D-028取代的旧树内容恢复，也未重写历史 |
+| #3 | base改为develop后读回MERGEABLE/CLEAN；合并commit `157ac119ac392b0c2a1e785544d7404ddfff5107`；功能分支祖先检查退出0 |
+| 分层PR收口 | #4因head已进入develop被GitHub标记MERGED；#5~#9逐一`merge-base --is-ancestor`均退出0后关闭为superseded，未删除分支 |
+| 默认回归 | develop `157ac11`执行`.\mvnw.cmd -B test`：21/21，0失败/0错误/0跳过；含8条ArchUnit规则；退出0，结束20:04:19 |
+| PostgreSQL全量 | 显式5533执行`.\mvnw.cmd -B -Pdb test`：249/249，0失败/0错误/0跳过；PostgreSQL16.16，Flyway验证10迁移/schema v10；Total time04:23，结束20:08:55，退出0 |
+| CI/Review边界 | 所有相关PR均无CI check与独立Review；负责人自审和本地回归不能表述为独立审计 |
+| 结论 | PASS：完整后端提交历史已集成到develop，目标分支真实回归通过 |
+| 未验证 | 套餐、统计、前端、创建订单JMeter、长稳态、资源监控、生产部署仍NOT RUN |

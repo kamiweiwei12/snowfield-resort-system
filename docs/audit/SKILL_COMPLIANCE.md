@@ -536,3 +536,14 @@
 | git-pr | 本Skill、TEAM_WORKFLOW | 适用：检查分支/远端、常规提交推送与PR事实同步 | fetch确认远端功能分支0/0；主修复提交`2f00a54`并显式推送；读回并更新PR #3过期标题/正文；不合并、不改base/保护、不强推或改历史 | APPLIED |
 
 本记录只证明项目内可复核过程，不构成独立第二人Review；D-028为负责人批准的缺陷修复，前端交互与视觉未被本单元决定。
+
+## SC-20261201-15
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | AGENTS、本Skill、DEVELOPMENT、任务板、最新开发/操作/问题日志及Git/GitHub状态 | 适用：PR合并、冲突处理、集成回归与文档收口 | 恢复真实状态；先读全链拓扑；发现旧契约冲突时停止机械合并并调整为最终分支单次集成；合并后测试与文档闭环 | APPLIED |
+| contract-change | 未读取 | 不适用：本轮不改变DB/API/ENUM/业务规则，只合并已批准历史并记录集成事实 | 未修改公共契约事实源语义；旧#2状态不恢复到当前树 | NOT APPLICABLE |
+| git-pr | 本Skill、TEAM_WORKFLOW | 适用：合并、改PR base、冲突策略与分层PR关闭 | 记录分支/HEAD/远端；#2/#3合并；不rebase/强推/删分支；#5~#9仅在祖先检查通过后关闭为superseded | APPLIED |
+| test-evidence | 本Skill | 适用：develop默认及PostgreSQL全量门禁 | 记录命令、环境、退出码、21/21与249/249、Flyway10迁移以及无CI/Review边界 | APPLIED；TE-20261201-15 |
+
+本记录仅证明负责人授权下的项目内集成过程，不构成独立第二人Review或CI证据。
