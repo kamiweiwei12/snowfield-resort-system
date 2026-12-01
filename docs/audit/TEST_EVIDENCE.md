@@ -1046,3 +1046,21 @@
 | 数据库断言 | 新订单保存联系人/备注快照与到期时间；管理员取消后订单、条目和住宿状态迁移且资源释放；V6可在空库从V1完整执行 |
 | 结论 | PASS：当前住宿范围的创建、重放、本人列表/详情、本人或管理员取消已通过真实JWT、HTTP和PostgreSQL验证，且V6空库迁移可重现 |
 | 验证边界 | 公共目录/可用性/报价HTTP、P0-B滑雪/缆车/装备/套餐、统计、JMeter创建订单压测、前端与生产部署均NOT RUN；本记录不把未实现范围称为完成 |
+
+## TE-20261201-07：公共目录、真实可用性与逐日解释报价
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 13:05–13:12 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/database-core` / `4f69cce` + 本轮未提交工作区 |
+| 环境 | Windows；Java 21.0.12；Maven Wrapper 3.9.16；Docker PostgreSQL 16.16；隔离库`snowfield_test`；实际宿主端口5533；Flyway schema v6 |
+| 编译 | `.\mvnw.cmd -B -DskipTests compile`：88个生产源文件，BUILD SUCCESS，Total time5.594s，结束13:05:34，退出0 |
+| 环境失败 | 首轮定向3项均因沙箱`Permission denied: getsockopt`无法建上下文，退出1；沙箱外未显式URL时3项均因默认5433拒绝，退出1；两次均未到代码断言 |
+| fixture失败 | 显式5533后3项setUp均因测试误用不存在的`price_rule.name`列失败，退出1；修正为真实`description`与`SEASON`值 |
+| 参数失败 | fixture修正后2/3通过，availability因URL中的`+08:00`未编码为`%2B`返回400；补ISO解析声明后仍2/3，确认是测试客户端URL编码而非服务时区转换；测试改用等价UTC `Z`时刻 |
+| 定向复测 | 首次`DiscoveryWebIT` 3/3，Total time24.066s，结束13:09:41，退出0；随后补可选`resourceKind`省略断言，首次发现PostgreSQL无法推断`? IS NULL`类型而2/3、退出1，两个占位符显式cast后最终3/3，Total time19.749s，结束13:17:14，退出0 |
+| 默认回归 | `.\mvnw.cmd -B test`：21/21，0失败/0错误/0跳过；含8项ArchUnit；Total time20.182s，结束13:10:21，退出0 |
+| 全量回归 | 修复可选参数绑定后显式5533执行`.\mvnw.cmd -B -Pdb test`：20个测试集、185/185，0失败/0错误/0跳过；Flyway验证6个迁移/schema v6；Total time01:25，结束13:18:50，退出0 |
+| HTTP/数据库断言 | 无JWT可读营地/类型/资源；可用性过滤OPEN维修和HELD重叠占用；报价`1280.00+100.00=1380.00`且返回规则解释；维修资源422；非空滑雪选择422且无业务写入 |
+| 结论 | PASS：P0-A目录、可用性和报价已通过匿名真实HTTP/PostgreSQL验证，并保持查询快照与创建并发裁决边界 |
+| 验证边界 | 当前候选资源先完整过滤再内存分页，适合课程规模但大数据量需SQL化；P0-B、套餐目录、价格日历、统计、创建JMeter、前端和生产部署NOT RUN |

@@ -60,6 +60,11 @@ public class LodgingReservationAdapter implements LodgingReservationPort {
         mapper.releaseForOrder(orderId);
     }
 
+    @Override
+    public boolean hasActiveOverlap(long resourceUnitId, OffsetDateTime startAt, OffsetDateTime endAt) {
+        return mapper.countActiveOverlap(resourceUnitId, startAt, endAt) > 0;
+    }
+
     private static boolean isExclusionViolation(Throwable ex) {
         Throwable cursor = ex;
         while (cursor != null) {

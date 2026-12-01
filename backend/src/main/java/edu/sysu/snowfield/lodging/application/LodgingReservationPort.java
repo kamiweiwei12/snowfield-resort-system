@@ -25,4 +25,7 @@ public interface LodgingReservationPort {
 
     /** 取消/过期时释放订单全部有效住宿占用，并写状态历史。 */
     void releaseForOrder(long orderId, String reason);
+
+    /** 查询快照：请求半开区间是否已有有效占用；创建时仍由排斥约束最终裁决。 */
+    boolean hasActiveOverlap(long resourceUnitId, OffsetDateTime startAt, OffsetDateTime endAt);
 }

@@ -448,3 +448,14 @@
 | git-pr | 本Skill、TEAM_WORKFLOW | 适用：本单元提交、推送和PR #3证据同步 | 仅提交订单闭环单元；不合并、不强推、不改保护或冒用身份 | APPLIED |
 
 本记录不构成独立第二人Review；用户授权负责人自审实施，P0-B消费者仍未完成。
+
+## SC-20261201-07
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | AGENTS、本Skill、DEVELOPMENT、任务板、API/流程契约、最新日志与Git状态 | 适用：公共匿名HTTP、跨catalog/pricing/lodging编排 | 从已推送4f69cce恢复；限定后端；保持模块端口与查询快照边界；同步强制文档 | APPLIED |
+| contract-change | 本Skill及DB/API/ENUM/流程/ER/冻结/需求/任务板/确认/决策 | 适用：D-012新增公共响应DTO和安全可见性 | API及受影响消费者同步；DB/ENUM/ER无变化，BUSINESS_FLOWS既有语义已覆盖并记录不改理由 | APPLIED |
+| test-evidence | 本Skill | 适用：匿名HTTP、真实PostgreSQL过滤/报价及失败复测 | 记录socket/端口/fixture/URL编码失败，3项定向、21项默认、185项全量及NOT RUN范围 | APPLIED；TE-20261201-07 |
+| git-pr | 本Skill、TEAM_WORKFLOW | 适用：后续独立提交/推送并同步PR #3 | 仅提交D-012后端与文档；不合并、不强推、不改保护或身份 | APPLIED |
+
+本记录不构成独立第二人Review；D-012为负责人授权实施，查询结果不替代数据库并发约束。

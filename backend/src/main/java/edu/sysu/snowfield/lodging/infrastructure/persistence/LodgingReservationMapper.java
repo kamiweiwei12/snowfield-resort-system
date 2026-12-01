@@ -6,6 +6,7 @@ import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Options;
 import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
 
 /**
@@ -89,4 +90,14 @@ public interface LodgingReservationMapper {
               AND r.occupancy_status IN ('HELD', 'CONFIRMED', 'IN_USE')
             """)
     int releaseForOrder(@Param("orderId") long orderId);
+
+    @Select("""
+            SELECT count(*) FROM lodging_reservation
+            WHERE resource_unit_id = #{resourceUnitId}
+              AND occupancy_status IN ('HELD', 'CONFIRMED', 'IN_USE')
+              AND stay_period && tstzrange(#{startAt}, #{endAt}, '[)')
+            """)
+    long countActiveOverlap(@Param("resourceUnitId") long resourceUnitId,
+                            @Param("startAt") OffsetDateTime startAt,
+                            @Param("endAt") OffsetDateTime endAt);
 }

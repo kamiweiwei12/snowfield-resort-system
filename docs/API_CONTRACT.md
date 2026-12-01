@@ -1,6 +1,6 @@
 # REST API 公共契约
 
-状态：`CANDIDATE v1.0-rc / OWNER-AUTHORIZED FOR IMPLEMENTATION`。D-009/D-010已关闭Auth/User/Order/Cancel DTO缺口；P0-B消费者尚未全部实现验证，因此保留rc状态。基础路径`/api/v1`，媒体类型`application/json`。
+状态：`CANDIDATE v1.0-rc / OWNER-AUTHORIZED FOR IMPLEMENTATION`。D-009/D-010已关闭Auth/User/Order/Cancel DTO缺口，D-012固定P0-A公共查询响应；P0-B消费者尚未全部实现验证，因此保留rc状态。基础路径`/api/v1`，媒体类型`application/json`。
 
 ## 1. 通用格式
 
@@ -60,6 +60,27 @@ QuoteRequest
   lodgingSelections:LodgingSelection[], packageSelections:PackageSelection[],
   skiSelections:SkiSelection[], liftSelections:LiftSelection[],
   equipmentSelections:EquipmentSelection[]
+
+CampgroundResponse
+  id:string, code:string, name:string, timezone:"Asia/Shanghai", currency:"CNY"
+
+ResourceTypeResponse
+  id:string, campgroundId:string, code:string, name:string, kind:ResourceKind,
+  baseCapacity:int, basePrice:string, stayModes:StayMode[]
+
+ResourceResponse
+  id:string, resourceTypeId:string, campgroundId:string, code:string, name:string,
+  resourceTypeName:string, kind:ResourceKind, capacity:int, basePrice:string,
+  currency:"CNY", stayModes:StayMode[]
+
+QuoteResponse
+  currency:"CNY", totalAmount:string, items:QuoteItemResponse[]
+
+QuoteItemResponse
+  resourceUnitId:string, resourceName:string, stayMode:StayMode,
+  startAt:datetime, endAt:datetime, guestCount:int,
+  unitPrice:string, subtotal:string,
+  dailyPrices:{serviceDate,amount,ruleId?,explanation}[]
 
 CreateOrderRequest
   expectedTotal:string, contact:{name,phone}, remark?:string,
@@ -139,6 +160,8 @@ PackageComponentSelection
 | GET | `/price-calendar` | Public | 给定类型与月份的每日起价 |
 
 可用性、报价和创建订单共享 `D-008` 开放规则：无匹配规则、明确关闭或最高优先级并列的资源均不可售。`OVERNIGHT` 校验到店业务日的入住时刻；`DAY_PASS` 要求同一业务日的完整区间位于开放窗口。可用性结果只是查询快照，创建订单仍在事务内重算价格并依赖数据库占用约束作为最终并发裁决。
+
+`D-012`固定当前公共查询响应：`GET /campgrounds`返回启用营地数组；`GET /resource-types`要求正整数`campgroundId`；资源详情只暴露启用的营地/类型/单元。可用性按`ResourceAvailabilityQuery`返回统一`PageResponse<ResourceResponse>`，同时过滤停用资源、不支持模式、容量不足、D-008关闭/冲突、有效维修和`HELD/CONFIRMED/IN_USE`重叠占用。`POST /quotes`返回逐资源、逐服务日的金额与规则解释；当前只启用住宿数组，其他非空选择返回422 `PACKAGE_NOT_AVAILABLE`。URL查询参数中的时区正号须按标准编码为`%2B`，也可使用等价`Z`时刻。
 
 ### 订单与支付
 
