@@ -22,6 +22,7 @@ import edu.sysu.snowfield.lodging.application.LodgingReservationPort;
 import edu.sysu.snowfield.order.application.OrderWritePort;
 import edu.sysu.snowfield.pricing.application.PricingQueryPort;
 import edu.sysu.snowfield.pricing.domain.PriceCalculator;
+import edu.sysu.snowfield.winter.application.WinterReservationPort;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -46,17 +47,20 @@ public class BookingApplicationService {
     private final PricingQueryPort pricingQuery;
     private final OrderWritePort orderWrite;
     private final LodgingReservationPort lodgingReservation;
+    private final WinterReservationPort winterReservation;
     private final OrderNumberGenerator orderNumberGenerator;
 
     public BookingApplicationService(CatalogQueryPort catalogQuery,
                                      PricingQueryPort pricingQuery,
                                      OrderWritePort orderWrite,
                                      LodgingReservationPort lodgingReservation,
+                                     WinterReservationPort winterReservation,
                                      OrderNumberGenerator orderNumberGenerator) {
         this.catalogQuery = catalogQuery;
         this.pricingQuery = pricingQuery;
         this.orderWrite = orderWrite;
         this.lodgingReservation = lodgingReservation;
+        this.winterReservation = winterReservation;
         this.orderNumberGenerator = orderNumberGenerator;
     }
 
@@ -72,8 +76,8 @@ public class BookingApplicationService {
      */
     @Transactional
     public CreatedLodgingOrder createLodgingOrder(CreateLodgingOrderCommand command) {
-        if (command.lodgings() == null || command.lodgings().isEmpty()) {
-            throw new BusinessException(ErrorCode.VALIDATION_FAILED, "至少需要一个住宿项");
+        if (command.lodgings().isEmpty() && command.skis().isEmpty() && command.lifts().isEmpty()) {
+            throw new BusinessException(ErrorCode.VALIDATION_FAILED, "至少需要一个可预订项目");
         }
         if (command.idempotencyKey() == null || command.idempotencyKey().isBlank()) {
             throw new BusinessException(ErrorCode.VALIDATION_FAILED, "Idempotency-Key 不能为空");
@@ -82,8 +86,10 @@ public class BookingApplicationService {
             throw new BusinessException(ErrorCode.VALIDATION_FAILED, "Idempotency-Key 最多128个字符");
         }
         validateContact(command);
-        if (command.lodgings().stream().anyMatch(java.util.Objects::isNull)) {
-            throw new BusinessException(ErrorCode.VALIDATION_FAILED, "住宿项不能为空");
+        if (command.lodgings().stream().anyMatch(java.util.Objects::isNull)
+                || command.skis().stream().anyMatch(java.util.Objects::isNull)
+                || command.lifts().stream().anyMatch(java.util.Objects::isNull)) {
+            throw new BusinessException(ErrorCode.VALIDATION_FAILED, "订单项目不能为空");
         }
 
         String fingerprint = command.fingerprint();
@@ -157,6 +163,51 @@ public class BookingApplicationService {
             total = total.add(priced.subtotal());
         }
 
+        // 固定锁顺序：住宿校验完成后，滑雪场次 ID 升序，再按缆车时段 ID 升序。
+        List<WinterPricedLine> winterLines = new ArrayList<>();
+        Set<Long> skiIds = new HashSet<>();
+        for (var line : command.skis().stream()
+                .sorted(java.util.Comparator.comparingLong(CreateLodgingOrderCommand.SkiLine::skiSessionId))
+                .toList()) {
+            if (line.skiSessionId() <= 0 || line.quantity() <= 0 || !skiIds.add(line.skiSessionId())) {
+                throw new BusinessException(ErrorCode.VALIDATION_FAILED, "滑雪场次ID和数量必须为正且不得重复");
+            }
+            var session = winterReservation.lockSkiSession(line.skiSessionId())
+                    .orElseThrow(() -> new BusinessException(ErrorCode.RESOURCE_NOT_FOUND,
+                            "滑雪场次不存在或产品不可售：" + line.skiSessionId()));
+            campgroundId = sameCampground(campgroundId, session.campgroundId());
+            ensureNotStarted("滑雪场次", session.id(), session.startAt());
+            ensureCapacity("滑雪场次", session.id(), session.status(), session.capacity(),
+                    session.reservedQuantity(), line.quantity());
+            BigDecimal subtotal = session.basePrice().multiply(BigDecimal.valueOf(line.quantity()))
+                    .setScale(2, RoundingMode.HALF_UP);
+            winterLines.add(new WinterPricedLine(session.productKind(), session.productName(), line.quantity(),
+                    session.basePrice(), subtotal, toJson(List.of("ski_product.base_price")),
+                    session.id(), true));
+            total = total.add(subtotal);
+        }
+
+        Set<Long> liftIds = new HashSet<>();
+        for (var line : command.lifts().stream()
+                .sorted(java.util.Comparator.comparingLong(CreateLodgingOrderCommand.LiftLine::liftSlotId))
+                .toList()) {
+            if (line.liftSlotId() <= 0 || line.quantity() <= 0 || !liftIds.add(line.liftSlotId())) {
+                throw new BusinessException(ErrorCode.VALIDATION_FAILED, "缆车时段ID和数量必须为正且不得重复");
+            }
+            var slot = winterReservation.lockLiftSlot(line.liftSlotId())
+                    .orElseThrow(() -> new BusinessException(ErrorCode.RESOURCE_NOT_FOUND,
+                            "缆车时段不存在或缆车不可售：" + line.liftSlotId()));
+            campgroundId = sameCampground(campgroundId, slot.campgroundId());
+            ensureNotStarted("缆车时段", slot.id(), slot.startAt());
+            ensureCapacity("缆车时段", slot.id(), slot.status(), slot.capacity(),
+                    slot.reservedQuantity(), line.quantity());
+            BigDecimal subtotal = slot.basePrice().multiply(BigDecimal.valueOf(line.quantity()))
+                    .setScale(2, RoundingMode.HALF_UP);
+            winterLines.add(new WinterPricedLine("LIFT_SLOT", slot.liftName(), line.quantity(),
+                    slot.basePrice(), subtotal, toJson(List.of("lift_slot.base_price")), slot.id(), false));
+            total = total.add(subtotal);
+        }
+
         total = total.setScale(2, RoundingMode.HALF_UP);
 
         if (command.expectedTotal() != null && !command.expectedTotal().isBlank()) {
@@ -197,8 +248,43 @@ public class BookingApplicationService {
             }
         }
 
+        for (WinterPricedLine priced : winterLines) {
+            long itemId = orderWrite.createItem(new OrderWritePort.NewItem(
+                    orderId, priced.itemType(), priced.itemName(), "HELD", priced.quantity(),
+                    priced.unitPrice(), priced.subtotal(), priced.explanationJson()));
+            if (priced.ski()) {
+                winterReservation.reserveSki(itemId, priced.resourceId(), priced.quantity());
+            } else {
+                winterReservation.reserveLift(itemId, priced.resourceId(), priced.quantity());
+            }
+        }
+
         return new CreatedLodgingOrder(
                 orderId, orderNo, "PENDING_PAYMENT", total.toPlainString(), expiresAt, false);
+    }
+
+    private static Long sameCampground(Long current, long candidate) {
+        if (current != null && current.longValue() != candidate) {
+            throw new BusinessException(ErrorCode.VALIDATION_FAILED,
+                    "一个订单内的全部项目必须属于同一营地");
+        }
+        return candidate;
+    }
+
+    private static void ensureCapacity(String label, long id, String status,
+                                       int capacity, int reserved, int requested) {
+        if (!"OPEN".equals(status)) {
+            throw new BusinessException(ErrorCode.RESOURCE_NOT_OPEN, label + "未开放：" + id);
+        }
+        if (capacity - reserved < requested) {
+            throw new BusinessException(ErrorCode.CAPACITY_EXCEEDED, label + "剩余容量不足：" + id);
+        }
+    }
+
+    private static void ensureNotStarted(String label, long id, OffsetDateTime startAt) {
+        if (startAt == null || !startAt.isAfter(OffsetDateTime.now())) {
+            throw new BusinessException(ErrorCode.RESOURCE_NOT_OPEN, label + "已开始或已结束：" + id);
+        }
     }
 
     private static void validateContact(CreateLodgingOrderCommand command) {
@@ -299,5 +385,10 @@ public class BookingApplicationService {
                             s.operationSnapshot(), s.ruleValueSnapshot(), s.amount()))
                     .toList();
         }
+    }
+
+    private record WinterPricedLine(String itemType, String itemName, int quantity,
+                                    BigDecimal unitPrice, BigDecimal subtotal,
+                                    String explanationJson, long resourceId, boolean ski) {
     }
 }

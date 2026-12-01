@@ -5,7 +5,6 @@ import java.util.List;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
@@ -17,10 +16,10 @@ public record CreateOrderRequest(
         @NotBlank String expectedTotal,
         @NotNull @Valid ContactRequest contact,
         @Size(max = 500) String remark,
-        @NotEmpty List<@Valid LodgingSelectionRequest> lodgingSelections,
+        List<@Valid LodgingSelectionRequest> lodgingSelections,
         List<JsonNode> packageSelections,
-        List<JsonNode> skiSelections,
-        List<JsonNode> liftSelections,
+        List<@Valid SkiSelectionRequest> skiSelections,
+        List<@Valid LiftSelectionRequest> liftSelections,
         List<JsonNode> equipmentSelections) {
 
     public record ContactRequest(
@@ -34,5 +33,15 @@ public record CreateOrderRequest(
             @NotNull OffsetDateTime startAt,
             @NotNull OffsetDateTime endAt,
             @Positive int guestCount) {
+    }
+
+    public record SkiSelectionRequest(
+            @NotBlank String skiSessionId,
+            @Positive int quantity) {
+    }
+
+    public record LiftSelectionRequest(
+            @NotBlank String liftSlotId,
+            @Positive int quantity) {
     }
 }

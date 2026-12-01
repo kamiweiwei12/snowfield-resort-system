@@ -38,7 +38,8 @@ public class OrderQueryAdapter implements OrderQueryPort {
                 .map(row -> new OrderItem(row.orderItemId(), row.itemType(), row.itemNameSnapshot(), row.status(),
                         row.quantity(), row.unitPrice().toPlainString(), row.subtotal().toPlainString(),
                         row.priceExplanationJson(), row.resourceUnitId(), row.stayMode(), row.startAt(), row.endAt(),
-                        row.guestCount(), row.occupancyStatus()))
+                        row.guestCount(), row.occupancyStatus(), row.skiSessionId(), row.skiStartAt(), row.skiEndAt(),
+                        row.liftSlotId(), row.liftStartAt(), row.liftEndAt()))
                 .toList();
     }
 

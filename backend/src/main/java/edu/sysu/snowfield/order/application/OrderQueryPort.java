@@ -42,6 +42,12 @@ public interface OrderQueryPort {
                      OffsetDateTime startAt,
                      OffsetDateTime endAt,
                      Integer guestCount,
-                     String occupancyStatus) {
+                     String occupancyStatus,
+                     Long skiSessionId,
+                     OffsetDateTime skiStartAt,
+                     OffsetDateTime skiEndAt,
+                     Long liftSlotId,
+                     OffsetDateTime liftStartAt,
+                     OffsetDateTime liftEndAt) {
     }
 }

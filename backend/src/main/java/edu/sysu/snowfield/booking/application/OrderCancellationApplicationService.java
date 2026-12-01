@@ -8,6 +8,7 @@ import edu.sysu.snowfield.common.web.ErrorCode;
 import edu.sysu.snowfield.lodging.application.LodgingReservationPort;
 import edu.sysu.snowfield.order.application.OrderCancellationPort;
 import edu.sysu.snowfield.payment.application.PaymentWritePort;
+import edu.sysu.snowfield.winter.application.WinterReservationPort;
 
 /** 整单取消编排：订单、明细、支付与住宿占用在同一事务内同步。 */
 @Service
@@ -16,13 +17,16 @@ public class OrderCancellationApplicationService {
     private final OrderCancellationPort orderCancellation;
     private final PaymentWritePort paymentWrite;
     private final LodgingReservationPort lodgingReservation;
+    private final WinterReservationPort winterReservation;
 
     public OrderCancellationApplicationService(OrderCancellationPort orderCancellation,
                                                PaymentWritePort paymentWrite,
-                                               LodgingReservationPort lodgingReservation) {
+                                               LodgingReservationPort lodgingReservation,
+                                               WinterReservationPort winterReservation) {
         this.orderCancellation = orderCancellation;
         this.paymentWrite = paymentWrite;
         this.lodgingReservation = lodgingReservation;
+        this.winterReservation = winterReservation;
     }
 
     @Transactional
@@ -53,6 +57,7 @@ public class OrderCancellationApplicationService {
         boolean refunded = paymentWrite.refundSucceededForOrder(order.orderId()) > 0;
         orderCancellation.cancelOrderAndItems(order.orderId(), command.userId());
         lodgingReservation.releaseForOrder(order.orderId(), "ORDER_CANCELLED");
+        winterReservation.releaseForOrder(order.orderId());
         return new CancelledOrder(order.orderId(), "CANCELLED", refunded, false);
     }
 

@@ -24,8 +24,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /** 验证启动类的调度配置会真实触发过期事务，不以直接调用服务代替调度证据。 */
 @SpringBootTest(properties = {
-        "snowfield.order-expiry-initial-delay-ms=1000",
-        "snowfield.order-expiry-scan-ms=3600000"
+        "snowfield.order-expiry-initial-delay-ms=100",
+        "snowfield.order-expiry-scan-ms=100"
 })
 @ActiveProfiles("test")
 class OrderExpirySchedulingIT {

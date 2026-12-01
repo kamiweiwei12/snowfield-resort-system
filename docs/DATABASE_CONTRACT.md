@@ -170,9 +170,9 @@ CREATE UNIQUE INDEX uq_verification_event_accepted_token
 
 该部分唯一索引对不同管理员、不同幂等键的并发核销同样生效；`REJECTED` 事件不受限制，可多次记录用于审计。业务侧仍须先锁令牌行、校验有效期与状态，再把状态改为 `USED` 并写成功事件，三步在同一事务内完成。
 
-容量事务锁定 `ski_session`/`lift_slot FOR UPDATE`，检查后原子递增。取消按业务占用记录精确递减并写流水/历史。
+容量事务锁定 `ski_session`/`lift_slot FOR UPDATE`，检查后原子递增。取消按booking数量精确递减；booking记录保留，释放原因与唯一终态由订单状态及`order_status_history`审计，不另造第二套冬季订单状态。
 
-V7仅完成不可绕过的数据库地基；容量行锁、统一订单创建/取消、令牌签发与核销HTTP仍必须由后续Service事务实现并测试，不能把结构迁移描述为业务链路已完成。
+V7提供不可绕过的数据库地基；D-015已实现滑雪/缆车容量行锁、统一订单创建及取消/过期释放，并用真实PostgreSQL混合事务和并发用例验证。令牌签发与核销HTTP仍必须由后续Service事务实现并测试，不能把表结构或下单链路描述为核销闭环已完成。
 
 ### 装备、资产、维修与库存流水
 

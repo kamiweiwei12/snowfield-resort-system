@@ -42,9 +42,15 @@ public interface OrderQueryMapper {
                    oi.quantity, oi.unit_price, oi.subtotal, oi.price_explanation::text AS price_explanation_json,
                    lr.resource_unit_id, lr.stay_mode,
                    lower(lr.stay_period) AS start_at, upper(lr.stay_period) AS end_at,
-                   lr.guest_count, lr.occupancy_status
+                   lr.guest_count, lr.occupancy_status,
+                   sb.ski_session_id, ss.start_at AS ski_start_at, ss.end_at AS ski_end_at,
+                   lb.lift_slot_id, ls.start_at AS lift_start_at, ls.end_at AS lift_end_at
             FROM order_item oi
             LEFT JOIN lodging_reservation lr ON lr.order_item_id = oi.order_item_id
+            LEFT JOIN ski_booking sb ON sb.order_item_id = oi.order_item_id
+            LEFT JOIN ski_session ss ON ss.ski_session_id = sb.ski_session_id
+            LEFT JOIN lift_booking lb ON lb.order_item_id = oi.order_item_id
+            LEFT JOIN lift_slot ls ON ls.lift_slot_id = lb.lift_slot_id
             WHERE oi.order_id = #{orderId}
             ORDER BY oi.order_item_id
             """)
@@ -77,6 +83,12 @@ public interface OrderQueryMapper {
                         OffsetDateTime startAt,
                         OffsetDateTime endAt,
                         Integer guestCount,
-                        String occupancyStatus) {
+                        String occupancyStatus,
+                        Long skiSessionId,
+                        OffsetDateTime skiStartAt,
+                        OffsetDateTime skiEndAt,
+                        Long liftSlotId,
+                        OffsetDateTime liftStartAt,
+                        OffsetDateTime liftEndAt) {
     }
 }

@@ -101,7 +101,8 @@ OrderSummaryResponse
 OrderItemResponse
   id:string, itemType:OrderItemType, itemName:string, status:OrderItemStatus,
   quantity:int, unitPrice:string, subtotal:string, priceExplanation?:object,
-  lodging?:{resourceUnitId,stayMode,startAt,endAt,guestCount,occupancyStatus}
+  lodging?:{resourceUnitId,stayMode,startAt,endAt,guestCount,occupancyStatus},
+  ski?:{skiSessionId,startAt,endAt}, lift?:{liftSlotId,startAt,endAt}
 
 CancelOrderResponse
   id:string, status:"CANCELLED", refunded:boolean, replayed:boolean
@@ -191,7 +192,9 @@ v1只支持整单模拟支付和整单取消；没有订单项部分支付、部
 
 `POST /orders` 新建成功返回201，创建幂等重放返回200；响应均为完整`OrderResponse`。`GET /orders/me`使用统一`page=0&size=20`分页并返回`OrderSummaryResponse`；`size`范围1~100。详情和取消对非所有者统一返回404，避免泄漏订单存在性；ADMIN可查看和取消任意订单。取消响应为`CancelOrderResponse`。创建与取消的`Idempotency-Key`最多128个Unicode字符。
 
-当前P0-A实现只启用`lodgingSelections`；其他选择数组必须为空，否则在任何订单写入前返回422 `PACKAGE_NOT_AVAILABLE`。滑雪、缆车、装备和套餐模块完成时按同一冻结DTO逐项启用，不创建平行订单接口。
+当前统一订单实现已启用`lodgingSelections`、`skiSelections`和`liftSelections`，三类可单独或混合创建，且必须属于同一营地；至少一类非空。`packageSelections`和`equipmentSelections`仍必须为空，否则在任何订单写入前返回422 `PACKAGE_NOT_AVAILABLE`。后续模块继续按同一冻结DTO启用，不创建平行订单接口。
+
+滑雪票/课程价格取下单时`ski_product.base_price`，缆车价格取`lift_slot.base_price`；`expectedTotal`与服务端重算不一致返回409 `PRICE_CHANGED`。创建事务按滑雪场次ID、缆车时段ID升序锁行并检查OPEN和剩余容量，容量不足返回409 `CAPACITY_EXCEEDED`；取消或待支付过期会在同一订单事务内精确释放容量，幂等重放不重复释放。
 
 模拟支付请求与响应：
 

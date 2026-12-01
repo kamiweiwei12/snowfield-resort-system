@@ -31,7 +31,9 @@ public record OrderResponse(
             String unitPrice,
             String subtotal,
             JsonNode priceExplanation,
-            LodgingResponse lodging) {
+            LodgingResponse lodging,
+            SkiResponse ski,
+            LiftResponse lift) {
     }
 
     public record LodgingResponse(
@@ -41,5 +43,11 @@ public record OrderResponse(
             OffsetDateTime endAt,
             int guestCount,
             String occupancyStatus) {
+    }
+
+    public record SkiResponse(String skiSessionId, OffsetDateTime startAt, OffsetDateTime endAt) {
+    }
+
+    public record LiftResponse(String liftSlotId, OffsetDateTime startAt, OffsetDateTime endAt) {
     }
 }

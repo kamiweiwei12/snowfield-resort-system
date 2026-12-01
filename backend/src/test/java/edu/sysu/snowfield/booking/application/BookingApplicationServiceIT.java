@@ -35,12 +35,18 @@ class BookingApplicationServiceIT extends AbstractPostgresIntegrationTest {
 
     @Autowired
     private BookingApplicationService bookingService;
+    @Autowired
+    private OrderCancellationApplicationService cancellationService;
+    @Autowired
+    private OrderExpiryApplicationService expiryService;
 
     private long userId;
     private long campgroundId;
     private long resourceTypeId;
     private long cabinA;
     private long cabinB;
+    private long skiSessionId;
+    private long liftSlotId;
 
     @BeforeEach
     void setUp() throws SQLException {
@@ -67,6 +73,150 @@ class BookingApplicationServiceIT extends AbstractPostgresIntegrationTest {
         cabinA = scalar("SELECT resource_unit_id FROM resource_unit WHERE code = 'A'");
         cabinB = scalar("SELECT resource_unit_id FROM resource_unit WHERE code = 'B'");
         insertDefaultOpenRules();
+        execute("""
+                INSERT INTO ski_product (campground_id, code, name, product_kind, base_price)
+                VALUES (%d, 'DAY', '全天滑雪票', 'SKI_TICKET', 100.00)
+                """.formatted(campgroundId));
+        execute("""
+                INSERT INTO ski_session (ski_product_id, start_at, end_at, capacity)
+                SELECT ski_product_id, '2027-01-10T08:00+08', '2027-01-10T17:00+08', 3
+                FROM ski_product WHERE code = 'DAY'
+                """);
+        skiSessionId = scalar("SELECT ski_session_id FROM ski_session");
+        execute("INSERT INTO lift (campground_id, code, name) VALUES (%d, 'L1', '一号缆车')"
+                .formatted(campgroundId));
+        execute("""
+                INSERT INTO lift_slot (lift_id, start_at, end_at, capacity, base_price)
+                SELECT lift_id, '2027-01-10T09:00+08', '2027-01-10T10:00+08', 4, 90.00
+                FROM lift WHERE code = 'L1'
+                """);
+        liftSlotId = scalar("SELECT lift_slot_id FROM lift_slot");
+    }
+
+    @Test
+    void createsAndCancelsMixedLodgingSkiAndLiftOrderAtomically() throws SQLException {
+        var command = new CreateLodgingOrderCommand(userId, "idem-winter-mixed", contact(), null,
+                List.of(line(cabinA, "2027-01-10T15:00+08", "2027-01-11T12:00+08")),
+                List.of(new CreateLodgingOrderCommand.SkiLine(skiSessionId, 2)),
+                List.of(new CreateLodgingOrderCommand.LiftLine(liftSlotId, 1)), "1570.00");
+
+        CreatedLodgingOrder created = bookingService.createLodgingOrder(command);
+
+        assertThat(scalar("SELECT count(*) FROM order_item WHERE order_id = " + created.orderId())).isEqualTo(3);
+        assertThat(scalar("SELECT reserved_quantity FROM ski_session WHERE ski_session_id = " + skiSessionId))
+                .isEqualTo(2);
+        assertThat(scalar("SELECT reserved_quantity FROM lift_slot WHERE lift_slot_id = " + liftSlotId))
+                .isEqualTo(1);
+        assertThat(new BigDecimal(created.totalAmount())).isEqualByComparingTo("1570.00");
+
+        cancellationService.cancel(new CancelOrderCommand(created.orderId(), userId, "cancel-winter", false));
+        cancellationService.cancel(new CancelOrderCommand(created.orderId(), userId, "cancel-winter-replay", false));
+
+        assertThat(scalar("SELECT reserved_quantity FROM ski_session WHERE ski_session_id = " + skiSessionId))
+                .isZero();
+        assertThat(scalar("SELECT reserved_quantity FROM lift_slot WHERE lift_slot_id = " + liftSlotId))
+                .isZero();
+    }
+
+    @Test
+    void winterCapacityFailureRollsBackWholeOrder() throws SQLException {
+        var command = new CreateLodgingOrderCommand(userId, "idem-winter-over", contact(), null,
+                List.of(line(cabinA, "2027-01-10T15:00+08", "2027-01-11T12:00+08")),
+                List.of(new CreateLodgingOrderCommand.SkiLine(skiSessionId, 4)), List.of(), null);
+
+        assertThatThrownBy(() -> bookingService.createLodgingOrder(command))
+                .isInstanceOf(BusinessException.class)
+                .satisfies(ex -> assertThat(((BusinessException) ex).getErrorCode())
+                        .isEqualTo(ErrorCode.CAPACITY_EXCEEDED));
+        assertThat(scalar("SELECT count(*) FROM customer_order")).isZero();
+        assertThat(scalar("SELECT count(*) FROM lodging_reservation")).isZero();
+        assertThat(scalar("SELECT reserved_quantity FROM ski_session WHERE ski_session_id = " + skiSessionId))
+                .isZero();
+    }
+
+    @Test
+    void expiryReleasesWinterCapacityOnce() throws SQLException {
+        var command = new CreateLodgingOrderCommand(userId, "idem-winter-expiry", contact(), null,
+                List.of(), List.of(new CreateLodgingOrderCommand.SkiLine(skiSessionId, 2)),
+                List.of(new CreateLodgingOrderCommand.LiftLine(liftSlotId, 1)), "290.00");
+        CreatedLodgingOrder created = bookingService.createLodgingOrder(command);
+        execute("UPDATE customer_order SET expires_at = now() - interval '1 minute' WHERE order_id = "
+                + created.orderId());
+
+        assertThat(expiryService.expireDueOrders()).isEqualTo(1);
+        assertThat(expiryService.expireDueOrders()).isZero();
+        assertThat(scalar("SELECT reserved_quantity FROM ski_session WHERE ski_session_id = " + skiSessionId))
+                .isZero();
+        assertThat(scalar("SELECT reserved_quantity FROM lift_slot WHERE lift_slot_id = " + liftSlotId))
+                .isZero();
+    }
+
+    @Test
+    void concurrentWinterOrdersNeverOversellCapacity() throws Exception {
+        int workers = 8;
+        ExecutorService executor = Executors.newFixedThreadPool(workers);
+        CountDownLatch ready = new CountDownLatch(workers);
+        CountDownLatch start = new CountDownLatch(1);
+        List<Future<Object>> futures = new ArrayList<>();
+        try {
+            for (int i = 0; i < workers; i++) {
+                int worker = i;
+                futures.add(executor.submit(() -> {
+                    ready.countDown();
+                    start.await(10, TimeUnit.SECONDS);
+                    var command = new CreateLodgingOrderCommand(userId, "winter-concurrent-" + worker,
+                            contact(), null, List.of(),
+                            List.of(new CreateLodgingOrderCommand.SkiLine(skiSessionId, 1)), List.of(), "100.00");
+                    try {
+                        return bookingService.createLodgingOrder(command);
+                    } catch (BusinessException ex) {
+                        return ex;
+                    }
+                }));
+            }
+            assertThat(ready.await(10, TimeUnit.SECONDS)).isTrue();
+            start.countDown();
+            List<Object> outcomes = new ArrayList<>();
+            for (Future<Object> future : futures) {
+                outcomes.add(future.get(20, TimeUnit.SECONDS));
+            }
+            assertThat(outcomes).filteredOn(CreatedLodgingOrder.class::isInstance).hasSize(3);
+            assertThat(outcomes).filteredOn(value -> value instanceof BusinessException ex
+                    && ex.getErrorCode() == ErrorCode.CAPACITY_EXCEEDED).hasSize(5);
+            assertThat(scalar("SELECT reserved_quantity FROM ski_session WHERE ski_session_id = " + skiSessionId))
+                    .isEqualTo(3);
+        } finally {
+            executor.shutdownNow();
+        }
+    }
+
+    @Test
+    void lodgingOnlyFingerprintRemainsCompatibleWithPublishedFormat() {
+        var command = command("legacy-fingerprint",
+                line(cabinA, "2027-01-10T15:00+08", "2027-01-12T12:00+08"), null);
+
+        assertThat(command.fingerprint())
+                .isEqualTo("1bd487980af7fd1e6d2b22625a0732d7b4f9ed8d376ccae0c7c5bfd4c047002e");
+    }
+
+    @Test
+    void startedSessionAndDisabledCampgroundCannotBeOrdered() throws SQLException {
+        execute("UPDATE ski_session SET start_at=now()-interval '2 hours', end_at=now()-interval '1 hour'");
+        var past = new CreateLodgingOrderCommand(userId, "past-session", contact(), null, List.of(),
+                List.of(new CreateLodgingOrderCommand.SkiLine(skiSessionId, 1)), List.of(), null);
+        assertThatThrownBy(() -> bookingService.createLodgingOrder(past))
+                .isInstanceOf(BusinessException.class)
+                .satisfies(ex -> assertThat(((BusinessException) ex).getErrorCode())
+                        .isEqualTo(ErrorCode.RESOURCE_NOT_OPEN));
+
+        execute("UPDATE campground SET status='INACTIVE' WHERE campground_id=" + campgroundId);
+        var inactive = new CreateLodgingOrderCommand(userId, "inactive-camp", contact(), null, List.of(),
+                List.of(), List.of(new CreateLodgingOrderCommand.LiftLine(liftSlotId, 1)), null);
+        assertThatThrownBy(() -> bookingService.createLodgingOrder(inactive))
+                .isInstanceOf(BusinessException.class)
+                .satisfies(ex -> assertThat(((BusinessException) ex).getErrorCode())
+                        .isEqualTo(ErrorCode.RESOURCE_NOT_FOUND));
+        assertThat(scalar("SELECT count(*) FROM customer_order")).isZero();
     }
 
     @Test

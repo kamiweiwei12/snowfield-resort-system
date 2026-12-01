@@ -20,6 +20,8 @@ public record CreateLodgingOrderCommand(
         Contact contact,
         String remark,
         List<LodgingLine> lodgings,
+        List<SkiLine> skis,
+        List<LiftLine> lifts,
         String expectedTotal) {
 
     public CreateLodgingOrderCommand {
@@ -27,6 +29,15 @@ public record CreateLodgingOrderCommand(
             contact = new Contact(trim(contact.name()), trim(contact.phone()));
         }
         remark = remark == null || remark.isBlank() ? null : remark.trim();
+        lodgings = lodgings == null ? List.of() : List.copyOf(lodgings);
+        skis = skis == null ? List.of() : List.copyOf(skis);
+        lifts = lifts == null ? List.of() : List.copyOf(lifts);
+    }
+
+    /** 兼容既有住宿用例的构造入口。 */
+    public CreateLodgingOrderCommand(long userId, String idempotencyKey, Contact contact, String remark,
+                                     List<LodgingLine> lodgings, String expectedTotal) {
+        this(userId, idempotencyKey, contact, remark, lodgings, List.of(), List.of(), expectedTotal);
     }
 
     public record Contact(String name, String phone) {
@@ -39,6 +50,12 @@ public record CreateLodgingOrderCommand(
             java.time.OffsetDateTime startAt,
             java.time.OffsetDateTime endAt,
             int guestCount) {
+    }
+
+    public record SkiLine(long skiSessionId, int quantity) {
+    }
+
+    public record LiftLine(long liftSlotId, int quantity) {
     }
 
     /**
@@ -64,7 +81,24 @@ public record CreateLodgingOrderCommand(
                     + line.startAt() + ":" + line.endAt() + ":" + line.guestCount());
         }
         lines.sort(String::compareTo);
+        // 住宿-only请求沿用D-010已发布格式，保证部署前订单仍可按同键重放。
         raw.append(String.join(",", lines));
+        if (skis.isEmpty() && lifts.isEmpty()) {
+            return sha256Hex(raw.toString());
+        }
+        raw.append("|winter-v1|skis=");
+        lines.clear();
+        for (SkiLine line : skis) {
+            lines.add(line.skiSessionId() + ":" + line.quantity());
+        }
+        lines.sort(String::compareTo);
+        raw.append(String.join(",", lines)).append('|');
+        lines.clear();
+        for (LiftLine line : lifts) {
+            lines.add(line.liftSlotId() + ":" + line.quantity());
+        }
+        lines.sort(String::compareTo);
+        raw.append("lifts=").append(String.join(",", lines));
         return sha256Hex(raw.toString());
     }
 

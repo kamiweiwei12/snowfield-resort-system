@@ -481,3 +481,14 @@
 | git-pr | 本Skill、TEAM_WORKFLOW | 适用：独立提交/推送及PR #3证据 | 只提交D-014；不合并、不强推、不改保护或身份 | APPLIED |
 
 本记录不构成独立第二人Review；公共查询结果不替代下单容量锁。
+
+## SC-20261201-10
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | AGENTS、本Skill、DEVELOPMENT、任务板、开发/操作/测试日志、Git/GitHub状态 | 适用：跨booking/order/winter的事务开发 | 从已推送8b1c6ef恢复；限定后端；先核对取消/过期释放；同步强制文档并执行完整门禁 | APPLIED |
+| contract-change | 本Skill及API/DB/流程/冻结/确认/决策/任务板 | 适用：启用公开CreateOrder选择和OrderItem响应 | D-015同步所有受影响消费者；无枚举、ER或Flyway变化并明确不适用理由；保持v1.0-rc | APPLIED |
+| test-evidence | 本Skill | 适用：真实PostgreSQL行锁、事务回滚、HTTP与失败复测 | 记录环境/调度竞态失败、最终36/36定向、21/21默认、203/203全量及NOT RUN边界 | APPLIED；TE-20261201-10 |
+| git-pr | 本Skill、TEAM_WORKFLOW | 适用：后续提交/推送和PR #3同步 | 仅提交D-015后端与文档；不合并、不强推、不改保护或身份 | APPLIED |
+
+本记录不构成独立第二人Review；用户授权负责人自审实施，前端设计未被本单元决定。

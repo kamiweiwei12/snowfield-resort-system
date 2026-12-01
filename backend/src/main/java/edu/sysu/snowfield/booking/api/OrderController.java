@@ -68,7 +68,7 @@ public class OrderController {
             Authentication authentication) {
         rejectUnsupportedSelections(request);
         long userId = authenticatedUserId(authentication);
-        List<CreateLodgingOrderCommand.LodgingLine> lines = request.lodgingSelections().stream()
+        List<CreateLodgingOrderCommand.LodgingLine> lines = safe(request.lodgingSelections()).stream()
                 .map(line -> new CreateLodgingOrderCommand.LodgingLine(
                         positiveId(line.resourceUnitId(), "resourceUnitId"), line.stayMode(),
                         line.startAt(), line.endAt(), line.guestCount()))
@@ -76,7 +76,16 @@ public class OrderController {
         CreatedLodgingOrder created = bookingService.createLodgingOrder(new CreateLodgingOrderCommand(
                 userId, idempotencyKey,
                 new CreateLodgingOrderCommand.Contact(request.contact().name(), request.contact().phone()),
-                request.remark(), lines, request.expectedTotal()));
+                request.remark(), lines,
+                safe(request.skiSelections()).stream()
+                        .map(line -> new CreateLodgingOrderCommand.SkiLine(
+                                positiveId(line.skiSessionId(), "skiSessionId"), line.quantity()))
+                        .toList(),
+                safe(request.liftSelections()).stream()
+                        .map(line -> new CreateLodgingOrderCommand.LiftLine(
+                                positiveId(line.liftSlotId(), "liftSlotId"), line.quantity()))
+                        .toList(),
+                request.expectedTotal()));
         OrderResponse response = toResponse(queryService.findDetail(created.orderId(), userId, false));
         HttpStatus status = created.replayed() ? HttpStatus.OK : HttpStatus.CREATED;
         return ResponseEntity.status(status).body(ApiResponse.ok(response));
@@ -133,9 +142,15 @@ public class OrderController {
         OrderResponse.LodgingResponse lodging = item.resourceUnitId() == null ? null
                 : new OrderResponse.LodgingResponse(Long.toString(item.resourceUnitId()), item.stayMode(),
                 item.startAt(), item.endAt(), item.guestCount(), item.occupancyStatus());
+        OrderResponse.SkiResponse ski = item.skiSessionId() == null ? null
+                : new OrderResponse.SkiResponse(Long.toString(item.skiSessionId()),
+                item.skiStartAt(), item.skiEndAt());
+        OrderResponse.LiftResponse lift = item.liftSlotId() == null ? null
+                : new OrderResponse.LiftResponse(Long.toString(item.liftSlotId()),
+                item.liftStartAt(), item.liftEndAt());
         return new OrderResponse.OrderItemResponse(Long.toString(item.orderItemId()), item.itemType(),
                 item.itemName(), item.status(), item.quantity(), item.unitPrice(), item.subtotal(),
-                parseJson(item.priceExplanationJson()), lodging);
+                parseJson(item.priceExplanationJson()), lodging, ski, lift);
     }
 
     private static JsonNode parseJson(String value) {
@@ -150,11 +165,14 @@ public class OrderController {
     }
 
     private static void rejectUnsupportedSelections(CreateOrderRequest request) {
-        if (notEmpty(request.packageSelections()) || notEmpty(request.skiSelections())
-                || notEmpty(request.liftSelections()) || notEmpty(request.equipmentSelections())) {
+        if (notEmpty(request.packageSelections()) || notEmpty(request.equipmentSelections())) {
             throw new BusinessException(ErrorCode.PACKAGE_NOT_AVAILABLE,
-                    "当前HTTP单元仅开放住宿选择，其他订单项将在对应后端模块完成后启用");
+                    "套餐与装备订单项将在对应后端模块完成后启用");
         }
+    }
+
+    private static <T> List<T> safe(List<T> values) {
+        return values == null ? List.of() : values;
     }
 
     private static boolean notEmpty(List<?> values) {

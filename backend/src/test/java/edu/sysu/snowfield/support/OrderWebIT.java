@@ -49,6 +49,8 @@ class OrderWebIT {
     private long otherId;
     private long adminId;
     private long resourceUnitId;
+    private long skiSessionId;
+    private long liftSlotId;
 
     @BeforeEach
     void setUp() throws SQLException {
@@ -84,6 +86,22 @@ class OrderWebIT {
                 SELECT %d, DATE '2026-01-01', DATE '2028-12-31', weekday, TIME '00:00', TIME '23:59'
                 FROM generate_series(1, 7) AS weekday
                 """.formatted(resourceUnitId));
+        execute("INSERT INTO ski_product (campground_id, code, name, product_kind, base_price) VALUES (%d, 'HTTP-SKI', 'HTTP滑雪票', 'SKI_TICKET', 100.00)"
+                .formatted(campgroundId));
+        execute("""
+                INSERT INTO ski_session (ski_product_id, start_at, end_at, capacity)
+                SELECT ski_product_id, '2027-12-20T08:00+08', '2027-12-20T17:00+08', 10
+                FROM ski_product WHERE code='HTTP-SKI'
+                """);
+        skiSessionId = scalar("SELECT ski_session_id FROM ski_session");
+        execute("INSERT INTO lift (campground_id, code, name) VALUES (%d, 'HTTP-LIFT', 'HTTP缆车')"
+                .formatted(campgroundId));
+        execute("""
+                INSERT INTO lift_slot (lift_id, start_at, end_at, capacity, base_price)
+                SELECT lift_id, '2027-12-20T09:00+08', '2027-12-20T10:00+08', 10, 90.00
+                FROM lift WHERE code='HTTP-LIFT'
+                """);
+        liftSlotId = scalar("SELECT lift_slot_id FROM lift_slot");
     }
 
     @Test
@@ -135,11 +153,23 @@ class OrderWebIT {
     }
 
     @Test
-    void unsupportedMixedSelectionsFailBeforeOrderWrite() throws Exception {
-        assertError(() -> create(token(ownerId, "CUSTOMER"), "unsupported-cart",
-                        requestBody(List.of(Map.of("skiSessionId", "1", "quantity", 1)))),
-                HttpStatus.UNPROCESSABLE_CONTENT, "PACKAGE_NOT_AVAILABLE");
-        assertThat(scalar("SELECT count(*) FROM customer_order")).isZero();
+    void mixedWinterSelectionsCreateRealItemsAndExposeRelations() throws Exception {
+        Map<String, Object> body = new java.util.LinkedHashMap<>(requestBody(List.of(
+                Map.of("skiSessionId", Long.toString(skiSessionId), "quantity", 2))));
+        body.put("expectedTotal", "1570.00");
+        body.put("liftSelections", List.of(
+                Map.of("liftSlotId", Long.toString(liftSlotId), "quantity", 1)));
+
+        JsonNode data = JSON.readTree(create(token(ownerId, "CUSTOMER"), "winter-cart", body).getBody())
+                .get("data");
+
+        assertThat(data.get("items")).hasSize(3);
+        assertThat(data.get("items").toString()).contains("skiSessionId", Long.toString(skiSessionId));
+        assertThat(data.get("items").toString()).contains("liftSlotId", Long.toString(liftSlotId));
+        assertThat(scalar("SELECT reserved_quantity FROM ski_session WHERE ski_session_id=" + skiSessionId))
+                .isEqualTo(2);
+        assertThat(scalar("SELECT reserved_quantity FROM lift_slot WHERE lift_slot_id=" + liftSlotId))
+                .isEqualTo(1);
     }
 
     private Map<String, Object> requestBody(List<?> skiSelections) {
