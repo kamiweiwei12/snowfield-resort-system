@@ -39,6 +39,19 @@
 ## 2. 核心 DTO
 
 ```text
+RegisterRequest
+  email:string, password:string, displayName:string, phone?:string
+
+LoginRequest
+  email:string, password:string
+
+UserResponse
+  id:string, email:string, displayName:string, phone?:string,
+  roles:("CUSTOMER"|"ADMIN")[], createdAt:datetime
+
+AuthResponse
+  accessToken:string, tokenType:"Bearer", expiresAt:datetime, user:UserResponse
+
 ResourceAvailabilityQuery
   campgroundId:string, stayMode:enum, startAt:datetime, endAt:datetime,
   guestCount:int, resourceKind?:enum, page:int, size:int
@@ -97,6 +110,8 @@ PackageComponentSelection
 | POST | `/auth/register` | Public | 注册 |
 | POST | `/auth/login` | Public | 登录 |
 | GET | `/users/me` | Customer/Admin | 当前用户 |
+
+注册成功返回 `201 + AuthResponse`，登录成功返回 `200 + AuthResponse`，两者都直接签发30分钟访问令牌；`GET /users/me` 返回 `UserResponse`。邮箱在格式校验和唯一性判断前去除首尾空格并转小写。密码须为8至64个Unicode字符，且UTF-8编码不得超过72字节；只保存BCrypt强哈希。重复邮箱返回409 `EMAIL_ALREADY_REGISTERED`；错误密码、未知邮箱和停用账号统一返回401 `INVALID_CREDENTIALS`，不得通过响应区分账号是否存在。
 
 ### 公共目录、可用性与报价
 
@@ -194,10 +209,10 @@ VerificationResponse
 | HTTP | 典型错误码 |
 |---|---|
 | 400 | `VALIDATION_FAILED`, `INVALID_TIME_RANGE`, `INVALID_STATE_TRANSITION` |
-| 401 | `AUTH_REQUIRED`, `TOKEN_INVALID`, `TOKEN_EXPIRED` |
+| 401 | `AUTH_REQUIRED`, `INVALID_CREDENTIALS`, `TOKEN_INVALID`, `TOKEN_EXPIRED` |
 | 403 | `ACCESS_DENIED` |
 | 404 | `RESOURCE_NOT_FOUND`, `ORDER_NOT_FOUND` |
-| 409 | `BOOKING_CONFLICT`, `CAPACITY_EXCEEDED`, `INVENTORY_INSUFFICIENT`, `ALREADY_VERIFIED`, `IDEMPOTENCY_CONFLICT`, `PRICE_CHANGED`, `PRICE_RULE_CONFLICT` |
+| 409 | `BOOKING_CONFLICT`, `CAPACITY_EXCEEDED`, `INVENTORY_INSUFFICIENT`, `ALREADY_VERIFIED`, `IDEMPOTENCY_CONFLICT`, `PRICE_CHANGED`, `PRICE_RULE_CONFLICT`, `EMAIL_ALREADY_REGISTERED` |
 | 422 | `ORDER_EXPIRED`, `RESOURCE_NOT_OPEN`, `PACKAGE_NOT_AVAILABLE` |
 | 500 | `INTERNAL_ERROR` |
 
@@ -205,7 +220,7 @@ VerificationResponse
 
 ## 5. 认证契约
 
-- 登录成功返回短期 access token 和用户摘要；第一版不实现复杂第三方登录。
+- 注册和登录成功均返回短期 access token 和用户摘要；第一版不实现refresh token或第三方登录。
 - 密码不出现在响应或日志。
 - `/admin/**` 要求 ADMIN；资源所有权在服务层二次校验。
 - CORS 只允许配置的前端源。

@@ -856,3 +856,17 @@ booking/application/BookingApplicationService  (@Transactional)
 | 契约八项 | DB/API/流程/冻结/需求/任务板已同步；ENUM无新值、DATABASE_DESIGN无关系变化，故无需修改 |
 | 前端边界 | 未创建或修改前端；交互与视觉仍等待后端完成后的用户确认 |
 | 下一步 | 提交推送本单元后继续R6-11认证/用户/订单DTO与P0-A HTTP闭环 |
+
+## OP-20261201-05：D-009 认证HTTP闭环
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 11:49–11:57 +08:00（Asia/Taipei） |
+| 分类 | CONTRACT + FEAT + SECURITY + TEST + DOC + GIT |
+| 基线 | `feature/database-core` / `0411371`；D-008已推送且PR #3已同步证据 |
+| 决定 | 注册即登录；邮箱trim/lowercase；BCrypt输入8~64字符且UTF-8≤72字节；未知/错误/停用统一认证失败 |
+| 实施 | identity新增application端口/服务、MyBatis适配器、BCrypt适配器及注册/登录/当前用户Controller；新增两个稳定错误码；不改V1迁移 |
+| 测试 | 编译PASS；定向4/4、默认21/21、PostgreSQL全量179/179；首轮沙箱端口失败及首轮邮箱顺序3/4失败均如实记录并修复；TE-20261201-05 |
+| 契约同步 | API/流程/需求/冻结/确认/任务板/决策/问题已更新；DB/ENUM/ER无结构或枚举变化，明确不修改 |
+| 前端边界 | 未创建或修改前端；仅建立未来前端可消费的后端DTO |
+| 下一步 | 提交推送本单元后完成R6-11剩余Order/Cancel DTO与HTTP查询模型 |

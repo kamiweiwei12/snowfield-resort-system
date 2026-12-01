@@ -78,3 +78,11 @@
 - 理由：住宿开放时间用于办理入住，不应要求跨夜期间每一时刻均落在单日营业窗口；日营没有跨夜含义，必须完整受营业窗口约束。冲突配置采用失败关闭，避免隐式ID胜出。
 - 兼容性：不改V2表结构或迁移checksum；此前未实现开放规则的创建订单现在会拒绝无规则资源，测试fixture同步加入显式规则。
 - 影响：DB/API契约、业务流程、需求、catalog查询、booking创建订单和PostgreSQL回归；ENUM与ER关系无需修改。
+
+### D-009：注册、登录与当前用户HTTP契约
+
+- 状态：`APPROVED_IN_RC`，2026-12-01（Asia/Taipei）。
+- 最终决定：注册成功即签发30分钟Bearer token；邮箱trim并小写；密码8~64个Unicode字符且UTF-8不超过72字节；未知邮箱、错误密码和停用账号统一返回`INVALID_CREDENTIALS`。
+- 理由：减少注册后重复登录步骤；遵守BCrypt输入上限；不通过响应泄漏账号存在/停用状态。
+- 兼容性：新增`EMAIL_ALREADY_REGISTERED`和`INVALID_CREDENTIALS`稳定错误码；不改V1迁移或表结构。
+- 影响：API/认证流程/需求/身份application与HTTP；R6-11认证部分关闭，Order/Cancel DTO仍待下一决定。

@@ -426,3 +426,14 @@
 | git-pr | 本Skill、TEAM_WORKFLOW | 适用：本单元提交/推送 | 在授权feature分支仅暂存本单元文件；不合并、不改历史或保护 | APPLIED |
 
 本记录不构成独立第二人审查；D-008为项目负责人自审批准并以可执行证据补强。
+
+## SC-20261201-05
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | AGENTS、本Skill、状态/任务板/日志/Git/GitHub | 适用：认证公共HTTP与错误契约 | 从已推送0411371恢复；限定只做后端；完整测试与强制文档闭环 | APPLIED |
+| contract-change | 本Skill及API/DB/ENUM/流程/冻结/需求/确认/决策 | 适用：D-009与两个公共错误码 | 同步API及受影响消费者；DB/ENUM/ER无变化所以不改迁移/关系图 | APPLIED |
+| test-evidence | 本Skill | 适用：安全与真实数据库证据 | 记录环境失败、行为失败、修复、4项定向、21项默认与179项全量 | APPLIED；TE-20261201-05 |
+| git-pr | 本Skill、TEAM_WORKFLOW | 适用：后续提交/推送PR #3 | 独立认证提交；不合并、不强推、不改保护或身份 | APPLIED |
+
+本记录不构成独立第二人Review；R6-11仅认证部分关闭。

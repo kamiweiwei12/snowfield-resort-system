@@ -10,6 +10,7 @@
 - 登记 GitHub `develop` 调整前要求1个 approving review 且 `enforce_admins=true`，与单人集成流程存在真实平台冲突。
 - D-007 明确 `price_rule.resource_type_id` 与 `stay_mode` 同时为空表示同一营地全部资源类型、全部受支持住宿模式的通配规则，并增加真实 PostgreSQL 报价回归。
 - D-008 明确资源开放规则：无规则默认关闭，住宿校验到店日入住窗口，日营校验同日完整区间，最高优先级并列拒绝预订；创建订单已接入真实PostgreSQL验证。
+- D-009 冻结注册/登录/当前用户DTO并实现真实HTTP：邮箱规范化、BCrypt强哈希与72字节边界、CUSTOMER角色授予、30分钟JWT、重复邮箱和通用认证失败错误均有PostgreSQL回归。
 
 - 初始化空仓库的第一阶段设计与协作基线。
 - 建立需求、架构、数据库/API/枚举契约初稿。

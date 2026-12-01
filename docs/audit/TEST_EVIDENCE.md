@@ -1012,3 +1012,19 @@
 | 全量命令/结果 | `SNOWFIELD_TEST_DB_URL=jdbc:postgresql://127.0.0.1:5533/snowfield_test` 下 `.\mvnw.cmd -B -Pdb test`；17个测试集、175/175；Flyway校验5个迁移、schema v5；`BUILD SUCCESS`；Total time 01:51；结束11:45:11；退出0 |
 | 结论 | PASS：创建订单已强制D-008开放规则，支付、取消、过期、安全HTTP等既有路径均在显式开放fixture下完整回归 |
 | 验证边界 | 本轮未实现独立可用性/报价HTTP；未修改V2迁移；复用现有测试库而非空库重建；前端、生产部署和性能测试NOT RUN |
+
+## TE-20261201-05：注册、登录与当前用户HTTP
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 11:52–11:57 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/database-core` / `0411371` + D-009工作区 |
+| 环境 | Windows；Java21.0.12；Maven Wrapper3.9.16；PostgreSQL16.16 `snowfield_test` 127.0.0.1:5533；Flyway v5 |
+| 编译 | `.\mvnw.cmd -B -DskipTests compile`；71个生产源文件；BUILD SUCCESS；退出0 |
+| 环境失败 | 沙箱内定向测试因`SocketException: Permission denied: getsockopt`无法连接本机5533，4项上下文错误，退出1；未写成产品失败，获准在沙箱外复测 |
+| 行为失败 | 沙箱外首轮定向4项中3通过、1错误：`@Email`先于trim拒绝带空格邮箱；移动邮箱格式校验到规范化之后 |
+| 定向复测 | `.\mvnw.cmd -B -Pdb "-Dtest=IdentityWebIT" test`；4/4，0失败/0错误/0跳过；Total time17.525s；结束11:55:07；退出0 |
+| 默认回归 | `.\mvnw.cmd -B test`；21/21；架构/响应/异常/安全配置全部通过；Total time5.417s；结束11:55:24；退出0 |
+| 全量回归 | `.\mvnw.cmd -B -Pdb test`；18个测试集、179/179，0失败/0错误/0跳过；Flyway校验5个迁移、schema v5；Total time01:23；结束11:56:57；退出0 |
+| 结论 | PASS：邮箱规范化、强哈希、角色授予、JWT、当前用户、重复邮箱、通用认证失败和BCrypt字节边界均有真实HTTP/PostgreSQL证据 |
+| 验证边界 | 复用既有测试库而非空库重建；Order/Cancel HTTP、可用性/报价、前端、性能和生产部署NOT RUN |
