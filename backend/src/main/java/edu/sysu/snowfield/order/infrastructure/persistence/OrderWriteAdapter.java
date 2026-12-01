@@ -32,6 +32,9 @@ public class OrderWriteAdapter implements OrderWritePort {
         params.campgroundId = order.campgroundId();
         params.status = order.status();
         params.totalAmount = order.totalAmount();
+        params.contactName = order.contactName();
+        params.contactPhone = order.contactPhone();
+        params.remark = order.remark();
         params.idempotencyKey = order.idempotencyKey();
         params.requestFingerprint = order.requestFingerprint();
         params.expiresAt = order.expiresAt();
@@ -76,7 +79,7 @@ public class OrderWriteAdapter implements OrderWritePort {
             return Optional.empty();
         }
         return Optional.of(new ExistingOrder(
-                row.orderId(), row.orderNo(), row.createRequestFingerprint(), row.status()));
+                row.orderId(), row.orderNo(), row.createRequestFingerprint(), row.status(), row.expiresAt()));
     }
 
     @Override

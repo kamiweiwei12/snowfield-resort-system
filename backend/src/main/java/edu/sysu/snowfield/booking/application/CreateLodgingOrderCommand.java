@@ -17,8 +17,20 @@ import java.util.Optional;
 public record CreateLodgingOrderCommand(
         long userId,
         String idempotencyKey,
+        Contact contact,
+        String remark,
         List<LodgingLine> lodgings,
         String expectedTotal) {
+
+    public CreateLodgingOrderCommand {
+        if (contact != null) {
+            contact = new Contact(trim(contact.name()), trim(contact.phone()));
+        }
+        remark = remark == null || remark.isBlank() ? null : remark.trim();
+    }
+
+    public record Contact(String name, String phone) {
+    }
 
     /** 一行住宿选择：对应 API 契约的 `LodgingSelection`（无 quantity，数量由数组长度表达）。 */
     public record LodgingLine(
@@ -42,6 +54,10 @@ public record CreateLodgingOrderCommand(
     public String fingerprint() {
         StringBuilder raw = new StringBuilder();
         raw.append("expectedTotal=").append(expectedTotal == null ? "" : expectedTotal).append('|');
+        raw.append("contact=")
+                .append(contact == null ? "" : contact.name()).append(':')
+                .append(contact == null ? "" : contact.phone()).append('|');
+        raw.append("remark=").append(remark == null ? "" : remark).append('|');
         List<String> lines = new ArrayList<>();
         for (LodgingLine line : lodgings) {
             lines.add(line.resourceUnitId() + ":" + line.stayMode() + ":"
@@ -66,6 +82,10 @@ public record CreateLodgingOrderCommand(
             // SHA-256 是 JLS 要求每个 JVM 必须提供的算法，此处不可达。
             throw new IllegalStateException("JVM 缺少 SHA-256", ex);
         }
+    }
+
+    private static String trim(String value) {
+        return value == null ? null : value.trim();
     }
 
     /**

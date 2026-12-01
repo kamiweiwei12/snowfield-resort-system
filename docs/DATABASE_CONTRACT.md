@@ -1,6 +1,6 @@
 # 数据库公共契约
 
-状态：`CANDIDATE v1.0-rc / OWNER-AUTHORIZED FOR IMPLEMENTATION`。项目负责人已授权单人按本文实施，不要求另一成员 PR Review；R5-04/R6-08 已由 D-007/D-008 关闭，R6-11 等已登记缺口裁定前，不得宣称无缺口正式冻结。
+状态：`CANDIDATE v1.0-rc / OWNER-AUTHORIZED FOR IMPLEMENTATION`。项目负责人已授权单人按本文实施，不要求另一成员PR Review；D-007~D-010已关闭已登记的价格、开放及HTTP DTO语义缺口，仍需随P0-B模块实现验证全部消费者。
 
 ## 1. 全局规则
 
@@ -81,7 +81,8 @@ package_component(package_component_id PK, package_offer_id FK, item_type, quant
 
 ```text
 customer_order(order_id PK, order_no UQ, user_id FK, campground_id FK,
-               status, currency, total_amount, create_idempotency_key,
+               status, currency, total_amount, contact_name, contact_phone, remark NULL,
+               create_idempotency_key,
                create_request_fingerprint,
                expires_at, version, created_at, updated_at,
                UQ(user_id, create_idempotency_key))
@@ -106,6 +107,8 @@ price_snapshot_line(snapshot_line_id PK, order_item_id FK, service_date, rule_id
 每间具体住宿对应一个数量为1的 `order_item`；因此一个订单可以包含多间房，同时每间房保持独立价格快照、占用和履约状态。单选项的 `order_package_id` 为空，套餐组件指向对应成交套餐快照。
 
 同一订单中的全部项目必须属于同一 `campground_id`。允许多次模拟支付尝试，但数据库使用部分唯一索引保证一张订单至多存在一条 `SUCCEEDED` 支付记录，且成功金额等于订单总额。
+
+`contact_name`、`contact_phone`和`remark`是下单时快照，不随`app_user`资料变化。V6为既有订单从下单用户资料回填；历史手机号缺失时使用明确占位值`UNSPECIFIED`。新HTTP订单必须提供非空姓名和电话，备注最多500字符。
 
 订单创建键与支付键是两个独立命名空间，均由调用方生成：
 

@@ -437,3 +437,14 @@
 | git-pr | 本Skill、TEAM_WORKFLOW | 适用：后续提交/推送PR #3 | 独立认证提交；不合并、不强推、不改保护或身份 | APPLIED |
 
 本记录不构成独立第二人Review；R6-11仅认证部分关闭。
+
+## SC-20261201-06
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | AGENTS、本Skill、DEVELOPMENT、任务板、开发/操作/问题/测试日志及Git状态 | 适用：订单公共HTTP、V6迁移与跨模块权限 | 从已推送D-009基线恢复；限定后端范围；同步强制文档、完整diff和Git闭环 | APPLIED |
+| contract-change | 本Skill及DB/API/ENUM/流程/冻结/需求/确认/决策 | 适用：D-010订单快照/HTTP语义及D-011枚举一致性 | 同步所有受影响消费者；新增V6而不改既有迁移；ER关系未变所以DATABASE_DESIGN不改 | APPLIED |
+| test-evidence | 本Skill | 适用：真实HTTP/PostgreSQL、首次失败、全量回归与空库迁移 | 记录编译、2/3失败、3/3复测、21项默认、182项全量、V1~V6空库迁移及清理 | APPLIED；TE-20261201-06 |
+| git-pr | 本Skill、TEAM_WORKFLOW | 适用：本单元提交、推送和PR #3证据同步 | 仅提交订单闭环单元；不合并、不强推、不改保护或冒用身份 | APPLIED |
+
+本记录不构成独立第二人Review；用户授权负责人自审实施，P0-B消费者仍未完成。

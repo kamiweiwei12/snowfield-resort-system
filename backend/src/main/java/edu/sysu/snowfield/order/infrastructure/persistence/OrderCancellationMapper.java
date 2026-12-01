@@ -11,10 +11,12 @@ public interface OrderCancellationMapper {
 
     @Select("""
             SELECT order_id, user_id, status FROM customer_order
-            WHERE order_id = #{orderId} AND user_id = #{userId}
+            WHERE order_id = #{orderId} AND (#{admin} OR user_id = #{userId})
             FOR UPDATE
             """)
-    CancellableOrderRow lockOwnedOrder(@Param("orderId") long orderId, @Param("userId") long userId);
+    CancellableOrderRow lockVisibleOrder(@Param("orderId") long orderId,
+                                         @Param("userId") long userId,
+                                         @Param("admin") boolean admin);
 
     @Select("""
             SELECT count(*) FROM order_item

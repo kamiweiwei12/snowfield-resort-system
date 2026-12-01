@@ -1028,3 +1028,21 @@
 | 全量回归 | `.\mvnw.cmd -B -Pdb test`；18个测试集、179/179，0失败/0错误/0跳过；Flyway校验5个迁移、schema v5；Total time01:23；结束11:56:57；退出0 |
 | 结论 | PASS：邮箱规范化、强哈希、角色授予、JWT、当前用户、重复邮箱、通用认证失败和BCrypt字节边界均有真实HTTP/PostgreSQL证据 |
 | 验证边界 | 复用既有测试库而非空库重建；Order/Cancel HTTP、可用性/报价、前端、性能和生产部署NOT RUN |
+
+## TE-20261201-06：住宿订单 HTTP、权限、幂等与 V6 空库迁移
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 12:49–12:55 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/database-core` / `c8fab86` + 本轮未提交工作区 |
+| 环境 | Windows；Java 21.0.12；Maven Wrapper 3.9.16；Docker `snowfield-db` healthy；PostgreSQL 16.16，宿主端口5533；主测试库`snowfield_test` |
+| 编译 | `backend\.\mvnw.cmd -B -DskipTests compile`：80个生产源文件，BUILD SUCCESS，Total time 9.065s，结束12:49:28，退出0；`test-compile`：20个测试源文件，BUILD SUCCESS，退出0 |
+| 首次定向失败 | `OrderWebIT`首次3项中2通过、1失败；服务实际正确返回Spring 6.2的`UNPROCESSABLE_CONTENT`，测试仍引用已弃用的同值旧枚举名`UNPROCESSABLE_ENTITY`；退出1。仅修正测试常量，不修改运行时行为 |
+| 定向复测 | `OrderWebIT` 3/3，0失败/0错误/0跳过；Total time18.271s，结束12:51:43，退出0 |
+| 默认回归 | `.\mvnw.cmd -B test`：21/21，0失败/0错误/0跳过；Total time6.468s，结束12:51:56，退出0 |
+| 全量回归 | `SNOWFIELD_TEST_DB_URL=jdbc:postgresql://127.0.0.1:5533/snowfield_test`下执行`.\mvnw.cmd -B -Pdb test`：19个测试集、182/182，0失败/0错误/0跳过；Flyway验证6个迁移并升级/确认schema v6；Total time01:27，结束12:53:38，退出0 |
+| 空库迁移 | 预先确认专用库不存在后创建`snowfield_v6_clean_20261201`，以专用JDBC URL执行`SnowfieldApplicationIT`；Flyway从Empty Schema依次执行V1~V6，1/1通过，Total time9.188s，结束12:54:52，退出0；finally中`dropdb --force`成功删除 |
+| HTTP断言 | 创建返回201、同键同载荷重放200；分页/详情返回联系人快照与条目；其他用户看不到订单；管理员可取消并释放住宿占用；非空未实现选择在写入前以422 `PACKAGE_NOT_AVAILABLE`拒绝 |
+| 数据库断言 | 新订单保存联系人/备注快照与到期时间；管理员取消后订单、条目和住宿状态迁移且资源释放；V6可在空库从V1完整执行 |
+| 结论 | PASS：当前住宿范围的创建、重放、本人列表/详情、本人或管理员取消已通过真实JWT、HTTP和PostgreSQL验证，且V6空库迁移可重现 |
+| 验证边界 | 公共目录/可用性/报价HTTP、P0-B滑雪/缆车/装备/套餐、统计、JMeter创建订单压测、前端与生产部署均NOT RUN；本记录不把未实现范围称为完成 |

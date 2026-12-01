@@ -1,11 +1,11 @@
 # 公共 ENUM 契约
 
-状态：`CANDIDATE v1.0-rc / OWNER-AUTHORIZED FOR IMPLEMENTATION`。项目负责人已授权单人实施，不要求另一成员 PR Review。枚举值在数据库、Java DTO、OpenAPI和TypeScript中必须完全一致。数据库优先使用 `varchar + CHECK`，便于 Flyway 演进；不自行创建同义值。
+状态：`CANDIDATE v1.0-rc / OWNER-AUTHORIZED FOR IMPLEMENTATION`。D-011已将未被数据库支持且从未使用的`LOCKED`移除，UserStatus与V1统一。枚举值在数据库、Java DTO、OpenAPI和TypeScript中必须完全一致。
 
 | 枚举 | 值 |
 |---|---|
 | UserRole | `CUSTOMER`, `ADMIN` |
-| UserStatus | `ACTIVE`, `LOCKED`, `DISABLED` |
+| UserStatus | `ACTIVE`, `DISABLED` |
 | StayMode | `OVERNIGHT`, `DAY_PASS` |
 | ResourceKind | `GRASS_SITE`, `PLATFORM_SITE`, `RV_SITE`, `HOMESTAY_ROOM`, `CABIN` |
 | ResourceStatus | `ACTIVE`, `MAINTENANCE`, `INACTIVE`, `RETIRED` |

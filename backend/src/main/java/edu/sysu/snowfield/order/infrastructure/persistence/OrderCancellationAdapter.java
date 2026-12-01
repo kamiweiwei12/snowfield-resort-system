@@ -16,8 +16,8 @@ public class OrderCancellationAdapter implements OrderCancellationPort {
     }
 
     @Override
-    public Optional<CancellableOrder> lockOwnedOrder(long orderId, long userId) {
-        OrderCancellationMapper.CancellableOrderRow row = mapper.lockOwnedOrder(orderId, userId);
+    public Optional<CancellableOrder> lockVisibleOrder(long orderId, long userId, boolean admin) {
+        OrderCancellationMapper.CancellableOrderRow row = mapper.lockVisibleOrder(orderId, userId, admin);
         return row == null ? Optional.empty()
                 : Optional.of(new CancellableOrder(row.orderId(), row.userId(), row.status()));
     }

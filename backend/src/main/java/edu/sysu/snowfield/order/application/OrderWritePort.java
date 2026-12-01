@@ -38,6 +38,9 @@ public interface OrderWritePort {
             long campgroundId,
             String status,
             BigDecimal totalAmount,
+            String contactName,
+            String contactPhone,
+            String remark,
             String idempotencyKey,
             String requestFingerprint,
             OffsetDateTime expiresAt) {
@@ -64,6 +67,7 @@ public interface OrderWritePort {
             BigDecimal amount) {
     }
 
-    record ExistingOrder(long orderId, String orderNo, String requestFingerprint, String status) {
+    record ExistingOrder(long orderId, String orderNo, String requestFingerprint, String status,
+                         OffsetDateTime expiresAt) {
     }
 }

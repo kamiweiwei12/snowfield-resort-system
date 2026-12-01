@@ -5,7 +5,7 @@ import java.util.Optional;
 /** 取消用例对 order 模块的公开端口。 */
 public interface OrderCancellationPort {
 
-    Optional<CancellableOrder> lockOwnedOrder(long orderId, long userId);
+    Optional<CancellableOrder> lockVisibleOrder(long orderId, long userId, boolean admin);
 
     boolean hasStartedItems(long orderId);
 

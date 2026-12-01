@@ -465,7 +465,9 @@ class SecurityPaymentWebIT {
                 OffsetDateTime.parse("2027-12-20T15:00+08"),
                 OffsetDateTime.parse("2027-12-21T12:00+08"), 2);
         return bookingService.createLodgingOrder(
-                new CreateLodgingOrderCommand(userId, key, List.of(line), null));
+                new CreateLodgingOrderCommand(userId, key,
+                        new CreateLodgingOrderCommand.Contact("HTTP联系人", "+8613800000002"),
+                        null, List.of(line), null));
     }
 
     private void execute(String sql) throws SQLException {

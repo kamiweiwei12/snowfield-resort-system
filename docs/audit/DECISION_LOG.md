@@ -86,3 +86,17 @@
 - 理由：减少注册后重复登录步骤；遵守BCrypt输入上限；不通过响应泄漏账号存在/停用状态。
 - 兼容性：新增`EMAIL_ALREADY_REGISTERED`和`INVALID_CREDENTIALS`稳定错误码；不改V1迁移或表结构。
 - 影响：API/认证流程/需求/身份application与HTTP；R6-11认证部分关闭，Order/Cancel DTO仍待下一决定。
+
+### D-010：订单创建/查询/取消HTTP契约
+
+- 状态：`APPROVED_IN_RC`，2026-12-01（Asia/Taipei）。
+- 最终决定：订单持久化联系人/备注快照；创建新单201、同键重放200；我的订单使用统一分页；详情和取消对非所有者返回404，ADMIN可操作；取消返回`refunded/replayed`。
+- 数据迁移：新增V6，只追加三列与非空检查；既有订单从用户资料回填，缺失手机号使用`UNSPECIFIED`；V1~V5不修改。
+- 分阶段边界：当前只启用住宿数组，其他数组非空则在写库前返回`PACKAGE_NOT_AVAILABLE`；后续模块复用同一DTO和订单主表。
+- 验证：真实HTTP 3/3、默认21/21、PostgreSQL全量182/182，专用空库V1→V6成功。
+
+### D-011：UserStatus与数据库约束一致性
+
+- 状态：`APPROVED_IN_RC`，2026-12-01（Asia/Taipei）。
+- 最终决定：从ENUM契约移除`LOCKED`，只保留V1数据库和现有认证实际支持的`ACTIVE/DISABLED`。
+- 理由：全仓库业务值搜索仅ENUM出现`LOCKED`；引入新状态会扩大数据库、认证和管理流程，本轮不需要第二套账号锁定语义。

@@ -35,6 +35,9 @@ public interface OrderMapper {
         public long campgroundId;
         public String status;
         public BigDecimal totalAmount;
+        public String contactName;
+        public String contactPhone;
+        public String remark;
         public String idempotencyKey;
         public String requestFingerprint;
         public OffsetDateTime expiresAt;
@@ -42,9 +45,10 @@ public interface OrderMapper {
 
     @Insert("""
             INSERT INTO customer_order
-                (order_no, user_id, campground_id, status, total_amount,
+                (order_no, user_id, campground_id, status, total_amount, contact_name, contact_phone, remark,
                  create_idempotency_key, create_request_fingerprint, expires_at)
             VALUES (#{orderNo}, #{userId}, #{campgroundId}, #{status}, #{totalAmount},
+                    #{contactName}, #{contactPhone}, #{remark},
                     #{idempotencyKey}, #{requestFingerprint}, #{expiresAt})
             """)
     @Options(useGeneratedKeys = true, keyProperty = "orderId", keyColumn = "order_id")
@@ -92,14 +96,15 @@ public interface OrderMapper {
 
     /** 幂等重放：按 (user_id, key) 查既有订单。 */
     @Select("""
-            SELECT order_id, order_no, create_request_fingerprint, status
+            SELECT order_id, order_no, create_request_fingerprint, status, expires_at
             FROM customer_order
             WHERE user_id = #{userId} AND create_idempotency_key = #{idempotencyKey}
             """)
     ExistingOrderRow findByIdempotencyKey(@Param("userId") long userId,
                                           @Param("idempotencyKey") String idempotencyKey);
 
-    record ExistingOrderRow(Long orderId, String orderNo, String createRequestFingerprint, String status) {
+    record ExistingOrderRow(Long orderId, String orderNo, String createRequestFingerprint, String status,
+                            OffsetDateTime expiresAt) {
     }
 
     /** 取订单总额（幂等重放用；不重算，避免规则变更影响历史单）。 */

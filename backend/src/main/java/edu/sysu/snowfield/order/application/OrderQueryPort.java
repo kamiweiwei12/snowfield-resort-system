@@ -1,0 +1,47 @@
+package edu.sysu.snowfield.order.application;
+
+import java.time.OffsetDateTime;
+import java.util.List;
+import java.util.Optional;
+
+/** 订单只读模型端口。 */
+public interface OrderQueryPort {
+
+    long countByUser(long userId);
+
+    List<OrderHeader> findByUser(long userId, int limit, long offset);
+
+    Optional<OrderHeader> findVisibleOrder(long orderId, long userId, boolean admin);
+
+    List<OrderItem> findItems(long orderId);
+
+    record OrderHeader(long orderId,
+                       String orderNo,
+                       long userId,
+                       String status,
+                       String currency,
+                       String totalAmount,
+                       String contactName,
+                       String contactPhone,
+                       String remark,
+                       OffsetDateTime expiresAt,
+                       OffsetDateTime createdAt,
+                       OffsetDateTime updatedAt) {
+    }
+
+    record OrderItem(long orderItemId,
+                     String itemType,
+                     String itemName,
+                     String status,
+                     int quantity,
+                     String unitPrice,
+                     String subtotal,
+                     String priceExplanationJson,
+                     Long resourceUnitId,
+                     String stayMode,
+                     OffsetDateTime startAt,
+                     OffsetDateTime endAt,
+                     Integer guestCount,
+                     String occupancyStatus) {
+    }
+}

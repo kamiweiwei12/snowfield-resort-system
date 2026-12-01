@@ -78,6 +78,10 @@ public class BookingApplicationService {
         if (command.idempotencyKey() == null || command.idempotencyKey().isBlank()) {
             throw new BusinessException(ErrorCode.VALIDATION_FAILED, "Idempotency-Key 不能为空");
         }
+        if (command.idempotencyKey().codePointCount(0, command.idempotencyKey().length()) > 128) {
+            throw new BusinessException(ErrorCode.VALIDATION_FAILED, "Idempotency-Key 最多128个字符");
+        }
+        validateContact(command);
         if (command.lodgings().stream().anyMatch(java.util.Objects::isNull)) {
             throw new BusinessException(ErrorCode.VALIDATION_FAILED, "住宿项不能为空");
         }
@@ -95,7 +99,7 @@ public class BookingApplicationService {
                         "相同幂等键对应了不同的请求内容");
             }
             return new CreatedLodgingOrder(order.orderId(), order.orderNo(), order.status(),
-                    currentTotal(order.orderId()), true);
+                    currentTotal(order.orderId()), order.expiresAt(), true);
         }
 
         // 2. 校验并重算价格（服务端权威，客户端 expectedTotal 只用于发现价格变化）
@@ -174,6 +178,7 @@ public class BookingApplicationService {
         String orderNo = orderNumberGenerator.next();
         long orderId = orderWrite.createOrder(new OrderWritePort.NewOrder(
                 orderNo, command.userId(), campgroundId, "PENDING_PAYMENT", total,
+                command.contact().name(), command.contact().phone(), command.remark(),
                 command.idempotencyKey(), fingerprint, expiresAt));
 
         // 4. 逐行建明细、快照与占用（任一冲突整单回滚）
@@ -192,7 +197,22 @@ public class BookingApplicationService {
             }
         }
 
-        return new CreatedLodgingOrder(orderId, orderNo, "PENDING_PAYMENT", total.toPlainString(), false);
+        return new CreatedLodgingOrder(
+                orderId, orderNo, "PENDING_PAYMENT", total.toPlainString(), expiresAt, false);
+    }
+
+    private static void validateContact(CreateLodgingOrderCommand command) {
+        if (command.contact() == null
+                || command.contact().name() == null || command.contact().name().isBlank()
+                || command.contact().phone() == null || command.contact().phone().isBlank()) {
+            throw new BusinessException(ErrorCode.VALIDATION_FAILED, "联系人姓名和电话不能为空");
+        }
+        if (command.contact().name().codePointCount(0, command.contact().name().length()) > 64
+                || command.contact().phone().codePointCount(0, command.contact().phone().length()) > 32
+                || command.remark() != null
+                && command.remark().codePointCount(0, command.remark().length()) > 500) {
+            throw new BusinessException(ErrorCode.VALIDATION_FAILED, "联系人或备注长度超限");
+        }
     }
 
     private void validatePeriod(CreateLodgingOrderCommand.LodgingLine line) {

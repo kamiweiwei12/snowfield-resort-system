@@ -20,7 +20,7 @@ sequenceDiagram
     C->>UI: 确认下单
     UI->>API: POST /orders
     API->>DB: BEGIN; 按固定顺序锁定全部资源; 重算价格
-    API->>DB: 插入订单/套餐快照/明细/全部占用
+    API->>DB: 插入联系人快照/订单/套餐快照/明细/全部占用
     DB-->>API: 全部成功或任一冲突
     API->>DB: COMMIT
     API-->>UI: 待支付订单/过期时间

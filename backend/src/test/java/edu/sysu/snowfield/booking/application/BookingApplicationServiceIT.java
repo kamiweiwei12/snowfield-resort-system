@@ -286,7 +286,7 @@ class BookingApplicationServiceIT extends AbstractPostgresIntegrationTest {
 
     @Test
     void guestCountAboveCapacityIsRejected() {
-        var command = new CreateLodgingOrderCommand(userId, "idem-12", List.of(
+        var command = new CreateLodgingOrderCommand(userId, "idem-12", contact(), null, List.of(
                 new CreateLodgingOrderCommand.LodgingLine(
                         cabinA, "OVERNIGHT",
                         OffsetDateTime.parse("2027-01-10T15:00+08:00"),
@@ -427,7 +427,7 @@ class BookingApplicationServiceIT extends AbstractPostgresIntegrationTest {
 
     @Test
     void nonPositiveGuestCountIsRejectedBeforeDatabaseConstraint() {
-        var command = new CreateLodgingOrderCommand(userId, "idem-zero-guests", List.of(
+        var command = new CreateLodgingOrderCommand(userId, "idem-zero-guests", contact(), null, List.of(
                 new CreateLodgingOrderCommand.LodgingLine(
                         cabinA, "OVERNIGHT",
                         OffsetDateTime.parse("2027-01-10T15:00+08:00"),
@@ -580,13 +580,17 @@ class BookingApplicationServiceIT extends AbstractPostgresIntegrationTest {
     private CreateLodgingOrderCommand command(String idemKey,
                                               CreateLodgingOrderCommand.LodgingLine line,
                                               String expectedTotal) {
-        return new CreateLodgingOrderCommand(userId, idemKey, List.of(line), expectedTotal);
+        return new CreateLodgingOrderCommand(userId, idemKey, contact(), null, List.of(line), expectedTotal);
     }
 
     private CreateLodgingOrderCommand twoLineCommand(String idemKey,
                                                      CreateLodgingOrderCommand.LodgingLine a,
                                                      CreateLodgingOrderCommand.LodgingLine b) {
-        return new CreateLodgingOrderCommand(userId, idemKey, List.of(a, b), null);
+        return new CreateLodgingOrderCommand(userId, idemKey, contact(), null, List.of(a, b), null);
+    }
+
+    private CreateLodgingOrderCommand.Contact contact() {
+        return new CreateLodgingOrderCommand.Contact("测试联系人", "+8613800000000");
     }
 
     private CreateLodgingOrderCommand.LodgingLine line(long unitId, String start, String end) {

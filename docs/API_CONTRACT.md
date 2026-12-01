@@ -1,6 +1,6 @@
 # REST API 公共契约
 
-状态：`CANDIDATE v1.0-rc / OWNER-AUTHORIZED FOR IMPLEMENTATION`。项目负责人已授权单人实施，不要求另一成员 PR Review；已登记 DTO 缺口仍须先由负责人裁定。基础路径 `/api/v1`，媒体类型 `application/json`。
+状态：`CANDIDATE v1.0-rc / OWNER-AUTHORIZED FOR IMPLEMENTATION`。D-009/D-010已关闭Auth/User/Order/Cancel DTO缺口；P0-B消费者尚未全部实现验证，因此保留rc状态。基础路径`/api/v1`，媒体类型`application/json`。
 
 ## 1. 通用格式
 
@@ -69,8 +69,21 @@ CreateOrderRequest
 
 OrderResponse
   id:string, orderNo:string, status:enum, currency:"CNY",
-  totalAmount:string, expiresAt?:datetime,
-  packages:OrderPackageResponse[], items:OrderItemResponse[]
+  totalAmount:string, expiresAt?:datetime, contact:{name,phone}, remark?:string,
+  packages:OrderPackageResponse[], items:OrderItemResponse[],
+  createdAt:datetime, updatedAt:datetime
+
+OrderSummaryResponse
+  id:string, orderNo:string, status:enum, currency:"CNY",
+  totalAmount:string, expiresAt?:datetime, createdAt:datetime, updatedAt:datetime
+
+OrderItemResponse
+  id:string, itemType:OrderItemType, itemName:string, status:OrderItemStatus,
+  quantity:int, unitPrice:string, subtotal:string, priceExplanation?:object,
+  lodging?:{resourceUnitId,stayMode,startAt,endAt,guestCount,occupancyStatus}
+
+CancelOrderResponse
+  id:string, status:"CANCELLED", refunded:boolean, replayed:boolean
 
 LodgingSelection
   resourceUnitId:string, stayMode:StayMode, startAt:datetime, endAt:datetime,
@@ -138,6 +151,10 @@ PackageComponentSelection
 | POST | `/orders/{id}/cancel` | Owner/Admin | 幂等取消和释放 |
 
 v1只支持整单模拟支付和整单取消；没有订单项部分支付、部分取消或部分退款接口。一张订单只产生一次应付总额，但订单项分别记录履约状态。只有全部订单项尚未开始履约时允许顾客取消。
+
+`POST /orders` 新建成功返回201，创建幂等重放返回200；响应均为完整`OrderResponse`。`GET /orders/me`使用统一`page=0&size=20`分页并返回`OrderSummaryResponse`；`size`范围1~100。详情和取消对非所有者统一返回404，避免泄漏订单存在性；ADMIN可查看和取消任意订单。取消响应为`CancelOrderResponse`。创建与取消的`Idempotency-Key`最多128个Unicode字符。
+
+当前P0-A实现只启用`lodgingSelections`；其他选择数组必须为空，否则在任何订单写入前返回422 `PACKAGE_NOT_AVAILABLE`。滑雪、缆车、装备和套餐模块完成时按同一冻结DTO逐项启用，不创建平行订单接口。
 
 模拟支付请求与响应：
 
