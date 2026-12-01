@@ -102,6 +102,12 @@ class SecurityPaymentWebIT {
         execute("INSERT INTO resource_unit (resource_type_id, code, name, capacity) VALUES (%d, 'HTTP-A', 'HTTP测试屋', 4)"
                 .formatted(typeId));
         resourceUnitId = scalar("SELECT resource_unit_id FROM resource_unit WHERE code = 'HTTP-A'");
+        execute("""
+                INSERT INTO resource_open_rule
+                    (resource_unit_id, valid_from, valid_to, weekday, open_time, close_time)
+                SELECT %d, DATE '2026-01-01', DATE '2028-12-31', weekday, TIME '00:00', TIME '23:59'
+                FROM generate_series(1, 7) AS weekday
+                """.formatted(resourceUnitId));
         order = createOrder("http-order");
     }
 

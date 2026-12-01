@@ -1,7 +1,10 @@
 package edu.sysu.snowfield.catalog.infrastructure.persistence;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Optional;
 
 import org.apache.ibatis.annotations.Mapper;
@@ -54,6 +57,26 @@ public interface ResourceUnitMapper {
                                        @Param("startAt") OffsetDateTime startAt,
                                        @Param("endAt") OffsetDateTime endAt);
 
+    /** 指定业务日最高优先级的全部开放规则；多行表示配置冲突，不做隐式 tie-break。 */
+    @Select("""
+            SELECT open_rule_id, open_time, close_time, is_open, priority
+            FROM resource_open_rule
+            WHERE resource_unit_id = #{resourceUnitId}
+              AND #{serviceDate} BETWEEN valid_from AND valid_to
+              AND weekday = #{weekday}
+              AND priority = (
+                  SELECT max(priority)
+                  FROM resource_open_rule
+                  WHERE resource_unit_id = #{resourceUnitId}
+                    AND #{serviceDate} BETWEEN valid_from AND valid_to
+                    AND weekday = #{weekday}
+              )
+            ORDER BY open_rule_id
+            """)
+    List<OpenRuleRow> findHighestPriorityOpenRules(@Param("resourceUnitId") long resourceUnitId,
+                                                   @Param("serviceDate") LocalDate serviceDate,
+                                                   @Param("weekday") int weekday);
+
     /** MyBatis 行记录，仅本模块内部使用。 */
     record ResourceUnitRow(
             Long resourceUnitId,
@@ -64,5 +87,13 @@ public interface ResourceUnitMapper {
             BigDecimal basePrice,
             String unitStatus,
             String typeStatus) {
+    }
+
+    record OpenRuleRow(
+            Long openRuleId,
+            LocalTime openTime,
+            LocalTime closeTime,
+            Boolean isOpen,
+            Integer priority) {
     }
 }

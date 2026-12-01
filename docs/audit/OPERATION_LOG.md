@@ -841,3 +841,18 @@ booking/application/BookingApplicationService  (@Transactional)
 | GitHub同步 | Issue #10 已追加执行边界评论：前端确认前不创建实现，交互与视觉不得由实现者自行决定 |
 | 文档 | 更新README、CHANGELOG、DEVELOPMENT、任务板、契约八项消费者及决策/问题/操作/测试/Skill/开发日志 |
 | Git边界 | 完整diff、凭据扫描和`git diff --check`通过后提交并显式推送同名功能分支；未合并PR、未改历史、未冒用队友身份 |
+
+## OP-20261201-04：D-008 开放规则落地
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 11:38–11:45 +08:00（Asia/Taipei） |
+| 分类 | CONTRACT + FEAT + DB + TEST + DOC + GIT |
+| 用户授权 | 先完成后端，再提供前端建议、参考网站、后续步骤与未完成清单 |
+| 启动状态 | `feature/database-core` / `44518f9`；工作树干净；远端同名0/0，相对origin/develop ahead36/behind0；PR #3 OPEN/CLEAN |
+| 决定 | D-008：无规则/明确关闭/最高优先级并列均不可售；OVERNIGHT校验到店日入住窗口；DAY_PASS校验同日完整区间 |
+| 实施 | catalog新增最高优先级规则查询与统一开放判断；booking在价格和写入前强制校验；所有创建订单fixture加入显式开放规则；不改V2迁移或表结构 |
+| 测试 | 定向27/27、默认21/21、PostgreSQL全量175/175；TE-20261201-04 |
+| 契约八项 | DB/API/流程/冻结/需求/任务板已同步；ENUM无新值、DATABASE_DESIGN无关系变化，故无需修改 |
+| 前端边界 | 未创建或修改前端；交互与视觉仍等待后端完成后的用户确认 |
+| 下一步 | 提交推送本单元后继续R6-11认证/用户/订单DTO与P0-A HTTP闭环 |

@@ -125,6 +125,16 @@ public class BookingApplicationService {
                 throw new BusinessException(ErrorCode.RESOURCE_NOT_OPEN,
                         "该资源类型不支持住宿模式：" + line.stayMode());
             }
+            if (CreateLodgingOrderCommand.serviceDates(
+                    line.stayMode(), line.startAt(), line.endAt(), BUSINESS_ZONE).isEmpty()) {
+                throw new BusinessException(ErrorCode.INVALID_TIME_RANGE,
+                        "住宿区间必须至少覆盖一个服务日");
+            }
+            if (!catalogQuery.isOpenForStay(
+                    line.resourceUnitId(), line.stayMode(), line.startAt(), line.endAt())) {
+                throw new BusinessException(ErrorCode.RESOURCE_NOT_OPEN,
+                        "所选资源不在可预订开放窗口内：" + line.resourceUnitId());
+            }
             if (catalogQuery.hasActiveMaintenanceOverlap(
                     line.resourceUnitId(), line.startAt(), line.endAt())) {
                 throw new BusinessException(ErrorCode.RESOURCE_NOT_OPEN,

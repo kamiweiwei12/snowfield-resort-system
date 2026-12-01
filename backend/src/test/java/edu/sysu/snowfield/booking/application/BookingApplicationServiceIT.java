@@ -66,6 +66,7 @@ class BookingApplicationServiceIT extends AbstractPostgresIntegrationTest {
                 .formatted(resourceTypeId));
         cabinA = scalar("SELECT resource_unit_id FROM resource_unit WHERE code = 'A'");
         cabinB = scalar("SELECT resource_unit_id FROM resource_unit WHERE code = 'B'");
+        insertDefaultOpenRules();
     }
 
     @Test
@@ -223,6 +224,44 @@ class BookingApplicationServiceIT extends AbstractPostgresIntegrationTest {
                 WHERE order_item_id IN (SELECT order_item_id FROM order_item WHERE order_id = %d)
                   AND rule_id IS NOT NULL
                 """.formatted(created.orderId()))).isEqualTo(2);
+    }
+
+    @Test
+    void overnightRequiresArrivalInsideCheckInWindowPerD008() throws SQLException {
+        insertOpenRule(cabinA, "2027-01-01", "2027-12-31", 7, "16:00", "18:00", true, 100);
+
+        assertThatThrownBy(() -> bookingService.createLodgingOrder(
+                command("idem-d008-early-arrival",
+                        line(cabinA, "2027-01-10T15:00+08", "2027-01-12T12:00+08"), null)))
+                .isInstanceOf(BusinessException.class)
+                .satisfies(ex -> assertThat(((BusinessException) ex).getErrorCode())
+                        .isEqualTo(ErrorCode.RESOURCE_NOT_OPEN));
+
+        CreatedLodgingOrder accepted = bookingService.createLodgingOrder(
+                command("idem-d008-valid-arrival",
+                        line(cabinA, "2027-01-10T16:00+08", "2027-01-12T12:00+08"), null));
+        assertThat(accepted.status()).isEqualTo("PENDING_PAYMENT");
+    }
+
+    @Test
+    void noOpenRuleOrTiedHighestPriorityRejectsBookingPerD008() throws SQLException {
+        execute("DELETE FROM resource_open_rule WHERE resource_unit_id = " + cabinA);
+
+        assertThatThrownBy(() -> bookingService.createLodgingOrder(
+                command("idem-d008-no-rule",
+                        line(cabinA, "2027-01-10T15:00+08", "2027-01-12T12:00+08"), null)))
+                .isInstanceOf(BusinessException.class)
+                .satisfies(ex -> assertThat(((BusinessException) ex).getErrorCode())
+                        .isEqualTo(ErrorCode.RESOURCE_NOT_OPEN));
+
+        insertOpenRule(cabinA, "2027-01-01", "2027-12-31", 7, "14:00", "18:00", true, 100);
+        insertOpenRule(cabinA, "2027-01-01", "2027-12-31", 7, "14:00", "18:00", true, 100);
+        assertThatThrownBy(() -> bookingService.createLodgingOrder(
+                command("idem-d008-tie",
+                        line(cabinA, "2027-01-10T15:00+08", "2027-01-12T12:00+08"), null)))
+                .isInstanceOf(BusinessException.class)
+                .satisfies(ex -> assertThat(((BusinessException) ex).getErrorCode())
+                        .isEqualTo(ErrorCode.RESOURCE_NOT_OPEN));
     }
 
     @Test
@@ -469,6 +508,34 @@ class BookingApplicationServiceIT extends AbstractPostgresIntegrationTest {
     }
 
     // ---- 辅助 ----
+
+    private void insertDefaultOpenRules() throws SQLException {
+        execute("""
+                INSERT INTO resource_open_rule
+                    (resource_unit_id, valid_from, valid_to, weekday, open_time, close_time, is_open, priority)
+                SELECT ru.resource_unit_id, DATE '2026-01-01', DATE '2028-12-31', weekday,
+                       TIME '00:00', TIME '23:59', true, 0
+                FROM resource_unit ru
+                CROSS JOIN generate_series(1, 7) AS weekday
+                WHERE ru.resource_unit_id IN (%d, %d)
+                """.formatted(cabinA, cabinB));
+    }
+
+    private void insertOpenRule(long resourceUnitId,
+                                String validFrom,
+                                String validTo,
+                                int weekday,
+                                String openTime,
+                                String closeTime,
+                                boolean open,
+                                int priority) throws SQLException {
+        execute("""
+                INSERT INTO resource_open_rule
+                    (resource_unit_id, valid_from, valid_to, weekday, open_time, close_time, is_open, priority)
+                VALUES (%d, DATE '%s', DATE '%s', %d, TIME '%s', TIME '%s', %s, %d)
+                """.formatted(resourceUnitId, validFrom, validTo, weekday,
+                openTime, closeTime, open, priority));
+    }
 
     private void insertRule(String ruleType, String operation, String value, int priority) throws SQLException {
         execute("""

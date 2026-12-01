@@ -415,3 +415,14 @@
 | git-pr | 本Skill、TEAM_WORKFLOW、Git状态 | 适用：本轮提交与推送；不涉及合并 | 核实当前分支和远端关系；提交前执行完整diff与空白检查；不合并、不强推、不改保护或身份 | APPLIED |
 
 本记录只证明列出的项目内步骤，不证明隐藏思考过程，也不构成独立第二人 Review。
+
+## SC-20261201-04
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | AGENTS、本Skill、DEVELOPMENT、任务板、最新开发/操作/问题日志、Git/GitHub状态 | 适用：跨catalog/booking契约与后端实现 | 恢复干净工作树和远端0/0；分类风险；限定不改前端与既有迁移；同步强制文档 | APPLIED |
+| contract-change | 本Skill及DB/API/ENUM/流程/ER/冻结/需求/任务板/确认/决策 | 适用：关闭R6-08并定义D-008 | 同步6个受影响消费者；ENUM无新值、ER无关系变化明确无需修改；保留v1.0-rc | APPLIED |
+| test-evidence | 本Skill | 适用：真实PostgreSQL开放规则与全量回归 | 记录定向27、默认21、全量175项的命令、环境、退出码和NOT RUN边界 | APPLIED；TE-20261201-04 |
+| git-pr | 本Skill、TEAM_WORKFLOW | 适用：本单元提交/推送 | 在授权feature分支仅暂存本单元文件；不合并、不改历史或保护 | APPLIED |
+
+本记录不构成独立第二人审查；D-008为项目负责人自审批准并以可执行证据补强。

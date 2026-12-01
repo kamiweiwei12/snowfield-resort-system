@@ -1,6 +1,9 @@
 package edu.sysu.snowfield.catalog.infrastructure.persistence;
 
 import java.time.OffsetDateTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.stereotype.Component;
@@ -16,6 +19,8 @@ import edu.sysu.snowfield.catalog.application.ResourceSnapshot;
  */
 @Component
 public class CatalogQueryAdapter implements CatalogQueryPort {
+
+    private static final ZoneId BUSINESS_ZONE = ZoneId.of("Asia/Shanghai");
 
     private final ResourceUnitMapper resourceUnitMapper;
 
@@ -53,6 +58,36 @@ public class CatalogQueryAdapter implements CatalogQueryPort {
                                                OffsetDateTime startAt,
                                                OffsetDateTime endAt) {
         return resourceUnitMapper.countActiveMaintenanceOverlap(resourceUnitId, startAt, endAt) > 0;
+    }
+
+    @Override
+    public boolean isOpenForStay(long resourceUnitId,
+                                 String stayMode,
+                                 OffsetDateTime startAt,
+                                 OffsetDateTime endAt) {
+        if (stayMode == null || startAt == null || endAt == null || !endAt.isAfter(startAt)) {
+            return false;
+        }
+
+        ZonedDateTime localStart = startAt.atZoneSameInstant(BUSINESS_ZONE);
+        ZonedDateTime localEnd = endAt.atZoneSameInstant(BUSINESS_ZONE);
+        List<ResourceUnitMapper.OpenRuleRow> rules = resourceUnitMapper.findHighestPriorityOpenRules(
+                resourceUnitId, localStart.toLocalDate(), localStart.getDayOfWeek().getValue());
+        if (rules.size() != 1 || !Boolean.TRUE.equals(rules.getFirst().isOpen())) {
+            return false;
+        }
+
+        ResourceUnitMapper.OpenRuleRow rule = rules.getFirst();
+        if ("OVERNIGHT".equals(stayMode)) {
+            return !localStart.toLocalTime().isBefore(rule.openTime())
+                    && localStart.toLocalTime().isBefore(rule.closeTime());
+        }
+        if ("DAY_PASS".equals(stayMode)) {
+            return localStart.toLocalDate().equals(localEnd.toLocalDate())
+                    && !localStart.toLocalTime().isBefore(rule.openTime())
+                    && !localEnd.toLocalTime().isAfter(rule.closeTime());
+        }
+        return false;
     }
 
     private static boolean isSellable(String status) {

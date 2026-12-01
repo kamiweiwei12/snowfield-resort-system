@@ -998,3 +998,17 @@
 | 最终全量结果 | `.\mvnw.cmd -B -Pdb test`；17个测试集，173/173，0失败/0错误/0跳过；Flyway成功校验5个迁移、schema v5；`BUILD SUCCESS`；Total time 01:23；结束于11:32:29；退出0 |
 | 结论 | PASS：D-007 有数据库与真实报价证据，fail-closed Web契约测试与既有安全策略一致，默认及完整PostgreSQL门禁最终通过 |
 | 验证边界 | 未修改或重放V3迁移；本轮复用已有测试库而非DROP/CREATE空库；未测试前端、真实支付、生产负载或外部部署；Docker数据库容器继续在本机5533运行供后续开发 |
+
+## TE-20261201-04：D-008 开放规则与后端全量回归
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-01 11:41–11:45 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/database-core` / `44518f9` + 本轮D-008工作区 |
+| 环境 | Windows；Java 21.0.12；Maven Wrapper 3.9.16；PostgreSQL 16.16 `snowfield_test`，127.0.0.1:5533；Flyway schema v5 |
+| 定向命令 | `.\mvnw.cmd -B -Pdb "-Dtest=BookingApplicationServiceIT" test` |
+| 定向结果 | 27/27，0失败/0错误/0跳过；新增覆盖OVERNIGHT到店窗口、无规则关闭、最高优先级并列关闭；`BUILD SUCCESS`；退出0 |
+| 默认命令/结果 | `.\mvnw.cmd -B test`；21/21，`BUILD SUCCESS`；Total time 14.363s；结束11:43:09；退出0 |
+| 全量命令/结果 | `SNOWFIELD_TEST_DB_URL=jdbc:postgresql://127.0.0.1:5533/snowfield_test` 下 `.\mvnw.cmd -B -Pdb test`；17个测试集、175/175；Flyway校验5个迁移、schema v5；`BUILD SUCCESS`；Total time 01:51；结束11:45:11；退出0 |
+| 结论 | PASS：创建订单已强制D-008开放规则，支付、取消、过期、安全HTTP等既有路径均在显式开放fixture下完整回归 |
+| 验证边界 | 本轮未实现独立可用性/报价HTTP；未修改V2迁移；复用现有测试库而非空库重建；前端、生产部署和性能测试NOT RUN |

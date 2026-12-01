@@ -110,6 +110,8 @@ PackageComponentSelection
 | GET | `/packages` | Public | 可购买套餐及组件要求 |
 | GET | `/price-calendar` | Public | 给定类型与月份的每日起价 |
 
+可用性、报价和创建订单共享 `D-008` 开放规则：无匹配规则、明确关闭或最高优先级并列的资源均不可售。`OVERNIGHT` 校验到店业务日的入住时刻；`DAY_PASS` 要求同一业务日的完整区间位于开放窗口。可用性结果只是查询快照，创建订单仍在事务内重算价格并依赖数据库占用约束作为最终并发裁决。
+
 ### 订单与支付
 
 | Method | Path | Auth | 说明 |

@@ -1,6 +1,6 @@
 # 数据库公共契约
 
-状态：`CANDIDATE v1.0-rc / OWNER-AUTHORIZED FOR IMPLEMENTATION`。项目负责人已授权单人按本文实施，不要求另一成员 PR Review；R5-04 已由 D-007 关闭，R6-08、R6-11 等已登记缺口裁定前，不得宣称无缺口正式冻结。
+状态：`CANDIDATE v1.0-rc / OWNER-AUTHORIZED FOR IMPLEMENTATION`。项目负责人已授权单人按本文实施，不要求另一成员 PR Review；R5-04/R6-08 已由 D-007/D-008 关闭，R6-11 等已登记缺口裁定前，不得宣称无缺口正式冻结。
 
 ## 1. 全局规则
 
@@ -36,6 +36,8 @@ resource_maintenance(maintenance_id PK, resource_unit_id FK, period tstzrange, s
 ```
 
 `season` 只是日期分类；不能作为全局模式开关。
+
+`D-008` 冻结 `resource_open_rule` 的预订语义：没有匹配规则即视为关闭；按资源、业务日期和 ISO 星期筛选后只接受唯一最高优先级规则，最高优先级并列视为配置冲突并拒绝预订。`is_open=false` 明确关闭。`OVERNIGHT` 只要求入住时刻落在到店业务日的半开窗口 `[open_time, close_time)`，退房时刻和中间住宿夜不按每日窗口重复校验；`DAY_PASS` 必须在同一业务日，且完整请求区间包含于开放窗口，结束时刻可以等于 `close_time`。
 
 ### 价格
 
