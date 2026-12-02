@@ -119,6 +119,22 @@ button, input, textarea, select { font: inherit; }
 .checkout-summary h2.ant-typography { font-family: var(--font-display); font-weight: 500; }
 .checkout-total { margin: var(--space-6) 0; padding: var(--space-4) 0; border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border); }
 .checkout-total .price-display { font-size: 24px; }
+.payment-page { display: grid; grid-template-columns: minmax(320px, .9fr) minmax(420px, 1.1fr); gap: clamp(28px, 6vw, 80px); width: min(1120px, calc(100% - 48px)); margin: 0 auto; padding: clamp(48px, 8vw, 96px) 0; }
+.payment-intro { align-self: center; }
+.payment-intro > h1.ant-typography { margin: 16px 0 20px; font-family: var(--font-display); font-size: clamp(46px, 6vw, 72px); font-weight: 500; line-height: 1.04; }
+.payment-intro > p.ant-typography { max-width: 560px; color: var(--color-text-secondary); font-size: 17px; line-height: 1.8; }
+.payment-card { align-self: start; box-shadow: var(--shadow-card); }
+.payment-card .ant-card-body { padding: clamp(28px, 5vw, 48px); }
+.payment-order-heading, .payment-amount, .payment-expiry { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.payment-order-heading h3.ant-typography { margin: 4px 0 0; }
+.payment-amount { margin-top: var(--space-6); }
+.payment-amount .price-display { font-size: 34px; }
+.payment-expiry { margin-top: var(--space-3); }
+.payment-countdown { color: var(--color-ember-500); font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.payment-countdown-expired { color: var(--color-text-secondary); }
+.payment-actions, .payment-success { width: 100%; margin-top: var(--space-6); }
+.verification-codes { display: grid; width: 100%; gap: var(--space-4); }
+.verification-codes code { display: block; padding: var(--space-4); overflow-wrap: anywhere; border: 1px dashed var(--color-alpine-300); border-radius: var(--radius-admin); background: var(--color-snow-100); font-size: 16px; }
 .site-shell { min-height: 100vh; background: var(--color-snow-100); }
 .site-header {
   position: sticky;
@@ -177,6 +193,8 @@ button, input, textarea, select { font: inherit; }
   .checkout-item { grid-template-columns: 1fr auto; }
   .checkout-item > div:first-child { grid-column: 1 / -1; }
   .checkout-summary { position: static; }
+  .payment-page { grid-template-columns: 1fr; width: calc(100% - 32px); padding: 40px 0; }
+  .payment-intro > h1.ant-typography { font-size: 42px; }
   .foundation-page { width: 100vw; padding: var(--space-3); }
   .foundation-hero { grid-template-columns: minmax(0, 1fr); width: calc(100vw - 24px); max-width: calc(100vw - 24px); min-height: auto; }
   .foundation-copy { padding: 44px 28px 36px; }

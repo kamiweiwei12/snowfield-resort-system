@@ -1169,3 +1169,18 @@ booking/application/BookingApplicationService  (@Transactional)
 | 验证 | Node 16/16、oxlint、build、桌面与390×844浏览器PASS；数据库只读核验订单#4为PENDING_PAYMENT、总额1280.00 CNY、LODGING/HELD、占用HELD；TE-20261202-05 |
 | 范围 | 后端Java、Flyway、API/DB/ENUM/BUSINESS_FLOWS零修改；无Mock、无真实支付、无第三方数据传输；UI-02保持IN_PROGRESS |
 | Git结果 | 完整diff与新增文件逐一检查、`git diff --check`及cached检查退出0；`34280ae`仅含25个明确文件并已常规推送。PR #13标题/正文同步后保持OPEN、MERGEABLE、无Review/CI；未合并、强推或改保护/权限/历史/身份，既有未跟踪目录未暂存 |
+
+## OP-20261202-06：UI-02 模拟支付失败重试子切片
+
+| 项目 | 记录 |
+|---|---|
+| 日期 | 2026-12-02 13:06–13:25 +08:00（Asia/Taipei） |
+| 分类 | FRONTEND + TEST + DOC + GIT |
+| 启动 | `feature/frontend@f743e13`，跟踪远端0/0；PR #13 OPEN、MERGEABLE、无Review/CI；仅既有`.acl-diagnosis-20261201/`未跟踪 |
+| 授权 | 用户“可以，继续”授权推进UI-02下一子切片；不代表授权合并PR #13，不授权后端、迁移或冻结契约修改 |
+| 实施 | 替换支付占位页，接入Owner订单读取与模拟支付；加入倒计时、成功/失败、网络不确定重试幂等、一次性核销码保存提示和住宿无核销码状态 |
+| 本地运行 | 后端在18081连接隔离5533测试库，Vite 4175代理；验证完成后Ctrl+C停止并确认两端口均无监听 |
+| 真实验证 | 浏览器创建订单#5，先模拟失败保持待支付，再模拟成功进入已确认；390×844布局及控制台0 error/warn。数据库为1 FAILED+1 SUCCEEDED、2个不同键，订单/明细/占用均CONFIRMED、核销令牌0 |
+| 失败保留 | 8081/8082绑定异常后改用18081；宿主psql沙箱拒绝及错误密码各失败一次；首轮lint纯度warning修正后复测PASS，均未伪装为产品通过 |
+| 范围 | 后端Java、Flyway、API/DB/ENUM/BUSINESS_FLOWS零修改；测试订单仅在`snowfield_test`，无真实支付、无第三方数据传输；UI-02保持IN_PROGRESS |
+| Git边界 | 完整diff和新增文件已逐一检查，`git diff --check`退出0；只计划暂存明确文件并常规推送现有PR #13，不合并、强推或改保护/权限/历史/身份 |

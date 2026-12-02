@@ -1398,3 +1398,20 @@
 | 边界 | 测试夹具/订单仅在`snowfield_test`；支付调用NOT RUN，支付页仍占位。UI-02空/错误/冲突浏览器路径、我的订单、管理端NOT RUN；不把第一切片写成UI-02完成 |
 | 契约范围 | 后端Java、Flyway、API/DB/ENUM/流程契约零修改；只消费冻结接口和状态 |
 | 结论 | PASS（住宿发现、真实报价、登录回跳与创建订单第一纵向切片）；UI-02 IN_PROGRESS |
+
+## TE-20261202-06：UI-02 模拟支付失败后成功重试
+
+| 项目 | 结果 |
+|---|---|
+| 分支/基线 | `feature/frontend@f743e13` + 本轮未提交差异；远端起始0/0 |
+| 前端单测 | `cd frontend; npm test`；19/19 PASS，退出0；新增支付尝试复用/换键、网络不确定保留及倒计时非负测试 |
+| 静态检查 | `npm run lint`；首轮发现1条渲染期`Date.now()`纯度warning；移入effect定时器后最终无诊断，退出0 |
+| 生产构建 | `npm run build`；PASS，退出0；3199 modules；入口493.47 kB（gzip167.83 kB），无500 kB警告 |
+| 后端运行 | 隔离`jdbc:postgresql://127.0.0.1:5533/snowfield_test`，Flyway验证V1~V10/schema v10；8081/8082绑定异常后使用18081，未终止未知进程；前后端验证结束后4175/18081均STOPPED |
+| 浏览器主流程 | 住宿搜索→报价→购物车→登录回跳→创建订单#5→`/orders/5/pay`；失败响应显示订单仍待支付，再次成功显示订单已确认及住宿无核销码；PASS |
+| 幂等/数据库事实 | `customer_order/order_item/lodging_reservation`均CONFIRMED；`payment`共2笔，FAILED=1、SUCCEEDED=1、不同幂等键=2、非空`paid_at`=1；`verification_token`=0；PASS，未输出键值 |
+| 响应式/运行日志 | in-app browser 390×844下支付卡、状态、金额和提示可读；视口随后reset；控制台error/warn=0，PASS |
+| 环境失败 | 宿主psql首次受沙箱socket拒绝，授权后错误使用`postgres`密码失败；容器内先误用不存在角色及错误列名，读取非敏感角色/列名后修正只读查询。均未改数据且未记为产品失败 |
+| 契约范围 | 仅消费冻结Owner订单查询、模拟支付和一次性核销码响应；后端Java、SQL、Flyway、API/DB/ENUM/流程契约零修改 |
+| 验证边界 | 支付页仅对住宿无核销码分支做真实浏览器验证；票务核销码复制/打印只经代码与构建检查，浏览器UNVERIFIED。我的订单/详情、冲突/空/错误全路径及管理端NOT RUN |
+| 结论 | PASS（UI-02模拟支付失败→新键成功、状态落库与移动端）；UI-02仍IN_PROGRESS |

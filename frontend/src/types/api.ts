@@ -157,3 +157,25 @@ export interface OrderResponse {
   createdAt: string
   updatedAt: string
 }
+
+export type PaymentOutcome = 'SUCCESS' | 'FAILURE'
+export type PaymentStatus = 'PENDING' | 'SUCCEEDED' | 'FAILED' | 'REFUNDED'
+
+export interface VerificationCodeResponse {
+  tokenId: string
+  orderItemId: string
+  tokenCode: string
+  validFrom: string
+  validUntil: string
+}
+
+export interface PaymentResponse {
+  id: string
+  paymentNo: string
+  orderId: string
+  status: PaymentStatus
+  amount: string
+  method: 'SIMULATED'
+  paidAt?: string
+  verificationCodes: VerificationCodeResponse[]
+}

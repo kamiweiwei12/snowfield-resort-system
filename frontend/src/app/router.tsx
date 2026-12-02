@@ -1,6 +1,6 @@
 import { createBrowserRouter } from 'react-router-dom'
 import { RequireAdmin, RequireAuth } from './guards'
-import { AdminLayout, AdminLoginPage, CheckoutPage, ForbiddenPage, FoundationPage, LoginPage, NotFoundPage, RegisterPage, RoutePlaceholderPage, SiteLayout, StayDetailPage, StayListPage } from './lazyComponents'
+import { AdminLayout, AdminLoginPage, CheckoutPage, ForbiddenPage, FoundationPage, LoginPage, NotFoundPage, PaymentPage, RegisterPage, RoutePlaceholderPage, SiteLayout, StayDetailPage, StayListPage } from './lazyComponents'
 
 function routePage(eyebrow: string, title: string, description: string, nextTask: string, admin = false) {
   return <RoutePlaceholderPage {...{ eyebrow, title, description, nextTask, admin }} />
@@ -21,7 +21,7 @@ export const appRouter = createBrowserRouter([
       {
         element: <RequireAuth />,
         children: [
-          { path: '/orders/:orderId/pay', element: routePage('C-08 · PAYMENT', '模拟支付', '仅调用模拟支付接口，不接入真实收款。', 'UI-02') },
+          { path: '/orders/:orderId/pay', element: <PaymentPage /> },
           { path: '/me/orders', element: routePage('C-09 · ORDERS', '我的订单', '只展示当前登录用户自己的分页订单。', 'UI-03') },
           { path: '/me/orders/:orderId', element: routePage('C-10 · ORDER DETAIL', '订单详情与核销信息', '订单事实、状态与核销码均以服务端授权响应为准。', 'UI-03') },
           { path: '/me/profile', element: routePage('A-03 · PROFILE', '个人资料', '个人资料页将在身份功能稳定后实现。', 'UI-01') },

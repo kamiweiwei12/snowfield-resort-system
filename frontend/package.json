@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "test": "node --test src/app/access.test.ts src/app/authRules.test.ts src/app/staySearch.test.ts src/components/feedback/asyncState.test.ts",
+    "test": "node --test src/app/access.test.ts src/app/authRules.test.ts src/app/paymentRules.test.ts src/app/staySearch.test.ts src/components/feedback/asyncState.test.ts",
     "preview": "vite preview"
   },
   "dependencies": {

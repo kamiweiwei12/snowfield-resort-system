@@ -653,3 +653,15 @@
 | computer-use | bundled guidance与confirmation policy | 适用：localhost真实浏览器主流程和响应式核验 | 使用隔离测试账户与测试数据完成登录/本地测试订单创建；未使用用户真实凭据、未真实支付或向第三方传输数据；临时视口完成后已reset | APPLIED |
 
 本记录不构成独立Review。隔离数据库中的订单#4和`UI02-`夹具是测试证据，不是生产订单或迁移数据；模拟支付及UI-02其余子流程仍未完成。
+
+## SC-20261202-06
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | AGENTS、本Skill、DEVELOPMENT、任务板、开发/操作/测试日志、设计基线、API/DB/ENUM/流程及Git/PR状态 | 适用：UI-02支付子切片、真实写库验证与文档闭环 | 恢复HEAD/远端/PR/工作树；限制到既有支付契约消费者；保护既有未跟踪目录；同步强制文档并执行结束门禁 | APPLIED |
+| test-evidence | 本Skill | 适用：单测/lint/build、浏览器、数据库事实、环境失败与NOT RUN边界 | 记录首轮lint warning、端口/psql环境失败、最终19/19、lint/build、失败→成功与数据库计数，不泄露凭据或幂等键 | APPLIED；TE-20261202-06 |
+| git-pr | 本Skill、TEAM_WORKFLOW、PR #13状态 | 适用：向现有feature分支追加提交、推送和PR说明 | 起始0/0；只暂存明确文件；用户“继续”不解释为合并授权；常规推送，不强推、不改保护/历史/身份 | APPLIED（提交结果以本轮Git输出为准） |
+| contract-change | 本Skill与API/DB/ENUM/流程、支付Controller/DTO只读核对 | 不适用：严格消费已有模拟支付和核销码语义，没有改变公共合同 | 公共契约、后端和Flyway零修改 | NOT APPLICABLE（只读核对） |
+| computer-use | bundled guidance与confirmation policy | 适用：localhost创建隔离测试订单、模拟失败/成功及移动端核验 | 仅使用合成测试账户和本地测试数据；明确为模拟支付，不收集金融信息、不向第三方传输；临时视口已reset | APPLIED |
+
+本记录不构成独立Review。订单#5是隔离测试数据；住宿无核销码分支已验证，票务一次性核销码浏览器分支仍为UNVERIFIED。
