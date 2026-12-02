@@ -1345,3 +1345,21 @@
 | 后端/数据库 | NOT RUN：未修改后端代码、SQL、迁移或公共契约；最后有效后端证据仍为 TE-20261201-15 |
 | 临时文件 | `visual-check*.png` 仅用于本地核验，完成后校验目标均在 `frontend/` 内并定向删除；不提交截图 |
 | 结论 | PASS（INF-05 lint/build 与桌面基础渲染）；移动视觉 UNVERIFIED；不证明任何预订、订单或管理业务功能 |
+
+## TE-20261202-03：INF-06 路由、权限与页面状态
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-02 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/frontend@c0f0304` + 本轮未提交差异；远端起始0/0 |
+| 环境 | Windows；Node v24.14.1；npm 11.11.0；Edge headless；Vite 8.4.0 |
+| 测试框架尝试 | `npm install --save-dev vitest`：受限执行30秒无输出，授权执行继续无输出并挂起，人工Ctrl+C后退出1；FAIL/BLOCKED。`package.json`/lock未加入Vitest，未把失败写成安装成功 |
+| 单元测试 | `npm run test` → Node `--test`；7/7 PASS、0失败/0跳过，覆盖匿名→登录、顾客→403、管理员允许，以及Loading/Error/Empty/Success优先级；退出0 |
+| lint | `npm run lint` → oxlint；首轮懒加载实现出现6个Fast Refresh warning，移动到仅导出组件的`lazyComponents.tsx`后最终无诊断；退出0 |
+| build首轮 | `npm run build` PASS，但同步引入双布局使初始JS 794.08 kB并给出>500 kB警告；不把该性能警告隐藏或省略 |
+| build最终 | Route/Layout懒加载后 `npm run build` PASS；3116 modules transformed，初始JS 431.05 kB（gzip145.22 kB），CSS9.67 kB；无chunk警告，退出0 |
+| 浏览器路由 | 本地Vite实际启动；Edge 1440×1000读取截图：`/stay`公开壳、`/me/orders`重定向用户登录、`/admin`重定向管理员登录、未知路由显示404，均PASS |
+| 浏览器运行日志 | 首轮发现AntD 6 `Space direction` deprecated；改为`orientation`后在4176严格端口复跑公开页，服务器/浏览器日志无新警告；PASS |
+| 验证边界 | 已登录ADMIN的完整管理布局仅通过构建及纯守卫测试，未在浏览器伪造JWT，视觉UNVERIFIED；真实登录/API/数据库/核心业务均NOT RUN |
+| 临时文件 | `route-*.png`仅用于本地读取，逐个验证位于`frontend/`后定向删除并确认不存在 |
+| 结论 | PASS（INF-06路由壳、守卫纯逻辑、四态、lint/build及匿名浏览器路径）；不证明UI-01~03真实业务联调 |

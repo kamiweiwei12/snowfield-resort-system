@@ -15,7 +15,8 @@ npm run dev
 
 ```bash
 npm run lint
+npm run test
 npm run build
 ```
 
-当前仅完成 INF-05 工程地基；预订、订单和管理端业务页面不在本次初始化范围内。
+当前完成 INF-05 工程地基与 INF-06 路由/权限/通用状态层。Route 壳不含 Mock 数据；预订、订单和管理端真实业务联调仍由后续 UI 任务完成。

@@ -6,6 +6,7 @@
 
 ### Added
 
+- 完成 INF-06 前端公共层：按唯一设计路由表建立 C 端、身份页和 B 端全部 Route 壳，增加 Site/Admin 双布局、Customer/Admin 权限守卫、403/404、Loading/Empty/Error/Success 四态组件及 Node 内置单测；页面明确声明未使用 Mock、未完成真实接口联调。页面与布局改为懒加载，初始 JS 从首轮 794.08 kB 降至 431.05 kB，消除 Vite 500 kB chunk 警告。
 - 经负责人明确授权将设计 PR #12 合入 `develop`（`33f29d2`），并从最新 `develop` 创建 `feature/frontend`；完成 INF-05：初始化 React/TypeScript/Vite 工程，安装 Ant Design、ECharts、React Router 与 Axios，落地 Alpine Clarity 令牌、AntD 主题、基础路由、API 信封/错误转换、认证状态与契约状态/错误映射。`npm run lint` 与 `npm run build` 通过；当前页面明确标注为工程地基，不代表预订、订单或管理业务完成。
 - 新增 `docs/design/frontend/DESIGN_UNIFICATION.md`：对比主方案、两份补充研究与 2026-12-02 官网公开请求/浏览器观察，裁定唯一实施路由、视觉令牌、组件、优先级和开工边界；第三方 HTML/CSS 只作临时研究，未入库资产或代码。
 - 用户确认统一后的 “Alpine Clarity” 方向；主方案与七份附录成为唯一实施基线，`FRONTEND_DESIGN_PROPOSAL.md` / `FRONTEND_DESIGN_RESEARCH.md` 改为 `REFERENCE ONLY`。INF-05 获得方向授权，但设计 PR #12 未经明确授权合并前仍不创建前端工程。

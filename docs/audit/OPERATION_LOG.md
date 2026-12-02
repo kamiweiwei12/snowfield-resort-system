@@ -1124,3 +1124,19 @@ booking/application/BookingApplicationService  (@Transactional)
 | Git结果 | `edb95ab feat(frontend): initialize application foundation` 只含 `frontend/**` 与本轮治理文档，已常规推送；PR #13 创建为 `feature/frontend`→`develop` 且保持 OPEN；`.acl-diagnosis-20261201/` 未暂存；未强推、改保护/权限/历史或合并新PR |
 | 风险 | 初始同步包 636.13 kB，Vite 给出非阻塞分包警告；待 INF-06 业务路由采用 lazy loading。移动响应式仍需可校准视口的浏览器复验 |
 | 下一步 | 等待 PR #13 审查与负责人明确合并决定；INF-06 需后续任务继续 |
+
+## OP-20261202-03：INF-06 路由与通用状态层
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-02 08:39–08:52 +08:00（Asia/Taipei） |
+| 分类 | FRONTEND + TEST + DOC + GIT |
+| 启动 | `feature/frontend@c0f0304`，跟踪远端0/0；PR #13 OPEN；仅既有 `.acl-diagnosis-20261201/` 未跟踪 |
+| 授权边界 | 用户“继续”授权推进下一开发单元；不视为合并 PR #13 的明确授权，不改后端/数据库/迁移/冻结契约，不制作Mock业务 |
+| 实施 | 全部确认Route壳、Site/Admin双布局、RequireAuth/RequireAdmin、403/404、Loading/Empty/Error/Success组件、storage认证同步；页面标注未联调边界 |
+| 性能修正 | 首轮同步布局build初始JS 794.08 kB并触发chunk警告；Route懒加载后最终431.05 kB且警告消失 |
+| 验证 | Node test 7/7、lint、build、四条浏览器路由抽查PASS；AntD弃用警告修复后运行日志无输出；已登录Admin布局视觉UNVERIFIED；后端/数据库NOT RUN；TE-20261202-03 |
+| 外部依赖失败 | 尝试安装Vitest时受限/授权网络均无下载进度，挂起进程中止；package.json/lock无Vitest变更，改用Node 24内置测试 |
+| 范围 | `backend/**`、Flyway、API/DB/ENUM/BUSINESS_FLOWS零修改；临时浏览器截图定向删除；`.acl-diagnosis-20261201/`未触碰 |
+| Git边界 | 计划追加提交并推送至现有PR #13；不合并、不强推、不改保护/权限/历史 |
+| 下一步 | UI-01真实注册/登录/当前用户联调；或由负责人明确决定PR #13合并时机 |

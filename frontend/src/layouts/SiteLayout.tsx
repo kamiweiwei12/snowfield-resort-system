@@ -1,0 +1,50 @@
+import { ShoppingCartOutlined, UserOutlined } from '@ant-design/icons'
+import { Button, Layout, Menu, Space, Typography } from 'antd'
+import { Link, Outlet, useLocation } from 'react-router-dom'
+
+const { Header, Content, Footer } = Layout
+
+function currentSection(pathname: string) {
+  if (pathname.startsWith('/stay')) return '/stay'
+  if (pathname.startsWith('/ski')) return '/ski'
+  if (pathname.startsWith('/me') || pathname.startsWith('/orders')) return '/me/orders'
+  return pathname === '/' ? '/' : ''
+}
+
+export function SiteLayout() {
+  const location = useLocation()
+  const selected = currentSection(location.pathname)
+
+  return (
+    <Layout className="site-shell">
+      <Header className="site-header">
+        <Link className="brand-link" to="/" aria-label="Snowfield Resort 首页">
+          <span className="brand-mark" aria-hidden="true">S</span>
+          <span>Snowfield Resort</span>
+        </Link>
+        <Menu
+          mode="horizontal"
+          selectedKeys={selected ? [selected] : []}
+          items={[
+            { key: '/', label: <Link to="/">首页</Link> },
+            { key: '/stay', label: <Link to="/stay">夏季营地</Link> },
+            { key: '/ski', label: <Link to="/ski">冬季滑雪</Link> },
+            { key: '/me/orders', label: <Link to="/me/orders">我的订单</Link> },
+          ]}
+        />
+        <Space>
+          <Link to="/checkout"><Button type="text" aria-label="订单确认" icon={<ShoppingCartOutlined />} /></Link>
+          <Link to="/login"><Button icon={<UserOutlined />}>登录</Button></Link>
+        </Space>
+      </Header>
+      <Content className="site-content"><Outlet /></Content>
+      <Footer className="site-footer">
+        <Space orientation="vertical" size={4}>
+          <Typography.Text strong>Snowfield Resort 雪野营地</Typography.Text>
+          <Typography.Text type="secondary">季节性山地度假预订与运营平台 · 模拟支付</Typography.Text>
+        </Space>
+        <Link to="/about">关于项目</Link>
+      </Footer>
+    </Layout>
+  )
+}

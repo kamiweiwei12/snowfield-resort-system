@@ -55,6 +55,44 @@ button, input, textarea, select { font: inherit; }
 .mountain-back { right: -52%; bottom: 7%; background: #87afb9; }
 .mountain-front { background: linear-gradient(135deg, #f8fafb 0 22%, #3f6b4f 22% 100%); }
 .status-page { display: grid; place-items: center; padding: var(--space-6); }
+.route-loading { display: grid; min-height: 100vh; place-items: center; color: var(--color-text-secondary); background: var(--color-snow-100); }
+.site-shell { min-height: 100vh; background: var(--color-snow-100); }
+.site-header {
+  position: sticky;
+  z-index: 10;
+  top: 0;
+  display: grid;
+  grid-template-columns: auto minmax(300px, 1fr) auto;
+  align-items: center;
+  gap: var(--space-6);
+  height: 72px;
+  padding: 0 clamp(20px, 5vw, 72px);
+  border-bottom: 1px solid rgba(217, 226, 230, 0.9);
+  background: rgba(248, 250, 251, 0.94);
+  backdrop-filter: blur(14px);
+}
+.site-header .ant-menu { min-width: 0; border: 0; background: transparent; }
+.brand-link { display: inline-flex; align-items: center; gap: 10px; color: var(--color-alpine-900); font-weight: 700; letter-spacing: 0.02em; }
+.brand-mark { display: grid; width: 32px; height: 32px; place-items: center; border-radius: 50%; color: white; background: var(--color-alpine-700); font-family: var(--font-display); }
+.site-content { min-height: calc(100vh - 168px); }
+.site-footer { display: flex; align-items: center; justify-content: space-between; padding: 28px clamp(20px, 5vw, 72px); border-top: 1px solid var(--color-border); background: #edf3f5; }
+.route-page { width: min(1120px, calc(100% - 48px)); margin: 0 auto; padding: clamp(48px, 8vw, 96px) 0; }
+.route-page-admin { width: 100%; padding: 0; }
+.route-card { overflow: hidden; border-radius: var(--radius-customer); background: linear-gradient(135deg, #f8fafb 0%, #edf3f5 100%); box-shadow: var(--shadow-card); }
+.route-page-admin .route-card { border: 1px solid var(--color-border); border-radius: var(--radius-admin); box-shadow: none; }
+.route-eyebrow { color: var(--color-ember-500); font-size: 12px; font-weight: 700; letter-spacing: 0.15em; }
+.route-card h1.ant-typography { margin: 12px 0 16px; color: var(--color-alpine-900); font-family: var(--font-display); font-size: clamp(38px, 5vw, 64px); font-weight: 500; }
+.route-description.ant-typography { max-width: 680px; color: var(--color-text-secondary); font-size: 17px; line-height: 1.8; }
+.page-state { width: 100%; padding: var(--space-8); }
+.state-description { display: block; margin-top: var(--space-2); color: var(--color-text-secondary); font-weight: 400; }
+.admin-shell { min-height: 100vh; }
+.admin-login-shell { display: grid; min-height: 100vh; padding: var(--space-8); place-items: center; background: radial-gradient(circle at 80% 10%, rgba(111, 168, 184, 0.24), transparent 28rem), #edf3f5; }
+.admin-login-shell .route-page-admin { width: min(720px, 100%); }
+.admin-sidebar { position: sticky !important; top: 0; height: 100vh; background: #17313b !important; }
+.admin-brand { display: flex; align-items: center; height: 72px; padding: 0 24px; overflow: hidden; color: #f8fafb; font-weight: 800; letter-spacing: 0.14em; white-space: nowrap; }
+.admin-header { display: flex; align-items: center; justify-content: space-between; height: 72px; padding: 0 28px; border-bottom: 1px solid var(--color-border); background: #fff; }
+.admin-header h4.ant-typography { margin: 2px 0 0; }
+.admin-content { padding: 28px; background: #f4f7f8; }
 @media (max-width: 760px) {
   .foundation-page { width: 100vw; padding: var(--space-3); }
   .foundation-hero { grid-template-columns: minmax(0, 1fr); width: calc(100vw - 24px); max-width: calc(100vw - 24px); min-height: auto; }
@@ -63,6 +101,13 @@ button, input, textarea, select { font: inherit; }
   .foundation-tags { display: flex; max-width: 100%; }
   .foundation-actions { align-items: flex-start; flex-direction: column; }
   .mountain-mark { min-height: 240px; }
+  .site-header { grid-template-columns: 1fr auto; height: 64px; padding: 0 var(--space-4); }
+  .site-header .ant-menu { display: none; }
+  .brand-link > span:last-child { display: none; }
+  .site-footer { align-items: flex-start; flex-direction: column; gap: var(--space-4); }
+  .route-page { width: calc(100% - 24px); padding: var(--space-8) 0; }
+  .route-card .ant-card-body { padding: var(--space-6); }
+  .admin-content { padding: var(--space-4); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }

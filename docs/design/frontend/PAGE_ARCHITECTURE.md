@@ -1,6 +1,6 @@
 # 前端页面架构
 
-状态：`ACCEPTED / ROUTE SOURCE OF TRUTH`（2026-12-02）。本文仍是设计基线，不是已实现代码；所有路由、页面均尚未创建前端工程。如历史研究文档出现 `/equipment`、`/auth/login`、`/account/orders`、`/cart` 或 `/stay/resources/:id` 等同义候选路由，一律不实施，以本文路由表为准。
+状态：`ACCEPTED / ROUTE SOURCE OF TRUTH`（2026-12-02）。INF-06 已按本文创建全部 Route 壳、双端布局与权限守卫；这些页面明确标注为未联调骨架，不代表真实业务功能已实现。如历史研究文档出现 `/equipment`、`/auth/login`、`/account/orders`、`/cart` 或 `/stay/resources/:id` 等同义候选路由，一律不实施，以本文路由表为准。
 
 ## 0. 设计约束（先于页面）
 
