@@ -1,4 +1,4 @@
-import { CheckCircleOutlined, CopyOutlined, PrinterOutlined, SafetyCertificateOutlined } from '@ant-design/icons'
+import { CheckCircleOutlined, SafetyCertificateOutlined } from '@ant-design/icons'
 import { Alert, Button, Card, Divider, Space, Typography } from 'antd'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
@@ -9,6 +9,8 @@ import { PriceDisplay } from '../components/booking/PriceDisplay'
 import { ErrorAlert } from '../components/feedback/ErrorAlert'
 import { PageSkeleton } from '../components/feedback/PageSkeleton'
 import { OrderStatusTag } from '../components/order/OrderStatusTag'
+import { VerificationCodeList } from '../components/order/VerificationCodeList'
+import { verificationCodeStore } from '../state/verificationCodeStore'
 import type { OrderResponse, PaymentOutcome, PaymentResponse } from '../types/api'
 
 function Countdown({ expiresAt }: { expiresAt?: string }) {
@@ -32,7 +34,6 @@ export function PaymentPage() {
   const [paying, setPaying] = useState<PaymentOutcome | null>(null)
   const [error, setError] = useState<unknown>(null)
   const [retry, setRetry] = useState(0)
-  const [copied, setCopied] = useState(false)
   const attempt = useRef<PaymentAttempt | null>(null)
 
   useEffect(() => {
@@ -62,7 +63,10 @@ export function PaymentPage() {
       const result = await simulatePayment(orderId, outcome, nextAttempt.idempotencyKey)
       setPayment(result)
       attempt.current = null
-      if (result.status === 'SUCCEEDED') setOrder((current) => current ? { ...current, status: 'CONFIRMED' } : current)
+      if (result.status === 'SUCCEEDED') {
+        verificationCodeStore.save(orderId, result.verificationCodes)
+        setOrder((current) => current ? { ...current, status: 'CONFIRMED' } : current)
+      }
     } catch (caught) {
       const appError = caught instanceof AppError ? caught : new AppError('UNKNOWN', '模拟支付失败')
       setError(appError)
@@ -70,12 +74,6 @@ export function PaymentPage() {
     } finally {
       setPaying(null)
     }
-  }
-
-  async function copyCodes() {
-    if (!payment?.verificationCodes.length) return
-    await navigator.clipboard.writeText(payment.verificationCodes.map((code) => code.tokenCode).join('\n'))
-    setCopied(true)
   }
 
   if (loading) return <main className="route-page"><PageSkeleton /></main>
@@ -109,11 +107,7 @@ export function PaymentPage() {
           <Space className="payment-success" orientation="vertical" size="large">
             <Alert showIcon type="success" icon={<CheckCircleOutlined />} title="模拟支付成功，订单已确认" description={`支付流水 ${payment.paymentNo}`} />
             {payment.verificationCodes.length > 0 ? (
-              <section className="verification-codes">
-                <Alert showIcon type="warning" title="请立即保存核销码" description="明文只在首次成功响应中显示；离开或刷新后无法再次获取。" />
-                {payment.verificationCodes.map((code) => <code key={code.tokenId}>{code.tokenCode}</code>)}
-                <Space wrap><Button icon={<CopyOutlined />} onClick={() => void copyCodes()}>{copied ? '已复制' : '复制全部'}</Button><Button icon={<PrinterOutlined />} onClick={() => window.print()}>打印</Button></Space>
-              </section>
+              <VerificationCodeList codes={payment.verificationCodes} />
             ) : <Alert type="info" showIcon title="本订单没有核销码" description="住宿订单确认后无需票务核销码；可前往订单详情查看状态。" />}
           </Space>
         )}

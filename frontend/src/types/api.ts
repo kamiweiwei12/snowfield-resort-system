@@ -143,19 +143,47 @@ export interface CreateOrderRequest {
   equipmentSelections: never[]
 }
 
-export interface OrderResponse {
+export type OrderStatus = 'PENDING_PAYMENT' | 'CONFIRMED' | 'IN_USE' | 'COMPLETED' | 'CANCELLED' | 'EXPIRED'
+export type OrderItemStatus = 'HELD' | 'CONFIRMED' | 'IN_USE' | 'FULFILLED' | 'CANCELLED' | 'EXPIRED'
+export type OrderItemType = 'LODGING' | 'SKI_TICKET' | 'SKI_LESSON' | 'LIFT_SLOT' | 'EQUIPMENT_RENTAL'
+
+export interface OrderSummaryResponse {
   id: string
   orderNo: string
-  status: string
+  status: OrderStatus
   currency: 'CNY'
   totalAmount: string
   expiresAt?: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface OrderItemResponse {
+  id: string
+  itemType: OrderItemType
+  itemName: string
+  status: OrderItemStatus
+  quantity: number
+  unitPrice: string
+  subtotal: string
+  priceExplanation?: unknown
+  lodging?: { resourceUnitId: string; stayMode: StayMode; startAt: string; endAt: string; guestCount: number; occupancyStatus: string }
+  ski?: { skiSessionId: string; startAt: string; endAt: string }
+  lift?: { liftSlotId: string; startAt: string; endAt: string }
+}
+
+export interface OrderResponse extends OrderSummaryResponse {
   contact: { name: string; phone: string }
   remark?: string
   packages: unknown[]
-  items: unknown[]
-  createdAt: string
-  updatedAt: string
+  items: OrderItemResponse[]
+}
+
+export interface CancelOrderResponse {
+  id: string
+  status: 'CANCELLED'
+  refunded: boolean
+  replayed: boolean
 }
 
 export type PaymentOutcome = 'SUCCESS' | 'FAILURE'

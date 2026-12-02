@@ -1,0 +1,127 @@
+import { ArrowLeftOutlined, PrinterOutlined } from '@ant-design/icons'
+import { Alert, Button, Card, Divider, Modal, Space, Tag, Typography } from 'antd'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import { cancelOrder, getOrder } from '../api/booking'
+import { AppError } from '../api/client'
+import { cancellationAvailability, formatOrderDate, priceExplanationLines } from '../app/orderRules'
+import { PriceDisplay } from '../components/booking/PriceDisplay'
+import { ErrorAlert } from '../components/feedback/ErrorAlert'
+import { PageSkeleton } from '../components/feedback/PageSkeleton'
+import { OrderStatusTag } from '../components/order/OrderStatusTag'
+import { VerificationCodeList } from '../components/order/VerificationCodeList'
+import { verificationCodeStore } from '../state/verificationCodeStore'
+import { getStatusDefinition } from '../theme/statusMap'
+import type { CancelOrderResponse, OrderItemResponse, OrderResponse } from '../types/api'
+
+function itemPeriod(item: OrderItemResponse) {
+  const period = item.lodging ?? item.ski ?? item.lift
+  return period ? `${formatOrderDate(period.startAt)} — ${formatOrderDate(period.endAt)}` : null
+}
+
+export function OrderDetailPage() {
+  const { orderId = '' } = useParams()
+  const [order, setOrder] = useState<OrderResponse | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [cancelling, setCancelling] = useState(false)
+  const [cancelOpen, setCancelOpen] = useState(false)
+  const [cancelResult, setCancelResult] = useState<CancelOrderResponse | null>(null)
+  const [error, setError] = useState<unknown>(null)
+  const [retry, setRetry] = useState(0)
+  const cancelKey = useRef<string | null>(null)
+  const verificationCodes = verificationCodeStore.get(orderId)
+
+  useEffect(() => {
+    let active = true
+    async function load() {
+      setLoading(true)
+      setError(null)
+      try {
+        const data = await getOrder(orderId)
+        if (active) setOrder(data)
+      } catch (caught) {
+        if (active) setError(caught)
+      } finally {
+        if (active) setLoading(false)
+      }
+    }
+    void load()
+    return () => { active = false }
+  }, [orderId, retry])
+
+  async function confirmCancel() {
+    cancelKey.current ??= crypto.randomUUID()
+    setCancelling(true)
+    setError(null)
+    try {
+      const result = await cancelOrder(orderId, cancelKey.current)
+      cancelKey.current = null
+      setCancelResult(result)
+      setCancelOpen(false)
+      setRetry((value) => value + 1)
+    } catch (caught) {
+      const appError = caught instanceof AppError ? caught : new AppError('UNKNOWN', '取消订单失败')
+      setError(appError)
+      if (appError.code !== 'NETWORK_ERROR') cancelKey.current = null
+    } finally {
+      setCancelling(false)
+    }
+  }
+
+  if (loading && !order) return <main className="route-page"><PageSkeleton /></main>
+  if (error && !order) return <main className="route-page"><ErrorAlert error={error} onRetry={() => setRetry((value) => value + 1)} /></main>
+  if (!order) return null
+
+  const cancellation = cancellationAvailability(order)
+  const hasTicketItems = order.items.some((item) => item.itemType === 'SKI_TICKET' || item.itemType === 'SKI_LESSON' || item.itemType === 'LIFT_SLOT')
+
+  return (
+    <main className="order-detail-page">
+      <section className="order-detail-main">
+        <div className="order-detail-nav"><Link to="/me/orders"><Button type="link" icon={<ArrowLeftOutlined />}>返回我的订单</Button></Link><Button type="text" icon={<PrinterOutlined />} onClick={() => window.print()}>打印行程</Button></div>
+        <div className="order-detail-heading"><div><Typography.Text className="route-eyebrow">RESERVATION SUMMARY</Typography.Text><Typography.Title>{order.orderNo}</Typography.Title><Typography.Text type="secondary">下单于 {formatOrderDate(order.createdAt)}</Typography.Text></div><OrderStatusTag status={order.status} /></div>
+        {cancelResult ? <Alert className="order-result-alert" showIcon type="success" title={cancelResult.replayed ? '该订单此前已取消' : '订单已取消'} description={cancelResult.refunded ? '模拟支付已同步标记为退款。' : '订单未产生成功扣款。'} /> : null}
+        {error ? <ErrorAlert error={error} /> : null}
+        <Divider />
+        <Typography.Title level={2}>行程项目</Typography.Title>
+        <div className="order-item-list">
+          {order.items.map((item) => {
+            const itemDefinition = getStatusDefinition(item.itemType)
+            const statusDefinition = getStatusDefinition(item.status)
+            const explanations = priceExplanationLines(item)
+            return (
+              <article className="order-item-card" key={item.id}>
+                <div className="order-item-head"><div><Tag color={itemDefinition.color}>{itemDefinition.label}</Tag><Typography.Title level={4}>{item.itemName}</Typography.Title></div><Tag color={statusDefinition.color}>{statusDefinition.label}</Tag></div>
+                {itemPeriod(item) ? <Typography.Paragraph type="secondary">{itemPeriod(item)}</Typography.Paragraph> : null}
+                {item.lodging ? <Typography.Text type="secondary">{item.lodging.guestCount} 人 · {getStatusDefinition(item.lodging.stayMode).label}</Typography.Text> : null}
+                {item.itemType === 'EQUIPMENT_RENTAL' ? <Alert className="order-item-note" type="info" showIcon title="装备明细受当前契约限制" description="当前订单响应只提供通用名称、数量与金额，租期和资产信息待 F-08 契约补足。" /> : null}
+                {explanations.length ? <ul className="price-explanation">{explanations.map((line) => <li key={line}>{line}</li>)}</ul> : null}
+                <div className="order-item-price"><Typography.Text type="secondary">{item.quantity} × ¥{item.unitPrice}</Typography.Text><PriceDisplay value={item.subtotal} /></div>
+              </article>
+            )
+          })}
+        </div>
+        <section className="verification-section">
+          <Typography.Title level={2}>核销与到店</Typography.Title>
+          {verificationCodes.length ? <VerificationCodeList codes={verificationCodes} /> : hasTicketItems ? <Alert showIcon type="warning" title="当前无法再次显示核销码" description="核销码明文只在首次模拟支付成功响应中展示。若已刷新或换设备，请联系现场管理员核对订单，不会在此伪造恢复。" /> : <Alert showIcon type="info" title="住宿订单无需票务核销码" description="到店时出示订单号和联系人信息即可由工作人员核对。" />}
+        </section>
+      </section>
+      <aside className="order-summary-panel">
+        <Card variant="borderless">
+          <Typography.Text type="secondary">订单总额</Typography.Text><div className="order-total"><PriceDisplay value={order.totalAmount} /></div>
+          <Divider />
+          <dl className="order-facts"><div><dt>联系人</dt><dd>{order.contact.name}</dd></div><div><dt>联系电话</dt><dd>{order.contact.phone}</dd></div><div><dt>最后更新</dt><dd>{formatOrderDate(order.updatedAt)}</dd></div>{order.remark ? <div><dt>订单备注</dt><dd>{order.remark}</dd></div> : null}</dl>
+          <Space className="order-actions" orientation="vertical" size="middle">
+            {order.status === 'PENDING_PAYMENT' ? <Link to={`/orders/${order.id}/pay`}><Button block type="primary" size="large">继续模拟支付</Button></Link> : null}
+            {(order.status === 'PENDING_PAYMENT' || order.status === 'CONFIRMED') ? <Button block danger disabled={!cancellation.allowed} title={cancellation.reason} onClick={() => setCancelOpen(true)}>取消订单</Button> : null}
+            {!cancellation.allowed && cancellation.reason ? <Typography.Text type="secondary">{cancellation.reason}</Typography.Text> : null}
+          </Space>
+        </Card>
+      </aside>
+      <Modal title="确认取消整个订单？" open={cancelOpen} okText="确认取消订单" cancelText="保留订单" okButtonProps={{ danger: true, loading: cancelling }} cancelButtonProps={{ disabled: cancelling }} closable={!cancelling} mask={{ closable: !cancelling }} onOk={() => void confirmCancel()} onCancel={() => setCancelOpen(false)}>
+        <Typography.Paragraph>订单 {order.orderNo} 的全部未履约项目将被取消并释放占用。该操作不能在前端撤销。</Typography.Paragraph>
+        <Alert showIcon type="warning" title={order.status === 'CONFIRMED' ? '已确认订单将同步标记模拟退款' : '待支付订单不会产生退款'} />
+      </Modal>
+    </main>
+  )
+}

@@ -665,3 +665,14 @@
 | computer-use | bundled guidance与confirmation policy | 适用：localhost创建隔离测试订单、模拟失败/成功及移动端核验 | 仅使用合成测试账户和本地测试数据；明确为模拟支付，不收集金融信息、不向第三方传输；临时视口已reset | APPLIED |
 
 本记录不构成独立Review。订单#5是隔离测试数据；住宿无核销码分支已验证，票务一次性核销码浏览器分支仍为UNVERIFIED。
+
+## SC-20261202-07
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | AGENTS、本Skill、DEVELOPMENT、任务板、开发/操作/测试日志、设计基线、API/DB/ENUM/流程及Git/PR状态 | 适用：UI-03研究、正式实现、真实浏览器验证与文档闭环 | 恢复HEAD/远端/PR/工作树；限制到用户订单消费者；保护既有未跟踪目录；同步强制文档并执行结束门禁 | APPLIED |
+| test-evidence | 本Skill | 适用：单测/lint/build、真实订单浏览器路径、环境失败与NOT RUN边界 | 记录22/22、lint/build、订单列表/详情/移动端、旧弃用warning修正；取消写、票务码及错误态如实标为NOT RUN/UNVERIFIED | APPLIED；TE-20261202-07 |
+| git-pr | 本Skill、TEAM_WORKFLOW、PR #13状态 | 适用：向现有feature分支追加提交、推送和PR说明 | 起始0/0；只暂存明确文件；用户“继续”不解释为合并授权；常规提交/推送并同步PR，不强推、不改保护/历史/身份 | APPLIED |
+| contract-change | 本Skill与API/DB/ENUM/流程、订单Controller/DTO只读核对 | 不适用：只消费既有订单分页/详情/取消与核销码语义，没有改变公共合同 | 公共契约、后端和Flyway零修改；F-01/F-02/F-08仅按已登记限制降级呈现 | NOT APPLICABLE（只读核对） |
+
+本记录不构成独立Review。外部网站仅用于设计研究；取消确认弹窗已验证，但最终写操作没有执行，不得写成取消接口已端到端通过。

@@ -1184,3 +1184,18 @@ booking/application/BookingApplicationService  (@Transactional)
 | 失败保留 | 8081/8082绑定异常后改用18081；宿主psql沙箱拒绝及错误密码各失败一次；首轮lint纯度warning修正后复测PASS，均未伪装为产品通过 |
 | 范围 | 后端Java、Flyway、API/DB/ENUM/BUSINESS_FLOWS零修改；测试订单仅在`snowfield_test`，无真实支付、无第三方数据传输；UI-02保持IN_PROGRESS |
 | Git边界 | 完整diff和新增文件逐一检查，`git diff --check`及cached检查退出0；`e456c2e`仅含17个明确文件，计划常规推送现有PR #13；不合并、强推或改保护/权限/历史/身份 |
+
+## OP-20261202-07：UI-03 我的订单与详情用户侧子切片
+
+| 项目 | 记录 |
+|---|---|
+| 日期 | 2026-12-02 13:25–13:37 +08:00（Asia/Taipei） |
+| 分类 | RESEARCH + FRONTEND + TEST + DOC + GIT |
+| 启动 | `feature/frontend@f811f2b`，跟踪远端0/0；PR #13 OPEN、MERGEABLE、无Review/CI；仅既有`.acl-diagnosis-20261201/`未跟踪 |
+| 授权 | 用户允许继续并要求详情继续参考真实网页和研究方案；不代表授权合并PR #13，不授权后端、迁移或冻结契约修改 |
+| 研究 | 复核 Campspot 官方 Express Check-In PDF 的 Reservation Summary，以及 Whistler Blackcomb 官方已预订行程支持；只抽象信息层级与危险操作位置，未复制第三方资产/源码 |
+| 实施 | 新增真实我的订单分页、当前页筛选、订单详情、价格说明、内存态一次性核销码、支付回跳、取消二次确认与响应式样式；复用支付页核销码组件 |
+| 真实验证 | 隔离`snowfield_test`现有订单#4/#5用于只读列表/详情；筛选空态、订单#5住宿详情、取消确认弹窗、390×844列表/详情PASS；未点击最终取消 |
+| 验证 | Node 22/22、oxlint、build、完整diff、`git diff --check`退出0；旧Modal弃用warning修正后无新增warning；4175/18081均STOPPED；TE-20261202-07 |
+| 边界 | 最终取消写操作NOT RUN，票务核销码浏览器分支UNVERIFIED，完整账户空态/接口错误态NOT RUN；后端Java、Flyway及四份冻结事实源零修改 |
+| Git边界 | 只暂存明确前端与治理文件，保留既有未跟踪目录；计划常规推送现有PR #13并更新说明，不合并、不强推、不改保护/权限/历史/身份 |

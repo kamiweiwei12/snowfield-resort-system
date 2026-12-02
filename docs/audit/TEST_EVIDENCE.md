@@ -1415,3 +1415,22 @@
 | 契约范围 | 仅消费冻结Owner订单查询、模拟支付和一次性核销码响应；后端Java、SQL、Flyway、API/DB/ENUM/流程契约零修改 |
 | 验证边界 | 支付页仅对住宿无核销码分支做真实浏览器验证；票务核销码复制/打印只经代码与构建检查，浏览器UNVERIFIED。我的订单/详情、冲突/空/错误全路径及管理端NOT RUN |
 | 结论 | PASS（UI-02模拟支付失败→新键成功、状态落库与移动端）；UI-02仍IN_PROGRESS |
+
+## TE-20261202-07：UI-03 我的订单与详情用户侧子切片
+
+| 项目 | 结果 |
+|---|---|
+| 分支/基线 | `feature/frontend@f811f2b` + 本轮未提交差异；远端起始0/0 |
+| 研究证据 | Campspot 官方 Express Check-In PDF 第5页 Reservation Summary（`https://support.campspot.com/hubfs/Campspot-ExpressCheckIn-v8.pdf?hsLang=en#page=5`）；Whistler Blackcomb 官方 vacation/deals 页面“Already Booked Your Trip?”支持区（`https://www.whistlerblackcomb.com/plan-your-trip/stay/deals-and-packages/deals-and-packages.aspx`）。只用于信息层级验证，未复制资产或代码 |
+| 前端单测 | `cd frontend; npm test`；22/22 PASS，退出0；新增当前页筛选、取消资格与价格说明解析测试 |
+| 静态检查 | `npm run lint`；无诊断，PASS，退出0 |
+| 生产构建 | `npm run build`；PASS，退出0；3204 modules；入口495.77 kB（gzip168.71 kB），无500 kB警告 |
+| 本地运行 | 后端18081连接隔离`snowfield_test`并验证Flyway V1~V10/schema v10；Vite 4175。验证完成后Ctrl+C停止，最终4175/18081均STOPPED |
+| 浏览器列表 | 真实CUSTOMER显示订单#5 CONFIRMED、订单#4 EXPIRED；订单号NO-MATCH得到当前页空态；PASS |
+| 浏览器详情 | 订单#5显示确认号/状态、住宿项目、人数/模式/时间、基础价说明、总额、联系人/电话/更新时间和住宿无票务码说明；PASS |
+| 取消交互 | CONFIRMED订单显示危险次级按钮，弹窗明确整单释放与模拟退款，点击“保留订单”关闭；弹窗PASS。最终“确认取消订单”未点击，写路径NOT RUN |
+| 响应式/日志 | 390×844列表与详情可读；订单号换行问题修正。旧时间戳有1条`maskClosable`弃用warning，改为`mask.closable`后再次打开弹窗无新增warning；PASS |
+| 失败保留 | in-app browser首次访问沙箱Vite超时；授权启动本地Vite后完成验证。未改仓库外持久配置，不记为产品失败 |
+| 契约边界 | F-01仅当前页筛选；F-02核销码仅内存会话；F-08装备明细不足显示限制提示。后端/迁移/API/DB/ENUM/流程零修改 |
+| 未验证 | 票务一次性核销码浏览器分支UNVERIFIED；完整账户无订单态和API错误态NOT RUN；最终取消写操作NOT RUN |
+| 结论 | PASS（真实订单列表/详情、筛选空态、取消确认与移动端）；UI-03仍IN_PROGRESS |
