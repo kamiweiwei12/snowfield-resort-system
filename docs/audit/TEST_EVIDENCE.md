@@ -1380,3 +1380,21 @@
 | 管理员正向 | 无可用ADMIN测试凭据，真实ADMIN成功登录和AdminLayout身份展示UNVERIFIED；角色纯逻辑测试已覆盖ADMIN允许，但不替代真实联调 |
 | 范围 | 后端Java、SQL、Flyway、API/DB/ENUM/流程契约零修改；UI-02/03预订、订单、支付、核销、管理CRUD均NOT RUN |
 | 结论 | PASS（UI-01 CUSTOMER真实链路、401边界、403/角色拒绝、会话恢复）；ADMIN正向明确UNVERIFIED，不证明后续业务页面完成 |
+
+## TE-20261202-05：UI-02 住宿搜索、报价与真实创建订单
+
+| 项目 | 结果 |
+|---|---|
+| 分支/基线 | `feature/frontend@2362a37` + 本轮未提交差异；远端起始0/0 |
+| 前端单测 | `cd frontend; npm test`；16/16 PASS，退出0；新增覆盖过夜/日间时刻、非法日期、URL往返与上海默认日期 |
+| 静态检查 | `npm run lint`；最终PASS、退出0。首轮有1个组件导出与3个effect警告，移动格式化函数并改为异步加载函数后清零 |
+| 生产构建 | `npm run build`；最终PASS、退出0；3195 modules，入口493.24 kB（gzip167.78 kB），无500 kB警告 |
+| 首轮构建失败 | 只读空选择数组不能赋给可变请求DTO，且未知错误值直接进入JSX；修正显式类型和条件渲染后PASS，失败未伪装为通过 |
+| 后端运行 | 沙箱socket连接5533首先FAIL；授权后Flyway验证10迁移/schema v10。8080两次绑定报告占用但检查无监听，改用8081成功启动；未终止未知进程 |
+| 公开接口 | `GET /campgrounds`返回1营地；写入隔离`UI02-`夹具后可用性查询返回1个资源；报价页面返回逐日基础价及总额`1280.00 CNY`；PASS |
+| 浏览器主流程 | 住宿列表→详情报价→加入订单→结算重报价→匿名提交回跳`/login?returnTo=%2Fcheckout`→真实CUSTOMER登录→创建订单→`/orders/4/pay`受保护占位页；PASS |
+| 数据库事实 | 订单#4：`PENDING_PAYMENT`、`1280.00 CNY`；订单项：`LODGING/HELD`、数量1；住宿：资源1、`OVERNIGHT`、2人、`[2026-12-03 15:00+08, 2026-12-04 11:00+08)`、`HELD`；PASS |
+| 视觉/响应式 | 桌面搜索首屏实际截图检查PASS；in-app browser 390×844下导航精简、标题换行和两列搜索字段正常，PASS；修复`iconPosition`和AntD List弃用后没有新警告 |
+| 边界 | 测试夹具/订单仅在`snowfield_test`；支付调用NOT RUN，支付页仍占位。UI-02空/错误/冲突浏览器路径、我的订单、管理端NOT RUN；不把第一切片写成UI-02完成 |
+| 契约范围 | 后端Java、Flyway、API/DB/ENUM/流程契约零修改；只消费冻结接口和状态 |
+| 结论 | PASS（住宿发现、真实报价、登录回跳与创建订单第一纵向切片）；UI-02 IN_PROGRESS |

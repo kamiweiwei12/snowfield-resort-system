@@ -78,6 +78,47 @@ button, input, textarea, select { font: inherit; }
 .auth-alert { margin: var(--space-6) 0 0; }
 .auth-switch { display: flex; justify-content: center; margin-top: var(--space-6); color: var(--color-text-secondary); }
 .auth-page-admin { background: radial-gradient(circle at 85% 15%, rgba(111, 168, 184, 0.28), transparent 28rem), #edf3f5; }
+.stay-page { min-height: 100vh; }
+.stay-hero { padding: clamp(52px, 8vw, 104px) clamp(24px, 7vw, 104px) 44px; background: radial-gradient(circle at 86% 12%, rgba(244, 210, 185, 0.5), transparent 20rem), linear-gradient(145deg, #dcebef, #f8fafb 65%); }
+.stay-hero > h1.ant-typography { max-width: 850px; margin: 16px 0 20px; color: var(--color-alpine-900); font-family: var(--font-display); font-size: clamp(44px, 7vw, 76px); font-weight: 500; line-height: 1.05; }
+.stay-hero > p.ant-typography { max-width: 720px; color: var(--color-text-secondary); font-size: 17px; line-height: 1.8; }
+.booking-search { display: grid; grid-template-columns: repeat(5, minmax(130px, 1fr)) auto; gap: var(--space-3); max-width: 1180px; margin-top: var(--space-8); padding: var(--space-4); border: 1px solid rgba(217, 226, 230, 0.9); border-radius: var(--radius-customer); background: rgba(255, 255, 255, 0.94); box-shadow: var(--shadow-card); }
+.booking-search-compact { grid-template-columns: repeat(4, minmax(120px, 1fr)) auto; }
+.booking-search .ant-form-item { margin: 0; }
+.booking-search .ant-input-number { width: 100%; }
+.booking-search-action { align-self: end; min-width: 150px; }
+.resource-results { padding: clamp(40px, 7vw, 80px) clamp(24px, 7vw, 104px); }
+.results-heading { display: flex; align-items: end; justify-content: space-between; margin-bottom: var(--space-8); }
+.results-heading h2.ant-typography { margin: 4px 0 0; font-family: var(--font-display); font-size: 38px; font-weight: 500; }
+.resource-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); margin-bottom: var(--space-8); }
+.resource-card { overflow: hidden; box-shadow: var(--shadow-card); }
+.resource-card .ant-card-body { padding: 0 0 var(--space-6); }
+.resource-card .ant-space { width: 100%; padding: 0 var(--space-6); }
+.resource-card h3.ant-typography { margin: 4px 0 0; font-family: var(--font-display); font-size: 27px; font-weight: 500; }
+.resource-art { display: flex; align-items: end; height: 200px; margin-bottom: var(--space-6); padding: var(--space-4); color: rgba(255,255,255,.8); background: linear-gradient(145deg, #87afb9, #1f4e5f); font-size: 11px; font-weight: 700; letter-spacing: .16em; }
+.resource-art-cabin, .resource-art-homestay_room { background: linear-gradient(145deg, #9bb5ac, #3f6b4f); }
+.resource-art-rv_site { background: linear-gradient(145deg, #b9d2d9, #6f9dad); }
+.resource-card-footer, .quote-heading, .checkout-total { display: flex; align-items: center; justify-content: space-between; width: 100%; }
+.price-display { color: var(--color-alpine-900); font-variant-numeric: tabular-nums; }
+.stay-detail-page { display: grid; grid-template-columns: minmax(320px, .9fr) minmax(480px, 1.1fr); min-height: calc(100vh - 72px); }
+.stay-detail-art { padding: clamp(28px, 5vw, 64px); background: #dcebef; }
+.detail-mountain { display: flex; align-items: end; min-height: 520px; margin-top: var(--space-8); padding: var(--space-6); border-radius: 18px; color: rgba(255,255,255,.8); background: linear-gradient(155deg, #87afb9, #17313b); }
+.stay-detail-content { padding: clamp(44px, 7vw, 88px); background: #fff; }
+.stay-detail-content > h1.ant-typography { margin: 12px 0 18px; font-family: var(--font-display); font-size: clamp(44px, 6vw, 68px); font-weight: 500; }
+.stay-detail-content .booking-search { grid-template-columns: repeat(2, minmax(150px, 1fr)); }
+.stay-detail-content .booking-search-action { grid-column: span 2; }
+.quote-heading h2.ant-typography { margin: 4px 0; }
+.quote-heading .price-display { font-size: 30px; }
+.price-breakdown { margin-top: var(--space-6); }
+.checkout-page { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(360px, .75fr); gap: clamp(28px, 5vw, 64px); width: min(1180px, calc(100% - 48px)); margin: 0 auto; padding: clamp(48px, 8vw, 96px) 0; }
+.checkout-page > section > h1.ant-typography { margin: 12px 0; font-family: var(--font-display); font-size: clamp(42px, 5vw, 64px); font-weight: 500; }
+.checkout-items { display: grid; gap: var(--space-3); margin-top: var(--space-6); }
+.checkout-item { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--space-4); padding: var(--space-5); border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); }
+.checkout-item h4.ant-typography { margin: 0 0 var(--space-1); }
+.checkout-summary { align-self: start; position: sticky; top: 96px; box-shadow: var(--shadow-card); }
+.checkout-summary h2.ant-typography { font-family: var(--font-display); font-weight: 500; }
+.checkout-total { margin: var(--space-6) 0; padding: var(--space-4) 0; border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border); }
+.checkout-total .price-display { font-size: 24px; }
 .site-shell { min-height: 100vh; background: var(--color-snow-100); }
 .site-header {
   position: sticky;
@@ -122,6 +163,20 @@ button, input, textarea, select { font: inherit; }
   .auth-note { display: none; }
   .auth-card { border-radius: 0; box-shadow: none; }
   .auth-card .ant-card-body { padding: 36px 24px 48px; }
+  .stay-hero { padding: 44px 16px 28px; }
+  .stay-hero > h1.ant-typography { font-size: 42px; }
+  .booking-search, .booking-search-compact { grid-template-columns: 1fr 1fr; }
+  .booking-search-action { grid-column: span 2; }
+  .resource-results { padding: 36px 16px; }
+  .resource-grid { grid-template-columns: 1fr; }
+  .stay-detail-page { grid-template-columns: 1fr; }
+  .stay-detail-art { padding: 24px 16px; }
+  .detail-mountain { min-height: 260px; }
+  .stay-detail-content { padding: 36px 16px; }
+  .checkout-page { grid-template-columns: 1fr; width: calc(100% - 32px); }
+  .checkout-item { grid-template-columns: 1fr auto; }
+  .checkout-item > div:first-child { grid-column: 1 / -1; }
+  .checkout-summary { position: static; }
   .foundation-page { width: 100vw; padding: var(--space-3); }
   .foundation-hero { grid-template-columns: minmax(0, 1fr); width: calc(100vw - 24px); max-width: calc(100vw - 24px); min-height: auto; }
   .foundation-copy { padding: 44px 28px 36px; }

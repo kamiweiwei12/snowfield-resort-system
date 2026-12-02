@@ -1154,3 +1154,18 @@ booking/application/BookingApplicationService  (@Transactional)
 | 验证 | Node 11/11、oxlint、tsc+Vite build、真实API及浏览器路径PASS；真实ADMIN成功登录UNVERIFIED；UI-02/03业务NOT RUN |
 | 范围 | 未引入依赖、Mock、刷新令牌或第二认证体系；测试账户仅存在隔离测试库；未触碰既有未跟踪目录 |
 | Git结果 | 完整diff和新增文件逐一检查、`git diff --check`退出0；`f59ed08 feat(frontend): connect authentication flows`只含22个明确文件，既有未跟踪目录未暂存；计划常规推送至现有PR #13并同步说明，不合并、不强推、不改保护/历史/身份 |
+
+## OP-20261202-05：UI-02 住宿搜索、报价与下单第一纵向切片
+
+| 项目 | 记录 |
+|---|---|
+| 日期 | 2026-12-02 12:02–12:17 +08:00（Asia/Taipei） |
+| 分类 | FRONTEND + TEST + DOC + GIT |
+| 启动 | `feature/frontend@2362a37`，跟踪远端0/0；PR #13 OPEN、无Review/CI；仅既有`.acl-diagnosis-20261201/`未跟踪 |
+| 授权 | 用户“可以，继续”授权推进已确认的UI-02；不代表授权合并PR #13，不授权后端/数据库迁移/冻结契约变更 |
+| 实施 | 新增真实公开目录/可用性/详情/报价、住宿搜索与详情、购物车、结算重报价、登录回跳与幂等创建订单；支付页保持明确占位 |
+| 本地运行 | 8080两次在Spring绑定时报告占用但只读检查无监听；未终止未知进程，后端改为8081，Vite以环境覆盖代理到8081；默认代理仍为8080 |
+| 测试数据 | 隔离`snowfield_test`写入`UI02-CABIN`/`UI02-CABIN-A`及7条开放规则；浏览器创建订单#4，非生产数据，未写入迁移/仓库 |
+| 验证 | Node 16/16、oxlint、build、桌面与390×844浏览器PASS；数据库只读核验订单#4为PENDING_PAYMENT、总额1280.00 CNY、LODGING/HELD、占用HELD；TE-20261202-05 |
+| 范围 | 后端Java、Flyway、API/DB/ENUM/BUSINESS_FLOWS零修改；无Mock、无真实支付、无第三方数据传输；UI-02保持IN_PROGRESS |
+| Git边界 | 计划完整diff检查后只暂存明确文件、常规提交推送至PR #13；不合并、不强推、不改保护/权限/历史/身份，既有未跟踪目录不暂存 |

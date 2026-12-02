@@ -59,3 +59,101 @@ export interface RegisterRequest extends LoginRequest {
   displayName: string
   phone?: string
 }
+
+export type StayMode = 'OVERNIGHT' | 'DAY_PASS'
+export type ResourceKind = 'GRASS_SITE' | 'PLATFORM_SITE' | 'RV_SITE' | 'HOMESTAY_ROOM' | 'CABIN'
+
+export interface CampgroundResponse {
+  id: string
+  code: string
+  name: string
+  timezone: 'Asia/Shanghai'
+  currency: 'CNY'
+}
+
+export interface ResourceResponse {
+  id: string
+  resourceTypeId: string
+  campgroundId: string
+  code: string
+  name: string
+  resourceTypeName: string
+  kind: ResourceKind
+  capacity: number
+  basePrice: string
+  currency: 'CNY'
+  stayModes: StayMode[]
+}
+
+export interface ResourceAvailabilityQuery {
+  campgroundId: string
+  stayMode: StayMode
+  startAt: string
+  endAt: string
+  guestCount: number
+  resourceKind?: ResourceKind
+  page: number
+  size: number
+}
+
+export interface LodgingSelection {
+  resourceUnitId: string
+  stayMode: StayMode
+  startAt: string
+  endAt: string
+  guestCount: number
+}
+
+export interface QuoteRequest {
+  lodgingSelections: LodgingSelection[]
+  packageSelections: never[]
+  skiSelections: never[]
+  liftSelections: never[]
+  equipmentSelections: never[]
+}
+
+export interface DailyPriceResponse {
+  serviceDate: string
+  amount: string
+  ruleId?: string
+  explanation: string
+}
+
+export interface QuoteItemResponse extends LodgingSelection {
+  resourceName: string
+  unitPrice: string
+  subtotal: string
+  dailyPrices: DailyPriceResponse[]
+}
+
+export interface QuoteResponse {
+  currency: 'CNY'
+  totalAmount: string
+  items: QuoteItemResponse[]
+}
+
+export interface CreateOrderRequest {
+  expectedTotal: string
+  contact: { name: string; phone: string }
+  remark?: string
+  lodgingSelections: LodgingSelection[]
+  packageSelections: never[]
+  skiSelections: never[]
+  liftSelections: never[]
+  equipmentSelections: never[]
+}
+
+export interface OrderResponse {
+  id: string
+  orderNo: string
+  status: string
+  currency: 'CNY'
+  totalAmount: string
+  expiresAt?: string
+  contact: { name: string; phone: string }
+  remark?: string
+  packages: unknown[]
+  items: unknown[]
+  createdAt: string
+  updatedAt: string
+}
