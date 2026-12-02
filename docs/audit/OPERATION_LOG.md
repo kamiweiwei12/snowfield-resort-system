@@ -1153,4 +1153,4 @@ booking/application/BookingApplicationService  (@Transactional)
 | 失败保留 | PowerShell首轮组合检索转义解析失败、误读不存在`styles.css`；初次TS构建字段键类型失败；后端沙箱socket拒绝、默认5433拒绝、缺测试JWT各失败一次；Vite 5173 EACCES且4173/4174占用；均无仓库外持久配置修改，修正后复测 |
 | 验证 | Node 11/11、oxlint、tsc+Vite build、真实API及浏览器路径PASS；真实ADMIN成功登录UNVERIFIED；UI-02/03业务NOT RUN |
 | 范围 | 未引入依赖、Mock、刷新令牌或第二认证体系；测试账户仅存在隔离测试库；未触碰既有未跟踪目录 |
-| Git边界 | 计划完整diff与`git diff --check`后只暂存明确文件，常规提交推送至现有PR #13并同步说明；不合并、不强推、不改保护/历史/身份 |
+| Git结果 | 完整diff和新增文件逐一检查、`git diff --check`退出0；`f59ed08 feat(frontend): connect authentication flows`只含22个明确文件，既有未跟踪目录未暂存；计划常规推送至现有PR #13并同步说明，不合并、不强推、不改保护/历史/身份 |

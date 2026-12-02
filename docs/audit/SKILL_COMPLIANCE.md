@@ -636,7 +636,7 @@
 |---|---|---|---|---|
 | project-governance | AGENTS、本Skill、任务板、开发日志、API/DB/ENUM/流程契约、前端设计与Git/PR状态 | 适用：UI-01多文件正式实现与文档闭环 | 恢复HEAD/远端/PR/工作树；限制到认证消费者；保留既有未跟踪目录；同步强制文档和结束门禁 | APPLIED |
 | test-evidence | 本Skill | 适用：Node/lint/build、真实API、浏览器与失败路径 | 记录首轮解析/构建/启动失败、最终11/11、lint/build、隔离数据库联调、ADMIN正向UNVERIFIED及NOT RUN边界 | APPLIED；TE-20261202-04 |
-| git-pr | 本Skill、TEAM_WORKFLOW、PR #13状态 | 适用：向既有feature分支追加提交、推送和PR说明 | 起始0/0；计划只暂存明确文件并常规推送；用户“继续”不解释为合并授权；不强推/改保护/历史/身份 | APPLIED（提交结果以Git输出为准） |
+| git-pr | 本Skill、TEAM_WORKFLOW、PR #13状态 | 适用：向既有feature分支追加提交、推送和PR说明 | 起始0/0；`f59ed08`只暂存明确文件；用户“继续”不解释为合并授权；计划常规推送，不强推/改保护/历史/身份 | APPLIED |
 | contract-change | API/DB/ENUM/流程及后端Identity DTO/Controller只读核对 | 不适用：UI-01严格消费冻结接口，没有修改公共语义 | 公共契约零修改；未增加接口、角色、状态或认证体系 | NOT APPLICABLE |
 | computer-use | bundled guidance与confirmation policy | 适用：本地页面视觉和真实登录/角色边界 | 只对localhost和一次性测试账户执行登录；账户创建通过终端写入隔离测试库；未使用用户真实凭据、未向第三方传输数据 | APPLIED |
 
