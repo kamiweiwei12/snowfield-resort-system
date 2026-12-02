@@ -1168,4 +1168,4 @@ booking/application/BookingApplicationService  (@Transactional)
 | 测试数据 | 隔离`snowfield_test`写入`UI02-CABIN`/`UI02-CABIN-A`及7条开放规则；浏览器创建订单#4，非生产数据，未写入迁移/仓库 |
 | 验证 | Node 16/16、oxlint、build、桌面与390×844浏览器PASS；数据库只读核验订单#4为PENDING_PAYMENT、总额1280.00 CNY、LODGING/HELD、占用HELD；TE-20261202-05 |
 | 范围 | 后端Java、Flyway、API/DB/ENUM/BUSINESS_FLOWS零修改；无Mock、无真实支付、无第三方数据传输；UI-02保持IN_PROGRESS |
-| Git边界 | 计划完整diff检查后只暂存明确文件、常规提交推送至PR #13；不合并、不强推、不改保护/权限/历史/身份，既有未跟踪目录不暂存 |
+| Git结果 | 完整diff与新增文件逐一检查、`git diff --check`及cached检查退出0；`34280ae`仅含25个明确文件并已常规推送。PR #13标题/正文同步后保持OPEN、MERGEABLE、无Review/CI；未合并、强推或改保护/权限/历史/身份，既有未跟踪目录未暂存 |
