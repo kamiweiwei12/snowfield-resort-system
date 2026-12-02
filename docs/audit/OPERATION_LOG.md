@@ -1183,4 +1183,4 @@ booking/application/BookingApplicationService  (@Transactional)
 | 真实验证 | 浏览器创建订单#5，先模拟失败保持待支付，再模拟成功进入已确认；390×844布局及控制台0 error/warn。数据库为1 FAILED+1 SUCCEEDED、2个不同键，订单/明细/占用均CONFIRMED、核销令牌0 |
 | 失败保留 | 8081/8082绑定异常后改用18081；宿主psql沙箱拒绝及错误密码各失败一次；首轮lint纯度warning修正后复测PASS，均未伪装为产品通过 |
 | 范围 | 后端Java、Flyway、API/DB/ENUM/BUSINESS_FLOWS零修改；测试订单仅在`snowfield_test`，无真实支付、无第三方数据传输；UI-02保持IN_PROGRESS |
-| Git边界 | 完整diff和新增文件已逐一检查，`git diff --check`退出0；只计划暂存明确文件并常规推送现有PR #13，不合并、强推或改保护/权限/历史/身份 |
+| Git边界 | 完整diff和新增文件逐一检查，`git diff --check`及cached检查退出0；`e456c2e`仅含17个明确文件，计划常规推送现有PR #13；不合并、强推或改保护/权限/历史/身份 |

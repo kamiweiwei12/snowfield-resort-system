@@ -660,7 +660,7 @@
 |---|---|---|---|---|
 | project-governance | AGENTS、本Skill、DEVELOPMENT、任务板、开发/操作/测试日志、设计基线、API/DB/ENUM/流程及Git/PR状态 | 适用：UI-02支付子切片、真实写库验证与文档闭环 | 恢复HEAD/远端/PR/工作树；限制到既有支付契约消费者；保护既有未跟踪目录；同步强制文档并执行结束门禁 | APPLIED |
 | test-evidence | 本Skill | 适用：单测/lint/build、浏览器、数据库事实、环境失败与NOT RUN边界 | 记录首轮lint warning、端口/psql环境失败、最终19/19、lint/build、失败→成功与数据库计数，不泄露凭据或幂等键 | APPLIED；TE-20261202-06 |
-| git-pr | 本Skill、TEAM_WORKFLOW、PR #13状态 | 适用：向现有feature分支追加提交、推送和PR说明 | 起始0/0；只暂存明确文件；用户“继续”不解释为合并授权；常规推送，不强推、不改保护/历史/身份 | APPLIED（提交结果以本轮Git输出为准） |
+| git-pr | 本Skill、TEAM_WORKFLOW、PR #13状态 | 适用：向现有feature分支追加提交、推送和PR说明 | 起始0/0；只暂存明确文件并提交`e456c2e`；用户“继续”不解释为合并授权；常规推送，不强推、不改保护/历史/身份 | APPLIED |
 | contract-change | 本Skill与API/DB/ENUM/流程、支付Controller/DTO只读核对 | 不适用：严格消费已有模拟支付和核销码语义，没有改变公共合同 | 公共契约、后端和Flyway零修改 | NOT APPLICABLE（只读核对） |
 | computer-use | bundled guidance与confirmation policy | 适用：localhost创建隔离测试订单、模拟失败/成功及移动端核验 | 仅使用合成测试账户和本地测试数据；明确为模拟支付，不收集金融信息、不向第三方传输；临时视口已reset | APPLIED |
 
