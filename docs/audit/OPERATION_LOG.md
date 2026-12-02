@@ -1138,5 +1138,5 @@ booking/application/BookingApplicationService  (@Transactional)
 | 验证 | Node test 7/7、lint、build、四条浏览器路由抽查PASS；AntD弃用警告修复后运行日志无输出；已登录Admin布局视觉UNVERIFIED；后端/数据库NOT RUN；TE-20261202-03 |
 | 外部依赖失败 | 尝试安装Vitest时受限/授权网络均无下载进度，挂起进程中止；package.json/lock无Vitest变更，改用Node 24内置测试 |
 | 范围 | `backend/**`、Flyway、API/DB/ENUM/BUSINESS_FLOWS零修改；临时浏览器截图定向删除；`.acl-diagnosis-20261201/`未触碰 |
-| Git边界 | 计划追加提交并推送至现有PR #13；不合并、不强推、不改保护/权限/历史 |
+| Git结果 | `01e2f08 feat(frontend): establish routes and access states` 已常规推送；PR #13 标题/正文同步 INF-05/06 范围与真实验证，保持 OPEN、无Review/CI；不合并、不强推、不改保护/权限/历史 |
 | 下一步 | UI-01真实注册/登录/当前用户联调；或由负责人明确决定PR #13合并时机 |

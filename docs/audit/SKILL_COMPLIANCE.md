@@ -624,7 +624,7 @@
 |---|---|---|---|---|
 | project-governance | AGENTS、本Skill、DEVELOPMENT、任务板、最新开发/审计日志、ARCHITECTURE、API/ENUM与前端设计基线、Git/PR状态 | 适用：INF-06多文件公共层 | 恢复分支/远端/PR/工作树；限制到路由/守卫/四态；不触碰既有未跟踪目录；同步文档与结束门禁 | APPLIED |
 | test-evidence | 本Skill | 适用：依赖安装失败、Node测试、lint/build、浏览器抽查与NOT RUN边界 | 保留Vitest安装失败、lint警告与首轮chunk警告；追加修复后复测；区分PASS/UNVERIFIED/NOT RUN | APPLIED；TE-20261202-03 |
-| git-pr | 本Skill、TEAM_WORKFLOW、PR #13实时状态 | 适用：在已公开feature分支追加提交与更新PR | 核对0/0分歧；计划最小提交并常规推送至PR #13；“继续”不解释为合并授权；不强推/改保护/历史 | APPLIED |
+| git-pr | 本Skill、TEAM_WORKFLOW、PR #13实时状态 | 适用：在已公开feature分支追加提交与更新PR | 核对0/0分歧；`01e2f08`常规推送并同步PR标题/正文；“继续”不解释为合并授权；不强推/改保护/历史 | APPLIED |
 | contract-change | API/ENUM只读核对 | 不适用：Route壳和守卫只消费既有CUSTOMER/ADMIN与错误契约，未改变公共语义 | API/DB/ENUM/BUSINESS_FLOWS保持零修改 | NOT APPLICABLE |
 | computer-use | 未再次调用桌面控制通道 | 不适用：本轮使用既有Edge headless命令读取本地页面，不控制Windows应用UI | 无第三方数据传输、登录或表单提交 | NOT NEEDED |
 
