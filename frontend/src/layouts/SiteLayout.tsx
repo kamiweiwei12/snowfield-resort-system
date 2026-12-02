@@ -1,6 +1,8 @@
 import { ShoppingCartOutlined, UserOutlined } from '@ant-design/icons'
 import { Button, Layout, Menu, Space, Typography } from 'antd'
+import { useSyncExternalStore } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
+import { authStore } from '../state/authStore'
 
 const { Header, Content, Footer } = Layout
 
@@ -14,6 +16,7 @@ function currentSection(pathname: string) {
 export function SiteLayout() {
   const location = useLocation()
   const selected = currentSection(location.pathname)
+  const auth = useSyncExternalStore(authStore.subscribe, authStore.getSnapshot, authStore.getSnapshot)
 
   return (
     <Layout className="site-shell">
@@ -34,7 +37,13 @@ export function SiteLayout() {
         />
         <Space>
           <Link to="/checkout"><Button type="text" aria-label="订单确认" icon={<ShoppingCartOutlined />} /></Link>
-          <Link to="/login"><Button icon={<UserOutlined />}>登录</Button></Link>
+          {auth.user ? (
+            <>
+              {auth.user.roles.includes('ADMIN') && <Link to="/admin"><Button type="text">管理端</Button></Link>}
+              <Link to="/me/profile"><Button icon={<UserOutlined />}>{auth.user.displayName}</Button></Link>
+              <Button type="text" onClick={() => authStore.logout()}>退出</Button>
+            </>
+          ) : <Link to="/login"><Button icon={<UserOutlined />}>登录</Button></Link>}
         </Space>
       </Header>
       <Content className="site-content"><Outlet /></Content>

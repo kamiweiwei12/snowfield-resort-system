@@ -8,8 +8,10 @@ import {
   ShoppingOutlined,
   ToolOutlined,
 } from '@ant-design/icons'
-import { Breadcrumb, Layout, Menu, Tag, Typography } from 'antd'
-import { Link, Outlet, useLocation } from 'react-router-dom'
+import { Breadcrumb, Button, Layout, Menu, Space, Tag, Typography } from 'antd'
+import { useSyncExternalStore } from 'react'
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { authStore } from '../state/authStore'
 
 const { Header, Sider, Content } = Layout
 
@@ -30,6 +32,13 @@ function selectedAdminPath(pathname: string) {
 
 export function AdminLayout() {
   const location = useLocation()
+  const navigate = useNavigate()
+  const auth = useSyncExternalStore(authStore.subscribe, authStore.getSnapshot, authStore.getSnapshot)
+
+  function logout() {
+    authStore.logout()
+    navigate('/admin/login', { replace: true })
+  }
 
   return (
     <Layout className="admin-shell">
@@ -43,7 +52,11 @@ export function AdminLayout() {
             <Breadcrumb items={[{ title: '管理端' }, { title: '运营工作台' }]} />
             <Typography.Title level={4}>Snowfield Resort 运营管理</Typography.Title>
           </div>
-          <Tag color="blue">ADMIN</Tag>
+          <Space>
+            <Typography.Text>{auth.user?.displayName}</Typography.Text>
+            <Tag color="blue">ADMIN</Tag>
+            <Button type="text" onClick={logout}>退出</Button>
+          </Space>
         </Header>
         <Content className="admin-content"><Outlet /></Content>
       </Layout>

@@ -1140,3 +1140,17 @@ booking/application/BookingApplicationService  (@Transactional)
 | 范围 | `backend/**`、Flyway、API/DB/ENUM/BUSINESS_FLOWS零修改；临时浏览器截图定向删除；`.acl-diagnosis-20261201/`未触碰 |
 | Git结果 | `01e2f08 feat(frontend): establish routes and access states` 已常规推送；PR #13 标题/正文同步 INF-05/06 范围与真实验证，保持 OPEN、无Review/CI；不合并、不强推、不改保护/权限/历史 |
 | 下一步 | UI-01真实注册/登录/当前用户联调；或由负责人明确决定PR #13合并时机 |
+
+## OP-20261202-04：UI-01 真实认证与角色导航
+
+| 项目 | 记录 |
+|---|---|
+| 启动 | `feature/frontend@597876e`，跟踪远端0/0；PR #13 OPEN→develop、无Review/CI；仅既有 `.acl-diagnosis-20261201/` 未跟踪 |
+| 授权 | 用户连续“继续”授权按已确认设计进入UI-01；不代表授权合并PR #13，不授权后端/数据库/冻结契约变更 |
+| 实施 | 新增认证API、登录/注册/管理员登录、启动`users/me`校验、密码与returnTo规则；用户/管理布局增加身份与退出；401失效只限携带令牌的受保护请求，公共登录401保留为凭证错误 |
+| 契约边界 | 对照后端 `IdentityController` 与四个DTO源码；只消费 `/auth/register`、`/auth/login`、`/users/me` 及 CUSTOMER/ADMIN，不改API/DB/ENUM/Flyway/业务流程 |
+| 真实联调 | `snowfield-db`健康，使用隔离`jdbc:postgresql://127.0.0.1:5533/snowfield_test`；一次性CUSTOMER完成注册/登录/当前用户，错误密码401；浏览器登录跳转、刷新恢复、CUSTOMER管理端拒绝、匿名管理路由重定向PASS |
+| 失败保留 | PowerShell首轮组合检索转义解析失败、误读不存在`styles.css`；初次TS构建字段键类型失败；后端沙箱socket拒绝、默认5433拒绝、缺测试JWT各失败一次；Vite 5173 EACCES且4173/4174占用；均无仓库外持久配置修改，修正后复测 |
+| 验证 | Node 11/11、oxlint、tsc+Vite build、真实API及浏览器路径PASS；真实ADMIN成功登录UNVERIFIED；UI-02/03业务NOT RUN |
+| 范围 | 未引入依赖、Mock、刷新令牌或第二认证体系；测试账户仅存在隔离测试库；未触碰既有未跟踪目录 |
+| Git边界 | 计划完整diff与`git diff --check`后只暂存明确文件，常规提交推送至现有PR #13并同步说明；不合并、不强推、不改保护/历史/身份 |

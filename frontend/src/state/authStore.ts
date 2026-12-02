@@ -51,6 +51,12 @@ export const authStore = {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState))
     publish(nextState)
   },
+  updateUser: (user: UserResponse) => {
+    if (!state.accessToken || !state.expiresAt) return
+    const nextState = { ...state, user }
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState))
+    publish(nextState)
+  },
   logout: () => {
     window.localStorage.removeItem(STORAGE_KEY)
     publish(emptyState)

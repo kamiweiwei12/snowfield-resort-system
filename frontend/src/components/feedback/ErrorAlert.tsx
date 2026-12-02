@@ -16,7 +16,7 @@ export function ErrorAlert({ error, onRetry }: ErrorAlertProps) {
       <Alert
         showIcon
         type="error"
-        message={definition.message}
+        title={definition.message}
         description={definition.action}
         action={onRetry ? <Button size="small" onClick={onRetry}>重试</Button> : undefined}
       />

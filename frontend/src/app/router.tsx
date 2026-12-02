@@ -1,6 +1,6 @@
 import { createBrowserRouter } from 'react-router-dom'
 import { RequireAdmin, RequireAuth } from './guards'
-import { AdminLayout, ForbiddenPage, FoundationPage, NotFoundPage, RoutePlaceholderPage, SiteLayout } from './lazyComponents'
+import { AdminLayout, AdminLoginPage, ForbiddenPage, FoundationPage, LoginPage, NotFoundPage, RegisterPage, RoutePlaceholderPage, SiteLayout } from './lazyComponents'
 
 function routePage(eyebrow: string, title: string, description: string, nextTask: string, admin = false) {
   return <RoutePlaceholderPage {...{ eyebrow, title, description, nextTask, admin }} />
@@ -18,8 +18,6 @@ export const appRouter = createBrowserRouter([
       { path: '/ski/rental', element: routePage('C-06 · RENTAL', '装备租赁', '只选择装备型号与数量，具体资产由服务端分配。', 'UI-02') },
       { path: '/checkout', element: routePage('C-07 · CHECKOUT', '订单确认', '公开可查看确认页；正式提交订单前必须登录并接受服务端重算价格。', 'UI-02') },
       { path: '/about', element: routePage('C-11 · ABOUT', '关于 Snowfield Resort', '课程项目说明、模拟支付边界与服务信息将在静态内容任务中补齐。', 'UI-03') },
-      { path: '/login', element: routePage('A-01 · IDENTITY', '用户登录', '登录表单将在 UI-01 使用真实认证接口实现。', 'UI-01') },
-      { path: '/register', element: routePage('A-02 · IDENTITY', '用户注册', '注册成功将直接保存后端签发的短时效访问令牌。', 'UI-01') },
       {
         element: <RequireAuth />,
         children: [
@@ -31,14 +29,9 @@ export const appRouter = createBrowserRouter([
       },
     ],
   },
-  {
-    path: '/admin/login',
-    element: (
-      <div className="admin-login-shell">
-        {routePage('B-01 · ADMIN', '管理员登录', '复用统一登录接口，并在客户端与服务端分别校验 ADMIN 角色。', 'UI-01', true)}
-      </div>
-    ),
-  },
+  { path: '/login', element: <LoginPage /> },
+  { path: '/register', element: <RegisterPage /> },
+  { path: '/admin/login', element: <AdminLoginPage /> },
   { path: '/admin/forbidden', element: <ForbiddenPage /> },
   {
     element: <RequireAdmin />,

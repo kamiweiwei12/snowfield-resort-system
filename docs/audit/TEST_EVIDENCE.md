@@ -1363,3 +1363,20 @@
 | 验证边界 | 已登录ADMIN的完整管理布局仅通过构建及纯守卫测试，未在浏览器伪造JWT，视觉UNVERIFIED；真实登录/API/数据库/核心业务均NOT RUN |
 | 临时文件 | `route-*.png`仅用于本地读取，逐个验证位于`frontend/`后定向删除并确认不存在 |
 | 结论 | PASS（INF-06路由壳、守卫纯逻辑、四态、lint/build及匿名浏览器路径）；不证明UI-01~03真实业务联调 |
+
+## TE-20261202-04：UI-01 真实认证与角色导航
+
+| 项目 | 结果 |
+|---|---|
+| 分支/基线 | `feature/frontend@597876e` + 本轮未提交差异；远端起始0/0 |
+| 前端单测 | `cd frontend; npm test`；11/11 PASS，退出0；覆盖Customer/Admin守卫、returnTo白名单、密码字符/UTF-8字节边界、401会话失效判定与四态优先级 |
+| 静态检查 | `npm run lint`；PASS，退出0 |
+| 生产构建 | `npm run build`；PASS，退出0；3180 modules；入口JS 492.39 kB（gzip 167.53 kB），无500 kB警告 |
+| 首轮构建失败 | `form.setFields` 收到通用string字段名，与已知表单键类型不兼容；加入字段白名单后复测PASS。失败未伪装为通过 |
+| 后端启动 | 前两次分别因沙箱socket拒绝及默认5433拒绝，第三次连5533后因运行时未加载测试资源里的JWT而fail-fast；最终显式传入隔离测试DB、测试密钥和4175 CORS后启动PASS，Flyway验证10迁移、schema v10无需迁移 |
+| 真实API | 一次性`ui01-…@snowfield.test`写入隔离`snowfield_test`；register=True、login=True、me=True、邮箱一致=True、roles=CUSTOMER，错误密码HTTP 401；未输出令牌，PASS |
+| 浏览器 | `/login?returnTo=/me/orders`真实登录后到`/me/orders`；刷新调用当前用户后仍显示测试用户；CUSTOMER从管理员登录得到ACCESS_DENIED并清理会话；匿名`/admin`→`/admin/login?returnTo=%2Fadmin`；PASS |
+| 视觉 | in-app browser移动视口：独立身份页品牌区、单列表单、错误提示可读；PASS。桌面精确断点本轮未单独截图，UNVERIFIED |
+| 管理员正向 | 无可用ADMIN测试凭据，真实ADMIN成功登录和AdminLayout身份展示UNVERIFIED；角色纯逻辑测试已覆盖ADMIN允许，但不替代真实联调 |
+| 范围 | 后端Java、SQL、Flyway、API/DB/ENUM/流程契约零修改；UI-02/03预订、订单、支付、核销、管理CRUD均NOT RUN |
+| 结论 | PASS（UI-01 CUSTOMER真实链路、401边界、403/角色拒绝、会话恢复）；ADMIN正向明确UNVERIFIED，不证明后续业务页面完成 |

@@ -1,6 +1,7 @@
 import axios, { AxiosError, type AxiosRequestConfig } from 'axios'
 import { authStore, AUTH_EXPIRED_EVENT } from '../state/authStore'
 import type { ApiFailure, ApiResponse, FieldError } from '../types/api'
+import { shouldExpireSession } from '../app/authRules'
 
 export class AppError extends Error {
   readonly code: string
@@ -37,7 +38,8 @@ apiClient.interceptors.request.use((config) => {
 })
 
 apiClient.interceptors.response.use(undefined, (error: AxiosError<ApiFailure>) => {
-  if (error.response?.status === 401) {
+  const requestHadToken = Boolean(error.config?.headers?.Authorization)
+  if (shouldExpireSession(error.response?.status, requestHadToken, error.config?.url)) {
     authStore.logout()
     window.dispatchEvent(new CustomEvent(AUTH_EXPIRED_EVENT, { detail: { returnTo: window.location.pathname + window.location.search } }))
   }
@@ -47,8 +49,8 @@ apiClient.interceptors.response.use(undefined, (error: AxiosError<ApiFailure>) =
     return Promise.reject(new AppError(
       failure.error.code,
       failure.error.message,
-      failure.error.fieldErrors,
-      failure.error.details,
+      failure.error.fieldErrors ?? [],
+      failure.error.details ?? {},
       failure.traceId,
     ))
   }
@@ -63,8 +65,8 @@ export async function apiRequest<T>(config: AxiosRequestConfig): Promise<T> {
   throw new AppError(
     response.data.error.code,
     response.data.error.message,
-    response.data.error.fieldErrors,
-    response.data.error.details,
+    response.data.error.fieldErrors ?? [],
+    response.data.error.details ?? {},
     response.data.traceId,
   )
 }
