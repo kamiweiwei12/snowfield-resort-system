@@ -31,13 +31,14 @@ Snowfield Four-Season Resort Management System 是中山大学数据库系统课
 - [公共契约候选冻结记录](docs/CONTRACT_FREEZE.md)
 - [第2阶段追加确认记录](docs/PHASE2_CONFIRMATIONS.md)
 - [审计与证据索引](docs/audit/AUDIT_LOG.md)
+- [人工验收手册](docs/testing/MANUAL_ACCEPTANCE_GUIDE.md)
 
 ## 工程结构
 
 ```text
 backend/                         Spring Boot + Security/JWT + MyBatis + Flyway
-  src/main/resources/db/migration/  V1~V8 Flyway SQL
-frontend/                        React + TypeScript（尚未建立）
+  src/main/resources/db/migration/  V1~V10 Flyway SQL
+frontend/                        React + TypeScript + Vite（已建立并接入客户住宿主流程）
 docs/
   design/                       ER、流程和模块设计
   references/                   开源项目研究

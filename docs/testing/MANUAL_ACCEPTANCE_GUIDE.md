@@ -1,0 +1,217 @@
+# 雪野营地人工验收手册
+
+> 适用基线：2026-12-03 `develop` 集成结果。建议在合并后的 `main` 上执行。
+> 原则：只在本机 `snowfield_test` 操作；所有支付均为模拟支付；不要使用真实密码、真实手机号或真实支付资料。
+
+## 1. 先确认验收边界
+
+| 范围 | 当前状态 | 推荐检查方式 |
+|---|---|---|
+| 注册、登录、会话恢复、权限路由 | 已接真实接口 | 浏览器手工检查 |
+| 住宿搜索、详情、逐日报价、购物车、结算、创建订单 | 已接真实接口 | 浏览器手工检查 |
+| 模拟支付失败/成功、我的订单、详情、取消 | 已接真实接口 | 浏览器手工检查 |
+| 空状态、网络错误、403、404、移动端 | 已实现 | 浏览器手工检查 |
+| 滑雪票/课程、缆车、装备客户页面 | 前端仍为占位页；后端接口已实现 | Swagger + PostgreSQL集成测试 |
+| 核销工作台、管理订单/房态/价格/装备、Dashboard | 前端仍为占位页或受契约缺口阻塞 | 只检查权限路由；业务用Swagger/集成测试 |
+| 套餐成交、统计Dashboard | 未实现 | 不应验收为通过 |
+
+若页面明确显示“后续任务”“接口待补”或“当前不制作假数据”，这是当前范围声明，不是运行故障。
+
+## 2. 准备干净的本地环境
+
+要求：Git、Java 21、Node.js 24、npm、Docker Desktop。
+
+```powershell
+git fetch origin
+git switch main
+git pull --ff-only origin main
+
+Copy-Item .env.example .env
+```
+
+打开 `.env`，至少替换：
+
+- `POSTGRES_PASSWORD`：本机数据库密码。
+- `SNOWFIELD_JWT_SECRET`：至少32字节的随机字符串。
+- `SNOWFIELD_OPENAPI_ENABLED=true`：只用于本地Swagger验收。
+
+启动数据库并创建隔离测试库：
+
+```powershell
+docker compose up -d db
+docker ps --filter name=snowfield-db
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/test-db-init.ps1
+```
+
+从 `docker ps` 记录宿主机端口。通常是5433；若显示 `0.0.0.0:5533->5432`，后续使用5533。
+
+## 3. 启动后端
+
+新开一个PowerShell窗口，在仓库根目录执行；将端口和密码替换成自己的值：
+
+```powershell
+$env:SNOWFIELD_DB_URL = "jdbc:postgresql://127.0.0.1:5433/snowfield_test"
+$env:SNOWFIELD_DB_USER = "snowfield"
+$env:SNOWFIELD_DB_PASSWORD = "<你的本机数据库密码>"
+$env:SNOWFIELD_JWT_SECRET = "<至少32字节的随机字符串>"
+$env:SNOWFIELD_CORS_ALLOWED_ORIGIN = "http://localhost:5173"
+$env:SNOWFIELD_OPENAPI_ENABLED = "true"
+
+Push-Location backend
+.\mvnw.cmd spring-boot:run
+```
+
+看到应用启动后检查：
+
+- 健康接口：<http://localhost:8080/api/v1/health>
+- Swagger：<http://localhost:8080/swagger-ui/index.html>
+- 后端日志应显示Flyway schema为v10，不应出现密码或JWT正文。
+
+## 4. 写入可丢弃的住宿目录数据
+
+后端首次启动完成V1→V10迁移后，在另一个PowerShell窗口执行：
+
+```powershell
+Get-Content -Raw .\scripts\jmeter\create-order-fixture-setup.sql |
+  docker exec -i snowfield-db psql -X -U snowfield -d snowfield_test
+```
+
+该fixture只允许写入`snowfield_test`，会建立一个营地、一种木屋类型和一间木屋。可验收日期为2027-12-20至2027-12-21，基础价1280.00元。
+
+## 5. 启动前端
+
+再开一个PowerShell窗口：
+
+```powershell
+npm --prefix frontend install
+npm --prefix frontend run dev -- --host 127.0.0.1 --port 5173
+```
+
+访问 <http://localhost:5173>。浏览器开发者工具保持打开，验收期间记录Console错误和失败的Network请求。
+
+## 6. 顾客端逐项点击验收
+
+### A. 匿名与认证
+
+1. 未登录访问 `/me/orders`，应跳转到带`returnTo`的登录页。
+2. 打开 `/register`，用一次性邮箱注册，例如`manual-20261203@example.com`。
+3. 检查空邮箱、错误邮箱、短密码、两次密码不一致时前端阻止提交。
+4. 注册成功后应进入“我的订单”，显示0笔和“还没有订单”。
+5. 退出后用错误密码登录，应显示凭证错误且不会进入系统。
+6. 用正确密码登录并刷新页面，应恢复会话。
+7. CUSTOMER访问`/admin`或使用管理员登录页，应被拒绝或进入403，不得看到管理内容。
+
+### B. 住宿搜索与报价
+
+1. 打开`/stay`。
+2. 选择过夜、2027-12-20至2027-12-21、2人。
+3. 应看到“创建订单压测木屋”，容量4人，基础价1280.00元。
+4. 点击“查看报价”，检查资源名称、人数、入住/退房时间、总额和逐日价格说明。
+5. 修改为超过容量的人数，应得到空结果或明确业务错误，不能继续下单。
+6. 点击“加入订单”，进入结算页；核对金额、联系人和备注字段。
+
+### C. 创建订单与模拟支付
+
+1. 提交结算，必须由后端重新报价并创建待支付订单。
+2. 支付页必须明确写明“仅模拟支付”，不得要求银行卡资料。
+3. 先点击“模拟支付失败”：应显示失败，订单仍为待支付。
+4. 再点击“模拟支付成功”：应显示订单已确认；纯住宿订单应说明没有票务核销码。
+5. 刷新支付页，订单仍应为已确认，不得重复生成成功支付。
+
+### D. 我的订单与详情
+
+1. 打开`/me/orders`，检查订单号、状态、金额、下单时间。
+2. 输入不存在的订单号，当前页应显示“没有匹配订单”；清空后恢复。
+3. 切换状态筛选，确认页面明确写着“筛选仅作用于当前页”。
+4. 打开详情，检查住宿项目、人数、时间、价格解释、联系人、电话和总额。
+5. 点击打印，浏览器应打开打印预览。
+
+### E. 取消与释放
+
+1. 在详情点击“取消订单”，先检查二次确认文案，点击“保留订单”应无写入。
+2. 再次打开并点击“确认取消订单”。已确认订单应显示模拟退款说明；待支付订单应说明没有扣款。
+3. 返回订单列表，状态应为“已取消”。
+4. 重新搜索同一日期，已释放的住宿应再次可用。
+
+### F. 状态页与响应式
+
+1. 新注册另一个用户，`/me/orders`应显示完整空状态。
+2. 暂停后端，刷新订单页，应显示网络错误和重试按钮；重启后端再点击重试。
+3. 访问`/not-a-real-route`，应显示404。
+4. 浏览器切换到390×844，检查住宿列表、支付、订单列表和详情：不能横向溢出，按钮可点击，订单号可换行。
+5. Console不应出现新的error；warning需记录原文。
+
+## 7. 管理员身份与管理端边界
+
+先用浏览器注册一个专用账户，再在`snowfield_test`授予ADMIN角色：
+
+```powershell
+docker exec snowfield-db psql -X -U snowfield -d snowfield_test -c `
+  "INSERT INTO user_role (user_id, role_id) SELECT u.user_id, r.role_id FROM app_user u CROSS JOIN role r WHERE u.email='manual-admin@example.com' AND r.code='ADMIN' ON CONFLICT DO NOTHING;"
+```
+
+退出原会话后从`/admin/login`登录：
+
+1. ADMIN应能进入`/admin`和管理端导航。
+2. `/admin`、订单、资源、价格、场次、装备、核销和统计页面当前主要是受保护占位页。
+3. 占位页必须明确说明缺少的DTO/契约或后续任务；不要把占位页记为完整管理功能通过。
+4. CUSTOMER再次访问这些路由必须被拒绝。
+
+## 8. 后端功能亲自检查
+
+先运行完整自动化门禁：
+
+```powershell
+Push-Location backend
+.\mvnw.cmd -B test
+.\mvnw.cmd -B -Pdb test
+Pop-Location
+
+npm --prefix frontend test
+npm --prefix frontend run lint
+npm --prefix frontend run build
+```
+
+预期基线：后端默认21/21、PostgreSQL 249/249、前端22/22，lint和build通过。若数量变化，以“0失败/0错误”和当前测试清单为准，不要只看旧数量。
+
+Swagger中可进一步检查这些接口组：
+
+- 公开：健康、营地、资源类型、住宿资源、可用性、报价、滑雪产品/场次、缆车时段、装备型号。
+- CUSTOMER：当前用户、创建订单、我的订单、订单详情、模拟支付、取消。
+- ADMIN：文本码核销、装备取件/归还、维修登记/完成。
+
+认证接口登录响应中的access token可用于Swagger的Authorize。所有写请求都使用`snowfield_test`和可丢弃数据；带`Idempotency-Key`的动作应使用唯一测试键，并重复一次确认重放不会产生第二份副作用。
+
+滑雪/缆车容量、核销码、装备租赁/维修当前没有完整前端操作页；它们的主要验收证据是`-Pdb`中的真实PostgreSQL集成测试。若要逐个手工构造数据，请以[API契约](../API_CONTRACT.md)和[测试证据](../audit/TEST_EVIDENCE.md)为准，不要凭页面猜字段。
+
+## 9. 清理
+
+先取消仍在使用fixture资源的订单，再执行：
+
+```powershell
+Get-Content -Raw .\scripts\jmeter\create-order-fixture-cleanup.sql |
+  docker exec -i snowfield-db psql -X -U snowfield -d snowfield_test
+
+docker compose stop db
+```
+
+cleanup输出的用户、资源和营地计数应为0。若因你手工创建的订单或外键导致清理失败，不要强删数据库；保留错误并先定位关联订单。
+
+## 10. 验收记录模板
+
+每项记录：
+
+```text
+功能：
+时间：
+URL/操作：
+输入：仅记录非敏感测试数据
+预期：
+实际：
+状态：PASS / FAIL / NOT RUN / UNVERIFIED
+截图或Network响应：
+Console错误：
+备注：
+```
+
+以下情况必须记为FAIL或未完成，不能口头忽略：页面白屏、Console error、请求5xx、越权访问成功、重复支付/取消产生重复记录、金额与服务端不一致、取消后资源仍不可用、占位页被误写成完整功能。
