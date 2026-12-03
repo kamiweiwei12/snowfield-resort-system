@@ -34,6 +34,11 @@ Copy-Item .env.example .env
 - `POSTGRES_PASSWORD`：本机数据库密码。
 - `SNOWFIELD_JWT_SECRET`：至少32字节的随机字符串。
 - `SNOWFIELD_OPENAPI_ENABLED=true`：只用于本地Swagger验收。
+- `POSTGRES_PORT`：先用下面的命令检查Windows排除端口；若5433落在排除区间，本机改为未被排除且未监听的端口。本机已确认5433位于`5433–5532`，可使用5533。
+
+```powershell
+netsh interface ipv4 show excludedportrange protocol=tcp
+```
 
 启动数据库并创建隔离测试库：
 
@@ -43,14 +48,14 @@ docker ps --filter name=snowfield-db
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/test-db-init.ps1
 ```
 
-从 `docker ps` 记录宿主机端口。通常是5433；若显示 `0.0.0.0:5533->5432`，后续使用5533。
+只有`docker compose up -d db`成功后，`docker ps`才会显示实际映射；启动失败时空结果不能证明5433可用。从成功输出记录宿主机端口：通常是5433；本机设置后应显示`0.0.0.0:5533->5432`，后续统一使用5533。
 
 ## 3. 启动后端
 
 新开一个PowerShell窗口，在仓库根目录执行；将端口和密码替换成自己的值：
 
 ```powershell
-$env:SNOWFIELD_DB_URL = "jdbc:postgresql://127.0.0.1:5433/snowfield_test"
+$env:SNOWFIELD_DB_URL = "jdbc:postgresql://127.0.0.1:<上一步确认的宿主机端口>/snowfield_test"
 $env:SNOWFIELD_DB_USER = "snowfield"
 $env:SNOWFIELD_DB_PASSWORD = "<你的本机数据库密码>"
 $env:SNOWFIELD_JWT_SECRET = "<至少32字节的随机字符串>"
