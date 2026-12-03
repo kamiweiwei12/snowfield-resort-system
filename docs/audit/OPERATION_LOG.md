@@ -1228,3 +1228,17 @@ booking/application/BookingApplicationService  (@Transactional)
 | 报告内容 | 新增证据化正式初稿，覆盖需求、架构、3NF/迁移、GiST排斥、容量锁、幂等、核销、装备跨表锁、业务/前端实现、测试性能、限制和最终材料清单 |
 | 边界 | 报告只引用仓库事实；没有把JMeter长稳态、管理端、套餐、统计、视频或重装写成完成；`contract-change`不适用 |
 | 下一步 | 检查完整diff/链接/字数，提交并创建报告PR；报告PR未经单独授权不合并 |
+
+## OP-20261203-03：创建订单 HTTP 并发幂等 JMeter
+
+| 项目 | 记录 |
+|---|---|
+| 日期 | 2026-12-03 15:15–15:20 +08:00（Asia/Taipei） |
+| 分类 | PERF + TEST + DOC |
+| 分支/基线 | `feature/perf-create-order`，从`develop@02d5083`创建；报告PR #15保持OPEN且未作为代码基线 |
+| 实施 | 新增创建订单JMX、PowerShell runner、只允许`snowfield_test`的setup/cleanup；同一CUSTOMER/请求/幂等键并发重放，首个201、其余200 |
+| 运行 | 冒烟10线程×2次为20/20、0错误、DB 1/1/1；正式100线程×10次为1,000/1,000、0错误，原始JTL/摘要归档到`docs/testing/results/2026-12-03/create-order-idempotency-1000/`；含本机身份/路径的生成日志未提交 |
+| 前置失败 | 第一次后端启动因wrapper相对路径解析失败；第二次因命令中的双反斜线定位失败；均在JMeter前终止，第一次fixture由finally清理，未掩盖失败 |
+| 清理 | 正式运行后订单/明细/住宿为1/1/1；定向cleanup后用户/资源/营地0/0/0；随机JWT和数据库密码仅进程内使用；18081无监听 |
+| 边界 | 单机、热缓存、短时、同键同请求；不证明不同资源吞吐、长稳态、资源利用率或生产SLA；无产品代码、迁移和公共契约修改 |
+| Git边界 | 本轮仅创建独立feature分支；提交/推送/PR须在完整diff与门禁通过后执行，未经明确授权不合并 |
