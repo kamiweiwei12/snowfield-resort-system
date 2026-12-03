@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- 修复住宿搜索固定使用首个营地的问题：搜索表单新增营地选择，`campgroundId`随URL参数往返并用于可用性查询；人工验收fixture可明确选择“创建订单压测营地”，不再因fixture位于第二个营地而错误显示空结果。
+
 ### Added
 
 - 新增`docs/testing/MANUAL_ACCEPTANCE_GUIDE.md`，提供从`main`拉取、隔离测试库启动、fixture、客户住宿全流程、权限/空错态/移动端、管理员边界、Swagger/自动测试到清理的人工验收步骤，并明确前端占位页和未实现套餐/统计不得验收为完成。

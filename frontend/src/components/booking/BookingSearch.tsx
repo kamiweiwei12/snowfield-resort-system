@@ -1,15 +1,17 @@
 import { Button, Form, Input, InputNumber, Select } from 'antd'
 import { buildLodgingSelection, type StaySearchValues } from '../../app/staySearch'
+import type { CampgroundResponse } from '../../types/api'
 
 const resourceKinds = [
   ['GRASS_SITE', '草地营位'], ['PLATFORM_SITE', '平台营位'], ['RV_SITE', '房车营位'],
   ['HOMESTAY_ROOM', '民宿房间'], ['CABIN', '山地木屋'],
 ] as const
 
-export function BookingSearch({ values, onSubmit, compact = false }: {
+export function BookingSearch({ values, onSubmit, compact = false, campgrounds = [] }: {
   values: StaySearchValues
   onSubmit: (values: StaySearchValues) => void
   compact?: boolean
+  campgrounds?: CampgroundResponse[]
 }) {
   const [form] = Form.useForm<StaySearchValues>()
   const stayMode = Form.useWatch('stayMode', form) ?? values.stayMode
@@ -25,6 +27,11 @@ export function BookingSearch({ values, onSubmit, compact = false }: {
 
   return (
     <Form className={`booking-search ${compact ? 'booking-search-compact' : ''}`} form={form} layout="vertical" initialValues={values} onFinish={submit} requiredMark={false}>
+      {!compact && campgrounds.length > 0 && (
+        <Form.Item name="campgroundId" label="营地" rules={[{ required: true, message: '请选择营地' }]}>
+          <Select options={campgrounds.map((campground) => ({ value: campground.id, label: campground.name }))} />
+        </Form.Item>
+      )}
       <Form.Item name="arrivalDate" label={stayMode === 'DAY_PASS' ? '使用日期' : '到店日期'} rules={[{ required: true, message: '请选择日期' }]}>
         <Input type="date" />
       </Form.Item>

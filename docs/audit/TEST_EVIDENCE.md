@@ -1493,3 +1493,16 @@
 | 产品测试 | NOT RUN：本单元为文档与集成说明；最新产品回归沿用TE-20261203-01，创建订单性能沿用TE-20261203-03 |
 | 静态检查 | PASS：手册5,245字符/1,876中文字符；2个相对链接有效；18个代码围栏成对；冲突标记0；秘密扫描无匹配；手写diff完整自审；`git diff --cached --check`退出0 |
 | 结论 | PASS（文档静态门禁）；产品人工验收仍须由用户按手册执行，不因手册通过而推断产品全功能PASS |
+
+## TE-20261204-06：多营地住宿搜索选择修复
+
+| 项目 | 结果 |
+|---|---|
+| 日期/基线 | 2026-12-04（Asia/Taipei）；`fix/stay-campground-selection@f176c96`起始 |
+| 只读API复现 | `GET /campgrounds`返回ID1主营地与ID7 fixture营地；同一2027-12-20 15:00+08至2027-12-21 11:00+08、2人查询：ID1在15 ms返回0项，ID7在128 ms返回1项，名称为创建订单压测木屋、容量4、`basePrice=1280.00` |
+| 首次自动测试 | 沙箱内`npm --prefix frontend test`六个测试文件均因Node runner `spawn EPERM`未进入断言，退出1；属于执行环境限制，不记为产品断言失败 |
+| 授权复测 | `npm --prefix frontend test`：22/22、0失败/0跳过、退出0；新增营地ID URL往返断言PASS |
+| 静态与构建 | `npm --prefix frontend run lint`无诊断、退出0；`npm --prefix frontend run build`转换3204 modules，构建成功、退出0 |
+| 浏览器验收 | NOT RUN：用户要求亲自执行最终功能检查；修复后的营地选择、搜索结果、报价与下单由用户继续验证 |
+| 边界 | 未运行创建订单、支付或数据库写入；直接GET只验证目录和可用性快照，不替代用户浏览器验收 |
+| 结论 | PARTIAL：代码单测/lint/build及真实只读API数据PASS；浏览器完整流程待用户验证 |
