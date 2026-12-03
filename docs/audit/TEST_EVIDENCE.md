@@ -1434,3 +1434,20 @@
 | 契约边界 | F-01仅当前页筛选；F-02核销码仅内存会话；F-08装备明细不足显示限制提示。后端/迁移/API/DB/ENUM/流程零修改 |
 | 未验证 | 票务一次性核销码浏览器分支UNVERIFIED；完整账户无订单态和API错误态NOT RUN；最终取消写操作NOT RUN |
 | 结论 | PASS（真实订单列表/详情、筛选空态、取消确认与移动端）；UI-03仍IN_PROGRESS |
+
+## TE-20261203-01：第九次审计后全量回归与 UI-03 取消闭环
+
+| 项目 | 结果 |
+|---|---|
+| 日期/基线 | 2026-12-03 14:40–14:57 +08:00；`feature/frontend@e3c8d44`，fetch后相对`origin/develop` ahead 11/behind 0 |
+| 前端首次失败 | 沙箱内`npm test`的6个测试文件均因Node测试运行器`spawn EPERM`失败，退出1；属于执行环境限制，不记为产品失败，原始失败保留 |
+| 前端最终 | 授权环境`npm test`：22/22、0失败/0跳过、退出0；`npm run lint`无诊断、退出0；`npm run build`：3204 modules，入口495.77 kB（gzip168.71 kB），无500 kB警告、退出0 |
+| 默认后端 | `backend/.\mvnw.cmd -B test`：21/21、0失败/0错误/0跳过，BUILD SUCCESS，退出0 |
+| PostgreSQL全量 | 从健康`snowfield-db`读取现有凭据但不输出，显式`SNOWFIELD_TEST_DB_URL=jdbc:postgresql://127.0.0.1:5533/snowfield_test`执行`.\mvnw.cmd -B -Pdb test`：249/249、0失败/0错误/0跳过；PostgreSQL16.16；Flyway验证10迁移/schema v10；03:42；退出0 |
+| 完整无订单态 | 本地API创建一次性CUSTOMER，数据库确认订单数0；真实浏览器`/me/orders`显示“共0笔/还没有订单/从住宿搜索开始”，PASS |
+| API错误态 | 只停止本轮启动的18081测试后端并刷新同一已认证页面；显示“网络连接失败/检查网络后重试”与重试按钮，PASS；随后恢复后端 |
+| 最终取消 | 复用受控`payment-fixture-setup.sql`创建一笔待支付住宿订单并改归一次性用户；详情显示取消二次确认。按Computer Use政策在最终动作前请求用户确认，用户亲自点击；页面显示“已取消/订单未产生成功扣款”，console error/warn为空 |
+| 数据库取消事实 | `customer_order.status=CANCELLED`、`order_item.status=CANCELLED`、`lodging_reservation.occupancy_status=RELEASED`、取消历史恰好1条，PASS |
+| 失败与清理 | fixture写入后的首个只读核验因未限定`status`列产生ambiguous错误，修正为`o.status`后确认订单；cleanup删除订单/资源。测试用户首次直接删除因`user_role`外键失败，后续按`user_role→app_user`顺序清理。4175/18081最终均无监听 |
+| 边界 | 票务一次性核销码浏览器分支仍UNVERIFIED；UI-02住宿搜索冲突/完整四态、UI-03管理房态/价格仍NOT RUN；本条不把UI-02/UI-03整体标为DONE |
+| 结论 | PASS：前后端门禁与UI-03完整空态、API错误态、最终取消及数据库释放闭环均有新证据 |

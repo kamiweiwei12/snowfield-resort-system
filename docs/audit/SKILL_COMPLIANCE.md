@@ -676,3 +676,15 @@
 | contract-change | 本Skill与API/DB/ENUM/流程、订单Controller/DTO只读核对 | 不适用：只消费既有订单分页/详情/取消与核销码语义，没有改变公共合同 | 公共契约、后端和Flyway零修改；F-01/F-02/F-08仅按已登记限制降级呈现 | NOT APPLICABLE（只读核对） |
 
 本记录不构成独立Review。外部网站仅用于设计研究；取消确认弹窗已验证，但最终写操作没有执行，不得写成取消接口已端到端通过。
+
+## SC-20261203-01
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | AGENTS、本Skill、DEVELOPMENT、任务板、开发/操作/测试/问题日志、Git与GitHub状态 | 适用：审计整改、跨前后端回归、文档与集成准备 | 恢复分支/远端/工作树；分类为REVIEW/MAINTENANCE/TEST/FRONTEND/DOC/GIT；先说明授权；保护范围；完整闭环 | APPLIED |
+| test-evidence | 本Skill | 适用：前端、后端、PostgreSQL、浏览器与数据库事实 | 保留Node`spawn EPERM`、SQL歧义与测试用户外键清理失败；追加最终22/22、21/21、249/249及取消状态证据；未验证项继续标记 | APPLIED；TE-20261203-01 |
+| git-pr | 本Skill、TEAM_WORKFLOW、PR #13实时查询与本地远端分歧 | 适用：本轮提交、PR #13集成和版本PR准备 | 用户已明确批准继续既定集成；合并前检查完整diff/测试/文档，禁止强推/改保护/历史；版本PR只创建不合并 | APPLIED |
+| contract-change | 本Skill及四份事实源只读边界 | 不适用：本轮只验证既有取消/状态语义并修正文档状态，没有改变公共合同 | API/DB/ENUM/BUSINESS_FLOWS、后端Java及Flyway零修改；不重新实现已关闭D-028 | NOT APPLICABLE |
+| computer-use | bundled Skill、guidance、confirmations、API | 适用：localhost真实空态、错误态与取消页面 | 使用一次性隔离账户；最终取消属于取消预订，按政策在动作时停下请求确认，由用户亲自点击；随后读取已取消页面与console 0 error/warn | APPLIED |
+
+本记录不构成独立Review。所有账户、订单和资源仅位于`snowfield_test`，不连接真实支付或第三方系统。

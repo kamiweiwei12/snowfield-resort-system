@@ -1199,3 +1199,19 @@ booking/application/BookingApplicationService  (@Transactional)
 | 验证 | Node 22/22、oxlint、build、完整diff、`git diff --check`退出0；旧Modal弃用warning修正后无新增warning；4175/18081均STOPPED；TE-20261202-07 |
 | 边界 | 最终取消写操作NOT RUN，票务核销码浏览器分支UNVERIFIED，完整账户空态/接口错误态NOT RUN；后端Java、Flyway及四份冻结事实源零修改 |
 | Git边界 | 只暂存明确前端与治理文件，保留既有未跟踪目录；计划常规推送现有PR #13并更新说明，不合并、不强推、不改保护/权限/历史/身份 |
+
+## OP-20261203-01：第九次审计整改与 PR #13 收尾验证
+
+| 项目 | 记录 |
+|---|---|
+| 日期 | 2026-12-03 14:40–14:57 +08:00（Asia/Taipei） |
+| 分类 | REVIEW + MAINTENANCE + TEST + FRONTEND + DOC + GIT |
+| 启动 | `feature/frontend@e3c8d44`，fetch后相对`origin/develop` ahead 11/behind 0；唯一工作树污染为既有`.acl-diagnosis-20261201/` |
+| 授权 | 用户认可整改顺序并明确“同意，继续”，批准清理ACL遗留、收尾PR #13并在门禁通过后集成；`develop→main`只创建版本PR，不自动合并 |
+| 工程卫生 | 删除已核对位于仓库内的`.acl-diagnosis-20261201/`三份权限诊断/恢复文件；删除不可恢复，但属于用户明确批准的遗留诊断产物。删除后工作树干净 |
+| 前端验证 | 沙箱内Node测试首次因`spawn EPERM`失败；授权环境复跑22/22。oxlint与生产构建通过，3204 modules、入口495.77 kB（gzip168.71 kB），无500 kB警告 |
+| 后端验证 | 默认21/21通过；健康`snowfield-db`映射5533，显式`-Pdb`全量249/249通过，Flyway校验V1–V10/schema v10。未把审计时Docker未运行写成通过 |
+| 浏览器验证 | 一次性CUSTOMER先验证0订单完整空态；停止本轮后端后刷新得到“网络连接失败/检查网络后重试”；恢复后端并复用JMeter fixture创建待支付订单，用户在动作时确认并点击最终取消。页面显示已取消且console 0 error/warn |
+| 数据库事实 | 取消后订单/明细`CANCELLED`、住宿`RELEASED`、取消历史恰好1条。fixture cleanup清除订单/资源；测试用户首次直接删除因`user_role`外键失败，按外键顺序补清理，不掩盖失败 |
+| 契约边界 | 未修改后端Java、Flyway、API/DB/ENUM/BUSINESS_FLOWS；D-028装备共享锁已在R8-03关闭，不重复实施；UI-02/UI-03因剩余范围继续`IN_PROGRESS` |
+| Git边界 | 本条记录形成后只提交明确文档；合并PR #13和创建版本PR须按本轮已明确授权及门禁执行，不强推、不改保护/权限/历史，不合并`main`版本PR |
