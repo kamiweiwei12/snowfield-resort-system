@@ -710,3 +710,14 @@
 | contract-change | API/DB/ENUM/BUSINESS_FLOWS只读核对 | 不适用：JMX消费现有创建订单契约，fixture只写测试数据，不改结构或语义 | 公共契约零修改，Flyway零修改 | NOT APPLICABLE |
 
 本记录不构成独立Review；本机短时JMeter结果不代表生产SLA。
+
+## SC-20261203-04
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | AGENTS、本Skill、DEVELOPMENT、任务板、开发/审计日志、Git/PR状态、路由和启动配置 | 适用：多PR集成、冲突解决和验收文档 | 恢复状态；锁定head合并；保留冲突两侧证据；从最新develop派生文档分支；同步强制文档并准备结束门禁 | APPLIED |
+| git-pr | 本Skill、TEAM_WORKFLOW、PR #14/#15/#16实时状态 | 适用：合并、同步、分支、后续PR | #16/#15按用户授权常规merge并核验祖先；短SHA失败保留；#14待手册进入develop后合并；无强推/改历史/保护/权限 | APPLIED |
+| test-evidence | 本Skill | 适用：合并门禁、报告/手册静态验证和已有产品证据引用 | 不重写既有测试；产品回归NOT RUN；静态门禁见TE-20261203-04 | APPLIED |
+| contract-change | 公共契约只读核对 | 不适用：验收手册只消费现有路由、API和数据边界 | API/DB/ENUM/BUSINESS_FLOWS及Flyway零修改 | NOT APPLICABLE |
+
+本记录不构成独立Review；最终人工产品验收由用户亲自执行并记录。

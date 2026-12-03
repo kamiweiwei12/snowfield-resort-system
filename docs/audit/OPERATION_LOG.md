@@ -1242,3 +1242,16 @@ booking/application/BookingApplicationService  (@Transactional)
 | 清理 | 正式运行后订单/明细/住宿为1/1/1；定向cleanup后用户/资源/营地0/0/0；随机JWT和数据库密码仅进程内使用；18081无监听 |
 | 边界 | 单机、热缓存、短时、同键同请求；不证明不同资源吞吐、长稳态、资源利用率或生产SLA；无产品代码、迁移和公共契约修改 |
 | Git边界 | 本轮仅创建独立feature分支；提交/推送/PR须在完整diff与门禁通过后执行，未经明确授权不合并 |
+
+## OP-20261203-04：项目集成与人工验收手册
+
+| 项目 | 记录 |
+|---|---|
+| 日期 | 2026-12-03（Asia/Taipei） |
+| 分类 | GIT + INTEGRATION + DOC + TEST |
+| 授权 | 用户明确要求“先把项目合并”，授权合并当前项目PR并随后提供亲自检查全部功能的方法 |
+| 性能集成 | PR #16以锁定head`43d335b`常规merge到`develop`，合并SHA`73c179a`；祖先检查退出0 |
+| 报告集成 | 报告分支合并最新develop时出现6个追加式文档冲突；逐块保留报告与性能两侧记录，报告改为引用1,000样本JTL。PR #15以完整锁定head`4cd04e4fd1984ef1a3126f6cac45c379ef4f0535`合并，SHA`74e96ae`；首次用7位短SHA调用被GitHub拒绝，未产生错误合并 |
+| 验收手册 | 新增从环境准备、隔离测试库、fixture、客户住宿全流程、权限/空错态/移动端、管理员边界、Swagger/自动测试到清理的操作清单；明确占位页和未实现功能 |
+| 版本边界 | 本记录形成时版本PR #14仍OPEN；待本手册经feature PR合入develop后，再按本轮授权合并到main。不强推、不删分支、不改保护/权限/历史 |
+| 契约边界 | 只增加文档并修正README/DEVELOPMENT过时状态；无Java/TypeScript/Flyway/API/DB/ENUM/业务流程变更 |
