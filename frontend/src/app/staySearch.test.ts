@@ -25,8 +25,8 @@ test('overnight rejects a non-increasing date range', () => {
   }), /离店日期/)
 })
 
-test('stay search values round-trip through URL parameters', () => {
-  const values = { arrivalDate: '2026-07-01', departureDate: '2026-07-03', stayMode: 'OVERNIGHT' as const, guestCount: 4, resourceKind: 'CABIN' as const }
+test('stay search values including campground round-trip through URL parameters', () => {
+  const values = { campgroundId: '7', arrivalDate: '2026-07-01', departureDate: '2026-07-03', stayMode: 'OVERNIGHT' as const, guestCount: 4, resourceKind: 'CABIN' as const }
   assert.deepEqual(staySearchFromParams(staySearchParams(values), new Date('2026-01-01T00:00:00Z')), values)
 })
 
