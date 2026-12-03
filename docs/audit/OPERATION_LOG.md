@@ -1109,3 +1109,109 @@ booking/application/BookingApplicationService  (@Transactional)
 | Git结果 | `0b1b535` 与 `4087174` 已常规推送到 PR #12；PR 描述已同步并回读验证。PR 保持 OPEN，未合并、未强推、未改保护/历史，`.acl-diagnosis-20261201/` 未提交 |
 | 暂存门禁复盘 | 首次 `git diff --cached --check` 发现新文件 EOF 多余空行，但分号命令链仍创建 `0b1b535`；不 amend/重写历史，改用后续最小提交修复并复测 |
 | 下一步 | 等待明确授权合并 PR #12；合并后才从最新 `develop` 创建 `feature/frontend` |
+
+## OP-20261202-02：UI-04 合并与 INF-05 前端初始化
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-02 01:39–02:00 +08:00（Asia/Taipei） |
+| 分类 | GIT + FRONTEND + DOC + TEST |
+| 授权边界 | 用户明确“允许合并和创建开始”；授权合并设计 PR、创建前端分支并开始既定 INF-05，不授权修改后端/数据库/冻结契约或把占位页冒充业务完成 |
+| Git启动 | PR #12 OPEN→develop、head `210a70b`；合并后 `origin/develop@33f29d2`，验证 head 为 develop 祖先；本地 develop fast-forward 后创建 `feature/frontend`；既有 `.acl-diagnosis-20261201/` 未触碰 |
+| 实施 | 创建 React/TypeScript/Vite 工程，安装冻结依赖；替换 Vite 宣传模板，加入统一令牌、AntD主题、基础路由、API信封/AppError、认证状态、错误文案与ENUM状态映射；无正式业务页面、无Mock接口 |
+| 验证 | lint PASS；build 首轮因 TS7 `erasableSyntaxOnly` 与参数属性冲突 FAIL，保持严格配置修复后 PASS；桌面 Edge 1440×1000 视觉 PASS；移动截图因系统缩放无法校准为 UNVERIFIED；后端/数据库 NOT RUN |
+| 范围 | `backend/**`、Flyway、API/DB/ENUM/BUSINESS_FLOWS 零修改；只消费冻结契约；临时视觉截图定向删除不入库 |
+| Git结果 | `edb95ab feat(frontend): initialize application foundation` 只含 `frontend/**` 与本轮治理文档，已常规推送；PR #13 创建为 `feature/frontend`→`develop` 且保持 OPEN；`.acl-diagnosis-20261201/` 未暂存；未强推、改保护/权限/历史或合并新PR |
+| 风险 | 初始同步包 636.13 kB，Vite 给出非阻塞分包警告；待 INF-06 业务路由采用 lazy loading。移动响应式仍需可校准视口的浏览器复验 |
+| 下一步 | 等待 PR #13 审查与负责人明确合并决定；INF-06 需后续任务继续 |
+
+## OP-20261202-03：INF-06 路由与通用状态层
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-02 08:39–08:52 +08:00（Asia/Taipei） |
+| 分类 | FRONTEND + TEST + DOC + GIT |
+| 启动 | `feature/frontend@c0f0304`，跟踪远端0/0；PR #13 OPEN；仅既有 `.acl-diagnosis-20261201/` 未跟踪 |
+| 授权边界 | 用户“继续”授权推进下一开发单元；不视为合并 PR #13 的明确授权，不改后端/数据库/迁移/冻结契约，不制作Mock业务 |
+| 实施 | 全部确认Route壳、Site/Admin双布局、RequireAuth/RequireAdmin、403/404、Loading/Empty/Error/Success组件、storage认证同步；页面标注未联调边界 |
+| 性能修正 | 首轮同步布局build初始JS 794.08 kB并触发chunk警告；Route懒加载后最终431.05 kB且警告消失 |
+| 验证 | Node test 7/7、lint、build、四条浏览器路由抽查PASS；AntD弃用警告修复后运行日志无输出；已登录Admin布局视觉UNVERIFIED；后端/数据库NOT RUN；TE-20261202-03 |
+| 外部依赖失败 | 尝试安装Vitest时受限/授权网络均无下载进度，挂起进程中止；package.json/lock无Vitest变更，改用Node 24内置测试 |
+| 范围 | `backend/**`、Flyway、API/DB/ENUM/BUSINESS_FLOWS零修改；临时浏览器截图定向删除；`.acl-diagnosis-20261201/`未触碰 |
+| Git结果 | `01e2f08 feat(frontend): establish routes and access states` 已常规推送；PR #13 标题/正文同步 INF-05/06 范围与真实验证，保持 OPEN、无Review/CI；不合并、不强推、不改保护/权限/历史 |
+| 下一步 | UI-01真实注册/登录/当前用户联调；或由负责人明确决定PR #13合并时机 |
+
+## OP-20261202-04：UI-01 真实认证与角色导航
+
+| 项目 | 记录 |
+|---|---|
+| 启动 | `feature/frontend@597876e`，跟踪远端0/0；PR #13 OPEN→develop、无Review/CI；仅既有 `.acl-diagnosis-20261201/` 未跟踪 |
+| 授权 | 用户连续“继续”授权按已确认设计进入UI-01；不代表授权合并PR #13，不授权后端/数据库/冻结契约变更 |
+| 实施 | 新增认证API、登录/注册/管理员登录、启动`users/me`校验、密码与returnTo规则；用户/管理布局增加身份与退出；401失效只限携带令牌的受保护请求，公共登录401保留为凭证错误 |
+| 契约边界 | 对照后端 `IdentityController` 与四个DTO源码；只消费 `/auth/register`、`/auth/login`、`/users/me` 及 CUSTOMER/ADMIN，不改API/DB/ENUM/Flyway/业务流程 |
+| 真实联调 | `snowfield-db`健康，使用隔离`jdbc:postgresql://127.0.0.1:5533/snowfield_test`；一次性CUSTOMER完成注册/登录/当前用户，错误密码401；浏览器登录跳转、刷新恢复、CUSTOMER管理端拒绝、匿名管理路由重定向PASS |
+| 失败保留 | PowerShell首轮组合检索转义解析失败、误读不存在`styles.css`；初次TS构建字段键类型失败；后端沙箱socket拒绝、默认5433拒绝、缺测试JWT各失败一次；Vite 5173 EACCES且4173/4174占用；均无仓库外持久配置修改，修正后复测 |
+| 验证 | Node 11/11、oxlint、tsc+Vite build、真实API及浏览器路径PASS；真实ADMIN成功登录UNVERIFIED；UI-02/03业务NOT RUN |
+| 范围 | 未引入依赖、Mock、刷新令牌或第二认证体系；测试账户仅存在隔离测试库；未触碰既有未跟踪目录 |
+| Git结果 | 完整diff和新增文件逐一检查、`git diff --check`退出0；`f59ed08 feat(frontend): connect authentication flows`只含22个明确文件，既有未跟踪目录未暂存；计划常规推送至现有PR #13并同步说明，不合并、不强推、不改保护/历史/身份 |
+
+## OP-20261202-05：UI-02 住宿搜索、报价与下单第一纵向切片
+
+| 项目 | 记录 |
+|---|---|
+| 日期 | 2026-12-02 12:02–12:17 +08:00（Asia/Taipei） |
+| 分类 | FRONTEND + TEST + DOC + GIT |
+| 启动 | `feature/frontend@2362a37`，跟踪远端0/0；PR #13 OPEN、无Review/CI；仅既有`.acl-diagnosis-20261201/`未跟踪 |
+| 授权 | 用户“可以，继续”授权推进已确认的UI-02；不代表授权合并PR #13，不授权后端/数据库迁移/冻结契约变更 |
+| 实施 | 新增真实公开目录/可用性/详情/报价、住宿搜索与详情、购物车、结算重报价、登录回跳与幂等创建订单；支付页保持明确占位 |
+| 本地运行 | 8080两次在Spring绑定时报告占用但只读检查无监听；未终止未知进程，后端改为8081，Vite以环境覆盖代理到8081；默认代理仍为8080 |
+| 测试数据 | 隔离`snowfield_test`写入`UI02-CABIN`/`UI02-CABIN-A`及7条开放规则；浏览器创建订单#4，非生产数据，未写入迁移/仓库 |
+| 验证 | Node 16/16、oxlint、build、桌面与390×844浏览器PASS；数据库只读核验订单#4为PENDING_PAYMENT、总额1280.00 CNY、LODGING/HELD、占用HELD；TE-20261202-05 |
+| 范围 | 后端Java、Flyway、API/DB/ENUM/BUSINESS_FLOWS零修改；无Mock、无真实支付、无第三方数据传输；UI-02保持IN_PROGRESS |
+| Git结果 | 完整diff与新增文件逐一检查、`git diff --check`及cached检查退出0；`34280ae`仅含25个明确文件并已常规推送。PR #13标题/正文同步后保持OPEN、MERGEABLE、无Review/CI；未合并、强推或改保护/权限/历史/身份，既有未跟踪目录未暂存 |
+
+## OP-20261202-06：UI-02 模拟支付失败重试子切片
+
+| 项目 | 记录 |
+|---|---|
+| 日期 | 2026-12-02 13:06–13:25 +08:00（Asia/Taipei） |
+| 分类 | FRONTEND + TEST + DOC + GIT |
+| 启动 | `feature/frontend@f743e13`，跟踪远端0/0；PR #13 OPEN、MERGEABLE、无Review/CI；仅既有`.acl-diagnosis-20261201/`未跟踪 |
+| 授权 | 用户“可以，继续”授权推进UI-02下一子切片；不代表授权合并PR #13，不授权后端、迁移或冻结契约修改 |
+| 实施 | 替换支付占位页，接入Owner订单读取与模拟支付；加入倒计时、成功/失败、网络不确定重试幂等、一次性核销码保存提示和住宿无核销码状态 |
+| 本地运行 | 后端在18081连接隔离5533测试库，Vite 4175代理；验证完成后Ctrl+C停止并确认两端口均无监听 |
+| 真实验证 | 浏览器创建订单#5，先模拟失败保持待支付，再模拟成功进入已确认；390×844布局及控制台0 error/warn。数据库为1 FAILED+1 SUCCEEDED、2个不同键，订单/明细/占用均CONFIRMED、核销令牌0 |
+| 失败保留 | 8081/8082绑定异常后改用18081；宿主psql沙箱拒绝及错误密码各失败一次；首轮lint纯度warning修正后复测PASS，均未伪装为产品通过 |
+| 范围 | 后端Java、Flyway、API/DB/ENUM/BUSINESS_FLOWS零修改；测试订单仅在`snowfield_test`，无真实支付、无第三方数据传输；UI-02保持IN_PROGRESS |
+| Git边界 | 完整diff和新增文件逐一检查，`git diff --check`及cached检查退出0；`e456c2e`仅含17个明确文件，计划常规推送现有PR #13；不合并、强推或改保护/权限/历史/身份 |
+
+## OP-20261202-07：UI-03 我的订单与详情用户侧子切片
+
+| 项目 | 记录 |
+|---|---|
+| 日期 | 2026-12-02 13:25–13:37 +08:00（Asia/Taipei） |
+| 分类 | RESEARCH + FRONTEND + TEST + DOC + GIT |
+| 启动 | `feature/frontend@f811f2b`，跟踪远端0/0；PR #13 OPEN、MERGEABLE、无Review/CI；仅既有`.acl-diagnosis-20261201/`未跟踪 |
+| 授权 | 用户允许继续并要求详情继续参考真实网页和研究方案；不代表授权合并PR #13，不授权后端、迁移或冻结契约修改 |
+| 研究 | 复核 Campspot 官方 Express Check-In PDF 的 Reservation Summary，以及 Whistler Blackcomb 官方已预订行程支持；只抽象信息层级与危险操作位置，未复制第三方资产/源码 |
+| 实施 | 新增真实我的订单分页、当前页筛选、订单详情、价格说明、内存态一次性核销码、支付回跳、取消二次确认与响应式样式；复用支付页核销码组件 |
+| 真实验证 | 隔离`snowfield_test`现有订单#4/#5用于只读列表/详情；筛选空态、订单#5住宿详情、取消确认弹窗、390×844列表/详情PASS；未点击最终取消 |
+| 验证 | Node 22/22、oxlint、build、完整diff、`git diff --check`退出0；旧Modal弃用warning修正后无新增warning；4175/18081均STOPPED；TE-20261202-07 |
+| 边界 | 最终取消写操作NOT RUN，票务核销码浏览器分支UNVERIFIED，完整账户空态/接口错误态NOT RUN；后端Java、Flyway及四份冻结事实源零修改 |
+| Git边界 | 只暂存明确前端与治理文件，保留既有未跟踪目录；计划常规推送现有PR #13并更新说明，不合并、不强推、不改保护/权限/历史/身份 |
+
+## OP-20261203-01：第九次审计整改与 PR #13 收尾验证
+
+| 项目 | 记录 |
+|---|---|
+| 日期 | 2026-12-03 14:40–14:57 +08:00（Asia/Taipei） |
+| 分类 | REVIEW + MAINTENANCE + TEST + FRONTEND + DOC + GIT |
+| 启动 | `feature/frontend@e3c8d44`，fetch后相对`origin/develop` ahead 11/behind 0；唯一工作树污染为既有`.acl-diagnosis-20261201/` |
+| 授权 | 用户认可整改顺序并明确“同意，继续”，批准清理ACL遗留、收尾PR #13并在门禁通过后集成；`develop→main`只创建版本PR，不自动合并 |
+| 工程卫生 | 删除已核对位于仓库内的`.acl-diagnosis-20261201/`三份权限诊断/恢复文件；删除不可恢复，但属于用户明确批准的遗留诊断产物。删除后工作树干净 |
+| 前端验证 | 沙箱内Node测试首次因`spawn EPERM`失败；授权环境复跑22/22。oxlint与生产构建通过，3204 modules、入口495.77 kB（gzip168.71 kB），无500 kB警告 |
+| 后端验证 | 默认21/21通过；健康`snowfield-db`映射5533，显式`-Pdb`全量249/249通过，Flyway校验V1–V10/schema v10。未把审计时Docker未运行写成通过 |
+| 浏览器验证 | 一次性CUSTOMER先验证0订单完整空态；停止本轮后端后刷新得到“网络连接失败/检查网络后重试”；恢复后端并复用JMeter fixture创建待支付订单，用户在动作时确认并点击最终取消。页面显示已取消且console 0 error/warn |
+| 数据库事实 | 取消后订单/明细`CANCELLED`、住宿`RELEASED`、取消历史恰好1条。fixture cleanup清除订单/资源；测试用户首次直接删除因`user_role`外键失败，按外键顺序补清理，不掩盖失败 |
+| 契约边界 | 未修改后端Java、Flyway、API/DB/ENUM/BUSINESS_FLOWS；D-028装备共享锁已在R8-03关闭，不重复实施；UI-02/UI-03因剩余范围继续`IN_PROGRESS` |
+| Git边界 | 本条记录形成后只提交明确文档；合并PR #13和创建版本PR须按本轮已明确授权及门禁执行，不强推、不改保护/权限/历史，不合并`main`版本PR |

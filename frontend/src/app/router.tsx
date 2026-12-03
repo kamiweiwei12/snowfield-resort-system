@@ -1,0 +1,59 @@
+import { createBrowserRouter } from 'react-router-dom'
+import { RequireAdmin, RequireAuth } from './guards'
+import { AdminLayout, AdminLoginPage, CheckoutPage, ForbiddenPage, FoundationPage, LoginPage, MyOrdersPage, NotFoundPage, OrderDetailPage, PaymentPage, RegisterPage, RoutePlaceholderPage, SiteLayout, StayDetailPage, StayListPage } from './lazyComponents'
+
+function routePage(eyebrow: string, title: string, description: string, nextTask: string, admin = false) {
+  return <RoutePlaceholderPage {...{ eyebrow, title, description, nextTask, admin }} />
+}
+
+export const appRouter = createBrowserRouter([
+  {
+    element: <SiteLayout />,
+    children: [
+      { path: '/', element: <FoundationPage /> },
+      { path: '/stay', element: <StayListPage /> },
+      { path: '/stay/:resourceUnitId', element: <StayDetailPage /> },
+      { path: '/ski', element: routePage('C-04 · WINTER', '滑雪票与课程', '产品与场次目录将接入已实现的冬季公共查询接口。', 'UI-02') },
+      { path: '/ski/lifts', element: routePage('C-05 · LIFT', '缆车时段', '容量只展示服务端查询快照，成交仍以事务内锁定结果为准。', 'UI-02') },
+      { path: '/ski/rental', element: routePage('C-06 · RENTAL', '装备租赁', '只选择装备型号与数量，具体资产由服务端分配。', 'UI-02') },
+      { path: '/checkout', element: <CheckoutPage /> },
+      { path: '/about', element: routePage('C-11 · ABOUT', '关于 Snowfield Resort', '课程项目说明、模拟支付边界与服务信息将在静态内容任务中补齐。', 'UI-03') },
+      {
+        element: <RequireAuth />,
+        children: [
+          { path: '/orders/:orderId/pay', element: <PaymentPage /> },
+          { path: '/me/orders', element: <MyOrdersPage /> },
+          { path: '/me/orders/:orderId', element: <OrderDetailPage /> },
+          { path: '/me/profile', element: routePage('A-03 · PROFILE', '个人资料', '个人资料页将在身份功能稳定后实现。', 'UI-01') },
+        ],
+      },
+    ],
+  },
+  { path: '/login', element: <LoginPage /> },
+  { path: '/register', element: <RegisterPage /> },
+  { path: '/admin/login', element: <AdminLoginPage /> },
+  { path: '/admin/forbidden', element: <ForbiddenPage /> },
+  {
+    element: <RequireAdmin />,
+    children: [
+      {
+        element: <AdminLayout />,
+        children: [
+          { path: '/admin', element: routePage('B-02 · OVERVIEW', '运营仪表盘', '统计 DTO 尚未交付，因此当前不制作假图表或静态指标。', 'RPT-01', true) },
+          { path: '/admin/orders', element: routePage('B-03 · ORDERS', '订单管理', '管理端分页订单 DTO 尚未冻结，当前只建立受保护路由。', 'UI-03', true) },
+          { path: '/admin/orders/:orderId', element: routePage('B-04 · ORDER DETAIL', '管理订单详情', '详情读取与取消动作将严格复用既有订单权限及幂等契约。', 'UI-03', true) },
+          { path: '/admin/resources', element: routePage('B-05 · RESOURCES', '住宿资源管理', '管理 CRUD 契约不足，当前不制作假表单。', 'F-04 待裁定', true) },
+          { path: '/admin/resources/:resourceUnitId/calendar', element: routePage('B-06 · CALENDAR', '住宿占用日历', '日历读取接口待契约补足，当前不推断字段。', 'F-04 待裁定', true) },
+          { path: '/admin/price-rules', element: routePage('B-07 · PRICING', '价格规则管理', '规则编辑接口待契约补足，成交价格仍由服务端权威计算。', 'F-04 待裁定', true) },
+          { path: '/admin/ski-sessions', element: routePage('B-08 · SKI CAPACITY', '滑雪场次容量', '只建立管理入口，不提供任意目标状态提交。', 'F-04 待裁定', true) },
+          { path: '/admin/lift-slots', element: routePage('B-09 · LIFT CAPACITY', '缆车时段容量', '容量修改接口待契约补足。', 'F-04 待裁定', true) },
+          { path: '/admin/equipment/models', element: routePage('B-10 · EQUIPMENT', '装备型号与库存', '查询参数与管理 DTO 缺口仍按 F-06/F-13 跟踪。', 'F-06/F-13 待裁定', true) },
+          { path: '/admin/equipment/assets', element: routePage('B-11 · ASSETS', '装备资产与维修', '写操作必须使用已实现状态机，不制作缺少查询契约的假列表。', 'F-06 待裁定', true) },
+          { path: '/admin/verify', element: routePage('B-12 · VERIFY', '核销工作台', '核销动作将在真实 ADMIN 身份与幂等键支持下联调。', 'UI-03', true) },
+          { path: '/admin/statistics', element: routePage('B-13 · ANALYTICS', '统计分析', '统计 DTO 尚未交付，当前不制作假数据可视化。', 'RPT-01/F-03', true) },
+        ],
+      },
+    ],
+  },
+  { path: '*', element: <NotFoundPage /> },
+])

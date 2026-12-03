@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { buildLodgingSelection, defaultStaySearch, staySearchFromParams, staySearchParams } from './staySearch.ts'
+
+test('overnight search uses the frozen Shanghai check-in and check-out times', () => {
+  assert.deepEqual(buildLodgingSelection('9', {
+    arrivalDate: '2026-12-20', departureDate: '2026-12-22', stayMode: 'OVERNIGHT', guestCount: 3,
+  }), {
+    resourceUnitId: '9', stayMode: 'OVERNIGHT', startAt: '2026-12-20T15:00:00+08:00',
+    endAt: '2026-12-22T11:00:00+08:00', guestCount: 3,
+  })
+})
+
+test('day pass stays within one business day', () => {
+  const result = buildLodgingSelection('4', {
+    arrivalDate: '2026-08-08', departureDate: '2026-08-09', stayMode: 'DAY_PASS', guestCount: 1,
+  })
+  assert.equal(result.startAt, '2026-08-08T09:00:00+08:00')
+  assert.equal(result.endAt, '2026-08-08T18:00:00+08:00')
+})
+
+test('overnight rejects a non-increasing date range', () => {
+  assert.throws(() => buildLodgingSelection('1', {
+    arrivalDate: '2026-12-20', departureDate: '2026-12-20', stayMode: 'OVERNIGHT', guestCount: 2,
+  }), /离店日期/)
+})
+
+test('stay search values round-trip through URL parameters', () => {
+  const values = { arrivalDate: '2026-07-01', departureDate: '2026-07-03', stayMode: 'OVERNIGHT' as const, guestCount: 4, resourceKind: 'CABIN' as const }
+  assert.deepEqual(staySearchFromParams(staySearchParams(values), new Date('2026-01-01T00:00:00Z')), values)
+})
+
+test('default search starts tomorrow in Shanghai', () => {
+  assert.deepEqual(defaultStaySearch(new Date('2026-12-01T16:30:00Z')), {
+    arrivalDate: '2026-12-03', departureDate: '2026-12-04', stayMode: 'OVERNIGHT', guestCount: 2,
+  })
+})

@@ -605,3 +605,86 @@
 | contract-change | 未触发语义修改 | 不适用：本轮只记录/统一消费者设计，F-01~F-13 状态未改，公共契约零差异 | 未修改 API_CONTRACT、DATABASE_CONTRACT、ENUMS、BUSINESS_FLOWS | NOT APPLICABLE |
 
 本记录不构成独立 Review，也不把对第三方 HTML/CSS 的观察当作复制授权。用户已批准统一方向，但 PR 合并仍按 Git 门禁单独授权。
+
+## SC-20261202-02
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | AGENTS、本Skill、DEVELOPMENT、任务板、开发/操作/测试日志、设计基线、API/ENUM契约及Git/GitHub状态 | 适用：PR合并、正式工程创建、代码/文档同步与结束闭环 | 恢复真实状态；确认明确授权；从合并后develop派生分支；限制到INF-05；保护既有未跟踪目录；同步强制文档与范围证据 | APPLIED |
+| git-pr | 本Skill、TEAM_WORKFLOW、PR #12/#13实时状态 | 适用：合并设计PR、创建/推送feature分支与新PR | 按用户明确授权常规merge #12；验证祖先与develop基线；常规推送`edb95ab`并创建PR #13；不强推、不改保护/历史/身份，不合并前端PR | APPLIED |
+| test-evidence | 本Skill | 适用：前端lint/build、首轮失败、视觉边界与NOT RUN状态 | 保留首轮TS构建失败及修复；记录最终lint/build退出码、桌面PASS、移动UNVERIFIED、后端NOT RUN | APPLIED；TE-20261202-02 |
+| computer-use | bundled Skill、guidance、confirmations | 适用：本地页面浏览器视觉核验 | 浏览器控制通道 `Transport closed` 后停止复用；改用现有Edge headless只读本地页面；未登录、提交或传输数据 | APPLIED with fallback |
+| contract-change | API/ENUM只读核对 | 不适用：本轮仅实现消费者类型/映射，未改变API、DB、ENUM或业务流程语义 | 公共契约文件零修改；F-01~F-13状态未擅自改变 | NOT APPLICABLE |
+
+本记录不构成独立第二人 Review。基础页和基础设施模块仅证明 INF-05 工程初始化，不证明真实业务功能或端到端联调。
+
+## SC-20261202-03
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | AGENTS、本Skill、DEVELOPMENT、任务板、最新开发/审计日志、ARCHITECTURE、API/ENUM与前端设计基线、Git/PR状态 | 适用：INF-06多文件公共层 | 恢复分支/远端/PR/工作树；限制到路由/守卫/四态；不触碰既有未跟踪目录；同步文档与结束门禁 | APPLIED |
+| test-evidence | 本Skill | 适用：依赖安装失败、Node测试、lint/build、浏览器抽查与NOT RUN边界 | 保留Vitest安装失败、lint警告与首轮chunk警告；追加修复后复测；区分PASS/UNVERIFIED/NOT RUN | APPLIED；TE-20261202-03 |
+| git-pr | 本Skill、TEAM_WORKFLOW、PR #13实时状态 | 适用：在已公开feature分支追加提交与更新PR | 核对0/0分歧；`01e2f08`常规推送并同步PR标题/正文；“继续”不解释为合并授权；不强推/改保护/历史 | APPLIED |
+| contract-change | API/ENUM只读核对 | 不适用：Route壳和守卫只消费既有CUSTOMER/ADMIN与错误契约，未改变公共语义 | API/DB/ENUM/BUSINESS_FLOWS保持零修改 | NOT APPLICABLE |
+| computer-use | 未再次调用桌面控制通道 | 不适用：本轮使用既有Edge headless命令读取本地页面，不控制Windows应用UI | 无第三方数据传输、登录或表单提交 | NOT NEEDED |
+
+本记录不构成独立Review。静态Route壳明确标注未联调，不能作为真实预订、订单、支付、核销或管理功能证据。
+
+## SC-20261202-04
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | AGENTS、本Skill、任务板、开发日志、API/DB/ENUM/流程契约、前端设计与Git/PR状态 | 适用：UI-01多文件正式实现与文档闭环 | 恢复HEAD/远端/PR/工作树；限制到认证消费者；保留既有未跟踪目录；同步强制文档和结束门禁 | APPLIED |
+| test-evidence | 本Skill | 适用：Node/lint/build、真实API、浏览器与失败路径 | 记录首轮解析/构建/启动失败、最终11/11、lint/build、隔离数据库联调、ADMIN正向UNVERIFIED及NOT RUN边界 | APPLIED；TE-20261202-04 |
+| git-pr | 本Skill、TEAM_WORKFLOW、PR #13状态 | 适用：向既有feature分支追加提交、推送和PR说明 | 起始0/0；`f59ed08`只暂存明确文件；用户“继续”不解释为合并授权；计划常规推送，不强推/改保护/历史/身份 | APPLIED |
+| contract-change | API/DB/ENUM/流程及后端Identity DTO/Controller只读核对 | 不适用：UI-01严格消费冻结接口，没有修改公共语义 | 公共契约零修改；未增加接口、角色、状态或认证体系 | NOT APPLICABLE |
+| computer-use | bundled guidance与confirmation policy | 适用：本地页面视觉和真实登录/角色边界 | 只对localhost和一次性测试账户执行登录；账户创建通过终端写入隔离测试库；未使用用户真实凭据、未向第三方传输数据 | APPLIED |
+
+本记录不构成独立Review。测试账户只属于隔离测试数据库；真实ADMIN成功登录因无测试凭据仍为UNVERIFIED。
+
+## SC-20261202-05
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | AGENTS、本Skill、DEVELOPMENT、任务板、开发/操作/测试日志、设计基线、API/DB/ENUM/流程及Git/PR状态 | 适用：UI-02多文件正式实现、真实写库验证和文档闭环 | 恢复HEAD/远端/PR/工作树；限制到第一纵向切片；保护既有未跟踪目录；同步强制文档与结束门禁 | APPLIED |
+| test-evidence | 本Skill | 适用：单测/lint/build、首次失败、真实API、浏览器、数据库事实与NOT RUN边界 | 记录首轮lint/build/启动失败和最终16/16、lint/build、订单#4与响应式证据；支付及剩余流程明确NOT RUN | APPLIED；TE-20261202-05 |
+| git-pr | 本Skill、TEAM_WORKFLOW、PR #13状态 | 适用：向已公开feature分支追加提交、推送和PR说明 | 起始0/0；只暂存明确文件，`34280ae`常规推送；同步PR标题/正文并回读OPEN、MERGEABLE、无Review/CI；用户“继续”不解释为合并授权，不强推/改保护/历史/身份 | APPLIED |
+| contract-change | 本Skill与API/DB/ENUM/流程、后端Controller/DTO只读核对 | 不适用：严格消费现有住宿目录、报价与创建订单语义，未修改公共契约 | 公共契约零修改；未新增接口、状态、字段或数据库对象 | NOT APPLICABLE（只读核对） |
+| computer-use | bundled guidance与confirmation policy | 适用：localhost真实浏览器主流程和响应式核验 | 使用隔离测试账户与测试数据完成登录/本地测试订单创建；未使用用户真实凭据、未真实支付或向第三方传输数据；临时视口完成后已reset | APPLIED |
+
+本记录不构成独立Review。隔离数据库中的订单#4和`UI02-`夹具是测试证据，不是生产订单或迁移数据；模拟支付及UI-02其余子流程仍未完成。
+
+## SC-20261202-06
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | AGENTS、本Skill、DEVELOPMENT、任务板、开发/操作/测试日志、设计基线、API/DB/ENUM/流程及Git/PR状态 | 适用：UI-02支付子切片、真实写库验证与文档闭环 | 恢复HEAD/远端/PR/工作树；限制到既有支付契约消费者；保护既有未跟踪目录；同步强制文档并执行结束门禁 | APPLIED |
+| test-evidence | 本Skill | 适用：单测/lint/build、浏览器、数据库事实、环境失败与NOT RUN边界 | 记录首轮lint warning、端口/psql环境失败、最终19/19、lint/build、失败→成功与数据库计数，不泄露凭据或幂等键 | APPLIED；TE-20261202-06 |
+| git-pr | 本Skill、TEAM_WORKFLOW、PR #13状态 | 适用：向现有feature分支追加提交、推送和PR说明 | 起始0/0；只暂存明确文件并提交`e456c2e`；用户“继续”不解释为合并授权；常规推送，不强推、不改保护/历史/身份 | APPLIED |
+| contract-change | 本Skill与API/DB/ENUM/流程、支付Controller/DTO只读核对 | 不适用：严格消费已有模拟支付和核销码语义，没有改变公共合同 | 公共契约、后端和Flyway零修改 | NOT APPLICABLE（只读核对） |
+| computer-use | bundled guidance与confirmation policy | 适用：localhost创建隔离测试订单、模拟失败/成功及移动端核验 | 仅使用合成测试账户和本地测试数据；明确为模拟支付，不收集金融信息、不向第三方传输；临时视口已reset | APPLIED |
+
+本记录不构成独立Review。订单#5是隔离测试数据；住宿无核销码分支已验证，票务一次性核销码浏览器分支仍为UNVERIFIED。
+
+## SC-20261202-07
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | AGENTS、本Skill、DEVELOPMENT、任务板、开发/操作/测试日志、设计基线、API/DB/ENUM/流程及Git/PR状态 | 适用：UI-03研究、正式实现、真实浏览器验证与文档闭环 | 恢复HEAD/远端/PR/工作树；限制到用户订单消费者；保护既有未跟踪目录；同步强制文档并执行结束门禁 | APPLIED |
+| test-evidence | 本Skill | 适用：单测/lint/build、真实订单浏览器路径、环境失败与NOT RUN边界 | 记录22/22、lint/build、订单列表/详情/移动端、旧弃用warning修正；取消写、票务码及错误态如实标为NOT RUN/UNVERIFIED | APPLIED；TE-20261202-07 |
+| git-pr | 本Skill、TEAM_WORKFLOW、PR #13状态 | 适用：向现有feature分支追加提交、推送和PR说明 | 起始0/0；只暂存明确文件；用户“继续”不解释为合并授权；常规提交/推送并同步PR，不强推、不改保护/历史/身份 | APPLIED |
+| contract-change | 本Skill与API/DB/ENUM/流程、订单Controller/DTO只读核对 | 不适用：只消费既有订单分页/详情/取消与核销码语义，没有改变公共合同 | 公共契约、后端和Flyway零修改；F-01/F-02/F-08仅按已登记限制降级呈现 | NOT APPLICABLE（只读核对） |
+
+本记录不构成独立Review。外部网站仅用于设计研究；取消确认弹窗已验证，但最终写操作没有执行，不得写成取消接口已端到端通过。
+
+## SC-20261203-01
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | AGENTS、本Skill、DEVELOPMENT、任务板、开发/操作/测试/问题日志、Git与GitHub状态 | 适用：审计整改、跨前后端回归、文档与集成准备 | 恢复分支/远端/工作树；分类为REVIEW/MAINTENANCE/TEST/FRONTEND/DOC/GIT；先说明授权；保护范围；完整闭环 | APPLIED |
+| test-evidence | 本Skill | 适用：前端、后端、PostgreSQL、浏览器与数据库事实 | 保留Node`spawn EPERM`、SQL歧义与测试用户外键清理失败；追加最终22/22、21/21、249/249及取消状态证据；未验证项继续标记 | APPLIED；TE-20261203-01 |
+| git-pr | 本Skill、TEAM_WORKFLOW、PR #13实时查询与本地远端分歧 | 适用：本轮提交、PR #13集成和版本PR准备 | 用户已明确批准继续既定集成；合并前检查完整diff/测试/文档，禁止强推/改保护/历史；版本PR只创建不合并 | APPLIED |
+| contract-change | 本Skill及四份事实源只读边界 | 不适用：本轮只验证既有取消/状态语义并修正文档状态，没有改变公共合同 | API/DB/ENUM/BUSINESS_FLOWS、后端Java及Flyway零修改；不重新实现已关闭D-028 | NOT APPLICABLE |
+| computer-use | bundled Skill、guidance、confirmations、API | 适用：localhost真实空态、错误态与取消页面 | 使用一次性隔离账户；最终取消属于取消预订，按政策在动作时停下请求确认，由用户亲自点击；随后读取已取消页面与console 0 error/warn | APPLIED |
+
+本记录不构成独立Review。所有账户、订单和资源仅位于`snowfield_test`，不连接真实支付或第三方系统。

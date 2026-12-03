@@ -1,0 +1,209 @@
+export interface FieldError {
+  field: string
+  message: string
+}
+
+export interface ApiErrorPayload {
+  code: string
+  message: string
+  fieldErrors?: FieldError[]
+  details?: Record<string, unknown>
+}
+
+export interface ApiSuccess<T> {
+  success: true
+  data: T
+  traceId: string
+  timestamp: string
+}
+
+export interface ApiFailure {
+  success: false
+  error: ApiErrorPayload
+  traceId: string
+  timestamp: string
+}
+
+export type ApiResponse<T> = ApiSuccess<T> | ApiFailure
+
+export interface PageResponse<T> {
+  content: T[]
+  page: number
+  size: number
+  totalElements: number
+  totalPages: number
+}
+
+export interface UserResponse {
+  id: string
+  email: string
+  displayName: string
+  phone?: string
+  roles: ('CUSTOMER' | 'ADMIN')[]
+  createdAt: string
+}
+
+export interface AuthResponse {
+  accessToken: string
+  tokenType: 'Bearer'
+  expiresAt: string
+  user: UserResponse
+}
+
+export interface LoginRequest {
+  email: string
+  password: string
+}
+
+export interface RegisterRequest extends LoginRequest {
+  displayName: string
+  phone?: string
+}
+
+export type StayMode = 'OVERNIGHT' | 'DAY_PASS'
+export type ResourceKind = 'GRASS_SITE' | 'PLATFORM_SITE' | 'RV_SITE' | 'HOMESTAY_ROOM' | 'CABIN'
+
+export interface CampgroundResponse {
+  id: string
+  code: string
+  name: string
+  timezone: 'Asia/Shanghai'
+  currency: 'CNY'
+}
+
+export interface ResourceResponse {
+  id: string
+  resourceTypeId: string
+  campgroundId: string
+  code: string
+  name: string
+  resourceTypeName: string
+  kind: ResourceKind
+  capacity: number
+  basePrice: string
+  currency: 'CNY'
+  stayModes: StayMode[]
+}
+
+export interface ResourceAvailabilityQuery {
+  campgroundId: string
+  stayMode: StayMode
+  startAt: string
+  endAt: string
+  guestCount: number
+  resourceKind?: ResourceKind
+  page: number
+  size: number
+}
+
+export interface LodgingSelection {
+  resourceUnitId: string
+  stayMode: StayMode
+  startAt: string
+  endAt: string
+  guestCount: number
+}
+
+export interface QuoteRequest {
+  lodgingSelections: LodgingSelection[]
+  packageSelections: never[]
+  skiSelections: never[]
+  liftSelections: never[]
+  equipmentSelections: never[]
+}
+
+export interface DailyPriceResponse {
+  serviceDate: string
+  amount: string
+  ruleId?: string
+  explanation: string
+}
+
+export interface QuoteItemResponse extends LodgingSelection {
+  resourceName: string
+  unitPrice: string
+  subtotal: string
+  dailyPrices: DailyPriceResponse[]
+}
+
+export interface QuoteResponse {
+  currency: 'CNY'
+  totalAmount: string
+  items: QuoteItemResponse[]
+}
+
+export interface CreateOrderRequest {
+  expectedTotal: string
+  contact: { name: string; phone: string }
+  remark?: string
+  lodgingSelections: LodgingSelection[]
+  packageSelections: never[]
+  skiSelections: never[]
+  liftSelections: never[]
+  equipmentSelections: never[]
+}
+
+export type OrderStatus = 'PENDING_PAYMENT' | 'CONFIRMED' | 'IN_USE' | 'COMPLETED' | 'CANCELLED' | 'EXPIRED'
+export type OrderItemStatus = 'HELD' | 'CONFIRMED' | 'IN_USE' | 'FULFILLED' | 'CANCELLED' | 'EXPIRED'
+export type OrderItemType = 'LODGING' | 'SKI_TICKET' | 'SKI_LESSON' | 'LIFT_SLOT' | 'EQUIPMENT_RENTAL'
+
+export interface OrderSummaryResponse {
+  id: string
+  orderNo: string
+  status: OrderStatus
+  currency: 'CNY'
+  totalAmount: string
+  expiresAt?: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface OrderItemResponse {
+  id: string
+  itemType: OrderItemType
+  itemName: string
+  status: OrderItemStatus
+  quantity: number
+  unitPrice: string
+  subtotal: string
+  priceExplanation?: unknown
+  lodging?: { resourceUnitId: string; stayMode: StayMode; startAt: string; endAt: string; guestCount: number; occupancyStatus: string }
+  ski?: { skiSessionId: string; startAt: string; endAt: string }
+  lift?: { liftSlotId: string; startAt: string; endAt: string }
+}
+
+export interface OrderResponse extends OrderSummaryResponse {
+  contact: { name: string; phone: string }
+  remark?: string
+  packages: unknown[]
+  items: OrderItemResponse[]
+}
+
+export interface CancelOrderResponse {
+  id: string
+  status: 'CANCELLED'
+  refunded: boolean
+  replayed: boolean
+}
+
+export type PaymentOutcome = 'SUCCESS' | 'FAILURE'
+export type PaymentStatus = 'PENDING' | 'SUCCEEDED' | 'FAILED' | 'REFUNDED'
+
+export interface VerificationCodeResponse {
+  tokenId: string
+  orderItemId: string
+  tokenCode: string
+  validFrom: string
+  validUntil: string
+}
+
+export interface PaymentResponse {
+  id: string
+  paymentNo: string
+  orderId: string
+  status: PaymentStatus
+  amount: string
+  method: 'SIMULATED'
+  paidAt?: string
+  verificationCodes: VerificationCodeResponse[]
+}

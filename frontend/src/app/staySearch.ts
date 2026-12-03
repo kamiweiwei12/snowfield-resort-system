@@ -1,0 +1,75 @@
+import type { LodgingSelection, ResourceKind, StayMode } from '../types/api'
+
+export interface StaySearchValues {
+  arrivalDate: string
+  departureDate: string
+  stayMode: StayMode
+  guestCount: number
+  resourceKind?: ResourceKind
+}
+
+function shanghaiDate(now: Date) {
+  return new Date(now.getTime() + 8 * 60 * 60 * 1000).toISOString().slice(0, 10)
+}
+
+function addDays(date: string, days: number) {
+  const parsed = new Date(`${date}T00:00:00Z`)
+  parsed.setUTCDate(parsed.getUTCDate() + days)
+  return parsed.toISOString().slice(0, 10)
+}
+
+export function defaultStaySearch(now = new Date()): StaySearchValues {
+  const arrivalDate = addDays(shanghaiDate(now), 1)
+  return { arrivalDate, departureDate: addDays(arrivalDate, 1), stayMode: 'OVERNIGHT', guestCount: 2 }
+}
+
+export function buildLodgingSelection(resourceUnitId: string, values: StaySearchValues): LodgingSelection {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(values.arrivalDate) || !/^\d{4}-\d{2}-\d{2}$/.test(values.departureDate)) {
+    throw new Error('请选择有效日期')
+  }
+  if (!Number.isInteger(values.guestCount) || values.guestCount < 1) throw new Error('人数必须为正整数')
+
+  if (values.stayMode === 'DAY_PASS') {
+    return {
+      resourceUnitId,
+      stayMode: values.stayMode,
+      startAt: `${values.arrivalDate}T09:00:00+08:00`,
+      endAt: `${values.arrivalDate}T18:00:00+08:00`,
+      guestCount: values.guestCount,
+    }
+  }
+
+  if (values.departureDate <= values.arrivalDate) throw new Error('离店日期必须晚于到店日期')
+  return {
+    resourceUnitId,
+    stayMode: values.stayMode,
+    startAt: `${values.arrivalDate}T15:00:00+08:00`,
+    endAt: `${values.departureDate}T11:00:00+08:00`,
+    guestCount: values.guestCount,
+  }
+}
+
+export function staySearchFromParams(params: URLSearchParams, now = new Date()): StaySearchValues {
+  const defaults = defaultStaySearch(now)
+  const stayMode = params.get('stayMode') === 'DAY_PASS' ? 'DAY_PASS' : 'OVERNIGHT'
+  const guestCount = Number(params.get('guestCount'))
+  const resourceKind = params.get('resourceKind') as ResourceKind | null
+  return {
+    arrivalDate: params.get('arrivalDate') ?? defaults.arrivalDate,
+    departureDate: params.get('departureDate') ?? defaults.departureDate,
+    stayMode,
+    guestCount: Number.isInteger(guestCount) && guestCount > 0 ? guestCount : defaults.guestCount,
+    ...(resourceKind ? { resourceKind } : {}),
+  }
+}
+
+export function staySearchParams(values: StaySearchValues) {
+  const params = new URLSearchParams({
+    arrivalDate: values.arrivalDate,
+    departureDate: values.departureDate,
+    stayMode: values.stayMode,
+    guestCount: String(values.guestCount),
+  })
+  if (values.resourceKind) params.set('resourceKind', values.resourceKind)
+  return params
+}

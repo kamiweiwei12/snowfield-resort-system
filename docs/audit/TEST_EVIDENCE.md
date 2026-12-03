@@ -1327,3 +1327,127 @@
 | 产品测试 | NOT RUN：无产品代码、依赖、迁移、SQL 或契约变更；前端工程不存在 |
 | Mermaid渲染 | NOT RUN：只做静态围栏检查，未运行 Mermaid CLI |
 | 结论 | PASS（研究证据边界、文档结构和修改范围）；不证明任何前端功能已实现 |
+
+## TE-20261202-02：INF-05 前端工程门禁
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-02 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/frontend`，派生自已合并 PR #12 的 `develop@33f29d2` |
+| 环境 | Windows PowerShell；Node `v24.14.1`；npm `11.11.0` |
+| 依赖 | React 19.3.1、TypeScript 7.0.2、Vite 8.4.0、Ant Design 6.7.2、ECharts 6.1.0、React Router 7.18.7、Axios 1.21.1；`npm ls --depth=0` 完整返回，退出0 |
+| lint 首轮/最终 | `npm run lint`（oxlint）：首轮 PASS、修复后最终 PASS，均无诊断，退出0 |
+| build 首轮 | `npm run build`：FAIL，退出1；TS1294 四处，原因是 `erasableSyntaxOnly` 禁止 `AppError` 构造器参数属性。未放宽 strict/编译门禁 |
+| build 最终 | 改为显式只读字段赋值后 `npm run build`：PASS，退出0；Vite 8.4.0，3107 modules transformed；最终产物 CSS 6.55 kB、JS 636.13 kB（gzip 208.83 kB） |
+| 构建警告 | 单 chunk 超过500 kB；非失败。INF-05 无业务路由，计划在 INF-06 以动态 import/路由懒加载处理，不通过提高阈值隐藏 |
+| 桌面视觉 | 本地 Vite `127.0.0.1:4173` 启动成功；Edge headless 1440×1000 截图实际读取，品牌卡片、文字、标签与装饰无明显溢出，PASS |
+| 移动视觉 | Edge 390×844 输出受 Windows 显示缩放影响，输出像素与 CSS viewport 不一致；尝试强制 device scale 校准时工具批准用量门禁阻止执行。UNVERIFIED，不写成响应式通过 |
+| 后端/数据库 | NOT RUN：未修改后端代码、SQL、迁移或公共契约；最后有效后端证据仍为 TE-20261201-15 |
+| 临时文件 | `visual-check*.png` 仅用于本地核验，完成后校验目标均在 `frontend/` 内并定向删除；不提交截图 |
+| 结论 | PASS（INF-05 lint/build 与桌面基础渲染）；移动视觉 UNVERIFIED；不证明任何预订、订单或管理业务功能 |
+
+## TE-20261202-03：INF-06 路由、权限与页面状态
+
+| 字段 | 内容 |
+|---|---|
+| 日期 | 2026-12-02 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/frontend@c0f0304` + 本轮未提交差异；远端起始0/0 |
+| 环境 | Windows；Node v24.14.1；npm 11.11.0；Edge headless；Vite 8.4.0 |
+| 测试框架尝试 | `npm install --save-dev vitest`：受限执行30秒无输出，授权执行继续无输出并挂起，人工Ctrl+C后退出1；FAIL/BLOCKED。`package.json`/lock未加入Vitest，未把失败写成安装成功 |
+| 单元测试 | `npm run test` → Node `--test`；7/7 PASS、0失败/0跳过，覆盖匿名→登录、顾客→403、管理员允许，以及Loading/Error/Empty/Success优先级；退出0 |
+| lint | `npm run lint` → oxlint；首轮懒加载实现出现6个Fast Refresh warning，移动到仅导出组件的`lazyComponents.tsx`后最终无诊断；退出0 |
+| build首轮 | `npm run build` PASS，但同步引入双布局使初始JS 794.08 kB并给出>500 kB警告；不把该性能警告隐藏或省略 |
+| build最终 | Route/Layout懒加载后 `npm run build` PASS；3116 modules transformed，初始JS 431.05 kB（gzip145.22 kB），CSS9.67 kB；无chunk警告，退出0 |
+| 浏览器路由 | 本地Vite实际启动；Edge 1440×1000读取截图：`/stay`公开壳、`/me/orders`重定向用户登录、`/admin`重定向管理员登录、未知路由显示404，均PASS |
+| 浏览器运行日志 | 首轮发现AntD 6 `Space direction` deprecated；改为`orientation`后在4176严格端口复跑公开页，服务器/浏览器日志无新警告；PASS |
+| 验证边界 | 已登录ADMIN的完整管理布局仅通过构建及纯守卫测试，未在浏览器伪造JWT，视觉UNVERIFIED；真实登录/API/数据库/核心业务均NOT RUN |
+| 临时文件 | `route-*.png`仅用于本地读取，逐个验证位于`frontend/`后定向删除并确认不存在 |
+| 结论 | PASS（INF-06路由壳、守卫纯逻辑、四态、lint/build及匿名浏览器路径）；不证明UI-01~03真实业务联调 |
+
+## TE-20261202-04：UI-01 真实认证与角色导航
+
+| 项目 | 结果 |
+|---|---|
+| 分支/基线 | `feature/frontend@597876e` + 本轮未提交差异；远端起始0/0 |
+| 前端单测 | `cd frontend; npm test`；11/11 PASS，退出0；覆盖Customer/Admin守卫、returnTo白名单、密码字符/UTF-8字节边界、401会话失效判定与四态优先级 |
+| 静态检查 | `npm run lint`；PASS，退出0 |
+| 生产构建 | `npm run build`；PASS，退出0；3180 modules；入口JS 492.39 kB（gzip 167.53 kB），无500 kB警告 |
+| 首轮构建失败 | `form.setFields` 收到通用string字段名，与已知表单键类型不兼容；加入字段白名单后复测PASS。失败未伪装为通过 |
+| 后端启动 | 前两次分别因沙箱socket拒绝及默认5433拒绝，第三次连5533后因运行时未加载测试资源里的JWT而fail-fast；最终显式传入隔离测试DB、测试密钥和4175 CORS后启动PASS，Flyway验证10迁移、schema v10无需迁移 |
+| 真实API | 一次性`ui01-…@snowfield.test`写入隔离`snowfield_test`；register=True、login=True、me=True、邮箱一致=True、roles=CUSTOMER，错误密码HTTP 401；未输出令牌，PASS |
+| 浏览器 | `/login?returnTo=/me/orders`真实登录后到`/me/orders`；刷新调用当前用户后仍显示测试用户；CUSTOMER从管理员登录得到ACCESS_DENIED并清理会话；匿名`/admin`→`/admin/login?returnTo=%2Fadmin`；PASS |
+| 视觉 | in-app browser移动视口：独立身份页品牌区、单列表单、错误提示可读；PASS。桌面精确断点本轮未单独截图，UNVERIFIED |
+| 管理员正向 | 无可用ADMIN测试凭据，真实ADMIN成功登录和AdminLayout身份展示UNVERIFIED；角色纯逻辑测试已覆盖ADMIN允许，但不替代真实联调 |
+| 范围 | 后端Java、SQL、Flyway、API/DB/ENUM/流程契约零修改；UI-02/03预订、订单、支付、核销、管理CRUD均NOT RUN |
+| 结论 | PASS（UI-01 CUSTOMER真实链路、401边界、403/角色拒绝、会话恢复）；ADMIN正向明确UNVERIFIED，不证明后续业务页面完成 |
+
+## TE-20261202-05：UI-02 住宿搜索、报价与真实创建订单
+
+| 项目 | 结果 |
+|---|---|
+| 分支/基线 | `feature/frontend@2362a37` + 本轮未提交差异；远端起始0/0 |
+| 前端单测 | `cd frontend; npm test`；16/16 PASS，退出0；新增覆盖过夜/日间时刻、非法日期、URL往返与上海默认日期 |
+| 静态检查 | `npm run lint`；最终PASS、退出0。首轮有1个组件导出与3个effect警告，移动格式化函数并改为异步加载函数后清零 |
+| 生产构建 | `npm run build`；最终PASS、退出0；3195 modules，入口493.24 kB（gzip167.78 kB），无500 kB警告 |
+| 首轮构建失败 | 只读空选择数组不能赋给可变请求DTO，且未知错误值直接进入JSX；修正显式类型和条件渲染后PASS，失败未伪装为通过 |
+| 后端运行 | 沙箱socket连接5533首先FAIL；授权后Flyway验证10迁移/schema v10。8080两次绑定报告占用但检查无监听，改用8081成功启动；未终止未知进程 |
+| 公开接口 | `GET /campgrounds`返回1营地；写入隔离`UI02-`夹具后可用性查询返回1个资源；报价页面返回逐日基础价及总额`1280.00 CNY`；PASS |
+| 浏览器主流程 | 住宿列表→详情报价→加入订单→结算重报价→匿名提交回跳`/login?returnTo=%2Fcheckout`→真实CUSTOMER登录→创建订单→`/orders/4/pay`受保护占位页；PASS |
+| 数据库事实 | 订单#4：`PENDING_PAYMENT`、`1280.00 CNY`；订单项：`LODGING/HELD`、数量1；住宿：资源1、`OVERNIGHT`、2人、`[2026-12-03 15:00+08, 2026-12-04 11:00+08)`、`HELD`；PASS |
+| 视觉/响应式 | 桌面搜索首屏实际截图检查PASS；in-app browser 390×844下导航精简、标题换行和两列搜索字段正常，PASS；修复`iconPosition`和AntD List弃用后没有新警告 |
+| 边界 | 测试夹具/订单仅在`snowfield_test`；支付调用NOT RUN，支付页仍占位。UI-02空/错误/冲突浏览器路径、我的订单、管理端NOT RUN；不把第一切片写成UI-02完成 |
+| 契约范围 | 后端Java、Flyway、API/DB/ENUM/流程契约零修改；只消费冻结接口和状态 |
+| 结论 | PASS（住宿发现、真实报价、登录回跳与创建订单第一纵向切片）；UI-02 IN_PROGRESS |
+
+## TE-20261202-06：UI-02 模拟支付失败后成功重试
+
+| 项目 | 结果 |
+|---|---|
+| 分支/基线 | `feature/frontend@f743e13` + 本轮未提交差异；远端起始0/0 |
+| 前端单测 | `cd frontend; npm test`；19/19 PASS，退出0；新增支付尝试复用/换键、网络不确定保留及倒计时非负测试 |
+| 静态检查 | `npm run lint`；首轮发现1条渲染期`Date.now()`纯度warning；移入effect定时器后最终无诊断，退出0 |
+| 生产构建 | `npm run build`；PASS，退出0；3199 modules；入口493.47 kB（gzip167.83 kB），无500 kB警告 |
+| 后端运行 | 隔离`jdbc:postgresql://127.0.0.1:5533/snowfield_test`，Flyway验证V1~V10/schema v10；8081/8082绑定异常后使用18081，未终止未知进程；前后端验证结束后4175/18081均STOPPED |
+| 浏览器主流程 | 住宿搜索→报价→购物车→登录回跳→创建订单#5→`/orders/5/pay`；失败响应显示订单仍待支付，再次成功显示订单已确认及住宿无核销码；PASS |
+| 幂等/数据库事实 | `customer_order/order_item/lodging_reservation`均CONFIRMED；`payment`共2笔，FAILED=1、SUCCEEDED=1、不同幂等键=2、非空`paid_at`=1；`verification_token`=0；PASS，未输出键值 |
+| 响应式/运行日志 | in-app browser 390×844下支付卡、状态、金额和提示可读；视口随后reset；控制台error/warn=0，PASS |
+| 环境失败 | 宿主psql首次受沙箱socket拒绝，授权后错误使用`postgres`密码失败；容器内先误用不存在角色及错误列名，读取非敏感角色/列名后修正只读查询。均未改数据且未记为产品失败 |
+| 契约范围 | 仅消费冻结Owner订单查询、模拟支付和一次性核销码响应；后端Java、SQL、Flyway、API/DB/ENUM/流程契约零修改 |
+| 验证边界 | 支付页仅对住宿无核销码分支做真实浏览器验证；票务核销码复制/打印只经代码与构建检查，浏览器UNVERIFIED。我的订单/详情、冲突/空/错误全路径及管理端NOT RUN |
+| 结论 | PASS（UI-02模拟支付失败→新键成功、状态落库与移动端）；UI-02仍IN_PROGRESS |
+
+## TE-20261202-07：UI-03 我的订单与详情用户侧子切片
+
+| 项目 | 结果 |
+|---|---|
+| 分支/基线 | `feature/frontend@f811f2b` + 本轮未提交差异；远端起始0/0 |
+| 研究证据 | Campspot 官方 Express Check-In PDF 第5页 Reservation Summary（`https://support.campspot.com/hubfs/Campspot-ExpressCheckIn-v8.pdf?hsLang=en#page=5`）；Whistler Blackcomb 官方 vacation/deals 页面“Already Booked Your Trip?”支持区（`https://www.whistlerblackcomb.com/plan-your-trip/stay/deals-and-packages/deals-and-packages.aspx`）。只用于信息层级验证，未复制资产或代码 |
+| 前端单测 | `cd frontend; npm test`；22/22 PASS，退出0；新增当前页筛选、取消资格与价格说明解析测试 |
+| 静态检查 | `npm run lint`；无诊断，PASS，退出0 |
+| 生产构建 | `npm run build`；PASS，退出0；3204 modules；入口495.77 kB（gzip168.71 kB），无500 kB警告 |
+| 本地运行 | 后端18081连接隔离`snowfield_test`并验证Flyway V1~V10/schema v10；Vite 4175。验证完成后Ctrl+C停止，最终4175/18081均STOPPED |
+| 浏览器列表 | 真实CUSTOMER显示订单#5 CONFIRMED、订单#4 EXPIRED；订单号NO-MATCH得到当前页空态；PASS |
+| 浏览器详情 | 订单#5显示确认号/状态、住宿项目、人数/模式/时间、基础价说明、总额、联系人/电话/更新时间和住宿无票务码说明；PASS |
+| 取消交互 | CONFIRMED订单显示危险次级按钮，弹窗明确整单释放与模拟退款，点击“保留订单”关闭；弹窗PASS。最终“确认取消订单”未点击，写路径NOT RUN |
+| 响应式/日志 | 390×844列表与详情可读；订单号换行问题修正。旧时间戳有1条`maskClosable`弃用warning，改为`mask.closable`后再次打开弹窗无新增warning；PASS |
+| 失败保留 | in-app browser首次访问沙箱Vite超时；授权启动本地Vite后完成验证。未改仓库外持久配置，不记为产品失败 |
+| 契约边界 | F-01仅当前页筛选；F-02核销码仅内存会话；F-08装备明细不足显示限制提示。后端/迁移/API/DB/ENUM/流程零修改 |
+| 未验证 | 票务一次性核销码浏览器分支UNVERIFIED；完整账户无订单态和API错误态NOT RUN；最终取消写操作NOT RUN |
+| 结论 | PASS（真实订单列表/详情、筛选空态、取消确认与移动端）；UI-03仍IN_PROGRESS |
+
+## TE-20261203-01：第九次审计后全量回归与 UI-03 取消闭环
+
+| 项目 | 结果 |
+|---|---|
+| 日期/基线 | 2026-12-03 14:40–14:57 +08:00；`feature/frontend@e3c8d44`，fetch后相对`origin/develop` ahead 11/behind 0 |
+| 前端首次失败 | 沙箱内`npm test`的6个测试文件均因Node测试运行器`spawn EPERM`失败，退出1；属于执行环境限制，不记为产品失败，原始失败保留 |
+| 前端最终 | 授权环境`npm test`：22/22、0失败/0跳过、退出0；`npm run lint`无诊断、退出0；`npm run build`：3204 modules，入口495.77 kB（gzip168.71 kB），无500 kB警告、退出0 |
+| 默认后端 | `backend/.\mvnw.cmd -B test`：21/21、0失败/0错误/0跳过，BUILD SUCCESS，退出0 |
+| PostgreSQL全量 | 从健康`snowfield-db`读取现有凭据但不输出，显式`SNOWFIELD_TEST_DB_URL=jdbc:postgresql://127.0.0.1:5533/snowfield_test`执行`.\mvnw.cmd -B -Pdb test`：249/249、0失败/0错误/0跳过；PostgreSQL16.16；Flyway验证10迁移/schema v10；03:42；退出0 |
+| 完整无订单态 | 本地API创建一次性CUSTOMER，数据库确认订单数0；真实浏览器`/me/orders`显示“共0笔/还没有订单/从住宿搜索开始”，PASS |
+| API错误态 | 只停止本轮启动的18081测试后端并刷新同一已认证页面；显示“网络连接失败/检查网络后重试”与重试按钮，PASS；随后恢复后端 |
+| 最终取消 | 复用受控`payment-fixture-setup.sql`创建一笔待支付住宿订单并改归一次性用户；详情显示取消二次确认。按Computer Use政策在最终动作前请求用户确认，用户亲自点击；页面显示“已取消/订单未产生成功扣款”，console error/warn为空 |
+| 数据库取消事实 | `customer_order.status=CANCELLED`、`order_item.status=CANCELLED`、`lodging_reservation.occupancy_status=RELEASED`、取消历史恰好1条，PASS |
+| 失败与清理 | fixture写入后的首个只读核验因未限定`status`列产生ambiguous错误，修正为`o.status`后确认订单；cleanup删除订单/资源。测试用户首次直接删除因`user_role`外键失败，后续按`user_role→app_user`顺序清理。4175/18081最终均无监听 |
+| 边界 | 票务一次性核销码浏览器分支仍UNVERIFIED；UI-02住宿搜索冲突/完整四态、UI-03管理房态/价格仍NOT RUN；本条不把UI-02/UI-03整体标为DONE |
+| 结论 | PASS：前后端门禁与UI-03完整空态、API错误态、最终取消及数据库释放闭环均有新证据 |
