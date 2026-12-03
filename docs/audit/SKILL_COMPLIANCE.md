@@ -688,3 +688,14 @@
 | computer-use | bundled Skill、guidance、confirmations、API | 适用：localhost真实空态、错误态与取消页面 | 使用一次性隔离账户；最终取消属于取消预订，按政策在动作时停下请求确认，由用户亲自点击；随后读取已取消页面与console 0 error/warn | APPLIED |
 
 本记录不构成独立Review。所有账户、订单和资源仅位于`snowfield_test`，不连接真实支付或第三方系统。
+
+## SC-20261203-03
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | AGENTS、本Skill、DEVELOPMENT、任务板、开发/审计日志、Git/PR实时状态 | 适用：新增性能脚本、真实运行和证据归档 | 从最新develop派生独立分支；先复核契约/现有runner；最小实现；真实运行；同步CHANGELOG、任务板、测试计划及OP/TE/SC | APPLIED |
+| test-evidence | 本Skill | 适用：JMeter与数据库断言 | 记录环境、命令参数、两次前置失败、冒烟/正式指标、JTL路径、1/1/1副作用、0/0/0清理和诚实边界 | APPLIED；TE-20261203-03 |
+| git-pr | 本Skill | 适用：分支及后续提交/PR | 分支来自`develop@02d5083`；报告PR #15保持OPEN；未合并、强推、删分支、改保护/权限/历史 | APPLIED |
+| contract-change | API/DB/ENUM/BUSINESS_FLOWS只读核对 | 不适用：JMX消费现有创建订单契约，fixture只写测试数据，不改结构或语义 | 公共契约零修改，Flyway零修改 | NOT APPLICABLE |
+
+本记录不构成独立Review；本机短时JMeter结果不代表生产SLA。

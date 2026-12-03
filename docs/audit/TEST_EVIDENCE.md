@@ -1451,3 +1451,22 @@
 | 失败与清理 | fixture写入后的首个只读核验因未限定`status`列产生ambiguous错误，修正为`o.status`后确认订单；cleanup删除订单/资源。测试用户首次直接删除因`user_role`外键失败，后续按`user_role→app_user`顺序清理。4175/18081最终均无监听 |
 | 边界 | 票务一次性核销码浏览器分支仍UNVERIFIED；UI-02住宿搜索冲突/完整四态、UI-03管理房态/价格仍NOT RUN；本条不把UI-02/UI-03整体标为DONE |
 | 结论 | PASS：前后端门禁与UI-03完整空态、API错误态、最终取消及数据库释放闭环均有新证据 |
+
+## TE-20261203-03：创建订单 HTTP 并发幂等 JMeter
+
+| 项目 | 结果 |
+|---|---|
+| 分支/基线 | `feature/perf-create-order` / `02d5083` |
+| 环境 | Windows；Apache JMeter 5.6.3 CLI；Spring Boot本地18081；PostgreSQL 16容器`snowfield_test`；Flyway schema v10 |
+| 场景 | `POST /api/v1/orders`；同一CUSTOMER、同一请求体和`Idempotency-Key=perf-http-create-replay`；断言HTTP 200/201、成功信封和`PENDING_PAYMENT` |
+| 安全 | 每轮随机48字节材料生成HS256密钥；JWT仅经`SNOWFIELD_PERF_JWT`环境变量传递，不写命令行、JMX、JTL、日志或仓库；数据库凭据只从容器环境捕获到进程变量且不输出 |
+| 冒烟 | 10线程、1秒ramp、每线程2次，共20样本；0错误；平均249 ms、最小41 ms、最大513 ms、约15.8 req/s；DB订单/明细/住宿1/1/1 |
+| 正式结果 | 100线程、1秒ramp、每线程10次，共1,000样本；0错误；HTTP 201×1、200×999；平均366.576 ms、P95 1,247 ms、P99 1,251 ms、最大1,254 ms；JMeter汇总约214.1 req/s |
+| 数据库断言 | 正式运行后订单/明细/住宿精确为1/1/1，说明1,000次并发重放没有重复业务副作用 |
+| 原始证据 | `docs/testing/results/2026-12-03/create-order-idempotency-1000/results.jtl`和`SUMMARY.md`；HTML报告校验后移除，避免提交127个可再生成静态文件；生成日志含本机用户名/主机名/临时路径，审查后不提交 |
+| 前置失败 | 首次`Start-Process`以仓库根解析`.\\mvnw.cmd`而失败；第二次命令误用`backend\\\\mvnw.cmd`而定位失败；均未进入JMeter，第一次fixture由finally清理；第三次修正为绝对路径后通过 |
+| 清理 | cleanup后fixture用户/资源/营地0/0/0；后端进程树停止，18081无监听；JMeter package-scanning弃用警告不影响结果 |
+| 静态检查 | PASS：JMX可解析为XML；runner PowerShell解析错误0；JTL 1,000行全部`success=true`、标签/URL/响应码符合预期；证据目录未检出Bearer/JWT/数据库密码；`git diff --cached --check`退出0。Git仅提示JTL工作区CRLF未来规范化为LF |
+| 产品回归 | NOT RUN：本轮只新增测试脚本、fixture和文档，未修改Java/TypeScript/SQL迁移；最新产品回归沿用TE-20261203-01 |
+| 结论 | PASS：创建订单HTTP同键并发幂等具备可复核JTL、响应码分布和数据库唯一副作用证据 |
+| 边界 | 单机、热缓存、短时、同键同请求，不是不同资源创建吞吐、长稳态、资源监控或生产SLA；PERF-01保持IN_PROGRESS |
