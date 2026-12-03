@@ -15,7 +15,7 @@
 
 ## S2 数据库环境（已验证）
 
-仓库默认把容器映射到 **5433**。当前 Windows 主机的 Docker 实际映射因系统保留端口为 **5533 → 5432**；运行测试前以 `docker ps` 为准，并显式设置 `SNOWFIELD_TEST_DB_URL=jdbc:postgresql://127.0.0.1:<实际端口>/snowfield_test`。不要把当前机器的5533写成跨环境固定值。
+仓库默认把容器映射到 **5433**。当前 Windows 主机的系统排除端口区间包含 **5433–5532**，因此本机 `.env` 必须在启动 Compose 前设置 `POSTGRES_PORT=5533`，实际映射为 **5533 → 5432**。可用 `netsh interface ipv4 show excludedportrange protocol=tcp` 检查排除区间；Compose 成功后再以 `docker ps` 确认映射，并显式设置 `SNOWFIELD_TEST_DB_URL=jdbc:postgresql://127.0.0.1:<实际端口>/snowfield_test`。不要把当前机器的5533写成跨环境固定值。
 
 ```powershell
 # 1. 准备环境变量（首次）
@@ -27,10 +27,13 @@ $env:SNOWFIELD_JWT_SECRET = "<at-least-32-random-bytes>"
 # 仅在受控本地环境需要接口文档时开启；部署默认 false。
 $env:SNOWFIELD_OPENAPI_ENABLED = "true"
 
-# 2. 启动数据库（映射 5433 -> 容器 5432）
+# 2. 检查Windows排除端口；当前主机的.env使用POSTGRES_PORT=5533
+netsh interface ipv4 show excludedportrange protocol=tcp
+
+# 3. 启动数据库（跨环境默认5433；当前主机映射5533 -> 容器5432）
 docker compose up -d db
 
-# 3. 创建隔离测试库 snowfield_test（幂等）
+# 4. 创建隔离测试库 snowfield_test（幂等）
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/test-db-init.ps1
 
 # 可回滚的执行计划基线；scale 默认10000，可改为1000/50000等不小于2的整数

@@ -1255,3 +1255,17 @@ booking/application/BookingApplicationService  (@Transactional)
 | 验收手册 | 新增从环境准备、隔离测试库、fixture、客户住宿全流程、权限/空错态/移动端、管理员边界、Swagger/自动测试到清理的操作清单；明确占位页和未实现功能 |
 | 版本边界 | 本记录形成时版本PR #14仍OPEN；待本手册经feature PR合入develop后，再按本轮授权合并到main。不强推、不删分支、不改保护/权限/历史 |
 | 契约边界 | 只增加文档并修正README/DEVELOPMENT过时状态；无Java/TypeScript/Flyway/API/DB/ENUM/业务流程变更 |
+
+## OP-20261203-05：Windows数据库端口启动失败诊断与脚本修复
+
+| 项目 | 记录 |
+|---|---|
+| 日期 | 2026-12-03（Asia/Taipei） |
+| 分支/基线 | `fix/windows-db-startup`，基于`develop@f176c96` |
+| 用户现象 | `docker compose up -d db`绑定`0.0.0.0:5433`被Windows拒绝；容器列表无运行项；初始化脚本随后因`.State.Health`不存在而报Docker模板错误 |
+| 只读诊断 | 本机`.env`为5433；`snowfield-db`存在但为`Created`/`Running=false`且无Health；Windows TCP排除区间包含5433–5532；5533无监听且不在该区间 |
+| 根因分类 | 端口失败是本机环境配置问题；脚本假定任何已创建容器都有Health是仓库代码缺陷。用户操作顺序正确 |
+| 修改 | 仅把被忽略的本机`.env`端口改为5533；脚本改为解析完整State并分别报告不存在、未运行、无Health和非healthy；`.env.example`、DEVELOPMENT和人工验收手册补充排除端口说明 |
+| 授权边界 | 未启动数据库、未创建测试库、未执行产品验收；最终启动与全部功能验收由用户亲自执行 |
+| 契约边界 | 无API/DB/ENUM/业务流程/Flyway/Java/TypeScript变更 |
+| Git边界 | 常规修复分支；未合并PR、未强推、未改历史/保护/权限/身份 |
