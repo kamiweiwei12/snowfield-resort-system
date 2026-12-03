@@ -2,7 +2,7 @@
 
 Snowfield Four-Season Resort Management System 是中山大学数据库系统课程设计项目。系统面向全年运营的山地度假营地，统一管理住宿/营位预订、季节价格、模拟支付、滑雪票与课程、缆车时段容量、装备租赁和运营统计。
 
-当前状态：**第一阶段设计基线，尚未进入业务实现。** 数据库模式、公共 API 和枚举均为待双方确认的 `DRAFT v0.1`；确认前不得创建正式 Flyway 业务迁移或并行开发依赖这些契约的功能。
+当前状态：**项目已改为朱承威单人主责，`Janovo2117` 仅保留名义协作者身份。** 公共契约仍为`v1.0-rc`。住宿、滑雪/缆车、文本核销和装备后端已接入统一订单与真实PostgreSQL事务；2026-12-03 复跑默认21/21、真实PostgreSQL 249/249通过，V1→V10空库迁移已有独立证据。前端已贯通真实认证、住宿发现/报价/下单、模拟支付、我的订单与详情；取消写入、完整无订单态和API错误态已用隔离测试数据验证。管理房态/价格、套餐成交、统计与价格日历管理端仍待完成。
 
 ## 冻结技术栈
 
@@ -26,14 +26,19 @@ Snowfield Four-Season Resort Management System 是中山大学数据库系统课
 - [团队协作](docs/TEAM_WORKFLOW.md)
 - [开发和测试计划](docs/DEVELOPMENT.md)
 - [第一阶段评审包与待确认项](docs/PHASE1_REVIEW.md)
+- [第2阶段18项决策确认清单](docs/PHASE2_DECISIONS.md)
+- [单人主责任务板](docs/TEAM_TASK_BOARD.md)
+- [公共契约候选冻结记录](docs/CONTRACT_FREEZE.md)
+- [第2阶段追加确认记录](docs/PHASE2_CONFIRMATIONS.md)
+- [审计与证据索引](docs/audit/AUDIT_LOG.md)
+- [人工验收手册](docs/testing/MANUAL_ACCEPTANCE_GUIDE.md)
 
-## 计划中的工程结构
+## 工程结构
 
 ```text
-backend/                         Spring Boot + MyBatis（第二阶段建立）
-frontend/                        React + TypeScript（第二阶段建立）
-database/
-  migration/                    Flyway SQL（契约确认后建立正式迁移）
+backend/                         Spring Boot + Security/JWT + MyBatis + Flyway
+  src/main/resources/db/migration/  V1~V10 Flyway SQL
+frontend/                        React + TypeScript + Vite（已建立并接入客户住宿主流程）
 docs/
   design/                       ER、流程和模块设计
   references/                   开源项目研究
@@ -44,7 +49,7 @@ docs/
 ## 协作原则
 
 1. 从 `develop` 创建 `feature/*` 分支，不在 `main` 直接开发。
-2. 公共契约变更必须经另一名成员审查。
+2. 公共契约变更由项目负责人明确批准并保留证据；独立第二人 Review 可选，自审不得冒充独立审查。
 3. 已合并的 Flyway 迁移禁止修改；新变化追加新版本。
 4. 前端不得直连数据库，金额、价格、容量和库存由后端/数据库权威计算。
 5. 禁止复制完整开源项目；引用必须记录来源和许可证。
