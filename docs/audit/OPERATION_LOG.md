@@ -1215,3 +1215,16 @@ booking/application/BookingApplicationService  (@Transactional)
 | 数据库事实 | 取消后订单/明细`CANCELLED`、住宿`RELEASED`、取消历史恰好1条。fixture cleanup清除订单/资源；测试用户首次直接删除因`user_role`外键失败，按外键顺序补清理，不掩盖失败 |
 | 契约边界 | 未修改后端Java、Flyway、API/DB/ENUM/BUSINESS_FLOWS；D-028装备共享锁已在R8-03关闭，不重复实施；UI-02/UI-03因剩余范围继续`IN_PROGRESS` |
 | Git边界 | 本条记录形成后只提交明确文档；合并PR #13和创建版本PR须按本轮已明确授权及门禁执行，不强推、不改保护/权限/历史，不合并`main`版本PR |
+
+## OP-20261203-02：PR #13 集成、版本 PR 与课程报告启动
+
+| 项目 | 记录 |
+|---|---|
+| 日期 | 2026-12-03 15:00–15:15 +08:00（Asia/Taipei） |
+| 分类 | GIT + INTEGRATION + DOC |
+| 集成 | PR #13以锁定head`2249f62`常规merge到`develop`，合并SHA`02d5083`；读回MERGED，验证feature head为develop祖先；无强推、删分支、改保护/权限/历史 |
+| 版本PR | 从`develop`向`main`创建PR #14，正文如实列出21/21、249/249、22/22及未完成套餐/统计/管理端/JMeter/报告材料；仅创建，不合并 |
+| 报告分支 | 从最新`develop@02d5083`创建`docs/course-report-draft`；只写报告和治理文档，不修改产品代码、迁移或公共契约 |
+| 报告内容 | 新增证据化正式初稿，覆盖需求、架构、3NF/迁移、GiST排斥、容量锁、幂等、核销、装备跨表锁、业务/前端实现、测试性能、限制和最终材料清单 |
+| 边界 | 报告只引用仓库事实；没有把JMeter长稳态、管理端、套餐、统计、视频或重装写成完成；`contract-change`不适用 |
+| 下一步 | 检查完整diff/链接/字数，提交并创建报告PR；报告PR未经单独授权不合并 |

@@ -688,3 +688,14 @@
 | computer-use | bundled Skill、guidance、confirmations、API | 适用：localhost真实空态、错误态与取消页面 | 使用一次性隔离账户；最终取消属于取消预订，按政策在动作时停下请求确认，由用户亲自点击；随后读取已取消页面与console 0 error/warn | APPLIED |
 
 本记录不构成独立Review。所有账户、订单和资源仅位于`snowfield_test`，不连接真实支付或第三方系统。
+
+## SC-20261203-02
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | AGENTS、本Skill、DEVELOPMENT、任务板、报告README、需求/架构/DB/流程事实源及Git/PR状态 | 适用：PR集成、版本PR和正式报告多文件任务 | 验证PR #13 CLEAN/MERGEABLE与锁定head；按明确授权合并；同步develop并创建不合并的版本PR；从最新develop派生报告分支；同步强制文档 | APPLIED |
+| git-pr | 本Skill、TEAM_WORKFLOW、PR #13/#14实时状态 | 适用：合并、同步、分支和PR | #13合并SHA`02d5083`且祖先检查通过；#14仅创建保持OPEN；报告分支不直接写develop，不强推/删分支/改保护历史 | APPLIED |
+| test-evidence | 本Skill | 适用：报告引用测试与文档静态检查 | 只引用TE-20261203-01等现有证据；文档单元产品测试NOT RUN；最终静态检查另行执行 | APPLIED；TE-20261203-02 |
+| contract-change | 公共契约只读引用 | 不适用：报告转述当前事实，不改变API/DB/ENUM/业务语义 | 四份公共事实源零修改，`v1.0-rc`状态保持 | NOT APPLICABLE |
+
+本记录不构成独立Review或最终报告验收；截图、视频和未运行性能场景仍需真实补齐。

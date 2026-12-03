@@ -36,7 +36,7 @@
 | PKG-01 | 套餐目录、报价与统一订单组件 | P1 | DB-04, BK-02, SKI-01, LIFT-01, EQ-02 | 负责人 | 朱承威 | TODO | 复用`package_offer/package_component`与统一订单；启用`packageSelections`，服务端展开组件、重算价格并保证整单原子回滚 |
 | RPT-01 | 统计视图与Dashboard | P1 | BK-02, SKI-01, EQ-02 | 负责人 | 朱承威 | TODO | 统计口径明确且源于真实业务数据 |
 | PERF-01 | JMeter和EXPLAIN优化证据 | P0 | P0功能稳定 | 负责人 | 朱承威 | IN_PROGRESS | SQL 1千/1万/5万矩阵及1万条80%热点资源偏斜场景均走预期索引，原始EXPLAIN已入库；健康HTTP及支付同键成功/失败、失败后新键成功重试均完成真实JMeter（TE-20261128-12、TE-20261129-01/02/03/04）；仍需JTL摘要、预订创建HTTP、长稳态、资源监控与优化前后对照 |
-| DOC-01 | 课程报告/演示/重装验证 | P0 | 全部P0 | 负责人 | 朱承威 | TODO | 报告≥3000字、视频、全新环境复现 |
+| DOC-01 | 课程报告/演示/重装验证 | P0 | 全部P0 | 负责人 | 朱承威 | IN_PROGRESS | `docs/report/COURSE_REPORT_DRAFT.md`已建立基于真实实现/证据的正式初稿；仍需最终截图、JMeter创建订单/长稳态原始结果、视频和全新环境复现 |
 
 ## 领取规则
 

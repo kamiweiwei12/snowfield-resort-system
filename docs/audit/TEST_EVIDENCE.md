@@ -1451,3 +1451,15 @@
 | 失败与清理 | fixture写入后的首个只读核验因未限定`status`列产生ambiguous错误，修正为`o.status`后确认订单；cleanup删除订单/资源。测试用户首次直接删除因`user_role`外键失败，后续按`user_role→app_user`顺序清理。4175/18081最终均无监听 |
 | 边界 | 票务一次性核销码浏览器分支仍UNVERIFIED；UI-02住宿搜索冲突/完整四态、UI-03管理房态/价格仍NOT RUN；本条不把UI-02/UI-03整体标为DONE |
 | 结论 | PASS：前后端门禁与UI-03完整空态、API错误态、最终取消及数据库释放闭环均有新证据 |
+
+## TE-20261203-02：课程报告初稿静态验证
+
+| 项目 | 结果 |
+|---|---|
+| 分支/基线 | `docs/course-report-draft`，基于合并后`develop@02d5083` |
+| 范围 | 新增Markdown报告初稿并同步README、任务板、CHANGELOG、开发/操作/测试/Skill日志；产品代码、SQL、Flyway和公共契约零修改 |
+| 事实来源 | REQUIREMENTS、ARCHITECTURE、DATABASE_CONTRACT、DATABASE_DESIGN、BUSINESS_FLOWS、TEAM_TASK_BOARD、ISSUES、TEST_EVIDENCE及已归档EXPLAIN原始输出 |
+| 真实性边界 | 21/21、249/249、22/22和UI-03取消引用TE-20261203-01；未完成套餐/统计/管理端/JMeter长稳态/视频/重装明确列出，不推断PASS |
+| 产品测试 | NOT RUN：本单元仅新增/修改文档；最新产品回归仍为TE-20261203-01 |
+| 静态检查 | 初次`git diff --cached --check`因报告元信息4行Markdown硬换行尾随空格退出2；删除尾随空格后最终PASS。报告共7,961字符，其中中文字符4,128；12个相对链接全部存在；2个Markdown代码围栏成对；最终`git diff --cached --check`退出码0 |
+| 结论 | PARTIAL：正式初稿已建立；最终截图、性能原始数据、演示和重装证据仍待补 |
