@@ -8,21 +8,33 @@
 
  :: Spring Boot ::                (v4.1.3)
 
-2026-12-22T14:11:15.359+08:00  INFO 18448 --- [snowfield-backend] [           main] e.sysu.snowfield.SnowfieldApplication    : Starting SnowfieldApplication v0.0.1-SNAPSHOT using Java 21.0.12 with PID 18448 (D:\Will\SYSU\数据库系统原理\大作业\backend\target\snowfield-backend-0.0.1-SNAPSHOT.jar started by Kami威威 in D:\Will\SYSU\数据库系统原理\大作业)
-2026-12-22T14:11:15.362+08:00  INFO 18448 --- [snowfield-backend] [           main] e.sysu.snowfield.SnowfieldApplication    : No active profile set, falling back to 1 default profile: "default"
-2026-12-22T14:11:17.225+08:00  INFO 18448 --- [snowfield-backend] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 18080 (http)
-2026-12-22T14:11:17.240+08:00  INFO 18448 --- [snowfield-backend] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
-2026-12-22T14:11:17.240+08:00  INFO 18448 --- [snowfield-backend] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
-2026-12-22T14:11:17.268+08:00  INFO 18448 --- [snowfield-backend] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 1850 ms
-2026-12-22T14:11:17.721+08:00  INFO 18448 --- [snowfield-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
-2026-12-22T14:11:17.952+08:00  INFO 18448 --- [snowfield-backend] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@23ea8830
-2026-12-22T14:11:17.957+08:00  INFO 18448 --- [snowfield-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
-2026-12-22T14:11:17.992+08:00  INFO 18448 --- [snowfield-backend] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://127.0.0.1:5533/snowfield_clean_v1v10 (PostgreSQL 16.16)
-2026-12-22T14:11:18.112+08:00  INFO 18448 --- [snowfield-backend] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 10 migrations (execution time 00:00.055s)
-2026-12-22T14:11:18.145+08:00  INFO 18448 --- [snowfield-backend] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 10
-2026-12-22T14:11:18.158+08:00  INFO 18448 --- [snowfield-backend] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
-2026-12-22T14:11:20.052+08:00  INFO 18448 --- [snowfield-backend] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 18080 (http) with context path '/'
-2026-12-22T14:11:20.084+08:00  INFO 18448 --- [snowfield-backend] [           main] e.sysu.snowfield.SnowfieldApplication    : Started SnowfieldApplication in 5.176 seconds (process running for 5.776)
-2026-12-22T14:11:20.373+08:00  INFO 18448 --- [snowfield-backend] [io-18080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
-2026-12-22T14:11:20.374+08:00  INFO 18448 --- [snowfield-backend] [io-18080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
-2026-12-22T14:11:20.375+08:00  INFO 18448 --- [snowfield-backend] [io-18080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-12-22T16:01:39.823+08:00  INFO 17712 --- [snowfield-backend] [           main] e.sysu.snowfield.SnowfieldApplication    : Starting SnowfieldApplication v0.0.1-SNAPSHOT using Java 21.0.12 with PID 17712 (D:\Will\SYSU\数据库系统原理\大作业\backend\target\snowfield-backend-0.0.1-SNAPSHOT.jar started by Kami威威 in D:\Will\SYSU\数据库系统原理\大作业)
+2026-12-22T16:01:39.828+08:00  INFO 17712 --- [snowfield-backend] [           main] e.sysu.snowfield.SnowfieldApplication    : No active profile set, falling back to 1 default profile: "default"
+2026-12-22T16:01:41.915+08:00  INFO 17712 --- [snowfield-backend] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 18080 (http)
+2026-12-22T16:01:41.956+08:00  INFO 17712 --- [snowfield-backend] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-22T16:01:41.957+08:00  INFO 17712 --- [snowfield-backend] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-12-22T16:01:42.036+08:00  INFO 17712 --- [snowfield-backend] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 2141 ms
+2026-12-22T16:01:42.797+08:00  INFO 17712 --- [snowfield-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-22T16:01:43.098+08:00  INFO 17712 --- [snowfield-backend] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@796c68bf
+2026-12-22T16:01:43.106+08:00  INFO 17712 --- [snowfield-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-22T16:01:43.155+08:00  INFO 17712 --- [snowfield-backend] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://127.0.0.1:5533/snowfield_clean_v1v10 (PostgreSQL 16.16)
+2026-12-22T16:01:43.283+08:00  INFO 17712 --- [snowfield-backend] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table "public"."flyway_schema_history" does not exist yet
+2026-12-22T16:01:43.298+08:00  INFO 17712 --- [snowfield-backend] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 10 migrations (execution time 00:00.069s)
+2026-12-22T16:01:43.331+08:00  INFO 17712 --- [snowfield-backend] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table "public"."flyway_schema_history" ...
+2026-12-22T16:01:43.434+08:00  INFO 17712 --- [snowfield-backend] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+2026-12-22T16:01:43.456+08:00  INFO 17712 --- [snowfield-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "1 - baseline"
+2026-12-22T16:01:43.596+08:00  INFO 17712 --- [snowfield-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "2 - campground and resource"
+2026-12-22T16:01:43.890+08:00  INFO 17712 --- [snowfield-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "3 - price rules and calendar"
+2026-12-22T16:01:44.062+08:00  INFO 17712 --- [snowfield-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "4 - order and payment"
+2026-12-22T16:01:44.441+08:00  INFO 17712 --- [snowfield-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "5 - lodging reservation"
+2026-12-22T16:01:44.549+08:00  INFO 17712 --- [snowfield-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "6 - order contact snapshot"
+2026-12-22T16:01:44.598+08:00  INFO 17712 --- [snowfield-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "7 - winter activity and verification"
+2026-12-22T16:01:44.950+08:00  INFO 17712 --- [snowfield-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "8 - lift slot price"
+2026-12-22T16:01:44.979+08:00  INFO 17712 --- [snowfield-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "9 - verification failure code"
+2026-12-22T16:01:45.016+08:00  INFO 17712 --- [snowfield-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "10 - equipment and package component"
+2026-12-22T16:01:45.374+08:00  INFO 17712 --- [snowfield-backend] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 10 migrations to schema "public", now at version v10 (execution time 00:01.624s)
+2026-12-22T16:01:47.811+08:00  INFO 17712 --- [snowfield-backend] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 18080 (http) with context path '/'
+2026-12-22T16:01:47.857+08:00  INFO 17712 --- [snowfield-backend] [           main] e.sysu.snowfield.SnowfieldApplication    : Started SnowfieldApplication in 8.574 seconds (process running for 9.249)
+2026-12-22T16:01:48.813+08:00  INFO 17712 --- [snowfield-backend] [io-18080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-22T16:01:48.816+08:00  INFO 17712 --- [snowfield-backend] [io-18080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-22T16:01:48.817+08:00  INFO 17712 --- [snowfield-backend] [io-18080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
