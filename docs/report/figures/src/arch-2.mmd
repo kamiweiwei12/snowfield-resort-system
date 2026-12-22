@@ -1,0 +1,5 @@
+﻿flowchart LR
+    Browser --> Frontend[Vite build / 开发服务器]
+    Frontend --> Backend[Spring Boot :8080]
+    Backend --> Database[PostgreSQL :5432]
+    Backend --> Docs[Swagger UI]
