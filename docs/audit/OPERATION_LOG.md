@@ -1269,3 +1269,17 @@ booking/application/BookingApplicationService  (@Transactional)
 | 授权边界 | 未启动数据库、未创建测试库、未执行产品验收；最终启动与全部功能验收由用户亲自执行 |
 | 契约边界 | 无API/DB/ENUM/业务流程/Flyway/Java/TypeScript变更 |
 | Git边界 | 常规修复分支；未合并PR、未强推、未改历史/保护/权限/身份 |
+
+## OP-20261204-06：人工验收发现多营地住宿搜索错误
+
+| 项目 | 记录 |
+|---|---|
+| 日期 | 2026-12-04（Asia/Taipei） |
+| 分类 | FIX + FRONTEND + TEST + DOC |
+| 分支/基线 | `fix/stay-campground-selection`，从最新`develop@f176c96`派生 |
+| 用户现象 | 注册成功后按手册搜索2027-12-20至2027-12-21、2人，页面持续搜索且未显示“创建订单压测木屋” |
+| 只读诊断 | `/campgrounds`返回主营地ID1和fixture营地ID7；前端固定使用数组首项ID1。ID1可用性15 ms返回0项，ID7在128 ms返回目标木屋、容量4、基础价1280.00 |
+| 根因 | fixture和后端查询正确；前端缺少营地选择并固定查询首个营地，验收手册也遗漏fixture营地选择。用户操作无误 |
+| 实施 | 搜索状态与URL参数增加可选`campgroundId`；表单显示启用营地选择；可用性请求使用所选营地；详情链接保留营地上下文；手册明确选择“创建订单压测营地” |
+| 范围 | 无后端Java、SQL、Flyway、API/DB/ENUM/BUSINESS_FLOWS变更；不创建订单、不修改fixture数据 |
+| Git边界 | 独立修复分支；不混入PR #18，不合并、不强推、不改保护/权限/历史 |

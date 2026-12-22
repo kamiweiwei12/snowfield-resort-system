@@ -1505,3 +1505,16 @@
 | 负路径复测 | 沙箱内执行脚本因Docker named pipe权限被拒绝、退出1，未读到容器状态；请求只读复测被安全审查拒绝，因为脚本在容器若已健康时会创建数据库，且用户明确要求亲自验证。故不绕过、不代跑，标记NOT RUN，留给用户执行 |
 | 产品测试 | NOT RUN：按用户要求，不由Codex启动数据库、创建测试库或代替执行最终产品验收 |
 | 结论 | PARTIAL：脚本语法和端口配置PASS；真实未运行容器提示、数据库实际启动和功能验收由用户亲自执行 |
+
+## TE-20261204-06：多营地住宿搜索选择修复
+
+| 项目 | 结果 |
+|---|---|
+| 日期/基线 | 2026-12-04（Asia/Taipei）；`fix/stay-campground-selection@f176c96`起始 |
+| 只读API复现 | `GET /campgrounds`返回ID1主营地与ID7 fixture营地；同一2027-12-20 15:00+08至2027-12-21 11:00+08、2人查询：ID1在15 ms返回0项，ID7在128 ms返回1项，名称为创建订单压测木屋、容量4、`basePrice=1280.00` |
+| 首次自动测试 | 沙箱内`npm --prefix frontend test`六个测试文件均因Node runner `spawn EPERM`未进入断言，退出1；属于执行环境限制，不记为产品断言失败 |
+| 授权复测 | `npm --prefix frontend test`：22/22、0失败/0跳过、退出0；新增营地ID URL往返断言PASS |
+| 静态与构建 | `npm --prefix frontend run lint`无诊断、退出0；`npm --prefix frontend run build`转换3204 modules，构建成功、退出0 |
+| 浏览器验收 | NOT RUN：用户要求亲自执行最终功能检查；修复后的营地选择、搜索结果、报价与下单由用户继续验证 |
+| 边界 | 未运行创建订单、支付或数据库写入；直接GET只验证目录和可用性快照，不替代用户浏览器验收 |
+| 结论 | PARTIAL：代码单测/lint/build及真实只读API数据PASS；浏览器完整流程待用户验证 |

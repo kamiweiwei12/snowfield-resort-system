@@ -732,3 +732,14 @@
 | contract-change | API/DB/ENUM/BUSINESS_FLOWS只读边界 | 不适用：只改本机端口说明与诊断脚本，不改变公共契约或数据库结构 | 四份公共事实源、Flyway、DTO及前后端产品代码零修改 | NOT APPLICABLE |
 
 本记录不构成独立Review；脚本负路径通过不等于数据库或产品功能通过，最终人工验收由用户亲自执行。
+
+## SC-20261204-06
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | AGENTS、本Skill、DEVELOPMENT、任务板、API契约、前端搜索代码、fixture、审计日志及Git状态 | 适用：人工验收故障诊断和前端修复 | 恢复真实分支；只读复现两个营地；区分fixture/API与前端根因；从develop创建独立分支；同步强制文档 | APPLIED |
+| test-evidence | 本Skill | 适用：真实GET、Node测试、lint、build与用户验收边界 | 保留沙箱`spawn EPERM`；授权复测22/22、lint/build；真实ID1/ID7查询；浏览器流程NOT RUN | APPLIED；TE-20261204-06 |
+| git-pr | 本Skill、TEAM_WORKFLOW及Git状态 | 适用：分支、后续提交/推送/PR | 与端口PR #18分离，从最新develop派生；完整diff和门禁后常规提交/PR，未经批准不合并 | APPLIED |
+| contract-change | API_CONTRACT只读核对 | 不适用：前端开始消费既有`campgroundId`查询字段，不修改公共API、DTO、数据库、枚举或流程 | 公共契约和Flyway零修改 | NOT APPLICABLE |
+
+本记录不构成独立Review；自动测试通过不等于用户浏览器全流程通过。

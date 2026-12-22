@@ -1,6 +1,7 @@
 import type { LodgingSelection, ResourceKind, StayMode } from '../types/api'
 
 export interface StaySearchValues {
+  campgroundId?: string
   arrivalDate: string
   departureDate: string
   stayMode: StayMode
@@ -54,11 +55,13 @@ export function staySearchFromParams(params: URLSearchParams, now = new Date()):
   const stayMode = params.get('stayMode') === 'DAY_PASS' ? 'DAY_PASS' : 'OVERNIGHT'
   const guestCount = Number(params.get('guestCount'))
   const resourceKind = params.get('resourceKind') as ResourceKind | null
+  const campgroundId = params.get('campgroundId')
   return {
     arrivalDate: params.get('arrivalDate') ?? defaults.arrivalDate,
     departureDate: params.get('departureDate') ?? defaults.departureDate,
     stayMode,
     guestCount: Number.isInteger(guestCount) && guestCount > 0 ? guestCount : defaults.guestCount,
+    ...(campgroundId ? { campgroundId } : {}),
     ...(resourceKind ? { resourceKind } : {}),
   }
 }
@@ -70,6 +73,7 @@ export function staySearchParams(values: StaySearchValues) {
     stayMode: values.stayMode,
     guestCount: String(values.guestCount),
   })
+  if (values.campgroundId) params.set('campgroundId', values.campgroundId)
   if (values.resourceKind) params.set('resourceKind', values.resourceKind)
   return params
 }
