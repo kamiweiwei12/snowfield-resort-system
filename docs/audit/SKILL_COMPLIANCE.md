@@ -756,3 +756,15 @@
 | computer-use | 本Skill | 适用：浏览器截图与视频录制 | 使用窗口级/CDP 操作自有浏览器实例，未操作用户已有标签页；未使用系统输入；结束后关闭自有页面 | APPLIED |
 
 本记录不构成独立 Review；249/249 与截图通过不等于管理端、套餐、统计或长稳态性能已验证。
+
+
+## SC-20261222-02
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | AGENTS、本Skill、Git/GitHub 状态、TEAM_TASK_BOARD | 适用：分支保护受阻后的合规处理 | 先恢复网络与真实远端状态；发现 Protected branch 后改走 PR 流程；遇到 review 硬限制即停止并报告 | APPLIED |
+| git-pr | 本Skill、AGENTS §15 | 适用：分支、PR #21、release 同步、PR #20 | 建分支→推送→PR #21→合并→release 快进；PR #20 受阻时不修改保护、不自批、不冒用身份 | APPLIED |
+| test-evidence | 本Skill、既有 TE | 适用：记录本轮阻塞与重试 | 如实记录 push rejected、review 被拒等真实输��与退出码 | APPLIED；TE-20261222-03 |
+| contract-change | 无 | 不适用：无契约变更 | 契约与迁移零修改 | NOT APPLICABLE |
+
+本记录不构成独立 Review；PR #20 仍待所有者本人批准。
