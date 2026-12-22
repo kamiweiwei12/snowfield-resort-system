@@ -1,0 +1,37 @@
+# 干净库 V1→V10 全量迁移证据
+# 库: snowfield_clean_v1v10 (建库后 pg_tables=0)
+# 方式: 应用启动时 Flyway 自动执行 classpath:db/migration
+# 提取时间: 2026-12-22T08:02:19.298Z
+
+2026-12-22T16:01:43.298+08:00  INFO 17712 --- [snowfield-backend] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 10 migrations (execution time 00:00.069s)
+2026-12-22T16:01:43.434+08:00  INFO 17712 --- [snowfield-backend] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": << Empty Schema >>
+2026-12-22T16:01:43.456+08:00  INFO 17712 --- [snowfield-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "1 - baseline"
+2026-12-22T16:01:43.596+08:00  INFO 17712 --- [snowfield-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "2 - campground and resource"
+2026-12-22T16:01:43.890+08:00  INFO 17712 --- [snowfield-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "3 - price rules and calendar"
+2026-12-22T16:01:44.062+08:00  INFO 17712 --- [snowfield-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "4 - order and payment"
+2026-12-22T16:01:44.441+08:00  INFO 17712 --- [snowfield-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "5 - lodging reservation"
+2026-12-22T16:01:44.549+08:00  INFO 17712 --- [snowfield-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "6 - order contact snapshot"
+2026-12-22T16:01:44.598+08:00  INFO 17712 --- [snowfield-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "7 - winter activity and verification"
+2026-12-22T16:01:44.950+08:00  INFO 17712 --- [snowfield-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "8 - lift slot price"
+2026-12-22T16:01:44.979+08:00  INFO 17712 --- [snowfield-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "9 - verification failure code"
+2026-12-22T16:01:45.016+08:00  INFO 17712 --- [snowfield-backend] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema "public" to version "10 - equipment and package component"
+2026-12-22T16:01:45.374+08:00  INFO 17712 --- [snowfield-backend] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 10 migrations to schema "public", now at version v10 (execution time 00:01.624s)
+2026-12-22T16:01:47.811+08:00  INFO 17712 --- [snowfield-backend] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 18080 (http) with context path '/'
+2026-12-22T16:01:47.857+08:00  INFO 17712 --- [snowfield-backend] [           main] e.sysu.snowfield.SnowfieldApplication    : Started SnowfieldApplication in 8.574 seconds (process running for 9.249)
+
+# ---- 迁移后结构校验 (psql) ----
+# 1 | baseline | success=true
+# 2 | campground and resource | success=true
+# 3 | price rules and calendar | success=true
+# 4 | order and payment | success=true
+# 5 | lodging reservation | success=true
+# 6 | order contact snapshot | success=true
+# 7 | winter activity and verification | success=true
+# 8 | lift slot price | success=true
+# 9 | verification failure code | success=true
+# 10 | equipment and package component | success=true
+# tables=41
+# exclusion=3
+# check=109
+# fk=59
+# gist_idx=6
