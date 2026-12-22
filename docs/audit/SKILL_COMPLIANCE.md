@@ -721,3 +721,14 @@
 | contract-change | 公共契约只读核对 | 不适用：验收手册只消费现有路由、API和数据边界 | API/DB/ENUM/BUSINESS_FLOWS及Flyway零修改 | NOT APPLICABLE |
 
 本记录不构成独立Review；最终人工产品验收由用户亲自执行并记录。
+
+## SC-20261203-05
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | AGENTS、本Skill、DEVELOPMENT、验收手册、任务/开发/审计日志及Git状态 | 适用：环境诊断、脚本修复、文档和Git闭环 | 恢复分支/工作树/远端；区分环境与代码根因；最小修复；保留用户亲自验收边界；同步强制文档 | APPLIED |
+| test-evidence | 本Skill | 适用：真实失败、Windows端口事实、脚本负路径及NOT RUN边界 | 保留Compose/模板原始失败；记录inspect/netsh/监听结果；执行语法解析；脚本负路径和产品验收按用户边界均NOT RUN | APPLIED；TE-20261203-05 |
+| git-pr | 本Skill | 适用：修复分支、提交、推送和PR | 从最新develop派生；完整diff与`git diff --check`后常规提交/推送；未取得新PR合并授权，不合并 | APPLIED |
+| contract-change | API/DB/ENUM/BUSINESS_FLOWS只读边界 | 不适用：只改本机端口说明与诊断脚本，不改变公共契约或数据库结构 | 四份公共事实源、Flyway、DTO及前后端产品代码零修改 | NOT APPLICABLE |
+
+本记录不构成独立Review；脚本负路径通过不等于数据库或产品功能通过，最终人工验收由用户亲自执行。

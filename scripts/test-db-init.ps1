@@ -13,12 +13,37 @@ $container = 'snowfield-db'
 $dbUser = 'snowfield'
 $testDb = 'snowfield_test'
 
-$state = docker inspect -f '{{.State.Health.Status}}' $container 2>$null
-if ($LASTEXITCODE -ne 0) {
-    throw "Container $container not found. Run 'docker compose up -d db' in the repo root first."
+$prevEap = $ErrorActionPreference
+$ErrorActionPreference = 'Continue'
+$inspectOutput = & docker inspect -f '{{json .State}}' $container 2>&1
+$inspectCode = $LASTEXITCODE
+$ErrorActionPreference = $prevEap
+$inspectText = ($inspectOutput | Out-String).Trim()
+
+if ($inspectCode -ne 0) {
+    throw "Could not inspect container $container. Run 'docker compose up -d db' in the repo root first and confirm Docker Desktop is accessible. Docker said: $inspectText"
 }
-if ($state -ne 'healthy') {
-    throw "Container $container health is '$state', expected 'healthy'. Refusing to continue."
+
+try {
+    $state = $inspectText | ConvertFrom-Json
+}
+catch {
+    throw "Could not read container $container state from Docker: $inspectText"
+}
+
+if (-not [bool]$state.Running) {
+    $status = [string]$state.Status
+    throw "Container $container exists but is not running (status '$status'). Resolve 'docker compose up -d db' first. If Windows rejects the host port, run 'netsh interface ipv4 show excludedportrange protocol=tcp' and choose a free, non-excluded POSTGRES_PORT in .env."
+}
+
+$healthProperty = $state.PSObject.Properties['Health']
+if ($null -eq $healthProperty -or $null -eq $healthProperty.Value) {
+    throw "Container $container is running but has no health status. Check that it was created from this repository's docker-compose.yml."
+}
+
+$healthStatus = [string]$healthProperty.Value.Status
+if ($healthStatus -ne 'healthy') {
+    throw "Container $container health is '$healthStatus', expected 'healthy'. Refusing to continue."
 }
 
 # Probe by attempting the idempotent CREATE; PostgreSQL reports an existing
