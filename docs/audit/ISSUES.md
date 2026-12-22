@@ -63,3 +63,16 @@
 | F-13 | P2 | `GET /equipment/models` 已实现，但 `API_CONTRACT.md` 未写 Controller 实际要求的 `campgroundId/from/to`、时间窗口校验及数组响应语义 | 后续走 `contract-change` 同步既有实现，不在前端猜字段；实现前沿用代码事实并显式标注契约缺口 | API_CONTRACT、rental API | C-06 无法仅凭公共契约无歧义联调 | Controller/API 契约交叉核对；FRONTEND_DESIGN_RESEARCH §12.2 | 朱承威 | OPEN；本阶段未改契约 |
 
 关闭规则：`RESOLVED_IN_RC` 不是正式关闭；项目负责人批准、适用测试及合并证据齐全后才可改为 `CLOSED`。独立第二人 Review 可作为附加证据，但不是必要条件。
+
+
+## P2：`GET /resource-types` 缺少必填参数时返回 500 而非 400
+
+- 编号：ISSUE-20261222-01 | 严重度：P2 | 状态：OPEN
+- 发现时间：2026-12-22 14:15 +08:00
+- 来源：干净库主流程验证（TE-20261222-01）
+- 现象：`GET /api/v1/resource-types`（不带 `campgroundId`）返回 `500 INTERNAL_ERROR`；契约（`docs/API_CONTRACT.md` D-012）要求该参数为必需正整数，缺参应返回 400 `VALIDATION_ERROR`。
+- 已带参数时行为正确：`?campgroundId=N` 返回 200 与 5 类资源。
+- 推断原因：缺失必填 `@RequestParam` 抛出的 `MissingServletRequestParameterException` 未被全局异常处理器映射为 400，落入兜底 500。
+- 影响：仅影响错误响应语义，不影响正常查询；前端始终携带该参数，未造成功能故障。
+- 建议方案：在全局异常处理中补充 `MissingServletRequestParameterException` / `MethodArgumentTypeMismatchException` → 400 `VALIDATION_ERROR`，并加一条接口契约测试。
+- 关联：PR #20 发布范围内未修复；需单独 FIX 任务。

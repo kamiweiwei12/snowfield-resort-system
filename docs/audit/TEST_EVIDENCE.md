@@ -1518,3 +1518,40 @@
 | 浏览器验收 | NOT RUN：用户要求亲自执行最终功能检查；修复后的营地选择、搜索结果、报价与下单由用户继续验证 |
 | 边界 | 未运行创建订单、支付或数据库写入；直接GET只验证目录和可用性快照，不替代用户浏览器验收 |
 | 结论 | PARTIAL：代码单测/lint/build及真实只读API数据PASS；浏览器完整流程待用户验证 |
+
+
+## TE-20261222-01：全量回归、干净库 V1→V10 迁移与主流程真实 API 验证
+
+| 项目 | 结果 |
+|---|---|
+| 时间 | 2026-12-22 13:25–15:10 +08:00（Asia/Taipei） |
+| 环境 | Windows；Docker Desktop 29.6.1（linux/20CPU/16GB）；PostgreSQL 16.16 容器 `snowfield-db`（5533→5432）；Java 21.0.12；Node 24.14.1 |
+| 分支/基线 | `develop@0080c3c`（合并 PR #18/#19 后） |
+| 授权 | 用户在会话中明确批准：环境恢复、合并 PR #18/#19、发起版本 PR、补报告材料。分支保护与权限设置未修改 |
+| 环境恢复 | v2rayN 未运行时系统 Git 代理 `127.0.0.1:10808` 失效；重启 v2rayN 后实际端口为 **10818**，且 Git schannel 后端报 `SEC_E_NO_CREDENTIALS`，改用 `http.sslBackend=openssl` 后可连通。仅使用进程级环境变量，未改全局/仓库 Git 配置 |
+| 首次测试失败 | 首轮 `mvnw.cmd -B -Pdb test` 报 249 run / 228 errors，根因 `Connection to 127.0.0.1:5433 refused`：测试库 URL 默认 5433，本机实际映射 5533。属环境配置问题，非产品断言失败 |
+| 二次失败 | 修正端口后任一 249 run / 228 errors，根因 Docker Desktop 引擎中途停止、容器未运行；重启 Docker 并 `docker compose up -d db` 恢复 healthy 后重跑 |
+| 全量回归 | `mvnw.cmd -B -Pdb test`：**249/249、Failures 0、Errors 0、Skipped 0**，BUILD SUCCESS，03:35 min，退出码 0。日志 `docs/testing/results/2026-12-22/mvn-db-test.log` |
+| 干净库迁移 | 新建空库 `snowfield_clean_v1v10`（建库后表数 0），应用启动时 Flyway 报告 `<< Empty Schema >>` → 依次 Migrating 1..10 → `Successfully applied 10 migrations`。校验：`flyway_schema_history` 1–10 全部 `success=true`；41 表；排斥约束 3；检查约束 109；外键 59；GiST 索引 6。日志 `clean-db-v1-v10-migration.log` |
+| 演示数据 | 干净库无业务数据，新增 `scripts/demo/demo-seed.sql`（仅允许 demo 库、幂等、可重跑）写入 1 营地/5 资源类型/15 资源单元/105 开放规则/2 季节/1 价格规则+2 星期；**不写入任何订单** |
+| 主流程真实 API | `node scripts/demo/verify-demo-api.mjs`：campgrounds 200 → resource-types 200（5 类）→ availability 200（15 可用）→ quotes 200（616.00）→ orders 201（PENDING_PAYMENT）→ 同键重放 200（同一订单，**幂等成立**）→ payments/simulate 200（SUCCEEDED）→ orders/{id} 200（CONFIRMED）→ cancel 200（CANCELLED） |
+| 价格变化保护 | 客户端以旧价 560.00 提交时服务端返回 `409 PRICE_CHANGED`，`newTotal=616.00`，证明成交金额不以客户端值为权威 |
+| 页面截图 | `node scripts/demo/capture-pages.mjs` 经独立 Chrome（CDP 9222）产生 16 张 PNG，覆盖登录/注册/搜索/报价/订单列表/详情/支付/支付成功/取消前/取消后/403/管理员登录/管理占位/404。产物 `docs/report/screenshots/` |
+| 主流程视频 | `node scripts/demo/record-main-flow.mjs` 以真实浏览器逐步骤截图 → ffmpeg 编码：1280×800、H.264、20.9 秒、514 KB、14 步。产物 `docs/report/video/main-flow-clean-db-v1-v10.mp4`＋步骤表。**说明：非连续屏幕录制，为逐步真实截图序列** |
+| 图表渲染 | mermaid-cli 12.2.0（Puppeteer 用系统 Chrome）渲染 4 张 PNG：架构总览、模块依赖、部署视图、ER 图；源 `.mmd` 同目录保存。产物 `docs/report/figures/` |
+| 合并冲突 | 合并 PR #18 后 PR #19 变为 CONFLICTING；冲突仅在 4 个追加式日志文件（CHANGELOG/OPERATION_LOG/SKILL_COMPLIANCE/TEST_EVIDENCE）。处理：**双方记录全保留、按时间排序**，无记录丢失；`git diff --check` 退出 0 |
+| 合并后回归 | develop 上 `npm --prefix frontend test`：**22/22 pass、0 fail**；`npm run lint`：0 warning / 0 error、退出 0 |
+| 发现缺陷 | `GET /resource-types` 缺少必填 `campgroundId` 时返回 **500 INTERNAL_ERROR**，契约要求 400 `VALIDATION_ERROR`；记入 ISSUES |
+| 版本 PR | #18、#19 已 MERGED 至 develop；版本 PR **#20**（`release/2026-12-22` → `main`）已创建，因 `main` 分支保护要求 1 个 approving review（`enforce_admins=true`）处于 **BLOCKED**，等待仓库所有者本人 approve |
+| 未执行 | JMeter 长稳态、资源监控、优化前后对照 **NOT RUN**：本机无 JMeter、需下载 90MB 并重跑 fixture，按时间预算本轮未执行 |
+| 结论 | PASS：全量回归 249/249、干净库 V1–V10、主流程真实链路、合规回归均通过；性能长稳态仍 NOT RUN |
+
+## TE-20261222-02：版本 PR #20 与分支保护阻塞
+
+| 项目 | 结果 |
+|---|---|
+| 触发 | 按用户授权从 `develop@0080c3c` 创建 `release/2026-12-22` 并发起 PR #20（→ `main`） |
+| 事实 | `gh api .../branches/main/protection`：`required_approving_review_count=1`、`enforce_admins.enabled=true`；PR #20 `mergeable=MERGEABLE`、`mergeStateStatus=BLOCKED`、`reviewDecision=REVIEW_REQUIRED` |
+| 处理 | **未**修改分支保护、**未**自施 review、**未**绕过保护合并。按 AGENTS.md §15 停止并报告 |
+| 待办 | 仓库所有者（kamiweiwei12）本人对 PR #20 点击 Approve 后合并；或明确授权调整分支保护（属危险操作，需单独确认） |
+| 结论 | BLOCKED（合规边界），非技术失败 |

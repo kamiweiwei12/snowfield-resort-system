@@ -1,0 +1,16 @@
+
+  VITE v8.4.0  ready in 600 ms
+
+  ➜  Local:   http://127.0.0.1:5173/
+14:46:48 [vite] (client) hmr update /src/components/booking/BookingSearch.tsx
+14:46:48 [vite] (client) hmr update /src/pages/StayListPage.tsx, /src/components/booking/BookingSearch.tsx, /src/pages/StayDetailPage.tsx
+14:46:48 [vite] (client) hmr update /src/pages/StayListPage.tsx
+14:47:00 [vite] (client) hmr update /src/pages/StayListPage.tsx, /src/components/booking/BookingSearch.tsx, /src/pages/StayDetailPage.tsx
+14:47:00 [vite] (client) hmr update /src/components/booking/BookingSearch.tsx
+14:47:00 [vite] (client) hmr update /src/pages/StayListPage.tsx
+14:52:38 [vite] (client) hmr update /src/pages/StayListPage.tsx, /src/components/booking/BookingSearch.tsx, /src/pages/StayDetailPage.tsx
+14:52:38 [vite] (client) hmr update /src/components/booking/BookingSearch.tsx
+14:52:38 [vite] (client) hmr update /src/pages/StayListPage.tsx
+14:52:40 [vite] (client) hmr update /src/pages/StayListPage.tsx, /src/components/booking/BookingSearch.tsx, /src/pages/StayDetailPage.tsx
+14:52:40 [vite] (client) hmr update /src/components/booking/BookingSearch.tsx
+14:52:40 [vite] (client) hmr update /src/pages/StayListPage.tsx

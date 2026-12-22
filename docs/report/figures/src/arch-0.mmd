@@ -1,0 +1,35 @@
+﻿flowchart TB
+    subgraph FE[Frontend]
+        React[React + TS + Ant Design + API Client]
+    end
+    subgraph API[API / Security Boundary]
+        Ctrl[Controller / DTO / Validation]
+        Sec[Spring Security / 鉴权 / 对象级授权]
+    end
+    subgraph Mod[Application & Domain 模块]
+        idn[identity]
+        cat[catalog]
+        prc[pricing]
+        bok[booking]
+        ord[order]
+        pay[payment]
+        lod[lodging]
+        win[winter-activity]
+        rnt[rental]
+        vrf[verification]
+        rpt[reporting]
+    end
+    subgraph Infra[Infrastructure / Persistence]
+        myb[MyBatis]
+        fly[Flyway]
+        tx[Transaction Manager]
+        adp[Persistence Adapter]
+    end
+    PG[(PostgreSQL: 约束/索引/排斥/锁/视图)]
+
+    FE --> Ctrl
+    Ctrl --> Sec
+    Sec --> Mod
+    Mod --> Infra
+    Infra --> PG
+    fly --> PG

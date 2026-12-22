@@ -1,0 +1,17 @@
+﻿flowchart LR
+    booking --> catalog
+    booking --> pricing
+    booking --> order
+    booking --> payment
+    booking --> lodging
+    booking --> winter-activity
+    booking --> rental
+    booking --> identity
+    order --> identity
+    payment --> order
+    pricing --> catalog
+    lodging --> catalog
+    winter-activity --> catalog
+    rental --> catalog
+    verification --> winter-activity
+    verification --> identity

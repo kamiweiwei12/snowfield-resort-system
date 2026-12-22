@@ -743,3 +743,16 @@
 | contract-change | API_CONTRACT只读核对 | 不适用：前端开始消费既有`campgroundId`查询字段，不修改公共API、DTO、数据库、枚举或流程 | 公共契约和Flyway零修改 | NOT APPLICABLE |
 
 本记录不构成独立Review；自动测试通过不等于用户浏览器全流程通过。
+
+
+## SC-20261222-01
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | AGENTS、本Skill、DEVELOPMENT、TEAM_TASK_BOARD、API/DB 契约、审计日志、Git/GitHub 状态 | 适用：环境恢复、双修复合并、版本 PR、报告补齐 | 恢复真实分支/工作树/远端；分类 MAINTENANCE+GIT+TEST+DOC；先计划后执行并取得用户“批准，继续”；分支保护受阻即停止；结束同步 7 份治理文档 | APPLIED |
+| git-pr | 本Skill、AGENTS、TEAM_WORKFLOW、Git/GitHub 状态 | 适用：合并、release 分支、PR #20 | 核对完整 diff→合并 #18→解决 #19 冲突（双方记录全保留）→合并后回归→release 分支→PR #20；受阻于保护规则时不绕过 | APPLIED |
+| test-evidence | 本Skill、既有 TE 记录 | 适用：全量回归、干净库迁移、主流程 API、截图/视频证据 | 保留 228 errors 两轮真实失败与根因；记录命令/环境/退出码；249/249、V1→V10、API 全链路、22/22 均真实执行；JMeter 长稳态标 NOT RUN | APPLIED；TE-20261222-01/02 |
+| contract-change | API_CONTRACT、DATABASE_CONTRACT、DATABASE_DESIGN | 不适用：未修改公共契约；`/resource-types` 缺参 500 只记录缺陷不改契约 | 契约与 Flyway 零修改；新增 demo 脚本不进入契约 | NOT APPLICABLE |
+| computer-use | 本Skill | 适用：浏览器截图与视频录制 | 使用窗口级/CDP 操作自有浏览器实例，未操作用户已有标签页；未使用系统输入；结束后关闭自有页面 | APPLIED |
+
+本记录不构成独立 Review；249/249 与截图通过不等于管理端、套餐、统计或长稳态性能已验证。

@@ -1283,3 +1283,25 @@ booking/application/BookingApplicationService  (@Transactional)
 | 实施 | 搜索状态与URL参数增加可选`campgroundId`；表单显示启用营地选择；可用性请求使用所选营地；详情链接保留营地上下文；手册明确选择“创建订单压测营地” |
 | 范围 | 无后端Java、SQL、Flyway、API/DB/ENUM/BUSINESS_FLOWS变更；不创建订单、不修改fixture数据 |
 | Git边界 | 独立修复分支；不混入PR #18，不合并、不强推、不改保护/权限/历史 |
+
+
+## OP-20261222-01：环境恢复、双修复合并、版本 PR 与报告补齐
+
+| 项目 | 记录 |
+|---|---|
+| 日期 | 2026-12-22 13:25–15:15 +08:00（Asia/Taipei） |
+| 分类 | MAINTENANCE + GIT + TEST + DOC |
+| 启动 | `fix/stay-campground-selection@92b5625`；工作树仅 `.ds-harness/`、`scripts/dev/` 未跟踪；PR #18/#19 均 OPEN、MERGEABLE；`main@b9a6313` 落后 develop |
+| 授权 | 用户明确“批准，继续”，授权范围：环境恢复、合并 PR #18/#19、发起版本 PR、补报告材料。**不含**修改分支保护/权限/仓库设置 |
+| 环境恢复 | `gh` 已登录故不执行 `gh auth refresh`；v2rayN 未运行导致 `127.0.0.1:10808` 失效，重启后实际端口 10818；Git schannel 报 `SEC_E_NO_CREDENTIALS`，改用 `http.sslBackend=openssl` 连通。仅进程级环境变量，未改全局/仓库 Git 配置 |
+| 沙箱与权限 | 首次 `git fetch` 因沙箱无法写 `.git` 失败；ACL 诊断脚本判定 `PRECONDITION`（缺 WRITE_DAC）拒绝修复。会话随后切换为完全访问，未手工改 ACL |
+| 合并 | diff 核对：`fix/windows-db-startup` 改脚本 35 行+文档；`fix/stay-campground-selection` 改前端 4 文件+文档；无交集。PR #18 MERGED（06:41Z）；随后 #19 CONFLICTING，在分支内 `git merge origin/develop` 并解决 4 个日志文件冲突（双方记录全保留、按时间排序、0 记录丢失），`git diff --check` 退出 0，提交 `4de5f09` 并推送，#19 MERGED（06:52Z） |
+| 合并后验证 | develop 同步至 `0080c3c`；确认两个修复代码均在 develop；`npm --prefix frontend test` 22/22、lint 0/0 |
+| 版本 PR | 从 develop 建 `release/2026-12-22` 并推送；PR **#20** → `main` 已创建 |
+| 分支保护 | `gh api .../branches/main/protection` 显示 `required_approving_review_count=1`、`enforce_admins=true`；PR #20 `mergeStateStatus=BLOCKED`、`reviewDecision=REVIEW_REQUIRED`。**未**修改保护、**未**自施 review、**未**绕过；按 AGENTS.md §15 停止并报告 |
+| 报告补齐 | 封面+目录；ER 图与 3 张架构图 PNG（mermaid-cli 12.2.0 + 系统 Chrome）；16 张真实页面截图（CDP 驱动独立 Chrome，不影响用户浏览器）；14 步主流程视频（真实截图序列 + ffmpeg，1280×800/H.264/20.9s）；新增第 7.1/7.2/8/9 节与附录 A 复现命令 |
+| 测试 | `mvnw.cmd -B -Pdb test` 249/249 PASS（03:35 min，退出 0）；干净库 V1→V10 十迁移全部成功（41 表）；主流程 API 全链路 PASS；TE-20261222-01 |
+| 失败保留 | ① 首轮 228 errors，根因测试库端口默认 5433 与本机 5533 不符；② 次轮 228 errors，根因 Docker 引擎中途停止；③ 合并后 #19 CONFLICTING；④ `/resource-types` 缺参返回 500（契约偏差，记 ISSUES）；⑤ 会话两次中断导致后台任务丢失；⑥ `git stash -u` 曾把报告素材一并 stash（已完整恢复）。均如实保留，未隐瞒 |
+| E 任务 | JMeter 长稳态/资源监控/优化前后对照 **NOT RUN**：本机无 JMeter，需下载 90MB 并重跑 fixture，超出本轮时间预算；不在报告中写成已完成 |
+| 契约边界 | 无 Java 产品代码、Flyway、API/DB/ENUM/BUSINESS_FLOWS 变更；新增 `scripts/demo/` 为演示工具（非契约、非迁移）；`demo-seed.sql` 自带 demo 库与 V10 双重校验 |
+| Git结果 | 三分支常规 push；PR #18/#19 MERGED、#20 BLOCKED；未强推、未 `reset --hard`、未改历史/保护/权限/身份；`.gitignore` 新增 `.tools/`、`.video-work/`、`.ds-harness/` 防止 node_modules 入库 |

@@ -113,6 +113,11 @@
 - 新增 `LodgingConcurrencyIT`：**100 并发抢 1 资源**真实验证（独立连接并发），成功 1 / 冲突 99 / 无残留；另有 20 个互不重叠并发窗口全部成功的反向验证。
 - 新增 `WebContractIT`：以 `RANDOM_PORT` 真实启动内嵌服务器，验证统一成功信封、匿名未登记路由401错误信封、错误响应不泄漏堆栈/SQL/内部包名、OpenAPI 文档可访问且含健康接口；已认证未登记路由404边界由 `SecurityPaymentWebIT` 覆盖。
 
+- 补齐课程报告（任务 C）：新增封面与目录、ER 图与 3 张架构图 PNG（mermaid-cli 渲染，源文件同目录）、16 张干净库真实页面截图、14 步主流程演示视频（真实截图序列 + ffmpeg 编码）；报告重写第 7/8/9 节，新增「干净环境 V1→V10 迁移」「主流程真实 API 链路」「未完成范围裁剪说明」与附录 A 复现命令。
+- 合并 PR #18（Windows 保留端口启动诊断）与 PR #19（住宿搜索营地选择）到 `develop`；#19 因日志文件追加冲突，采用「双方记录全保留、按时间排序」解决，0 记录丢失。
+- 新增 `scripts/demo/`（`demo-seed.sql`、`verify-demo-api.mjs`、`capture-pages.mjs`、`record-main-flow.mjs`）：干净库演示数据与可复现取证工具，不修改公共契约与迁移；`demo-seed.sql` 仅允许演示库且要求 schema=V10。
+- `.gitignore` 新增 `.tools/`、`.video-work/`、`.ds-harness/`，避免本地工具链与临时产物进入版本库。
+
 ### Changed
 
 - 将公共契约门禁由“必须另一成员批准”改为“项目负责人明确批准并留证；独立第二人 Review 可选”，同时保留 `v1.0-rc` 和已登记语义缺口。
