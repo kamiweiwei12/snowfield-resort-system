@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+### Changed
+
+- 2026-12-23 版本发布闭环：PR #20 经协作者 `Janovo2117` 独立 Approve（2026-12-23T06:19:24Z，被审提交 `ad5b686`，review id `6474294277`）后以 merge commit 合并至 `main`（`e190dc2`，07:09:19Z）。合并后在 `main@e190dc2` 复跑后端默认 21/21、真实 PostgreSQL 249/249、前端 22/22、lint 0 error、build PASS（TE-20261223-02）。
+- 协作者定位订正：`AGENTS.md` §7、`TEAM_WORKFLOW.md`、`DEVELOPMENT.md`、`COLLABORATION_HANDOFF.md` 把 `Janovo2117` 由「名义协作者」改为「协作者」，并记录其真实 Approve PR #20 与提交 PR #24 的事实；Review 仍为可选质量增强，不是合入门禁。报告封面版本引用由过时的 `develop 0080c3c` 更正为 `main e190dc2`；`ISSUES.md` 追加 `ISSUE-20261222-01` 的 PR #24 关闭未合并状态。
+
 ### Fixed
 
 - 修复住宿搜索固定使用首个营地的问题：搜索表单新增营地选择，`campgroundId`随URL参数往返并用于可用性查询；人工验收fixture可明确选择“创建订单压测营地”，不再因fixture位于第二个营地而错误显示空结果。
@@ -11,6 +16,7 @@
 
 ### Added
 
+- 新增 `docs/COLLABORATION_HANDOFF.md` 协作上手说明：以 2026-12-23 实查结果记录 `main`/`develop`/`release` 位置与分歧（13/1、0/0）、`main` 分支保护与 PR #20 `BLOCKED` 的真实原因及三条可选路径、任务板各状态的真实完成度、`ISSUES.md` 中仍 OPEN 的契约缺口清单（F-01~F-13、ISSUE-20261222-01）、Windows 本机环境搭建与测试门禁命令、GitHub 协作硬规则与第一轮动作清单；文档只陈述可复核事实，不含代码、契约或迁移变更。
 - 新增`docs/testing/MANUAL_ACCEPTANCE_GUIDE.md`，提供从`main`拉取、隔离测试库启动、fixture、客户住宿全流程、权限/空错态/移动端、管理员边界、Swagger/自动测试到清理的人工验收步骤，并明确前端占位页和未实现套餐/统计不得验收为完成。
 - 启动 DOC-01 课程报告：新增 `docs/report/COURSE_REPORT_DRAFT.md`，按引言、需求、架构、数据库设计、高级数据库特性、业务/前端实现、测试性能、已知问题、总结和参考资料形成证据化初稿；明确区分已验证结果与套餐、统计、管理端、JMeter长稳态、视频及干净环境重装等未完成项。
 - 新增创建订单HTTP并发幂等JMeter场景、隔离fixture、runner与原始结果：100线程×10次共1,000样本，0错误，1次201/999次200，数据库最终仅1张订单/1明细/1住宿占用；保留原始JTL和摘要并明确本机短时结果不是长稳态或生产SLA。
