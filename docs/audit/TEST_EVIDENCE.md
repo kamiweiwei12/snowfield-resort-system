@@ -1571,3 +1571,12 @@
 | 未执行的绕过手段 | 未修改分支保护（`required_approving_review_count` / `enforce_admins`）、未使用他人账号、未冒用协作者身份、未强推 main |
 | 合规判断 | 按 AGENTS.md §15「不得擅自合并 PR、修改分支保护」与 `git-pr` Skill 禁止事项，停止并报告；PR #20 保持 OPEN |
 | 结论 | PASS（报告材料已入 develop）；PR #20 **BLOCKED**，等待仓库所有者本人或已邀请协作者 Approve |
+
+## TE-20261223-01：必填查询参数错误响应
+
+- 环境：Windows x64 / PowerShell，`feature/api-validation-400`，基线 `5db0b4f`，Microsoft OpenJDK 21.0.13.1，Maven Wrapper 3.9.16。以下 Maven 命令均从 `backend` 执行，使用工作区内独立 Maven 缓存。
+- 12:17:36 +08:00 首轮 `mvnw.cmd -B "-Dmaven.repo.local=$mavenCache" -Dtest=CatalogControllerTest test`。Mockito 动态加载代理时，Surefire 记录 Windows 管道错误 `could not open (5) pipe`，进程中止，退出码 1。未获得测试结论。
+- 12:21:47–12:22:09 +08:00 改用测试替身后，在修复前执行 `mvnw.cmd -B "-Dmaven.repo.local=$mavenCache" -ntp -Dtest=CatalogControllerTest test`。2 个用例，1 个失败，退出码 1。缺参用例实测 `Status expected:<400> but was:<500>`，合法请求用例通过。
+- 12:22:21–12:22:49 +08:00 修复后执行 `mvnw.cmd -B "-Dmaven.repo.local=$mavenCache" -ntp test`。23 个用例全部通过，失败、错误和跳过均为 0，退出码 0。MockMvc 验证缺参返回 400、`VALIDATION_FAILED` 及字段名，合法请求返回 200 和资源类型。
+- PostgreSQL 集成和 Flyway 迁移为 NOT RUN。本轮改动发生在请求绑定的异常响应层，回归测试使用替身数据端口。
+- `git diff --check` 检查已跟踪文件，退出码 0，无输出。对新增测试文件执行 `git diff --no-index --check -- /dev/null backend/src/test/java/edu/sysu/snowfield/catalog/api/CatalogControllerTest.java`，状态 1 表示文件有差异，无空白错误输出。

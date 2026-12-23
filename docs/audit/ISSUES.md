@@ -67,7 +67,7 @@
 
 ## P2：`GET /resource-types` 缺少必填参数时返回 500 而非 400
 
-- 编号：ISSUE-20261222-01 | 严重度：P2 | 状态：OPEN
+- 编号：ISSUE-20261222-01 | 严重度：P2 | 状态：IN_REVIEW
 - 发现时间：2026-12-22 14:15 +08:00
 - 来源：干净库主流程验证（TE-20261222-01）
 - 现象：`GET /api/v1/resource-types`（不带 `campgroundId`）返回 `500 INTERNAL_ERROR`；契约（`docs/API_CONTRACT.md` D-012）要求该参数为必需正整数，缺参应返回 400 `VALIDATION_ERROR`。
@@ -76,3 +76,4 @@
 - 影响：仅影响错误响应语义，不影响正常查询；前端始终携带该参数，未造成功能故障。
 - 建议方案：在全局异常处理中补充 `MissingServletRequestParameterException` / `MethodArgumentTypeMismatchException` → 400 `VALIDATION_ERROR`，并加一条接口契约测试。
 - 关联：PR #20 发布范围内未修复；需单独 FIX 任务。
+- 2026-12-23 本地修复：为 `MissingServletRequestParameterException` 增加 HTTP 400 映射，采用公共错误码 `VALIDATION_FAILED`（此条历史描述中的 `VALIDATION_ERROR` 属笔误）。类型不匹配已有 400 映射。修复前后证据见 TE-20261223-01，待审查与合并。

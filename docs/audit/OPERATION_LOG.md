@@ -1322,3 +1322,10 @@ booking/application/BookingApplicationService  (@Transactional)
 | 网络稳定性 | 本轮多次出现 TLS handshake timeout / TLS connect error / schannel close_notify；以重试与代理切换应对，未改全局 Git 配置 |
 | Git结果 | PR #18/#19/#21 MERGED；PR #20 OPEN+BLOCKED；未强推、未 `reset --hard`、未改历史/保护/权限/身份 |
 | 下一步 | 所有者本人在 GitHub 对 PR #20 点击 Approve 后合并；或在明确授权下单独处理分支保护（属危险操作） |
+
+## OP-20261223-01：JDK 21 与必填查询参数修复
+
+- 分支基线为 `feature/api-validation-400@5db0b4f`，与本地和远端 `develop` 同点，开始时工作区干净。
+- 安装 Microsoft OpenJDK 21 Windows x64 ZIP 并验证官方 SHA-256，`java -version` 与 `javac -version` 均报告 21.0.13.1。用户环境变量写入受 Windows 注册表访问限制，Maven 使用进程级 `JAVA_HOME` 和 `Path`。
+- 为 Spring 必填查询参数异常补充统一 400 响应，并用 MockMvc 验证资源类型接口。复现与回归证据见 TE-20261223-01。
+- 本轮交付为本地分支改动，待人工审查与集成。任务板无独立条目，状态在 `ISSUES.md` 中跟踪。

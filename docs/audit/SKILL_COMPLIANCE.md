@@ -768,3 +768,12 @@
 | contract-change | 无 | 不适用：无契约变更 | 契约与迁移零修改 | NOT APPLICABLE |
 
 本记录不构成独立 Review；PR #20 仍待所有者本人批准。
+
+## SC-20261223-01
+
+| Skill | 状态 | 证据 |
+|---|---|---|
+| project-governance | APPLIED | 核对分支、工作区、任务板与现有问题。修复限定为全局异常映射和接口回归，见 OP-20261223-01。 |
+| git-pr | APPLIED | 核对 `HEAD`、`origin/develop` 与远端分支。本轮检查本地 diff，等待人工审查与集成。 |
+| test-evidence | APPLIED | 保留环境失败、修复前回归失败和修复后通过的结果，见 TE-20261223-01。 |
+| contract-change | NOT APPLICABLE | 使行为符合现有 HTTP 400 和 `VALIDATION_FAILED` 约定。 |
