@@ -769,7 +769,6 @@
 
 本记录不构成独立 Review；PR #20 仍待所有者本人批准。
 
-
 ## SC-20261223-01
 
 | Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
@@ -781,3 +780,65 @@
 | computer-use | 无 | 不适用：本轮无浏览器/GUI 操作 | 无 | NOT APPLICABLE |
 
 本记录不构成独立 Review；交接文档不改变任何任务的真实完成状态，PR #20 仍待负责人决定。
+
+
+## SC-20261223-02
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | AGENTS、本Skill、DEVELOPMENT、TEAM_TASK_BOARD、ISSUES、Git/GitHub 状态 | 适用：版本发布合并与合并后闭环 | 启动恢复真实分支/保护/review 状态；分类 GIT+TEST+DOC；用户授权后合并；main 复验；同步 AGENTS §7/TEAM_WORKFLOW/DEVELOPMENT/交接说明/任务板/CHANGELOG/审计 | APPLIED |
+| git-pr | 本Skill、AGENTS §15、PR #20/#24 状态、分支保护 | 适用：合并 PR、同步分支、发 PR | 复查 PR #20 APPROVED/CLEAN→GraphQL 失败后确认未合并→REST merge commit；`main` 快进后新建 `docs/post-release-closure`；PR 到 develop（0 批准）并合并；develop→main 文档 PR 提审等待 Approve；未改保护/权限/历史/全局配置 | APPLIED |
+| test-evidence | 本Skill、既有 TE | 适用：main 合并后回归 | 真实重跑并归档默认 21/21、PostgreSQL 249/249、前端 22/22、lint/build PASS，退出码 0；干净库/API 沿用旧归档标 NOT RUN；保留 GraphQL EOF 失败记录 | APPLIED；TE-20261223-02 |
+| contract-change | 无 | 不适用：未修改公共契约 | API/DB/ENUM/业务流程四份事实源未改，Flyway 仍 V1–V10 | NOT APPLICABLE |
+| computer-use | 无 | 不适用：本轮无浏览器/GUI 操作 | 无 | NOT APPLICABLE |
+
+本记录不构成独立 Review；PR #20 的独立 Review 证据是 `Janovo2117` 于 2026-12-23T06:19:24Z 的 APPROVED（review 6474294277）。PR #24 未合并，main 文档发布仍待审。
+
+
+## SC-20261223-03
+
+> 编号说明：原 PR #24 分支内曾使用 `SC-20261223-01`，与 develop 同日条目重号；按追加式规则改号为 `SC-20261223-03`，原文不改写。作者：`Janovo2117`。
+
+| Skill | 状态 | 证据 |
+|---|---|---|
+| project-governance | APPLIED | 核对分支、工作区、任务板与现有问题。修复限定为全局异常映射和接口回归，见 OP-20261223-03。 |
+| git-pr | APPLIED | 核对 `HEAD`、`origin/develop` 与远端分支。本轮检查本地 diff，等待人工审查与集成。 |
+| test-evidence | APPLIED | 保留环境失败、修复前回归失败和修复后通过的结果，见 TE-20261223-03。 |
+| contract-change | NOT APPLICABLE | 使行为符合现有 HTTP 400 和 `VALIDATION_FAILED` 约定。 |
+
+
+## SC-20261223-04
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | AGENTS、本Skill、TEAM_TASK_BOARD、ISSUES、Git/PR 状态 | 适用：PR #24 复核合并 | 启动恢复状态；分类 GIT+TEST+DOC；用户指令授权重开与合并；冲突按追加式规则解决；结束同步任务板/ISSUES/CHANGELOG/TE/OP/SC/开发日志 | APPLIED |
+| git-pr | 本Skill、AGENTS §15、PR #24 状态 | 适用：重开、换基线、合并 | `gh pr reopen 24`→`CONFLICTING`→`git merge-tree` 定位→新建 `fix/api-validation-400-merge` 解决 5 个日志冲突→复核 23/23→合并到 develop；未强推、未改他人提交内容、未改保护 | APPLIED |
+| test-evidence | 本Skill、既有 TE | 适用：复核测试 | 在原作者提交上真实复跑默认 23/23 PASS 并归档；`-Pdb` 标 **NOT RUN** 并说明理由；处理同日 TE/OP/SC 重号 | APPLIED；TE-20261223-03 |
+| contract-change | API_CONTRACT、ISSUES | 不适用：未修改契约 | 仅使实现符合既有 400 `VALIDATION_FAILED` 约定；未改 API/DB/ENUM/业务流程事实源与迁移 | NOT APPLICABLE |
+| computer-use | 无 | 不适用 | 无 | NOT APPLICABLE |
+
+
+## SC-20261223-05
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | AGENTS、本Skill、TEAM_TASK_BOARD、ISSUES、TEST_EVIDENCE、Git 状态 | 适用：任务状态收口 | 启动恢复 develop 基线；分类 DOC+REVIEW；逐条核对验收标准与证据；在最新基线跑全量回归后才改状态；未列入清单的 BK-03 保留原状态并说明 | APPLIED |
+| git-pr | 本Skill、AGENTS §15 | 部分适用：PR #24 收口流程 | `gh pr reopen 24`→换基线解决冲突→新分支 PR #27→合并；未强推原作者分支、未改保护/历史；PR #24 由 GitHub 自动标记 MERGED | APPLIED |
+| test-evidence | 本Skill、既有 TE | 适用：收口回归 | `mvnw.cmd -B -Pdb test` 251/251 PASS 归档到 `mvn-db-test-after-pr24.log`；逐类核对各任务测试；长稳态与浏览器端标 NOT RUN | APPLIED；TE-20261223-04 |
+| contract-change | API_CONTRACT、ISSUES | 不适用：无契约文本变更 | 实现符合既有 400 `VALIDATION_FAILED`；四份事实源与迁移未改 | NOT APPLICABLE |
+| computer-use | 无 | 不适用 | 无 | NOT APPLICABLE |
+
+本记录不构成独立 Review；10 个任务的 DONE 为负责人自审结论，附可复核测试证据。
+
+
+## SC-20261223-06
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | AGENTS、本Skill、TEAM_TASK_BOARD、ISSUES、DECISION_LOG、REQUIREMENTS | 适用：契约变更任务 | 启动检查分支/工作区；分类 DESIGN+FEAT+TEST+DOC；先计划后写；结束同步任务板/ISSUES/CHANGELOG/TE/OP/SC/决策日志 | APPLIED |
+| contract-change | 本Skill、API_CONTRACT、DATABASE_CONTRACT、ENUMS、BUSINESS_FLOWS、CONTRACT_FREEZE、REQUIREMENTS、TEAM_TASK_BOARD、DECISION_LOG | 适用：新增 `OrderItemResponse.equipment` | 读取四份事实源与冻结记录；用 `git log`/`git show` 确认历史来源；写明原因/范围/兼容性/版本/审批状态/影响；**8 项消费者逐条勾选并写明无需修改理由**；F-03 因存在两组合理解释而登记 D-030 `PENDING` 并暂停实现 | APPLIED |
+| git-pr | 本Skill、AGENTS §15 | 适用：feature 分支与 PR | 自 `develop@0f3c427` 派生 `feature/contract-f08-equipment-item`；只暂存明确文件；提交前 `git diff --check`；PR 目标 `develop` | APPLIED |
+| test-evidence | 本Skill、既有 TE | 适用：契约变更验证 | 真实运行定向 22/22 与全量 254/254 并归档；**三轮真实失败与根因完整保留**，未把失败写成通过；前端/干净库/长稳态标 NOT RUN | APPLIED；TE-20261223-05 |
+| computer-use | 无 | 不适用 | 无 | NOT APPLICABLE |
+
+本记录不构成独立 Review；D-029 为负责人自审批准（依据用户本轮指令），D-030 保持 `PENDING` 未实现。

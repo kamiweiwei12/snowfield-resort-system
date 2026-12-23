@@ -1323,7 +1323,6 @@ booking/application/BookingApplicationService  (@Transactional)
 | Git结果 | PR #18/#19/#21 MERGED；PR #20 OPEN+BLOCKED；未强推、未 `reset --hard`、未改历史/保护/权限/身份 |
 | 下一步 | 所有者本人在 GitHub 对 PR #20 点击 Approve 后合并；或在明确授权下单独处理分支保护（属危险操作） |
 
-
 ## OP-20261223-01：协作进度核查与上手说明交付
 
 | 项目 | 记录 |
@@ -1342,3 +1341,82 @@ booking/application/BookingApplicationService  (@Transactional)
 | Git 操作 | 仅 `git fetch origin --prune`（带临时代理参数）。未提交、未推送、未建/合 PR、未审批、未改保护/权限/历史、未冒用身份 |
 | 未处理发现 | 报告封面「报告版本」仍写 `develop 0080c3c`（实际 `5db0b4f`），记入下一轮待办，本轮不改 |
 | 结论 | 交接文档已交付；PR #20 阻塞如实保留，等待负责人决定路径 |
+
+
+## OP-20261223-02：PR #20 独立批准后合并、main 回归与协作者定位同步
+
+| 项目 | 记录 |
+|---|---|
+| 日期 | 2026-12-23 14:40–16:20 +08:00（Asia/Taipei） |
+| 分类 | GIT + TEST + DOC |
+| 启动 | 本地 `release/2026-12-22@ad5b686`；工作树有 1 个非本轮产生的未提交修改 `docs/COLLABORATION_HANDOFF.md`（「唯一执行负责人」→「执行负责人」、「名义协作者」→「协作者」） |
+| 核查 | PR #20 OPEN / `reviewDecision=APPROVED` / `mergeStateStatus=CLEAN`；`Janovo2117` 于 2026-12-23T06:19:24Z 对头提交 `ad5b686` 给出 APPROVED（review 6474294277） |
+| 用户授权 | 「授权，继续」：授权以 merge commit 合并 PR #20，并授权更新 AGENTS §7/TEAM_WORKFLOW 等协作定位，把 `Janovo2117` 记为有真实协作记录的协作者 |
+| 合并 | `gh pr merge 20 --merge` → GraphQL `EOF`，退出码 1；复查 PR 仍 `merged=false` 后改用 `gh api --method PUT .../pulls/20/merge -f merge_method=merge` → `merged=true`，sha `e190dc2...`；mergedAt 2026-12-23T07:09:19Z |
+| 本地同步 | 把未提交的 handoff 措辞改动备份到临时 diff 后还原 → `git switch main` → `git pull --ff-only`（b9a6313→e190dc2）→ 新建 `docs/post-release-closure` 分支承载本轮文档 |
+| 分支分歧 | 合并后 `origin/develop...origin/main` = `0 3`；另发现 `feature/api-validation-400` 分支与 `Janovo2117` 的 PR #24（已批准后关闭未合并） |
+| 环境 | Docker 引擎未运行；启动 Docker Desktop 后 `docker info` = 29.6.1；`snowfield-db` healthy，5533→5432；`scripts/test-db-init.ps1` → already exists |
+| 测试 | 在 `main@e190dc2` 重跑后端默认 21/21、PostgreSQL 249/249、前端 22/22、lint 0/0、build PASS；日志 `docs/testing/results/2026-12-23/` |
+| 文档 | `AGENTS.md` §7、`TEAM_WORKFLOW.md`、`DEVELOPMENT.md`、`COLLABORATION_HANDOFF.md`、`TEAM_TASK_BOARD.md`、`COURSE_REPORT_DRAFT.md` 封面、`ISSUES.md`、`CHANGELOG.md`、TE/OP/SC、开发日志 |
+| Git/GitHub 操作 | 合并 PR #20（REST，merge commit）；新建 `docs/post-release-closure` 并推送；向 `develop` 发文档同步 PR #25 并合并（develop 批准数 0）；向 `main` 发文档发布 PR 并请 `Janovo2117` 审阅（待 Approve）；未改保护/权限/历史/全局配置 |
+| 未解决 | PR #24 关闭未合并（`ISSUE-20261222-01` 仍 OPEN）；main 文档发布 PR 需再次 Approve；报告封面「指导教师/班级」待填；JMeter 长稳态 NOT RUN |
+
+
+## OP-20261223-03：JDK 21 与必填查询参数修复（PR #24 原作者记录）
+
+> 编号说明：该条目原使用 `OP-20261223-01`，与 develop 上同日协作核查条目重号；按追加式规则改号为 `OP-20261223-03`，原文不改写。
+
+- 分支基线为 `feature/api-validation-400@5db0b4f`，与本地和远端 `develop` 同点，开始时工作区干净。作者：`Janovo2117`。
+- 安装 Microsoft OpenJDK 21 Windows x64 ZIP 并验证官方 SHA-256，`java -version` 与 `javac -version` 均报告 21.0.13.1。用户环境变量写入受 Windows 注册表访问限制，Maven 使用进程级 `JAVA_HOME` 和 `Path`。
+- 为 Spring 必填查询参数异常补充统一 400 响应，并用 MockMvc 验证资源类型接口。复现与回归证据见 TE-20261223-03。
+- 本轮交付为本地分支改动，待人工审查与集成。任务板无独立条目，状态在 `ISSUES.md` 中跟踪。
+
+
+## OP-20261223-04：重开 PR #24、换基线解决冲突并合并
+
+| 项目 | 记录 |
+|---|---|
+| 日期 | 2026-12-23 16:05–16:40 +08:00（Asia/Taipei） |
+| 分类 | GIT + TEST + DOC |
+| 授权 | 用户指令「重开 PR #24 复核后合并（改动已在分支上）处理 ISSUE-20261222-01（低风险、不改契约）」 |
+| 启动 | 本地 `develop@e0870b7`，工作树干净；PR #24 原为 `CLOSED`，头提交 `92b6b1a` 基于 `5db0b4f` |
+| 复核 | 代码审阅：`GlobalExceptionHandler` 新增 `MissingServletRequestParameterException → VALIDATION_FAILED`；`CatalogControllerTest` 覆盖缺参 400 与合法参数 200；错误码符合 API 契约 400 约定 |
+| 重开 | `gh pr reopen 24` 退出码 0；状态 `OPEN`，但 `mergeable=CONFLICTING` |
+| 冲突分析 | `git merge-tree --write-tree origin/develop 92b6b1a` → 5 处冲突，全部为追加式日志；两个代码文件无冲突 |
+| 冲突解决 | 新建 `fix/api-validation-400-merge`（自原作者分支），`git merge origin/develop`，逐文件按「双方记录全保留、按时间排序」解决；发现 PR 侧 `TE/OP-20261223-01` 与 develop 同日条目重号，按追加式规则改号 `TE/OP-20261223-03` 并加编号说明，不删改原文 |
+| 复审 | 在 `92b6b1a` 上 `mvnw.cmd -B test` → 23/23 PASS，退出码 0 |
+| 合并后 | 合并提交合入 `develop`；`ISSUE-20261222-01` 置为 CLOSED |
+| 未执行 | 真实 PostgreSQL `-Pdb` 本轮 **NOT RUN**；计划在下一次全量回归确认 web 契约无 500 依赖 |
+
+
+## OP-20261223-05：IN_REVIEW 任务收口（DB-01~04、BK-01~02、SKI-01、LIFT-01、VER-01、EQ-01）
+
+| 项目 | 记录 |
+|---|---|
+| 日期 | 2026-12-23 16:16–16:30 +08:00（Asia/Taipei） |
+| 分类 | DOC + REVIEW |
+| 授权 | 用户指令「收口 6 个停留在 IN_REVIEW 的任务（DB-01~04、BK-01~02、VER、SKI、LIFT、EQ-01）」 |
+| 启动 | 本地 `develop`，已 `pull --ff-only` 至含 PR #27（`3f55d80`）的最新提交 |
+| 证据核对 | 逐条比对任务板验收标准与 `TEST_EVIDENCE.md` 既有条目（TE-20261127-01/02、TE-20261201-05~14）；确认 BK-03 不在本次范围并显式保留其 IN_REVIEW 状态 |
+| 在最新基线复验 | 合并 PR #24 后在 `develop` 运行 `mvnw.cmd -B -Pdb test` → **251/251 PASS**，逐个确认各任务对应测试类均通过（见 TE-20261223-04） |
+| 状态变更 | DB-01、DB-02、DB-03、DB-04、BK-01、BK-02、SKI-01、LIFT-01、VER-01、EQ-01 → **DONE**，每条注明收口的测试类与证据编号 |
+| 未变更 | BK-03 保持 IN_REVIEW（长稳态 NOT RUN）；UI-02、UI-03 保持 IN_PROGRESS；PKG-01、RPT-01 保持 TODO；PERF-01 保持 IN_PROGRESS |
+| 审查性质 | 负责人自审，**不是**独立第二人 Review；任务板与证据均如实标注 |
+| 风险 | 无代码改动；仅状态与证据引用变更。开工前若已有他人认领需复核，本轮确认无 |
+
+
+## OP-20261223-06：contract-change 实施 F-08/F-09 与 F-03 口径待决
+
+| 项目 | 记录 |
+|---|---|
+| 日期 | 2026-12-23 20:00–21:00 +08:00（Asia/Taipei） |
+| 分类 | DESIGN + FEAT + TEST + DOC |
+| 授权 | 用户指令「走 contract-change 做 F-03→RPT-01，或 F-06+F-08」二选一 |
+| 选择与理由 | 选 **F-08（附 F-09）**：可由既有结构与已批准语义直接推导，无口径歧义；F-06（管理端装备查询列表）属新增端点、F-03 属统计口径未定，均不在本轮授权的最小范围内 |
+| F-03 处理 | 按 `contract-change` 第 6 步登记 **D-030 为 `PENDING`**：`REQUIREMENTS.md` FR-G 只给方向未定口径，收入/入住率各存在两种合理解释，暂停实现并列出四项待决事项 |
+| 契约变更 | 仅 `docs/API_CONTRACT.md` 的 `OrderItemResponse` 增 `equipment` 子对象 + 语义段；8 项消费者逐条核对，其中 6 项写明「无需修改」理由（见 D-029） |
+| 实现 | `OrderQueryMapper`（LEFT JOIN `equipment_rental`/`equipment_model` + `string_agg` 子查询）、`OrderQueryAdapter`、`OrderQueryPort`、`OrderResponse`、`OrderController` |
+| 失败与修复 | 三轮真实失败均保留：`array_agg` 类型映射导致订单详情 500（连原有测试一起挂）→ 改 `string_agg`；测试期望总额与取件时机错误 → 修正；时间格式非 ISO → `to_char` 比对。详见 TE-20261223-05 |
+| 测试 | 定向 `RentalWebIT` **22/22 PASS**；全量 PostgreSQL **254/254 PASS**，退出码 0；日志 `docs/testing/results/2026-12-23/mvn-db-test-f08.log` |
+| 未改 | Flyway 迁移（仍 V1–V10）、数据库结构、公共枚举、前端 |
+| 审查性质 | 负责人自审，非独立 Review；D-029 批准证据为用户本轮指令 |

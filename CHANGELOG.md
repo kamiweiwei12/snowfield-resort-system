@@ -4,13 +4,23 @@
 
 ## [Unreleased]
 
+### Changed
+
+- 2026-12-23 `ISSUE-20261222-01` 收口：重开协作者 PR #24，在派生分支解决过期基线产生的日志冲突后以 PR #27 合并（`3f55d80`）。`GET /api/v1/resource-types` 缺少 `campgroundId` 现返回 400 `VALIDATION_FAILED` 而非 500；新增 `CatalogControllerTest` 两例。合并后全量 PostgreSQL 回归 **251/251 PASS**，确认无既有用例依赖 500。
+- 2026-12-23 任务状态收口：`DB-01`、`DB-02`、`DB-03`、`DB-04`、`BK-01`、`BK-02`、`SKI-01`、`LIFT-01`、`VER-01`、`EQ-01` 在最新 `develop` 全量回归通过后由 `IN_REVIEW` 改为 `DONE`（负责人自审，附测试证据 TE-20261223-04）；`BK-03` 因长稳态 NOT RUN 保持 `IN_REVIEW`。
+- 2026-12-23 版本发布闭环：PR #20 经协作者 `Janovo2117` 独立 Approve（2026-12-23T06:19:24Z，被审提交 `ad5b686`，review id `6474294277`）后以 merge commit 合并至 `main`（`e190dc2`，07:09:19Z）。合并后在 `main@e190dc2` 复跑后端默认 21/21、真实 PostgreSQL 249/249、前端 22/22、lint 0 error、build PASS（TE-20261223-02）。
+- 协作者定位订正：`AGENTS.md` §7、`TEAM_WORKFLOW.md`、`DEVELOPMENT.md`、`COLLABORATION_HANDOFF.md` 把 `Janovo2117` 由「名义协作者」改为「协作者」，并记录其真实 Approve PR #20 与提交 PR #24 的事实；Review 仍为可选质量增强，不是合入门禁。报告封面版本引用由过时的 `develop 0080c3c` 更正为 `main e190dc2`；`ISSUES.md` 追加 `ISSUE-20261222-01` 的 PR #24 关闭未合并状态。
+
 ### Fixed
 
+- 缺少必填查询参数时返回 HTTP 400 和 `VALIDATION_FAILED`，并在 `fieldErrors` 中标出缺失参数。新增资源类型接口的缺参与成功请求回归测试。
 - 修复住宿搜索固定使用首个营地的问题：搜索表单新增营地选择，`campgroundId`随URL参数往返并用于可用性查询；人工验收fixture可明确选择“创建订单压测营地”，不再因fixture位于第二个营地而错误显示空结果。
 - 修复Windows端口绑定失败后的数据库初始化诊断：确认当前主机5433落在系统排除区间5433–5532，本机`.env`改用5533；`test-db-init.ps1`不再对未启动容器强读不存在的Health字段，而是给出容器状态、Compose和排除端口处理提示；人工验收与开发文档同步明确先检查端口、成功启动后再读取映射。
 
 ### Added
 
+- 2026-12-23 按 **D-029** 为 `OrderItemResponse` 新增可空 `equipment` 子对象（F-08/F-09）：暴露型号 `modelId/modelCode/modelName/trackingMode`、`rentalPeriod{startAt,endAt}`、`rentalStatus`（含 `OVERDUE`）、`quantity`、`depositAmount`、`assetCodes`（仅 ASSET 模式）与 `pickedUpAt/overdueAt/returnedAt`。纯增量只读投影，不改 Flyway（仍 V1–V10）、数据库结构或公共枚举，前端既有行为不受影响。`RentalWebIT` 22/22（新增 3 例）、全量 PostgreSQL 254/254 PASS（TE-20261223-05）。
+- 2026-12-23 登记 **D-030 统计口径为 `PENDING`**：`GET /admin/statistics/overview` 的 DTO 因 `REQUIREMENTS.md` FR-G 未定义收入/入住率口径而暂缓实现，列出四项待决事项；`F-03` 与 `RPT-01` 保持 OPEN/TODO，未编造指标。
 - 新增 `docs/COLLABORATION_HANDOFF.md` 协作上手说明：以 2026-12-23 实查结果记录 `main`/`develop`/`release` 位置与分歧（13/1、0/0）、`main` 分支保护与 PR #20 `BLOCKED` 的真实原因及三条可选路径、任务板各状态的真实完成度、`ISSUES.md` 中仍 OPEN 的契约缺口清单（F-01~F-13、ISSUE-20261222-01）、Windows 本机环境搭建与测试门禁命令、GitHub 协作硬规则与第一轮动作清单；文档只陈述可复核事实，不含代码、契约或迁移变更。
 - 新增`docs/testing/MANUAL_ACCEPTANCE_GUIDE.md`，提供从`main`拉取、隔离测试库启动、fixture、客户住宿全流程、权限/空错态/移动端、管理员边界、Swagger/自动测试到清理的人工验收步骤，并明确前端占位页和未实现套餐/统计不得验收为完成。
 - 启动 DOC-01 课程报告：新增 `docs/report/COURSE_REPORT_DRAFT.md`，按引言、需求、架构、数据库设计、高级数据库特性、业务/前端实现、测试性能、已知问题、总结和参考资料形成证据化初稿；明确区分已验证结果与套餐、统计、管理端、JMeter长稳态、视频及干净环境重装等未完成项。

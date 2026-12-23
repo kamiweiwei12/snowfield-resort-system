@@ -1,14 +1,14 @@
 # 协作伙伴上手说明（COLLABORATION_HANDOFF）
 
-> 状态：`ACTIVE` · 核查时间：2026-12-23 10:57–11:35 +08:00 · 核查人：朱承威（`kamiweiwei12`，项目唯一执行负责人）
+> 状态：`ACTIVE` · 初版核查 2026-12-23 10:57–11:35；发布闭环更新 2026-12-23 15:51–16:20 +08:00 · 核查人：朱承威（`kamiweiwei12`，执行负责人）
 > 本文只描述**截至核查时间可复核的真实状态**；`UNKNOWN` / `NOT RUN` 不得被读成 `PASS`。
-> 本文**不是**独立第二人 Review，也不能替代 `AGENTS.md` 与 `.agents/skills/*` 的门禁。
+> 本文**不是**独立 Review，也不能替代 `AGENTS.md` 与 `.agents/skills/*` 的门禁。
 
 ---
 
 ## 0. 一句话现状
 
-后端与数据库主线（住宿、滑雪票/课程、缆车、装备、核销、模拟支付）已在 `develop` 闭环并通过真实 PostgreSQL 全量测试；前端已完成顾客侧住宿发现→下单→支付→我的订单链路；课程报告材料（图、截图、视频、干净库证据）已齐全。**当前唯一阻塞项是版本发布 PR #20 因 `main` 分支保护等一个 approving review 而无法合并**；此外套餐成交、统计 Dashboard、管理端房态/价格、JMeter 长稳态仍未完成。
+后端与数据库主线（住宿、滑雪票/课程、缆车、装备、核销、模拟支付）已在 `develop` 闭环并通过真实 PostgreSQL 全量测试；前端已完成顾客侧住宿发现→下单→支付→我的订单链路；课程报告材料（图、截图、视频、干净库证据）已齐全。**版本发布 PR #20 已于 2026-12-23 合并到 `main`（`e190dc2`）**，合并后复跑后端默认 21/21、真实 PostgreSQL 249/249、前端 22/22、lint/build 全部通过。尚未完成：套餐成交、统计 Dashboard、管理端房态/价格、JMeter 长稳态；`ISSUE-20261222-01`（缺参 500→400）仍 OPEN。
 
 ---
 
@@ -17,15 +17,17 @@
 | 项目 | 真实状态 |
 |---|---|
 | 仓库 | <https://github.com/kamiweiwei12/snowfield-resort-system>（public 之外需授权；协作者见 §7） |
-| `origin/main` | `b9a6313`（Merge PR #14，2026-12-03），**落后 develop 13 个提交** |
-| `origin/develop` | `5db0b4f`（Merge PR #23） |
-| `origin/release/2026-12-22` | `5db0b4f`，与 develop 无差异（`git rev-list --left-right --count` → `0 0`） |
-| 本地当前分支 | `release/2026-12-22`，工作树干净，与 `origin/release/2026-12-22` 一致 |
+| `origin/main` | `e190dc2`（Merge PR #20，2026-12-23），含 PR #14 之后的全部发布内容 |
+| `origin/develop` | 发布时为 `5db0b4f`（Merge PR #23）；发布一度落后 main 3 个提交，本轮以 `docs/post-release-closure` 同步 PR 把 main 的发布提交带回 develop |
+| `origin/release/2026-12-22` | `ad5b686`（发布分支头），已随 PR #20 合并进 `main` |
+| 最近发布 | PR #20 `release/2026-12-22 → main` 已 **MERGED**：reviewer `Janovo2117`（APPROVED，2026-12-23T06:19:24Z，被审提交 `ad5b686`，review id `6474294277`）；合并提交 `e190dc2d1c659dd4a79f41798a178fe81fc267e6`，mergedAt 2026-12-23T07:09:19Z |
+| 协作者动态 | `Janovo2117` 提交 PR #24（`92b6b1a`，缺参校验修复）；`kamiweiwei12` 于 2026-12-23T05:06:09Z Approve，PR 又于 06:38:52Z 被关闭、**未合并**；修复不在 main/develop |
+| 本地当前分支 | `docs/post-release-closure`（本轮文档同步分支，基于 `main`） |
 | Flyway 迁移 | `V1`–`V10`（V1 baseline … V10 equipment_and_package_component），**已进入 develop，不可编辑** |
 | 公共契约版本 | `v1.0-rc`（未升级正式冻结版，见 `docs/CONTRACT_FREEZE.md`） |
 | CI | 仓库**无 GitHub Actions 工作流**（`gh run list` 为空）；质量门禁全靠本地命令 + `docs/audit/TEST_EVIDENCE.md` |
 | Issue | GitHub 上 **0 个 open Issue**；问题跟踪实际在 `docs/audit/ISSUES.md` |
-| 分支保护 | `main`：`required_approving_review_count=1`、`enforce_admins=true`、禁强推/禁删除；`develop`：批准数已调为 0，保留管理员保护 |
+| 分支保护 | `main`：`required_approving_review_count=1`、`enforce_admins=true`、禁强推/禁删除（2026-12-23 已由 `Janovo2117` 实际 Approve PR #20 后合并）；`develop`：批准数已调为 0，保留管理员保护 |
 
 **网络提示**：本机 Git 全局残留 `http.proxy/https.proxy = 127.0.0.1:10808`，该端口当前无监听。代理实际端口为 **10818**。`git` 与 `gh` 需临时指定代理，**不要改全局 Git 配置**（属治理红线）：
 
@@ -56,21 +58,19 @@ $env:HTTPS_PROXY = "http://127.0.0.1:10818"; gh pr list
 - `RPT-01` 统计视图与 Dashboard（`F-03` 契约 DTO 未定义，是前置阻塞）。
 
 ### 2.5 部分完成（PARTIAL）
-- `DOC-01` 课程报告：材料齐全，剩 JMeter 长稳态、封面「指导教师/班级」两项待本人填写、版本 PR 未合并。
+- `DOC-01` 课程报告：材料齐全且版本 PR #20 已合并（`e190dc2`）；剩 JMeter 长稳态、封面「指导教师/班级」两项待本人填写。
 
 ---
 
-## 3. 当前唯一硬阻塞：版本 PR #20
+## 3. 版本发布已闭环：PR #20 已合并（2026-12-23）
 
-- PR：<https://github.com/kamiweiwei12/snowfield-resort-system/pull/20>，`release/2026-12-22 → main`，`mergeable=MERGEABLE`，`mergeStateStatus=BLOCKED`，`reviewDecision=REVIEW_REQUIRED`，0 条 review。
-- 原因：`main` 分支保护要求 1 个 approving review 且 `enforce_admins=true`；GitHub 拒绝作者自批（`Can not approve your own pull request`）。
-- PR 内容已核实：无 Flyway 新增/修改（仍 V1–V10），无 API/DTO/ENUM/DB 结构变更；包含 PR #18（Windows 保留端口启动诊断）、PR #19（多营地搜索营地选择）、PR #21（报告材料）、PR #22/#23（审计与原始日志）。
-- 可选路径（**都必须先取得项目负责人明确授权**，见 `AGENTS.md` §15）：
-  1. 仓库所有者本人或 `Janovo2117` 自愿在 GitHub 点击 **Approve** → 合并（最小动作，推荐）；
-  2. 在明确授权下修改 `main` 分支保护（属危险操作，需留决策记录与读回证据）；
-  3. 保持现状，继续在 `develop` 上开发（`main` 版本落后，报告封面需注明集成分支）。
-
-> 前一轮已尝试 `gh pr review 20 --approve`，被 GitHub 拒绝；**未**修改保护、**未**绕过、**未**冒用他人身份。
+- PR：<https://github.com/kamiweiwei12/snowfield-resort-system/pull/20>，`release/2026-12-22 → main`，状态 **MERGED**。
+- 独立 Review：`Janovo2117`（仓库协作者）于 2026-12-23T06:19:24Z 对头提交 `ad5b686` 给出 **APPROVED**，review id `6474294277`。这是仓库内可复核的独立第二人 Review 证据。
+- 合并：用户明确授权「授权，继续」并要求用 merge commit；先前 `gh pr merge` 因 GraphQL EOF 失败，确认 PR 仍 `merged=false` 后改用 REST `PUT /repos/{owner}/{repo}/pulls/20/merge` 成功，返回 `merged=true`，合并提交 `e190dc2`（mergedAt 2026-12-23T07:09:19Z）。
+- 合并后验证（`main@e190dc2`，TE-20261223-02）：后端默认 21/21、真实 PostgreSQL 249/249（0 失败/0 错误/0 跳过）、前端 22/22、lint 0 warning/0 error、build PASS；原始日志在 `docs/testing/results/2026-12-23/`。
+- 发布内容：PR #18（Windows 端口诊断）、#19（多营地搜索）、#21（报告材料）、#22/#23（审计与原始日志）以及 `ad5b686` 的交接说明；**无** Flyway 新增/修改（仍 V1–V10），无 API/DTO/ENUM/DB 结构变更。
+- 遗留：`Janovo2117` 的 PR #24（`92b6b1a`，资源类型缺参 500→400）已被 `kamiweiwei12` Approve，但随后被关闭未合并；该修复不在 main/develop，`ISSUE-20261222-01` 仍 OPEN。是否重开合并由负责人决定。
+- 未改分支保护、未绕过审批、未冒用他人身份；`main` 的 1-approval 保护仍然生效。
 
 ---
 
@@ -90,7 +90,7 @@ $env:HTTPS_PROXY = "http://127.0.0.1:10818"; gh pr list
 | `F-13` | P2 | `GET /equipment/models` 实现要求 `campgroundId/from/to`，但 API 契约未写 → 联调只能看代码 |
 | `F-01` | P2 | `GET /orders/me` 无服务端状态/关键字筛选参数 |
 | `F-02` | P1 | `OrderResponse` 不含核销码，明文仅在支付成功响应出现一次 → 刷新/换设备后无法再查看 |
-| `ISSUE-20261222-01` | P2 | `GET /resource-types` 缺 `campgroundId` 返回 **500 而非 400**（`MissingServletRequestParameterException` 未映射）；建议补全局映射 + 契约测试 |
+| `ISSUE-20261222-01` | P2 | `GET /resource-types` 缺 `campgroundId` 返回 **500 而非 400**（`MissingServletRequestParameterException` 未映射）。2026-12-23：`Janovo2117` 的 PR #24（`92b6b1a`）已取得负责人 Approve 但随后被关闭未合并；修复不在 main/develop，仍 OPEN |
 
 ---
 
@@ -131,33 +131,33 @@ npm --prefix frontend run build
 > 后端启动需注入 `SNOWFIELD_DB_PASSWORD`、`SNOWFIELD_JWT_SECRET`（≥32 随机字节）；`SNOWFIELD_OPENAPI_ENABLED` 默认 `false`，本地看 Swagger 才设 `true`。
 > 报告取证用脚本要求后端在 **:18080**、前端 **localhost:5173**、Chrome 以 `--remote-debugging-port=9222` 启动（见 `scripts/demo/*.mjs` 文件头注释）。
 
-**可复现的基线证据**（不是本轮重跑，而是已归档结果）：
+**可复现的基线证据**（2026-12-23 在 `main@e190dc2` 合并后真实重跑 4 类检查；迁移与 API 链路为 2026-12-22 归档、本轮未重跑）：
 
-| 检查 | 归档结果 | 原始日志 |
+| 检查 | 结果 | 原始日志 |
 |---|---|---|
-| 后端默认测试 | 21/21 PASS | `docs/testing/results/2026-12-22/` |
-| 真实 PostgreSQL 集成 | 249/249 PASS（0 失败/0 错误/0 跳过） | `mvn-db-test.log` |
-| 干净库迁移 | V1→V10 10/10 success，41 表 / 3 排斥约束 / 109 CHECK / 59 FK / 6 GiST | `clean-db-v1-v10-migration.log` |
-| 主流程真实 API | 报价 616.00 → 201 → 同键重放幂等 → SUCCEEDED → CONFIRMED → CANCELLED | TE-20261222-01 |
-| 前端 | 22/22 PASS，lint 0/0，build PASS | TE-20261222-02 |
+| 后端默认测试 | 2026-12-23 复跑 21/21 PASS | `docs/testing/results/2026-12-23/mvn-default-test.log` |
+| 真实 PostgreSQL 集成 | 2026-12-23 复跑 249/249 PASS（0 失败/0 错误/0 跳过） | `docs/testing/results/2026-12-23/mvn-db-test.log` |
+| 干净库迁移 | 2026-12-22 归档 V1→V10 10/10 success，41 表 / 3 排斥约束 / 109 CHECK / 59 FK / 6 GiST（本轮未重跑） | `docs/testing/results/2026-12-22/clean-db-v1-v10-migration.log` |
+| 主流程真实 API | 2026-12-22 归档：报价 616.00 → 201 → 同键重放幂等 → SUCCEEDED → CONFIRMED → CANCELLED（本轮未重跑） | TE-20261222-01 |
+| 前端 | 2026-12-23 复跑 22/22 PASS，lint 0/0，build PASS | `docs/testing/results/2026-12-23/frontend-*.log` |
 
 ---
 
 ## 6. 上手路径建议（按价值/阻塞排序）
 
 1. **先读**：`AGENTS.md` → `.agents/skills/project-governance/SKILL.md` → `docs/DEVELOPMENT.md` → `docs/TEAM_TASK_BOARD.md` → 本文 → 对应领域的契约文档。**不要**跳过本 Skill 直接改代码。
-2. **先做低风险、高确定性的**：`ISSUE-20261222-01`（缺参 500→400 + 一条契约测试）。改动局限在全局异常处理器，不碰契约，能做完整 TDD。
+2. **先做低风险、高确定性的**：`ISSUE-20261222-01`（缺参 500→400 + 一条契约测试）。`Janovo2117` 的 PR #24 已给出候选修复但关闭未合并，可决定重开审查合并或按同一思路重新实现。改动局限在全局异常处理器，不碰契约。
 3. **再做需要契约变更的**：`F-03`（统计 DTO）打头 → `RPT-01` Dashboard；或 `F-06` + `F-08`（管理端装备查询、订单装备子对象）→ 打通管理端履约与用户订单可见性。**先提交设计变更并留下负责人批准记录，再动 DTO/OpenAPI/前端类型/测试/文档。**
 4. **收口已有 IN_REVIEW**：逐条核对 TE 证据后把 `DB-01~04`、`BK-01~02`、`SKI-01`、`LIFT-01`、`VER-01`、`EQ-01` 改为 DONE，或如实记录缺口。这是最省力的「进度纠正」。
 5. **补 UI 空缺**：管理端房态/价格（前置 `F-04`/`F-05`）、票务核销码浏览器分支（注意 `F-02` 的一次性明文边界）。
 6. **性能**：`PERF-01` 长稳态 + 资源监控 + 优化前后对照（前一阶段 NOT RUN，需如实标注）。
-7. **交付**：封面「指导教师/班级」+ 版本 PR #20 合并。
+7. **交付**：填好封面「指导教师/班级」；版本 PR #20 已合并（`e190dc2`）。
 
 ---
 
 ## 7. 协作边界（硬规则，违反即回滚）
 
-- **唯一执行负责人**：朱承威（`kamiweiwei12`）。**名义协作者**：`Janovo2117`（write 权限，Review/Approve 是自愿质量增强，**不是合入门禁**，也不是实施前置条件）。
+- **执行负责人**：朱承威（`kamiweiwei12`）。**协作者**：`Janovo2117`（write 权限；2026-12-23 已独立 Approve PR #20 并提交 PR #24。Review/Approve 是可选质量增强，**不是合入门禁**，也不是实施前置条件）。
 - 分支：日常 feature PR → `develop`；只有已验证 `develop` 才可发版本 PR → `main`。不在 `main` 直接开发，不在 `develop` 直接改未批准业务。
 - 每个任务先 `git fetch origin` → `git switch develop` → `git pull --ff-only` → 再从最新基线派生 `feature/*`。**禁止从过期 feature 分支继续派生。**
 - 公共共享文件（`AGENTS.md`、`TEAM_TASK_BOARD.md`、OpenAPI、公共 DTO、Migration、公共类型、共享组件、ADR）改前必须查认领。
@@ -184,6 +184,6 @@ npm --prefix frontend run build
 
 ## 9. 本文的证据来源
 
-- Git：`git status -sb`、`git log --oneline`、`git rev-list --left-right --count origin/develop...origin/main` → `13 1`、`origin/develop...origin/release/2026-12-22` → `0 0`、`git ls-tree`（V1–V10）。
-- GitHub（`gh`）：`gh pr list --state all`、`gh pr view 20 --json ...`（`mergeStateStatus=BLOCKED`）、`gh issue list --state all`（空）、`gh api .../collaborators`、`gh api .../branches/main/protection`、`gh run list`（空）。
-- 仓库文档：`docs/TEAM_TASK_BOARD.md`、`docs/DEVELOPMENT.md`、`docs/audit/ISSUES.md`、`docs/development-log/2026-12.md`、`docs/report/COURSE_REPORT_DRAFT.md`、`scripts/demo/*`。
+- Git：`git status -sb`、`git log --oneline`、`git rev-list --left-right --count origin/develop...origin/main`（发布前 `13 1`，合并后 `0 3`，本轮同步后归并）、`git rev-list` 核 `e190dc2` 含 `ad5b686` 与 `5db0b4f`、`git ls-tree`（V1–V10）。
+- GitHub（`gh`）：`gh pr view 20 --json ...`（`state=MERGED`、`mergedAt=2026-12-23T07:09:19Z`、`mergeCommit=e190dc2`、`reviewDecision=APPROVED`）、`gh api .../pulls/20/reviews`（`Janovo2117`，APPROVED，`commit_id=ad5b686`，`submitted_at=2026-12-23T06:19:24Z`）、`gh pr view 24 --json ...`（`CLOSED`，未被合并）、`gh api .../branches/develop/protection`（批准数 0）。
+- 仓库文档：`docs/TEAM_TASK_BOARD.md`、`docs/DEVELOPMENT.md`、`docs/audit/ISSUES.md`、`docs/development-log/2026-12.md`、`docs/report/COURSE_REPORT_DRAFT.md`、`docs/testing/results/2026-12-23/`、`scripts/demo/*`。

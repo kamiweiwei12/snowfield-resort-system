@@ -39,8 +39,22 @@ public class OrderQueryAdapter implements OrderQueryPort {
                         row.quantity(), row.unitPrice().toPlainString(), row.subtotal().toPlainString(),
                         row.priceExplanationJson(), row.resourceUnitId(), row.stayMode(), row.startAt(), row.endAt(),
                         row.guestCount(), row.occupancyStatus(), row.skiSessionId(), row.skiStartAt(), row.skiEndAt(),
-                        row.liftSlotId(), row.liftStartAt(), row.liftEndAt()))
+                        row.liftSlotId(), row.liftStartAt(), row.liftEndAt(),
+                        row.rentalId(), row.rentalModelId(), row.rentalModelCode(), row.rentalModelName(),
+                        row.rentalTrackingMode(), row.rentalStartAt(), row.rentalEndAt(), row.rentalStatus(),
+                        row.rentalQuantity(), row.rentalDepositAmount() == null ? null
+                                : row.rentalDepositAmount().toPlainString(),
+                        row.rentalPickedUpAt(), row.rentalOverdueAt(), row.rentalReturnedAt(),
+                        splitAssetCodes(row.rentalAssetCodes())))
                 .toList();
+    }
+
+    /** string_agg 以逗号连接；空/未分配时返回空列表，保持与 D-029 契约一致。 */
+    private static List<String> splitAssetCodes(String joined) {
+        if (joined == null || joined.isBlank()) {
+            return List.of();
+        }
+        return List.of(joined.split(","));
     }
 
     private static OrderHeader header(OrderQueryMapper.OrderHeaderRow row) {

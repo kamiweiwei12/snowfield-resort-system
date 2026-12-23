@@ -44,13 +44,26 @@ public interface OrderQueryMapper {
                    lower(lr.stay_period) AS start_at, upper(lr.stay_period) AS end_at,
                    lr.guest_count, lr.occupancy_status,
                    sb.ski_session_id, ss.start_at AS ski_start_at, ss.end_at AS ski_end_at,
-                   lb.lift_slot_id, ls.start_at AS lift_start_at, ls.end_at AS lift_end_at
+                   lb.lift_slot_id, ls.start_at AS lift_start_at, ls.end_at AS lift_end_at,
+                   er.rental_id, er.model_id AS rental_model_id, em.code AS rental_model_code,
+                   em.name AS rental_model_name, em.tracking_mode AS rental_tracking_mode,
+                   lower(er.rental_period) AS rental_start_at, upper(er.rental_period) AS rental_end_at,
+                   er.status AS rental_status, er.quantity AS rental_quantity,
+                   em.deposit_amount AS rental_deposit_amount,
+                   er.picked_up_at AS rental_picked_up_at, er.overdue_at AS rental_overdue_at,
+                   er.returned_at AS rental_returned_at,
+                   (SELECT string_agg(ea.asset_code, ',' ORDER BY ea.asset_code)
+                      FROM equipment_rental_asset era
+                      JOIN equipment_asset ea ON ea.asset_id = era.asset_id
+                     WHERE era.rental_id = er.rental_id) AS rental_asset_codes
             FROM order_item oi
             LEFT JOIN lodging_reservation lr ON lr.order_item_id = oi.order_item_id
             LEFT JOIN ski_booking sb ON sb.order_item_id = oi.order_item_id
             LEFT JOIN ski_session ss ON ss.ski_session_id = sb.ski_session_id
             LEFT JOIN lift_booking lb ON lb.order_item_id = oi.order_item_id
             LEFT JOIN lift_slot ls ON ls.lift_slot_id = lb.lift_slot_id
+            LEFT JOIN equipment_rental er ON er.order_item_id = oi.order_item_id
+            LEFT JOIN equipment_model em ON em.model_id = er.model_id
             WHERE oi.order_id = #{orderId}
             ORDER BY oi.order_item_id
             """)
@@ -89,6 +102,20 @@ public interface OrderQueryMapper {
                         OffsetDateTime skiEndAt,
                         Long liftSlotId,
                         OffsetDateTime liftStartAt,
-                        OffsetDateTime liftEndAt) {
+                        OffsetDateTime liftEndAt,
+                        Long rentalId,
+                        Long rentalModelId,
+                        String rentalModelCode,
+                        String rentalModelName,
+                        String rentalTrackingMode,
+                        OffsetDateTime rentalStartAt,
+                        OffsetDateTime rentalEndAt,
+                        String rentalStatus,
+                        Integer rentalQuantity,
+                        BigDecimal rentalDepositAmount,
+                        OffsetDateTime rentalPickedUpAt,
+                        OffsetDateTime rentalOverdueAt,
+                        OffsetDateTime rentalReturnedAt,
+                        String rentalAssetCodes) {
     }
 }

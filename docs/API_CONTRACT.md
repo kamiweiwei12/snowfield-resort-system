@@ -102,7 +102,10 @@ OrderItemResponse
   id:string, itemType:OrderItemType, itemName:string, status:OrderItemStatus,
   quantity:int, unitPrice:string, subtotal:string, priceExplanation?:object,
   lodging?:{resourceUnitId,stayMode,startAt,endAt,guestCount,occupancyStatus},
-  ski?:{skiSessionId,startAt,endAt}, lift?:{liftSlotId,startAt,endAt}
+  ski?:{skiSessionId,startAt,endAt}, lift?:{liftSlotId,startAt,endAt},
+  equipment?:{modelId,modelCode,modelName,trackingMode,rentalPeriod:{startAt,endAt},
+    rentalStatus:RentalStatus,quantity:int,depositAmount:string,
+    assetCodes:string[],pickedUpAt?:datetime,overdueAt?:datetime,returnedAt?:datetime}
 
 CancelOrderResponse
   id:string, status:"CANCELLED", refunded:boolean, replayed:boolean
@@ -145,6 +148,8 @@ PackageComponentSelection
 ```
 
 `LodgingSelection` 每项指定一个不同的具体 `resourceUnitId`、住宿模式、起止时刻和人数，因此一次订单可预订多间房。`PackageComponentSelection` 是按 `itemType` 判别的结构，只允许对应目标字段非空；同一 `packageComponentId` 可出现多行以选择多个具体资源，其数量合计必须等于目录组件要求。`LodgingSelection` **不提供 `quantity` 字段**，每一行固定生成一个数量为1的订单项，房间数量由数组元素个数表达；装备的具体ASSET由服务端分配，客户端只选择型号。套餐和单选数组可同时非空，独立数组只表达套餐之外的单选项。一个订单内全部项目必须属于同一营地。
+
+`OrderItemResponse` 的子对象按 `itemType` 判别，与主字段互斥：住宿项只有 `lodging`，滑雪项只有 `ski`，缆车项只有 `lift`，装备项只有 `equipment`，其余为 `null`。`equipment` 子对象（D-029）直接投影 `equipment_rental` 及其所属 `equipment_model`，不引入新枚举、新表或第二套库存事实：`modelId/modelCode/modelName/trackingMode` 来自型号，`rentalPeriod` 为半开区间 `[startAt,endAt)` 的 `timestamptz`，`rentalStatus` 为 `equipment_rental.status` 的 `RentalStatus` 值（含 `OVERDUE`，由 D-002 定时任务写入），`quantity` 为该租赁行数量，`depositAmount` 为按件押金（`numeric(12,2)` 映射为字符串），`assetCodes` 仅在 `trackingMode='ASSET'` 时按 `asset_code` 升序给出已分配资产，`BULK` 时为空数组；`pickedUpAt/overdueAt/returnedAt` 为空表示尚未发生。该子对象只读，履约动作仍走既有 `/admin/equipment/rentals/{id}/*` 端点。
 
 系统不使用 `quoteToken`。创建订单必须重算全部价格和库存，`expectedTotal` 只用于发现用户看到的报价是否变化，不能覆盖服务端金额。若不同，返回409 `PRICE_CHANGED`，`error.details`包含新的报价，且不创建订单。
 

@@ -1572,7 +1572,6 @@
 | 合规判断 | 按 AGENTS.md §15「不得擅自合并 PR、修改分支保护」与 `git-pr` Skill 禁止事项，停止并报告；PR #20 保持 OPEN |
 | 结论 | PASS（报告材料已入 develop）；PR #20 **BLOCKED**，等待仓库所有者本人或已邀请协作者 Approve |
 
-
 ## TE-20261223-01：协作进度核查（只读，无构建）
 
 | 项目 | 结果 |
@@ -1607,3 +1606,127 @@
 | JMeter 长稳态 | **NOT RUN** | 上一阶段即为 NOT RUN，本轮未推进 |
 
 发现但未处理：`docs/report/COURSE_REPORT_DRAFT.md` 封面「报告版本」为 `develop 0080c3c`，实际 develop `5db0b4f`，属过时引用；已记入开发日志待办，本轮未改。
+
+
+## TE-20261223-02：PR #20 独立 Approve、合并及 main 合并后回归
+
+| 项目 | 结果 |
+|---|---|
+| 时间 | 2026-12-23 14:53–16:20 +08:00（Asia/Taipei） |
+| 分类 | GIT + TEST + DOC |
+| 审批证据 | `gh api repos/.../pulls/20/reviews` → user `Janovo2117`，state `APPROVED`，commit_id `ad5b686aa8ce0f3a745089ba4762660b96b4b59b`，submitted_at `2026-12-23T06:19:24Z`，review id `6474294277`，author_association `COLLABORATOR` |
+| 合并前状态 | `gh pr view 20 --json ...` → state OPEN、reviewDecision APPROVED、mergeable MERGEABLE、mergeStateStatus CLEAN、mergedAt null |
+| 合并命令 1 | `gh pr merge 20 --merge` → GraphQL `EOF`，退出码 1；复查 PR 仍 `merged=false` 后才重试 |
+| 合并命令 2 | `gh api --method PUT repos/.../pulls/20/merge -f merge_method=merge ...` → `{"sha":"e190dc2d1c659dd4a79f41798a178fe81fc267e6","merged":true,"message":"Pull Request successfully merged"}`，退出码 0 |
+| 合并结果 | `gh pr view 20 --json ...` → state **MERGED**、mergeCommit `e190dc2d1c659dd4a79f41798a178fe81fc267e6`、mergedAt `2026-12-23T07:09:19Z`、reviewDecision APPROVED |
+| 本地 main | `b9a6313` 快进 15 个提交至 `e190dc2`（`main...origin/main` 一致） |
+| 合并后分歧 | `git rev-list --left-right --count origin/develop...origin/main` → `0 3`（develop 缺 `b9a6313`、`ad5b686`、`e190dc2`；本轮以 docs PR 把发布提交带回 develop） |
+
+| 检查 | 命令 | 结果 | 退出码 |
+|---|---|---|---|
+| 后端默认测试 | `cd backend; .\mvnw.cmd -B test` | Tests run: 21, Failures: 0, Errors: 0, Skipped: 0；BUILD SUCCESS | 0 |
+| 真实 PostgreSQL 集成 | `$env:SNOWFIELD_TEST_DB_URL='jdbc:postgresql://127.0.0.1:5533/snowfield_test'; $env:SNOWFIELD_DB_PASSWORD=...; .\mvnw.cmd -B -Pdb test` | Tests run: 249, Failures: 0, Errors: 0, Skipped: 0；BUILD SUCCESS；Total time 04:22 min | 0 |
+| 前端测试 | `npm --prefix frontend test` | tests 22 / pass 22 / fail 0 | 0 |
+| 前端 lint | `npm --prefix frontend run lint` | Found 0 warnings and 0 errors | 0 |
+| 前端 build | `npm --prefix frontend run build` | `✓ built in ...` 成功 | 0 |
+
+原始日志：`docs/testing/results/2026-12-23/mvn-default-test.log`、`mvn-db-test.log`、`frontend-test.log`、`frontend-lint.log`、`frontend-build.log`。
+
+环境：Windows；Docker Desktop 29.6.1（本轮启动）；`snowfield-db` healthy，端口映射 5533→5432；`scripts/test-db-init.ps1` 返回 `test database snowfield_test already exists; nothing changed.`。无 GitHub Actions（`gh run list` 空）。
+
+| 未运行项 | 状态 | 说明 |
+|---|---|---|
+| 干净库 V1→V10 | **NOT RUN** | 本轮未重跑；沿用 2026-12-22 归档（TE-20261222-01） |
+| 主流程真实 API | **NOT RUN** | 本轮未重跑；沿用 2026-12-22 归档 |
+| JMeter 长稳态 | **NOT RUN** | 未推进 |
+
+发现：PR #24（`Janovo2117`，`92b6b1a`，base develop，缺参校验修复）于 `2026-12-23T05:06:09Z` 被 `kamiweiwei12` APPROVED，`2026-12-23T06:38:52Z` 被 `kamiweiwei12` 关闭，`mergedAt=null`；修复不在 main/develop，`ISSUE-20261222-01` 仍 OPEN。
+
+
+## TE-20261223-03：必填查询参数错误响应（PR #24 复核与合并）
+
+> 编号说明：原 PR #24 分支内曾使用 `TE-20261223-01`，与 develop 上 2026-12-23 的协作核查条目重号；按追加式规则，本条以 `TE-20261223-03` 归档，原内容不改写。
+
+- 环境：Windows x64 / PowerShell，分支 `feature/api-validation-400`（基线 `5db0b4f`），Microsoft OpenJDK 21.0.13.1，Maven Wrapper 3.9.16。
+- 原作者复测（2026-12-23 12:17–12:22）：首轮 `-Dtest=CatalogControllerTest` 因 Mockito 动态代理在 Windows 触发 `could not open (5) pipe` 中止（退出码 1，无结论）；改用测试替身后修复前 **1 失败**（`Status expected:<400> but was:<500>`，退出码 1）；修复后默认测试 **23/23 PASS**，退出码 0。
+- 负责人复核（2026-12-23 16:05）：检出 `92b6b1a`，`cd backend; .\mvnw.cmd -B test` → **Tests run: 23, Failures: 0, Errors: 0, Skipped: 0；BUILD SUCCESS**，退出码 0。
+
+| 检查 | 结果 | 说明 |
+|---|---|---|
+| 分支基线兼容性 | 冲突 | `92b6b1a` 基于 `5db0b4f`；在 `develop@e0870b7` 重开后 `mergeable=CONFLICTING` |
+| 冲突范围 | 仅日志 | `git merge-tree --write-tree origin/develop 92b6b1a` → 5 处冲突均在 `docs/audit/{ISSUES,OPERATION_LOG,SKILL_COMPLIANCE,TEST_EVIDENCE}.md` 与 `docs/development-log/2026-12.md`；`GlobalExceptionHandler.java`、`CatalogControllerTest.java` 无冲突 |
+| 冲突解决 | PASS | 在 `fix/api-validation-400-merge` 合并 `develop`，双方记录全保留、按时间排序；代码文件保持原作者实现 |
+| 契约一致性 | PASS | 错误码 `VALIDATION_FAILED` 与 `docs/API_CONTRACT.md` 第 305 行「400 → VALIDATION_FAILED」一致 |
+| 合并后 `mvnw.cmd -B test` | PASS | 见下方复跑 |
+| 真实 PostgreSQL `-Pdb` | **NOT RUN** | 改动仅限 web 异常映射与展示单元测试，未触及数据访问 |
+
+待在下一次全量 `-Pdb` 回归中确认：公共 web 层缺参统一改为 400 后，无既有集成用例依赖 500。
+
+
+## TE-20261223-04：IN_REVIEW 任务收口回归（develop 全量）
+
+| 项目 | 结果 |
+|---|---|
+| 时间 | 2026-12-23 16:11–16:16 +08:00（Asia/Taipei） |
+| 基线 | `develop`（含 PR #27 合并 `3f55d80`），合并 PR #24 之后的提交 |
+| 环境 | Windows；Docker Desktop 29.6.1；`snowfield-db` healthy，5533→5432；`SNOWFIELD_TEST_DB_URL=jdbc:postgresql://127.0.0.1:5533/snowfield_test` |
+| 命令 | `cd backend; .\mvnw.cmd -B -Pdb test` |
+| 结果 | **Tests run: 251, Failures: 0, Errors: 0, Skipped: 0；BUILD SUCCESS**；Total time 03:27；退出码 0 |
+| 日志 | `docs/testing/results/2026-12-23/mvn-db-test-after-pr24.log` |
+
+按任务验收标准核对的测试类（全部在本轮运行中通过）：
+
+| 任务 | 核对类 | Tests run |
+|---|---|---|
+| DB-01 | `IdentityWebIT`、`AppUserMapperIT` | 通过（见日志） |
+| DB-02 | `FlywayMigrationIT`、`ResourceAndPriceConstraintIT` | 9/9、21/21 |
+| DB-03 | `ResourceAndPriceConstraintIT`、`BookingApplicationServiceIT` | 21/21、33/33 |
+| DB-04 | `FlywayMigrationIT`、`OrderAndPaymentConstraintIT`、`WinterActivityConstraintIT` | 9/9、20/20、9/9 |
+| BK-01 | `DiscoveryWebIT`、`WinterCatalogWebIT` | 通过、3/3 |
+| BK-02 | `BookingApplicationServiceIT`、`OrderWebIT`、`PaymentApplicationServiceIT`、`SecurityPaymentWebIT` | 33/33、通过、通过、23/23 |
+| SKI-01 | `WinterActivityConstraintIT`、`BookingApplicationServiceIT` | 9/9、33/33 |
+| LIFT-01 | `WinterCatalogWebIT`、`BookingApplicationServiceIT` | 3/3、33/33 |
+| VER-01 | `VerificationWebIT`、`VerificationApplicationIT` | 6/6、通过 |
+| EQ-01 | `EquipmentConstraintIT`、`FlywayMigrationIT` | 10/10、9/9 |
+
+| 未运行项 | 状态 | 说明 |
+|---|---|---|
+| JMeter 长稳态、资源监控、优化前后对照 | **NOT RUN** | 未推进（PERF-01 / BK-03 仍保持 IN_PROGRESS / IN_REVIEW） |
+| 浏览器端管理端房态、价格、票务核销码分支 | **NOT RUN** | 前端未接（UI-02/UI-03 仍 IN_PROGRESS） |
+
+**验证边界**：本条证明 6 类任务的自动化与数据库证据在最新 `develop` 上依然成立，属**负责人自审**；不构成独立第二人 Review，也不代表管理端、套餐、统计或长稳态性能已验证。
+
+
+## TE-20261223-05：D-029 订单详情装备子对象（F-08/F-09）
+
+| 项目 | 结果 |
+|---|---|
+| 时间 | 2026-12-23 16:20–20:55 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/contract-f08-equipment-item`，自 `develop@0f3c427` |
+| 环境 | Windows；Docker Desktop 29.6.1；`snowfield-db` healthy，5533→5432；PostgreSQL 16 |
+| 变更性质 | 纯增量只读投影；未改 Flyway（仍 V1–V10）、数据库结构、公共枚举 |
+
+### 失败与修复过程（如实保留）
+
+| 轮次 | 现象 | 根因 | 处理 |
+|---|---|---|---|
+| 1 | `RentalWebIT` 22 项中 14 errors + 1 failure；**连原有 19 项也失败** | 首版用 `array_agg(...)` 返回 `character varying[]`，MyBatis 无法映射为 `List<String>`，订单详情抛异常 → 创建/读取订单接口 500 | 改为 `string_agg(ea.asset_code, ',' ORDER BY ea.asset_code)`，适配层 `splitAssetCodes` 拆分为 `List<String>` |
+| 2 | 新增 3 例中 2 例失败 | ①测试期望总额沿用硬编码 `"300.00"`，而 BULK×2=300、ASSET×2=600、BULK×1=150，触发 `PRICE_CHANGED`；②租期在未来导致取件被 `INVALID_STATE_TRANSITION` 拒绝 | ①新增 `createOrder(key, selection, expectedTotal)` 重载并按型号单价+押金传正确总额；②按既有测试做法先把租期移到已开始 |
+| 3 | 1 例 `DateTimeParse` | `lower(rental_period)::text` 返回 `2026-12-25 20:48:06.876739+08`，非 ISO-8601 | 改用 `to_char(... AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US') \|\| 'Z'` 与 `OffsetDateTime.parse` 比较 |
+
+### 最终结果
+
+| 检查 | 命令 | 结果 | 退出码 |
+|---|---|---|---|
+| 定向 | `.\mvnw.cmd -B -Pdb "-Dtest=RentalWebIT" test` | **Tests run: 22, Failures: 0, Errors: 0, Skipped: 0**（原 19 + 新增 3） | 0 |
+| 全量 | `.\mvnw.cmd -B -Pdb test` | **Tests run: 254, Failures: 0, Errors: 0, Skipped: 0**；Total time 04:02 | 0 |
+
+原始日志：`docs/testing/results/2026-12-23/mvn-db-test-f08.log`。
+
+新增用例覆盖：`orderDetailExposesEquipmentProjectionForBulkRental`（BULK 子对象字段、`assetCodes` 为空、租期与数据库区间一致、三个时间戳为 null）、`orderDetailExposesAllocatedAssetCodesForAssetRental`（ASSET 分配 `A-1`/`A-2` 且升序）、`orderDetailExposesOverdueRentalStatusAndTimestamp`（`OVERDUE` + `overdueAt` + `pickedUpAt` 非空）。
+
+| 未运行项 | 状态 | 说明 |
+|---|---|---|
+| 前端装备详情展示 | **NOT RUN** | 前端尚未接入该子对象 |
+| 干净库 V1→V10 | **NOT RUN** | 无迁移变更，未重跑 |
+| JMeter 长稳态 | **NOT RUN** | 未推进 |
