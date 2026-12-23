@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { cancellationAvailability, filterOrders, priceExplanationLines } from './orderRules.ts'
+import { monthDays, onDay } from './calendarRules.ts'
+import { equipmentFacts, validOrderId, cancellationAvailability, filterOrders, priceExplanationLines } from './orderRules.ts'
 import type { OrderResponse, OrderSummaryResponse } from '../types/api.ts'
 
 const summary = (id: string, status: OrderSummaryResponse['status']): OrderSummaryResponse => ({
@@ -24,4 +25,31 @@ test('only untouched pending or confirmed orders are cancellable', () => {
 test('price explanations use only string lines from the frozen object field', () => {
   assert.deepEqual(priceExplanationLines({ priceExplanation: { explanation: ['基础价', 42, '周末价'] } }), ['基础价', '周末价'])
   assert.deepEqual(priceExplanationLines({ priceExplanation: null }), [])
+})
+
+test('lookup preserves bigint precision and rejects path fragments', () => {
+  assert.equal(validOrderId('9223372036854775807'), true)
+  for (const id of ['0', '01', '-1', '9223372036854775808', '../1', '1?status=HELD', '1.5']) {
+    assert.equal(validOrderId(id), false)
+  }
+})
+
+test('calendar uses Shanghai midnight and half-open intervals', () => {
+  assert.equal(monthDays('2028-02').length, 29)
+  assert.equal(monthDays('2027-02').length, 28)
+  const interval = { source: 'LODGING', status: 'HELD', startAt: '2027-01-31T16:00:00Z', endAt: '2027-02-01T16:00:00Z' } as const
+  assert.equal(onDay('2027-01-31', interval), false)
+  assert.equal(onDay('2027-02-01', interval), true)
+  assert.equal(onDay('2027-02-02', interval), false)
+  assert.equal(onDay('2027-02-02', { source: 'MAINTENANCE', status: 'OPEN' }), true)
+})
+
+test('equipment facts distinguish per-unit deposit, assets and overdue rentals', () => {
+  const item = {
+    modelId: '1', modelCode: 'SN', modelName: '雪板', rentalStatus: 'OVERDUE', quantity: 2, depositAmount: '50.00',
+    rentalPeriod: { startAt: '2027-01-01T10:00:00Z', endAt: '2027-01-02T10:00:00Z' }, assetCodes: ['A1', 'A2'],
+  } as const
+  const lines = equipmentFacts({ ...item, trackingMode: 'ASSET', assetCodes: [...item.assetCodes] })
+  assert.match(lines.join(' '), /已逾期.*每件押金 ¥50.00.*A1、A2/)
+  assert.equal(equipmentFacts({ ...item, trackingMode: 'BULK', assetCodes: [] }).length, 2)
 })

@@ -8,6 +8,8 @@ import java.util.Optional;
  */
 public interface CatalogQueryPort {
 
+    void lockForBooking(long resourceUnitId);
+
     /** 按资源单元取快照；资源不存在或已停用时返回 empty。 */
     Optional<ResourceSnapshot> findResourceUnit(long resourceUnitId);
 

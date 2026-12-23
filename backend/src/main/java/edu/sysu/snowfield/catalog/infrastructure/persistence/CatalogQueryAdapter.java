@@ -29,6 +29,11 @@ public class CatalogQueryAdapter implements CatalogQueryPort {
     }
 
     @Override
+    public void lockForBooking(long resourceUnitId) {
+        resourceUnitMapper.lockForBooking(resourceUnitId);
+    }
+
+    @Override
     public Optional<ResourceSnapshot> findResourceUnit(long resourceUnitId) {
         ResourceUnitMapper.ResourceUnitRow row = resourceUnitMapper.findRowById(resourceUnitId);
         if (row == null || !isSellable(row.unitStatus()) || !isSellable(row.typeStatus())) {

@@ -329,3 +329,18 @@ D-028 固定装备履约闭环：只有订单和对应订单项均为 `CONFIRMED
 - access token有效期30分钟，v1不实现refresh token。
 - 游客可查询和报价，创建订单必须登录。
 - 待支付订单及其资源占用15分钟后过期。
+
+### D-031 · 住宿运营（v1.0-rc，2026-12-23）
+
+以下路径相对 `/api/v1/admin`。统一成功包装，ADMIN 专用，未认证 401、非管理员 403，参数错误 400。列表 page 从 0 起，默认 size=20（1～100），返回 PageResponse。ID 在响应中为十进制字符串。Springdoc 从控制器生成 OpenAPI。
+
+| 方法及路径 | 输入 | data |
+|---|---|---|
+| GET /orders | 可选 orderNo 完整匹配、status 为 OrderStatus | PageResponse<OrderSummaryResponse>，按 createdAt、ID 倒序，不返回联系方式 |
+| GET /resources | campgroundId | 分页 {id,resourceTypeId,typeName,code,name,capacity,status}，含停用与退役 |
+| GET /resources/{id}/calendar | 带偏移的 startAt、endAt，半开区间，0 < 时长 ≤ 31 天 | 数组 {source:LODGING 或 MAINTENANCE,status,startAt,endAt,orderId?}；保留原区间，维修无订单，开放端点可空。仅 HELD/CONFIRMED/IN_USE 和 OPEN/IN_PROGRESS |
+| PATCH /resources/{id}/status | {status:ACTIVE 或 INACTIVE 或 MAINTENANCE} | {status}，退役不可改，存在当前或未来占用时停用或维修返回 409 BOOKING_CONFLICT |
+| GET /price-rules | campgroundId | 分页规则含 id，priority、ID 倒序 |
+| POST /price-rules、PUT /price-rules/{id} | 新建或全量替换，规则字段如下 | {id}，找不到目标或营地不符 404；并列最高优先级 409 PRICE_RULE_CONFLICT |
+
+规则体包含 campgroundId、resourceTypeId?、stayMode?、ruleType、operation、value（非负十进制字符串，最多十位整数及两位小数）、priority（整数）、validFrom、validTo（含首尾）、enabled、description?（≤255）、weekdays（ISO 1～7）、dates（有效期内业务日期）。两个数组均必传，空表示该维度不限，两者取交集。类型和模式遵循 D-001/D-007。详情与取消继续调用已有 /orders/{id} 和 /orders/{id}/cancel。

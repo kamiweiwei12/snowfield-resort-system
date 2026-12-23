@@ -842,3 +842,6 @@
 | computer-use | 无 | 不适用 | 无 | NOT APPLICABLE |
 
 本记录不构成独立 Review；D-029 为负责人自审批准（依据用户本轮指令），D-030 保持 `PENDING` 未实现。
+
+### SC-20261223-D031
+project-governance 启动检查、基线和范围见 OP-20261223-D031。git-pr 按 develop 新分支、本地检查和提交，未合并。test-evidence 见 TE-20261223-06。contract-change 已执行，负责人批准 B；API_CONTRACT、BUSINESS_FLOWS、CONTRACT_FREEZE、TEAM_TASK_BOARD 同步，DATABASE_CONTRACT、DATABASE_DESIGN 无表/关系变动，ENUMS 无新增状态，REQUIREMENTS 原 FR-B/C/D/G 已有目标，无需改写。非独立审查。

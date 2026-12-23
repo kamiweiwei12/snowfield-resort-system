@@ -119,6 +119,9 @@ public class BookingApplicationService {
         BigDecimal total = BigDecimal.ZERO;
         Long campgroundId = null;
         Set<Long> selectedResourceIds = new HashSet<>();
+        // 统一锁序；共享锁允许并发预订，但排斥管理端的状态更新。
+        command.lodgings().stream().map(line -> line.resourceUnitId()).distinct().sorted()
+                .forEach(catalogQuery::lockForBooking);
 
         for (var line : command.lodgings()) {
             if (!selectedResourceIds.add(line.resourceUnitId())) {

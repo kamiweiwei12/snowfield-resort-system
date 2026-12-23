@@ -1,5 +1,11 @@
 import { lazy } from 'react'
 
+export const AdminResourcesPage = lazy(() => import('../pages/AdminResourcesPage').then(module => ({ default: module.AdminResourcesPage })))
+export const AdminCalendarPage = lazy(() => import('../pages/AdminCalendarPage').then(module => ({ default: module.AdminCalendarPage })))
+export const AdminPricePage = lazy(() => import('../pages/AdminPricePage').then(module => ({ default: module.AdminPricePage })))
+
+export const AdminOrdersPage = lazy(() => import('../pages/AdminOrdersPage').then((module) => ({ default: module.AdminOrdersPage })))
+
 export const AdminLayout = lazy(() => import('../layouts/AdminLayout').then((module) => ({ default: module.AdminLayout })))
 export const AdminLoginPage = lazy(() => import('../pages/AuthPage').then((module) => ({ default: module.AdminLoginPage })))
 export const CheckoutPage = lazy(() => import('../pages/CheckoutPage').then((module) => ({ default: module.CheckoutPage })))

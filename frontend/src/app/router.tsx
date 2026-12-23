@@ -1,6 +1,6 @@
 import { createBrowserRouter } from 'react-router-dom'
 import { RequireAdmin, RequireAuth } from './guards'
-import { AdminLayout, AdminLoginPage, CheckoutPage, ForbiddenPage, FoundationPage, LoginPage, MyOrdersPage, NotFoundPage, OrderDetailPage, PaymentPage, RegisterPage, RoutePlaceholderPage, SiteLayout, StayDetailPage, StayListPage } from './lazyComponents'
+import { AdminLayout, AdminOrdersPage, AdminResourcesPage, AdminCalendarPage, AdminPricePage, AdminLoginPage, CheckoutPage, ForbiddenPage, FoundationPage, LoginPage, MyOrdersPage, NotFoundPage, OrderDetailPage, PaymentPage, RegisterPage, RoutePlaceholderPage, SiteLayout, StayDetailPage, StayListPage } from './lazyComponents'
 
 function routePage(eyebrow: string, title: string, description: string, nextTask: string, admin = false) {
   return <RoutePlaceholderPage {...{ eyebrow, title, description, nextTask, admin }} />
@@ -40,11 +40,11 @@ export const appRouter = createBrowserRouter([
         element: <AdminLayout />,
         children: [
           { path: '/admin', element: routePage('B-02 · OVERVIEW', '运营仪表盘', '统计 DTO 尚未交付，因此当前不制作假图表或静态指标。', 'RPT-01', true) },
-          { path: '/admin/orders', element: routePage('B-03 · ORDERS', '订单管理', '管理端分页订单 DTO 尚未冻结，当前只建立受保护路由。', 'UI-03', true) },
-          { path: '/admin/orders/:orderId', element: routePage('B-04 · ORDER DETAIL', '管理订单详情', '详情读取与取消动作将严格复用既有订单权限及幂等契约。', 'UI-03', true) },
-          { path: '/admin/resources', element: routePage('B-05 · RESOURCES', '住宿资源管理', '管理 CRUD 契约不足，当前不制作假表单。', 'F-04 待裁定', true) },
-          { path: '/admin/resources/:resourceUnitId/calendar', element: routePage('B-06 · CALENDAR', '住宿占用日历', '日历读取接口待契约补足，当前不推断字段。', 'F-04 待裁定', true) },
-          { path: '/admin/price-rules', element: routePage('B-07 · PRICING', '价格规则管理', '规则编辑接口待契约补足，成交价格仍由服务端权威计算。', 'F-04 待裁定', true) },
+          { path: '/admin/orders', element: <AdminOrdersPage /> },
+          { path: '/admin/orders/:orderId', element: <OrderDetailPage admin /> },
+          { path: '/admin/resources', element: <AdminResourcesPage /> },
+          { path: '/admin/resources/:resourceUnitId/calendar', element: <AdminCalendarPage /> },
+          { path: '/admin/price-rules', element: <AdminPricePage /> },
           { path: '/admin/ski-sessions', element: routePage('B-08 · SKI CAPACITY', '滑雪场次容量', '只建立管理入口，不提供任意目标状态提交。', 'F-04 待裁定', true) },
           { path: '/admin/lift-slots', element: routePage('B-09 · LIFT CAPACITY', '缆车时段容量', '容量修改接口待契约补足。', 'F-04 待裁定', true) },
           { path: '/admin/equipment/models', element: routePage('B-10 · EQUIPMENT', '装备型号与库存', '查询参数与管理 DTO 缺口仍按 F-06/F-13 跟踪。', 'F-06/F-13 待裁定', true) },

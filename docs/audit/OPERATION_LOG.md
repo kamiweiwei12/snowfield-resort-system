@@ -1420,3 +1420,9 @@ booking/application/BookingApplicationService  (@Transactional)
 | 测试 | 定向 `RentalWebIT` **22/22 PASS**；全量 PostgreSQL **254/254 PASS**，退出码 0；日志 `docs/testing/results/2026-12-23/mvn-db-test-f08.log` |
 | 未改 | Flyway 迁移（仍 V1–V10）、数据库结构、公共枚举、前端 |
 | 审查性质 | 负责人自审，非独立 Review；D-029 批准证据为用户本轮指令 |
+
+## OP-20261223-D031 | 住宿管理
+21:56 +08:00 起，develop 5cf4035 干净，常规 fetch 先遇权限限制、再遇 10808 拒绝；仅命令级 git -c http.proxy= fetch origin 与 pull --ff-only 成功。新建 feature/admin-lodging，负责人批准 D-031 B 及专用测试库。容器已运行，无需启动。按订单、资源、价格归属接入，保留 V1–V10。定向测试及回归见 TE-20261223-06。
+更正历史状态：gh pr view 24 确认 2026-12-23T08:16:28Z MERGED，84998db。#26 已存在，develop → main，REVIEW_REQUIRED。未操作远端写入。
+
+22:10 +08:00 完成本地代码、契约、报告增量和手册 §7.1；回归及首次失败见 TE-20261223-06。git diff --check exit 0，只有换行转换提示。未变更数据库结构、全局代理或分支保护。

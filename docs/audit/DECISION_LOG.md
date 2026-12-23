@@ -279,3 +279,11 @@
 - 影响差异：方案A与B在含取消/退款订单时会给出不同数字；口径不同会直接影响报告结论与验收，必须由负责人明确选择后才能冻结 DTO。
 - 待决事项：①收入口径（A/B/其他）；②入住率分母与时间粒度（按日/按月）；③核销「预约人数 vs 实际核销人数」是否需要并列展示（`REQUIREMENTS.md` 第 55 行已要求缆车区分两者）；④统计窗口默认值（近 7 天/30 天/自定义）。
 - 后续步骤：负责人明确选择后，按 `contract-change` 定义 `GET /admin/statistics/overview` 的 DTO 与错误码，再实现 `v_*` 视图、报表模块与前端 Dashboard。
+
+### D-031 | 住宿管理增量接口 v1.0-rc | PENDING
+
+2026-12-23，F-04/F-05。现有 Owner/Admin 详情与幂等取消可直接接入，D-029 可直接消费。以下新增接口须负责人确认，均位于 /api/v1/admin，仅 ADMIN。
+- A：GET /orders 按订单号精确匹配、状态可选过滤，创建时间及 ID 倒序，复用 Page<OrderSummaryResponse>。GET /resources 按营地分页，返回 ID、类型、代码、名称、容量、状态。GET /resources/{id}/calendar 按带偏移起止时间 [startAt,endAt) 查询重叠占用和维修，最多 31 天；返回原区间、来源、状态、关联订单 ID（仅占用），不含联系人。排除 RELEASED 和已结束状态的维修，空白不推断可订。
+- B：在 A 上增加 PATCH /resources/{id}/status（ACTIVE、INACTIVE、MAINTENANCE，退休资源只读；未来或当前有效占用阻止停用、维修，冲突 409）；GET/POST /price-rules 和 PUT /price-rules/{id}，沿用数据库契约价格字段、星期和指定日期，发布时拒绝最高优先级冲突，历史订单不改。资源变更与预订共用锁，规则及关联表事务更新。
+- 兼容性：仅新增，不改原订单、定价体系、表与枚举。批准后同步 API、OpenAPI、前端类型、流程、门禁及测试。验证 ADMIN/403、分页、相邻区间、取消释放、维修冲突、调价前后快照及并发。替代方案为保留现有按 ID 查询，不扩展接口。
+D-031 追加批准（2026-12-23）：负责人在本轮选择「批准 B，含 A 和写操作」，同意使用并按需启动 snowfield_test。状态 ACCEPTED，非独立 Review。

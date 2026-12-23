@@ -17,6 +17,9 @@ import org.apache.ibatis.annotations.Select;
 @Mapper
 public interface ResourceUnitMapper {
 
+    @Select("SELECT resource_unit_id FROM resource_unit WHERE resource_unit_id=#{id} FOR SHARE")
+    Long lockForBooking(long id);
+
     /**
      * 取资源单元及其类型基础价。`stay_mode` 取该资源类型当前支持的住宿模式中
      * 与查询一致的记录；此处按调用方传入的 stayMode 校验支持性由上层完成，

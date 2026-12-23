@@ -17,6 +17,16 @@ public class OrderQueryAdapter implements OrderQueryPort {
     }
 
     @Override
+    public long countFiltered(String orderNo, String status) {
+        return mapper.countFiltered(orderNo, status);
+    }
+
+    @Override
+    public List<OrderHeader> findFiltered(String orderNo, String status, int limit, long offset) {
+        return mapper.findFiltered(orderNo, status, limit, offset).stream().map(OrderQueryAdapter::header).toList();
+    }
+
+    @Override
     public long countByUser(long userId) {
         return mapper.countByUser(userId);
     }

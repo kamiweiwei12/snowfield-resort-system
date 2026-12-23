@@ -1730,3 +1730,11 @@
 | 前端装备详情展示 | **NOT RUN** | 前端尚未接入该子对象 |
 | 干净库 V1→V10 | **NOT RUN** | 无迁移变更，未重跑 |
 | JMeter 长稳态 | **NOT RUN** | 未推进 |
+
+## TE-20261223-06 | D-031 | feature/admin-lodging 基于 5cf4035
+2026-12-23 +08:00，Windows Java 21，backend 目录，专用 127.0.0.1:5533/snowfield_test。约 22:01–22:03，mvnw.cmd -B -Pdb -Dtest=OrderWebIT test 首次沙箱连接拒绝，exit 1（5 errors，未进入业务断言）；授权重试 5/5，exit 0。继续补充并发与已支付快照后执行全量。
+
+- 22:03–22:08，backend 下 mvnw.cmd -B -Pdb test，exit 0，BUILD SUCCESS，257 tests，0 failures/errors/skipped，含 OrderWebIT 6/6、ArchitectureTest 8/8。覆盖真实 ADMIN/403、订单分页、相邻区间与维修、释放、并发、冲突回滚和已支付快照。原始本机输出 backend/target/d031-test.log（忽略目录）。
+- 22:06–22:09，frontend 下 npm.cmd test 25/25 exit 0；npm.cmd run lint exit 0 有 3 警告；npm.cmd run build exit 1，OrderDetailPage TS2322。修正条件渲染并拆分 hook 后依次复跑 25/25、无 lint 警告、tsc -b 与 vite build 成功，三项 exit 0。
+- Vite ssrLoadModule + React renderToStaticMarkup（node --input-type=module，MemoryRouter），订单、资源、价格、日历初始页面及非法订单 ID 共 5 个标题断言通过，exit 0。浏览器操作、空库重建、JMeter NOT RUN（保留人工验收，未改迁移，本轮不做压测）。
+- git diff --check exit 0，仅 CRLF 转 LF 提示，无空白错误。
