@@ -1323,7 +1323,6 @@ booking/application/BookingApplicationService  (@Transactional)
 | Git结果 | PR #18/#19/#21 MERGED；PR #20 OPEN+BLOCKED；未强推、未 `reset --hard`、未改历史/保护/权限/身份 |
 | 下一步 | 所有者本人在 GitHub 对 PR #20 点击 Approve 后合并；或在明确授权下单独处理分支保护（属危险操作） |
 
-
 ## OP-20261223-01：协作进度核查与上手说明交付
 
 | 项目 | 记录 |
@@ -1361,3 +1360,30 @@ booking/application/BookingApplicationService  (@Transactional)
 | 文档 | `AGENTS.md` §7、`TEAM_WORKFLOW.md`、`DEVELOPMENT.md`、`COLLABORATION_HANDOFF.md`、`TEAM_TASK_BOARD.md`、`COURSE_REPORT_DRAFT.md` 封面、`ISSUES.md`、`CHANGELOG.md`、TE/OP/SC、开发日志 |
 | Git/GitHub 操作 | 合并 PR #20（REST，merge commit）；新建 `docs/post-release-closure` 并推送；向 `develop` 发文档同步 PR #25 并合并（develop 批准数 0）；向 `main` 发文档发布 PR 并请 `Janovo2117` 审阅（待 Approve）；未改保护/权限/历史/全局配置 |
 | 未解决 | PR #24 关闭未合并（`ISSUE-20261222-01` 仍 OPEN）；main 文档发布 PR 需再次 Approve；报告封面「指导教师/班级」待填；JMeter 长稳态 NOT RUN |
+
+
+## OP-20261223-03：JDK 21 与必填查询参数修复（PR #24 原作者记录）
+
+> 编号说明：该条目原使用 `OP-20261223-01`，与 develop 上同日协作核查条目重号；按追加式规则改号为 `OP-20261223-03`，原文不改写。
+
+- 分支基线为 `feature/api-validation-400@5db0b4f`，与本地和远端 `develop` 同点，开始时工作区干净。作者：`Janovo2117`。
+- 安装 Microsoft OpenJDK 21 Windows x64 ZIP 并验证官方 SHA-256，`java -version` 与 `javac -version` 均报告 21.0.13.1。用户环境变量写入受 Windows 注册表访问限制，Maven 使用进程级 `JAVA_HOME` 和 `Path`。
+- 为 Spring 必填查询参数异常补充统一 400 响应，并用 MockMvc 验证资源类型接口。复现与回归证据见 TE-20261223-03。
+- 本轮交付为本地分支改动，待人工审查与集成。任务板无独立条目，状态在 `ISSUES.md` 中跟踪。
+
+
+## OP-20261223-04：重开 PR #24、换基线解决冲突并合并
+
+| 项目 | 记录 |
+|---|---|
+| 日期 | 2026-12-23 16:05–16:40 +08:00（Asia/Taipei） |
+| 分类 | GIT + TEST + DOC |
+| 授权 | 用户指令「重开 PR #24 复核后合并（改动已在分支上）处理 ISSUE-20261222-01（低风险、不改契约）」 |
+| 启动 | 本地 `develop@e0870b7`，工作树干净；PR #24 原为 `CLOSED`，头提交 `92b6b1a` 基于 `5db0b4f` |
+| 复核 | 代码审阅：`GlobalExceptionHandler` 新增 `MissingServletRequestParameterException → VALIDATION_FAILED`；`CatalogControllerTest` 覆盖缺参 400 与合法参数 200；错误码符合 API 契约 400 约定 |
+| 重开 | `gh pr reopen 24` 退出码 0；状态 `OPEN`，但 `mergeable=CONFLICTING` |
+| 冲突分析 | `git merge-tree --write-tree origin/develop 92b6b1a` → 5 处冲突，全部为追加式日志；两个代码文件无冲突 |
+| 冲突解决 | 新建 `fix/api-validation-400-merge`（自原作者分支），`git merge origin/develop`，逐文件按「双方记录全保留、按时间排序」解决；发现 PR 侧 `TE/OP-20261223-01` 与 develop 同日条目重号，按追加式规则改号 `TE/OP-20261223-03` 并加编号说明，不删改原文 |
+| 复审 | 在 `92b6b1a` 上 `mvnw.cmd -B test` → 23/23 PASS，退出码 0 |
+| 合并后 | 合并提交合入 `develop`；`ISSUE-20261222-01` 置为 CLOSED |
+| 未执行 | 真实 PostgreSQL `-Pdb` 本轮 **NOT RUN**；计划在下一次全量回归确认 web 契约无 500 依赖 |

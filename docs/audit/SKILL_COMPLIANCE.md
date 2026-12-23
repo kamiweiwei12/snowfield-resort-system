@@ -769,7 +769,6 @@
 
 本记录不构成独立 Review；PR #20 仍待所有者本人批准。
 
-
 ## SC-20261223-01
 
 | Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
@@ -794,3 +793,26 @@
 | computer-use | 无 | 不适用：本轮无浏览器/GUI 操作 | 无 | NOT APPLICABLE |
 
 本记录不构成独立 Review；PR #20 的独立 Review 证据是 `Janovo2117` 于 2026-12-23T06:19:24Z 的 APPROVED（review 6474294277）。PR #24 未合并，main 文档发布仍待审。
+
+
+## SC-20261223-03
+
+> 编号说明：原 PR #24 分支内曾使用 `SC-20261223-01`，与 develop 同日条目重号；按追加式规则改号为 `SC-20261223-03`，原文不改写。作者：`Janovo2117`。
+
+| Skill | 状态 | 证据 |
+|---|---|---|
+| project-governance | APPLIED | 核对分支、工作区、任务板与现有问题。修复限定为全局异常映射和接口回归，见 OP-20261223-03。 |
+| git-pr | APPLIED | 核对 `HEAD`、`origin/develop` 与远端分支。本轮检查本地 diff，等待人工审查与集成。 |
+| test-evidence | APPLIED | 保留环境失败、修复前回归失败和修复后通过的结果，见 TE-20261223-03。 |
+| contract-change | NOT APPLICABLE | 使行为符合现有 HTTP 400 和 `VALIDATION_FAILED` 约定。 |
+
+
+## SC-20261223-04
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | AGENTS、本Skill、TEAM_TASK_BOARD、ISSUES、Git/PR 状态 | 适用：PR #24 复核合并 | 启动恢复状态；分类 GIT+TEST+DOC；用户指令授权重开与合并；冲突按追加式规则解决；结束同步任务板/ISSUES/CHANGELOG/TE/OP/SC/开发日志 | APPLIED |
+| git-pr | 本Skill、AGENTS §15、PR #24 状态 | 适用：重开、换基线、合并 | `gh pr reopen 24`→`CONFLICTING`→`git merge-tree` 定位→新建 `fix/api-validation-400-merge` 解决 5 个日志冲突→复核 23/23→合并到 develop；未强推、未改他人提交内容、未改保护 | APPLIED |
+| test-evidence | 本Skill、既有 TE | 适用：复核测试 | 在原作者提交上真实复跑默认 23/23 PASS 并归档；`-Pdb` 标 **NOT RUN** 并说明理由；处理同日 TE/OP/SC 重号 | APPLIED；TE-20261223-03 |
+| contract-change | API_CONTRACT、ISSUES | 不适用：未修改契约 | 仅使实现符合既有 400 `VALIDATION_FAILED` 约定；未改 API/DB/ENUM/业务流程事实源与迁移 | NOT APPLICABLE |
+| computer-use | 无 | 不适用 | 无 | NOT APPLICABLE |

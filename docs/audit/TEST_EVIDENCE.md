@@ -1572,7 +1572,6 @@
 | 合规判断 | 按 AGENTS.md §15「不得擅自合并 PR、修改分支保护」与 `git-pr` Skill 禁止事项，停止并报告；PR #20 保持 OPEN |
 | 结论 | PASS（报告材料已入 develop）；PR #20 **BLOCKED**，等待仓库所有者本人或已邀请协作者 Approve |
 
-
 ## TE-20261223-01：协作进度核查（只读，无构建）
 
 | 项目 | 结果 |
@@ -1642,3 +1641,23 @@
 | JMeter 长稳态 | **NOT RUN** | 未推进 |
 
 发现：PR #24（`Janovo2117`，`92b6b1a`，base develop，缺参校验修复）于 `2026-12-23T05:06:09Z` 被 `kamiweiwei12` APPROVED，`2026-12-23T06:38:52Z` 被 `kamiweiwei12` 关闭，`mergedAt=null`；修复不在 main/develop，`ISSUE-20261222-01` 仍 OPEN。
+
+
+## TE-20261223-03：必填查询参数错误响应（PR #24 复核与合并）
+
+> 编号说明：原 PR #24 分支内曾使用 `TE-20261223-01`，与 develop 上 2026-12-23 的协作核查条目重号；按追加式规则，本条以 `TE-20261223-03` 归档，原内容不改写。
+
+- 环境：Windows x64 / PowerShell，分支 `feature/api-validation-400`（基线 `5db0b4f`），Microsoft OpenJDK 21.0.13.1，Maven Wrapper 3.9.16。
+- 原作者复测（2026-12-23 12:17–12:22）：首轮 `-Dtest=CatalogControllerTest` 因 Mockito 动态代理在 Windows 触发 `could not open (5) pipe` 中止（退出码 1，无结论）；改用测试替身后修复前 **1 失败**（`Status expected:<400> but was:<500>`，退出码 1）；修复后默认测试 **23/23 PASS**，退出码 0。
+- 负责人复核（2026-12-23 16:05）：检出 `92b6b1a`，`cd backend; .\mvnw.cmd -B test` → **Tests run: 23, Failures: 0, Errors: 0, Skipped: 0；BUILD SUCCESS**，退出码 0。
+
+| 检查 | 结果 | 说明 |
+|---|---|---|
+| 分支基线兼容性 | 冲突 | `92b6b1a` 基于 `5db0b4f`；在 `develop@e0870b7` 重开后 `mergeable=CONFLICTING` |
+| 冲突范围 | 仅日志 | `git merge-tree --write-tree origin/develop 92b6b1a` → 5 处冲突均在 `docs/audit/{ISSUES,OPERATION_LOG,SKILL_COMPLIANCE,TEST_EVIDENCE}.md` 与 `docs/development-log/2026-12.md`；`GlobalExceptionHandler.java`、`CatalogControllerTest.java` 无冲突 |
+| 冲突解决 | PASS | 在 `fix/api-validation-400-merge` 合并 `develop`，双方记录全保留、按时间排序；代码文件保持原作者实现 |
+| 契约一致性 | PASS | 错误码 `VALIDATION_FAILED` 与 `docs/API_CONTRACT.md` 第 305 行「400 → VALIDATION_FAILED」一致 |
+| 合并后 `mvnw.cmd -B test` | PASS | 见下方复跑 |
+| 真实 PostgreSQL `-Pdb` | **NOT RUN** | 改动仅限 web 异常映射与展示单元测试，未触及数据访问 |
+
+待在下一次全量 `-Pdb` 回归中确认：公共 web 层缺参统一改为 400 后，无既有集成用例依赖 500。
