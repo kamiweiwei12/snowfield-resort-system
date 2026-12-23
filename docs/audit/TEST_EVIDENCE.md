@@ -1607,3 +1607,38 @@
 | JMeter 长稳态 | **NOT RUN** | 上一阶段即为 NOT RUN，本轮未推进 |
 
 发现但未处理：`docs/report/COURSE_REPORT_DRAFT.md` 封面「报告版本」为 `develop 0080c3c`，实际 develop `5db0b4f`，属过时引用；已记入开发日志待办，本轮未改。
+
+
+## TE-20261223-02：PR #20 独立 Approve、合并及 main 合并后回归
+
+| 项目 | 结果 |
+|---|---|
+| 时间 | 2026-12-23 14:53–16:20 +08:00（Asia/Taipei） |
+| 分类 | GIT + TEST + DOC |
+| 审批证据 | `gh api repos/.../pulls/20/reviews` → user `Janovo2117`，state `APPROVED`，commit_id `ad5b686aa8ce0f3a745089ba4762660b96b4b59b`，submitted_at `2026-12-23T06:19:24Z`，review id `6474294277`，author_association `COLLABORATOR` |
+| 合并前状态 | `gh pr view 20 --json ...` → state OPEN、reviewDecision APPROVED、mergeable MERGEABLE、mergeStateStatus CLEAN、mergedAt null |
+| 合并命令 1 | `gh pr merge 20 --merge` → GraphQL `EOF`，退出码 1；复查 PR 仍 `merged=false` 后才重试 |
+| 合并命令 2 | `gh api --method PUT repos/.../pulls/20/merge -f merge_method=merge ...` → `{"sha":"e190dc2d1c659dd4a79f41798a178fe81fc267e6","merged":true,"message":"Pull Request successfully merged"}`，退出码 0 |
+| 合并结果 | `gh pr view 20 --json ...` → state **MERGED**、mergeCommit `e190dc2d1c659dd4a79f41798a178fe81fc267e6`、mergedAt `2026-12-23T07:09:19Z`、reviewDecision APPROVED |
+| 本地 main | `b9a6313` 快进 15 个提交至 `e190dc2`（`main...origin/main` 一致） |
+| 合并后分歧 | `git rev-list --left-right --count origin/develop...origin/main` → `0 3`（develop 缺 `b9a6313`、`ad5b686`、`e190dc2`；本轮以 docs PR 把发布提交带回 develop） |
+
+| 检查 | 命令 | 结果 | 退出码 |
+|---|---|---|---|
+| 后端默认测试 | `cd backend; .\mvnw.cmd -B test` | Tests run: 21, Failures: 0, Errors: 0, Skipped: 0；BUILD SUCCESS | 0 |
+| 真实 PostgreSQL 集成 | `$env:SNOWFIELD_TEST_DB_URL='jdbc:postgresql://127.0.0.1:5533/snowfield_test'; $env:SNOWFIELD_DB_PASSWORD=...; .\mvnw.cmd -B -Pdb test` | Tests run: 249, Failures: 0, Errors: 0, Skipped: 0；BUILD SUCCESS；Total time 04:22 min | 0 |
+| 前端测试 | `npm --prefix frontend test` | tests 22 / pass 22 / fail 0 | 0 |
+| 前端 lint | `npm --prefix frontend run lint` | Found 0 warnings and 0 errors | 0 |
+| 前端 build | `npm --prefix frontend run build` | `✓ built in ...` 成功 | 0 |
+
+原始日志：`docs/testing/results/2026-12-23/mvn-default-test.log`、`mvn-db-test.log`、`frontend-test.log`、`frontend-lint.log`、`frontend-build.log`。
+
+环境：Windows；Docker Desktop 29.6.1（本轮启动）；`snowfield-db` healthy，端口映射 5533→5432；`scripts/test-db-init.ps1` 返回 `test database snowfield_test already exists; nothing changed.`。无 GitHub Actions（`gh run list` 空）。
+
+| 未运行项 | 状态 | 说明 |
+|---|---|---|
+| 干净库 V1→V10 | **NOT RUN** | 本轮未重跑；沿用 2026-12-22 归档（TE-20261222-01） |
+| 主流程真实 API | **NOT RUN** | 本轮未重跑；沿用 2026-12-22 归档 |
+| JMeter 长稳态 | **NOT RUN** | 未推进 |
+
+发现：PR #24（`Janovo2117`，`92b6b1a`，base develop，缺参校验修复）于 `2026-12-23T05:06:09Z` 被 `kamiweiwei12` APPROVED，`2026-12-23T06:38:52Z` 被 `kamiweiwei12` 关闭，`mergedAt=null`；修复不在 main/develop，`ISSUE-20261222-01` 仍 OPEN。

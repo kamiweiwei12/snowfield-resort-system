@@ -76,3 +76,9 @@
 - 影响：仅影响错误响应语义，不影响正常查询；前端始终携带该参数，未造成功能故障。
 - 建议方案：在全局异常处理中补充 `MissingServletRequestParameterException` / `MethodArgumentTypeMismatchException` → 400 `VALIDATION_ERROR`，并加一条接口契约测试。
 - 关联：PR #20 发布范围内未修复；需单独 FIX 任务。
+
+### 2026-12-23 状态更新（仍 OPEN）
+
+- `Janovo2117` 提交 PR #24 `fix(api): handle missing request parameters`（提交 `92b6b1a`，基于 `5db0b4f`，目标 `develop`），PR 描述称补充缺参→400 映射并新增 2 个回归用例、默认测试 23 项通过（尚未由负责人在本地独立复验）。
+- `kamiweiwei12` 于 2026-12-23T05:06:09Z 对该 PR 给出 APPROVED；随后 PR 于 2026-12-23T06:38:52Z 被 `kamiweiwei12` 关闭，`mergedAt=null`，**修复未进入 main 或 develop**。
+- 结论：问题仍为 OPEN。候选处理：重开 PR #24 并在最新基线上复验后合并，或重新实现同一修复。修复合并后需回填测试证据，再把本条改为 CLOSED。

@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+### Changed
+
+- 2026-12-23 版本发布闭环：PR #20 经协作者 `Janovo2117` 独立 Approve（2026-12-23T06:19:24Z，被审提交 `ad5b686`，review id `6474294277`）后以 merge commit 合并至 `main`（`e190dc2`，07:09:19Z）。合并后在 `main@e190dc2` 复跑后端默认 21/21、真实 PostgreSQL 249/249、前端 22/22、lint 0 error、build PASS（TE-20261223-02）。
+- 协作者定位订正：`AGENTS.md` §7、`TEAM_WORKFLOW.md`、`DEVELOPMENT.md`、`COLLABORATION_HANDOFF.md` 把 `Janovo2117` 由「名义协作者」改为「协作者」，并记录其真实 Approve PR #20 与提交 PR #24 的事实；Review 仍为可选质量增强，不是合入门禁。报告封面版本引用由过时的 `develop 0080c3c` 更正为 `main e190dc2`；`ISSUES.md` 追加 `ISSUE-20261222-01` 的 PR #24 关闭未合并状态。
+
 ### Fixed
 
 - 修复住宿搜索固定使用首个营地的问题：搜索表单新增营地选择，`campgroundId`随URL参数往返并用于可用性查询；人工验收fixture可明确选择“创建订单压测营地”，不再因fixture位于第二个营地而错误显示空结果。

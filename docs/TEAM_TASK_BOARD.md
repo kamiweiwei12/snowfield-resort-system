@@ -1,6 +1,6 @@
 # 单人主责任务板
 
-状态说明：`DONE`、`IN_REVIEW`、`IN_PROGRESS`、`BLOCKED`、`TODO`、`CANCELLED`。自 2026-12-01 起，朱承威接管全部任务；袁顺熙仅保留名义队友身份，不承担阻塞性任务。`IN_REVIEW` 指负责人自审/证据检查，不能解释为已有独立第二人 Review。
+状态说明：`DONE`、`IN_REVIEW`、`IN_PROGRESS`、`BLOCKED`、`TODO`、`CANCELLED`。自 2026-12-01 起，朱承威为执行负责人，袁顺熙（`Janovo2117`）为仓库协作者；2026-12-23 已独立 Approve PR #20 并提交 PR #24，Review 仍非阻塞性前置条件。`IN_REVIEW` 指负责人自审/证据检查；只有记录 reviewer、提交 SHA、时间的真实协作者审核才能写成独立 Review。
 
 | ID | 任务 | 优先级 | 依赖 | 推荐角色 | 当前负责人 | 状态 | 验收标准 |
 |---|---|---|---|---|---|---|---|
@@ -36,8 +36,11 @@
 | PKG-01 | 套餐目录、报价与统一订单组件 | P1 | DB-04, BK-02, SKI-01, LIFT-01, EQ-02 | 负责人 | 朱承威 | TODO | 复用`package_offer/package_component`与统一订单；启用`packageSelections`，服务端展开组件、重算价格并保证整单原子回滚 |
 | RPT-01 | 统计视图与Dashboard | P1 | BK-02, SKI-01, EQ-02 | 负责人 | 朱承威 | TODO | 统计口径明确且源于真实业务数据 |
 | PERF-01 | JMeter和EXPLAIN优化证据 | P0 | P0功能稳定 | 负责人 | 朱承威 | IN_PROGRESS | SQL 1千/1万/5万矩阵及1万条80%热点资源偏斜场景均走预期索引；健康、支付和创建订单HTTP均完成真实JMeter，创建订单1,000样本JTL/摘要已归档（TE-20261203-03）；仍需长稳态、资源监控与优化前后对照 |
-| DOC-01 | 课程报告/演示/重装验证 | P0 | 全部P0 | 负责人 | 朱承威 | PARTIAL(交接) | 2026-12-22：报告材料已随 PR #21 合入 develop(9521c07)；封面/目录、ER+架构图 PNG、16 张截图、14 步视频、干净库 V1→V10 证据齐全。剩余：JMeter 长稳态(任务E, NOT RUN)、教师与班级字段待填、版本 PR #20 待所有者 Approve |
+| DOC-01 | 课程报告/演示/重装验证 | P0 | 全部P0 | 负责人 | 朱承威 | PARTIAL(交接) | 2026-12-22：报告材料已随 PR #21 合入 develop(9521c07)；封面/目录、ER+架构图 PNG、16 张截图、14 步视频、干净库 V1→V10 证据齐全。剩余：JMeter 长稳态(任务E, NOT RUN)、教师与班级字段待填；版本 PR #20 已于 2026-12-23 合入 main(e190dc2) |
 | DOC-02 | 协作上手说明与进度核查 | P1 | 无 | 负责人 | 朱承威 | DONE | 2026-12-23：新增 `docs/COLLABORATION_HANDOFF.md`，记录仓库/分支/保护事实、任务板真实完成度、PR #20 阻塞路径、契约缺口清单、本机环境与门禁命令、协作硬规则；未改代码/契约/迁移（OP-20261223-01） |
+| GOV-09 | 版本 PR #20 独立 Review 与合并 | P0 | DOC-01 | 负责人 | 朱承威 | DONE | `Janovo2117` 于 2026-12-23T06:19:24Z 对头提交 `ad5b686` Approve（review 6474294277）；PR #20 于 07:09:19Z 以 merge commit `e190dc2` 合入 main；未改保护。合并后 `main@e190dc2` 复跑默认 21/21、PostgreSQL 249/249、前端 22/22、lint/build PASS（TE-20261223-02） |
+| DOC-03 | 合并后验证与协作者定位同步 | P1 | GOV-09 | 负责人 | 朱承威 | DONE | 记录独立 Review 事实；同步 AGENTS §7、TEAM_WORKFLOW、DEVELOPMENT、COLLABORATION_HANDOFF、报告封面版本；追加 PR #24 / ISSUE-20261222-01 状态；以 `docs/post-release-closure` PR 将发布提交与文档同步回 develop（OP-20261223-02） |
+| FIX-01 | `GET /resource-types` 缺参 500→400 | P2 | 无 | 负责人 | 朱承威 | TODO | `ISSUE-20261222-01`：`Janovo2117` 的 PR #24（`92b6b1a`）已获负责人 Approve 但随后关闭未合并；可重开审查合并或重新实现，需补齐缺参/类型错误→400 的契约测试并回填 TE 后关闭问题 |
 
 ## 领取规则
 

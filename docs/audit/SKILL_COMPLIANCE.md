@@ -781,3 +781,16 @@
 | computer-use | 无 | 不适用：本轮无浏览器/GUI 操作 | 无 | NOT APPLICABLE |
 
 本记录不构成独立 Review；交接文档不改变任何任务的真实完成状态，PR #20 仍待负责人决定。
+
+
+## SC-20261223-02
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | AGENTS、本Skill、DEVELOPMENT、TEAM_TASK_BOARD、ISSUES、Git/GitHub 状态 | 适用：版本发布合并与合并后闭环 | 启动恢复真实分支/保护/review 状态；分类 GIT+TEST+DOC；用户授权后合并；main 复验；同步 AGENTS §7/TEAM_WORKFLOW/DEVELOPMENT/交接说明/任务板/CHANGELOG/审计 | APPLIED |
+| git-pr | 本Skill、AGENTS §15、PR #20/#24 状态、分支保护 | 适用：合并 PR、同步分支、发 PR | 复查 PR #20 APPROVED/CLEAN→GraphQL 失败后确认未合并→REST merge commit；`main` 快进后新建 `docs/post-release-closure`；PR 到 develop（0 批准）并合并；develop→main 文档 PR 提审等待 Approve；未改保护/权限/历史/全局配置 | APPLIED |
+| test-evidence | 本Skill、既有 TE | 适用：main 合并后回归 | 真实重跑并归档默认 21/21、PostgreSQL 249/249、前端 22/22、lint/build PASS，退出码 0；干净库/API 沿用旧归档标 NOT RUN；保留 GraphQL EOF 失败记录 | APPLIED；TE-20261223-02 |
+| contract-change | 无 | 不适用：未修改公共契约 | API/DB/ENUM/业务流程四份事实源未改，Flyway 仍 V1–V10 | NOT APPLICABLE |
+| computer-use | 无 | 不适用：本轮无浏览器/GUI 操作 | 无 | NOT APPLICABLE |
+
+本记录不构成独立 Review；PR #20 的独立 Review 证据是 `Janovo2117` 于 2026-12-23T06:19:24Z 的 APPROVED（review 6474294277）。PR #24 未合并，main 文档发布仍待审。

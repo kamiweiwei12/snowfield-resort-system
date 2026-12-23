@@ -1342,3 +1342,22 @@ booking/application/BookingApplicationService  (@Transactional)
 | Git 操作 | 仅 `git fetch origin --prune`（带临时代理参数）。未提交、未推送、未建/合 PR、未审批、未改保护/权限/历史、未冒用身份 |
 | 未处理发现 | 报告封面「报告版本」仍写 `develop 0080c3c`（实际 `5db0b4f`），记入下一轮待办，本轮不改 |
 | 结论 | 交接文档已交付；PR #20 阻塞如实保留，等待负责人决定路径 |
+
+
+## OP-20261223-02：PR #20 独立批准后合并、main 回归与协作者定位同步
+
+| 项目 | 记录 |
+|---|---|
+| 日期 | 2026-12-23 14:40–16:20 +08:00（Asia/Taipei） |
+| 分类 | GIT + TEST + DOC |
+| 启动 | 本地 `release/2026-12-22@ad5b686`；工作树有 1 个非本轮产生的未提交修改 `docs/COLLABORATION_HANDOFF.md`（「唯一执行负责人」→「执行负责人」、「名义协作者」→「协作者」） |
+| 核查 | PR #20 OPEN / `reviewDecision=APPROVED` / `mergeStateStatus=CLEAN`；`Janovo2117` 于 2026-12-23T06:19:24Z 对头提交 `ad5b686` 给出 APPROVED（review 6474294277） |
+| 用户授权 | 「授权，继续」：授权以 merge commit 合并 PR #20，并授权更新 AGENTS §7/TEAM_WORKFLOW 等协作定位，把 `Janovo2117` 记为有真实协作记录的协作者 |
+| 合并 | `gh pr merge 20 --merge` → GraphQL `EOF`，退出码 1；复查 PR 仍 `merged=false` 后改用 `gh api --method PUT .../pulls/20/merge -f merge_method=merge` → `merged=true`，sha `e190dc2...`；mergedAt 2026-12-23T07:09:19Z |
+| 本地同步 | 把未提交的 handoff 措辞改动备份到临时 diff 后还原 → `git switch main` → `git pull --ff-only`（b9a6313→e190dc2）→ 新建 `docs/post-release-closure` 分支承载本轮文档 |
+| 分支分歧 | 合并后 `origin/develop...origin/main` = `0 3`；另发现 `feature/api-validation-400` 分支与 `Janovo2117` 的 PR #24（已批准后关闭未合并） |
+| 环境 | Docker 引擎未运行；启动 Docker Desktop 后 `docker info` = 29.6.1；`snowfield-db` healthy，5533→5432；`scripts/test-db-init.ps1` → already exists |
+| 测试 | 在 `main@e190dc2` 重跑后端默认 21/21、PostgreSQL 249/249、前端 22/22、lint 0/0、build PASS；日志 `docs/testing/results/2026-12-23/` |
+| 文档 | `AGENTS.md` §7、`TEAM_WORKFLOW.md`、`DEVELOPMENT.md`、`COLLABORATION_HANDOFF.md`、`TEAM_TASK_BOARD.md`、`COURSE_REPORT_DRAFT.md` 封面、`ISSUES.md`、`CHANGELOG.md`、TE/OP/SC、开发日志 |
+| Git/GitHub 操作 | 合并 PR #20（REST，merge commit）；新建 `docs/post-release-closure` 并推送；向 `develop` 发文档同步 PR 并合并（develop 批准数 0）；向 `main` 发文档发布 PR 并请 `Janovo2117` 审阅（待 Approve）；未改保护/权限/历史/全局配置 |
+| 未解决 | PR #24 关闭未合并（`ISSUE-20261222-01` 仍 OPEN）；main 文档发布 PR 需再次 Approve；报告封面「指导教师/班级」待填；JMeter 长稳态 NOT RUN |
