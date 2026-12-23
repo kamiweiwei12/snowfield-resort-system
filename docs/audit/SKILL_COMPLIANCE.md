@@ -816,3 +816,16 @@
 | test-evidence | 本Skill、既有 TE | 适用：复核测试 | 在原作者提交上真实复跑默认 23/23 PASS 并归档；`-Pdb` 标 **NOT RUN** 并说明理由；处理同日 TE/OP/SC 重号 | APPLIED；TE-20261223-03 |
 | contract-change | API_CONTRACT、ISSUES | 不适用：未修改契约 | 仅使实现符合既有 400 `VALIDATION_FAILED` 约定；未改 API/DB/ENUM/业务流程事实源与迁移 | NOT APPLICABLE |
 | computer-use | 无 | 不适用 | 无 | NOT APPLICABLE |
+
+
+## SC-20261223-05
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | AGENTS、本Skill、TEAM_TASK_BOARD、ISSUES、TEST_EVIDENCE、Git 状态 | 适用：任务状态收口 | 启动恢复 develop 基线；分类 DOC+REVIEW；逐条核对验收标准与证据；在最新基线跑全量回归后才改状态；未列入清单的 BK-03 保留原状态并说明 | APPLIED |
+| git-pr | 本Skill、AGENTS §15 | 部分适用：PR #24 收口流程 | `gh pr reopen 24`→换基线解决冲突→新分支 PR #27→合并；未强推原作者分支、未改保护/历史；PR #24 由 GitHub 自动标记 MERGED | APPLIED |
+| test-evidence | 本Skill、既有 TE | 适用：收口回归 | `mvnw.cmd -B -Pdb test` 251/251 PASS 归档到 `mvn-db-test-after-pr24.log`；逐类核对各任务测试；长稳态与浏览器端标 NOT RUN | APPLIED；TE-20261223-04 |
+| contract-change | API_CONTRACT、ISSUES | 不适用：无契约文本变更 | 实现符合既有 400 `VALIDATION_FAILED`；四份事实源与迁移未改 | NOT APPLICABLE |
+| computer-use | 无 | 不适用 | 无 | NOT APPLICABLE |
+
+本记录不构成独立 Review；10 个任务的 DONE 为负责人自审结论，附可复核测试证据。

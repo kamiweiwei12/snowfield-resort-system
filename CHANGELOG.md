@@ -6,6 +6,8 @@
 
 ### Changed
 
+- 2026-12-23 `ISSUE-20261222-01` 收口：重开协作者 PR #24，在派生分支解决过期基线产生的日志冲突后以 PR #27 合并（`3f55d80`）。`GET /api/v1/resource-types` 缺少 `campgroundId` 现返回 400 `VALIDATION_FAILED` 而非 500；新增 `CatalogControllerTest` 两例。合并后全量 PostgreSQL 回归 **251/251 PASS**，确认无既有用例依赖 500。
+- 2026-12-23 任务状态收口：`DB-01`、`DB-02`、`DB-03`、`DB-04`、`BK-01`、`BK-02`、`SKI-01`、`LIFT-01`、`VER-01`、`EQ-01` 在最新 `develop` 全量回归通过后由 `IN_REVIEW` 改为 `DONE`（负责人自审，附测试证据 TE-20261223-04）；`BK-03` 因长稳态 NOT RUN 保持 `IN_REVIEW`。
 - 2026-12-23 版本发布闭环：PR #20 经协作者 `Janovo2117` 独立 Approve（2026-12-23T06:19:24Z，被审提交 `ad5b686`，review id `6474294277`）后以 merge commit 合并至 `main`（`e190dc2`，07:09:19Z）。合并后在 `main@e190dc2` 复跑后端默认 21/21、真实 PostgreSQL 249/249、前端 22/22、lint 0 error、build PASS（TE-20261223-02）。
 - 协作者定位订正：`AGENTS.md` §7、`TEAM_WORKFLOW.md`、`DEVELOPMENT.md`、`COLLABORATION_HANDOFF.md` 把 `Janovo2117` 由「名义协作者」改为「协作者」，并记录其真实 Approve PR #20 与提交 PR #24 的事实；Review 仍为可选质量增强，不是合入门禁。报告封面版本引用由过时的 `develop 0080c3c` 更正为 `main e190dc2`；`ISSUES.md` 追加 `ISSUE-20261222-01` 的 PR #24 关闭未合并状态。
 

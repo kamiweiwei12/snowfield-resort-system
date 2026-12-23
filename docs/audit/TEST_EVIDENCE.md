@@ -1661,3 +1661,37 @@
 | 真实 PostgreSQL `-Pdb` | **NOT RUN** | 改动仅限 web 异常映射与展示单元测试，未触及数据访问 |
 
 待在下一次全量 `-Pdb` 回归中确认：公共 web 层缺参统一改为 400 后，无既有集成用例依赖 500。
+
+
+## TE-20261223-04：IN_REVIEW 任务收口回归（develop 全量）
+
+| 项目 | 结果 |
+|---|---|
+| 时间 | 2026-12-23 16:11–16:16 +08:00（Asia/Taipei） |
+| 基线 | `develop`（含 PR #27 合并 `3f55d80`），合并 PR #24 之后的提交 |
+| 环境 | Windows；Docker Desktop 29.6.1；`snowfield-db` healthy，5533→5432；`SNOWFIELD_TEST_DB_URL=jdbc:postgresql://127.0.0.1:5533/snowfield_test` |
+| 命令 | `cd backend; .\mvnw.cmd -B -Pdb test` |
+| 结果 | **Tests run: 251, Failures: 0, Errors: 0, Skipped: 0；BUILD SUCCESS**；Total time 03:27；退出码 0 |
+| 日志 | `docs/testing/results/2026-12-23/mvn-db-test-after-pr24.log` |
+
+按任务验收标准核对的测试类（全部在本轮运行中通过）：
+
+| 任务 | 核对类 | Tests run |
+|---|---|---|
+| DB-01 | `IdentityWebIT`、`AppUserMapperIT` | 通过（见日志） |
+| DB-02 | `FlywayMigrationIT`、`ResourceAndPriceConstraintIT` | 9/9、21/21 |
+| DB-03 | `ResourceAndPriceConstraintIT`、`BookingApplicationServiceIT` | 21/21、33/33 |
+| DB-04 | `FlywayMigrationIT`、`OrderAndPaymentConstraintIT`、`WinterActivityConstraintIT` | 9/9、20/20、9/9 |
+| BK-01 | `DiscoveryWebIT`、`WinterCatalogWebIT` | 通过、3/3 |
+| BK-02 | `BookingApplicationServiceIT`、`OrderWebIT`、`PaymentApplicationServiceIT`、`SecurityPaymentWebIT` | 33/33、通过、通过、23/23 |
+| SKI-01 | `WinterActivityConstraintIT`、`BookingApplicationServiceIT` | 9/9、33/33 |
+| LIFT-01 | `WinterCatalogWebIT`、`BookingApplicationServiceIT` | 3/3、33/33 |
+| VER-01 | `VerificationWebIT`、`VerificationApplicationIT` | 6/6、通过 |
+| EQ-01 | `EquipmentConstraintIT`、`FlywayMigrationIT` | 10/10、9/9 |
+
+| 未运行项 | 状态 | 说明 |
+|---|---|---|
+| JMeter 长稳态、资源监控、优化前后对照 | **NOT RUN** | 未推进（PERF-01 / BK-03 仍保持 IN_PROGRESS / IN_REVIEW） |
+| 浏览器端管理端房态、价格、票务核销码分支 | **NOT RUN** | 前端未接（UI-02/UI-03 仍 IN_PROGRESS） |
+
+**验证边界**：本条证明 6 类任务的自动化与数据库证据在最新 `develop` 上依然成立，属**负责人自审**；不构成独立第二人 Review，也不代表管理端、套餐、统计或长稳态性能已验证。
