@@ -77,3 +77,10 @@
 - 建议方案：在全局异常处理中补充 `MissingServletRequestParameterException` / `MethodArgumentTypeMismatchException` → 400 `VALIDATION_ERROR`，并加一条接口契约测试。
 - 关联：PR #20 发布范围内未修复；需单独 FIX 任务。
 - 2026-12-23 本地修复：为 `MissingServletRequestParameterException` 增加 HTTP 400 映射，采用公共错误码 `VALIDATION_FAILED`（此条历史描述中的 `VALIDATION_ERROR` 属笔误）。类型不匹配已有 400 映射。修复前后证据见 TE-20261223-01，待审查与合并。
+
+### 2026-12-23 状态更新
+
+- `Janovo2117` 提交 PR #24 `fix(api): handle missing request parameters`（提交 `92b6b1a`，基于 `5db0b4f`，目标 `develop`），补充缺参→400 映射并新增 2 个回归用例。
+- `kamiweiwei12` 于 2026-12-23T05:06:09Z 对该 PR 给出 APPROVED；随后 PR 于 2026-12-23T06:38:52Z 被关闭，`mergedAt=null`，修复未进入 main 或 develop。
+- 2026-12-23 收口：按用户指令重开 PR #24，负责人在分支内合并最新 `develop` 解决日志冲突（双方记录全保留）后本地复核：默认测试 23/23 PASS（含新增 `CatalogControllerTest` 2 例），错误码 `VALIDATION_FAILED` 与 API 契约 400 约定一致。合并证据见 TE-20261223-03，本条随之关闭。
+- 状态：**CLOSED**（2026-12-23，PR #24 合并后生效）。

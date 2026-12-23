@@ -1572,11 +1572,92 @@
 | 合规判断 | 按 AGENTS.md §15「不得擅自合并 PR、修改分支保护」与 `git-pr` Skill 禁止事项，停止并报告；PR #20 保持 OPEN |
 | 结论 | PASS（报告材料已入 develop）；PR #20 **BLOCKED**，等待仓库所有者本人或已邀请协作者 Approve |
 
-## TE-20261223-01：必填查询参数错误响应
+## TE-20261223-01：协作进度核查（只读，无构建）
 
-- 环境：Windows x64 / PowerShell，`feature/api-validation-400`，基线 `5db0b4f`，Microsoft OpenJDK 21.0.13.1，Maven Wrapper 3.9.16。以下 Maven 命令均从 `backend` 执行，使用工作区内独立 Maven 缓存。
-- 12:17:36 +08:00 首轮 `mvnw.cmd -B "-Dmaven.repo.local=$mavenCache" -Dtest=CatalogControllerTest test`。Mockito 动态加载代理时，Surefire 记录 Windows 管道错误 `could not open (5) pipe`，进程中止，退出码 1。未获得测试结论。
-- 12:21:47–12:22:09 +08:00 改用测试替身后，在修复前执行 `mvnw.cmd -B "-Dmaven.repo.local=$mavenCache" -ntp -Dtest=CatalogControllerTest test`。2 个用例，1 个失败，退出码 1。缺参用例实测 `Status expected:<400> but was:<500>`，合法请求用例通过。
-- 12:22:21–12:22:49 +08:00 修复后执行 `mvnw.cmd -B "-Dmaven.repo.local=$mavenCache" -ntp test`。23 个用例全部通过，失败、错误和跳过均为 0，退出码 0。MockMvc 验证缺参返回 400、`VALIDATION_FAILED` 及字段名，合法请求返回 200 和资源类型。
-- PostgreSQL 集成和 Flyway 迁移为 NOT RUN。本轮改动发生在请求绑定的异常响应层，回归测试使用替身数据端口。
-- `git diff --check` 检查已跟踪文件，退出码 0，无输出。对新增测试文件执行 `git diff --no-index --check -- /dev/null backend/src/test/java/edu/sysu/snowfield/catalog/api/CatalogControllerTest.java`，状态 1 表示文件有差异，无空白错误输出。
+| 项目 | 结果 |
+|---|---|
+| 时间 | 2026-12-23 10:57–11:40 +08:00（Asia/Taipei） |
+| 范围 | GIT + DOC：核查本地/远端状态、PR/Issue/保护/协作者/CI，产出交接文档；**不运行构建或测试** |
+| 分类 | `PASS`（只读核查项） / `NOT RUN`（单元、集成、前端、性能） / `UNKNOWN`（无） |
+
+| 检查项 | 命令 | 结果 | 退出码 |
+|---|---|---|---|
+| 当前分支与工作树 | `git status --sb` | `## release/2026-12-22...origin/release/2026-12-22`，无未跟踪/未提交改动 | 0 |
+| 全局代理有效性 | `Get-NetTCPConnection` 过滤 10808/10818 | 10808 无监听；10818 由 PID 26128 监听 | 0 |
+| 默认 fetch | `git fetch origin --prune` | **失败**：`Failed to connect to 127.0.0.1 port 10808` | 1（如实保留） |
+| 临时代理 fetch | `git -c http.proxy=http://127.0.0.1:10818 -c https.proxy=http://127.0.0.1:10818 fetch origin --prune` | 成功，无新引用 | 0 |
+| main/develop 分歧 | `git rev-list --left-right --count origin/develop...origin/main` | `13 1`（main 落后 13 提交，head `b9a6313`） | 0 |
+| release/develop 分歧 | `git rev-list --left-right --count origin/develop...origin/release/2026-12-22` | `0 0`（均 `5db0b4f`） | 0 |
+| 迁移清单 | `git ls-tree --name-only origin/develop backend/src/main/resources/db/migration/` | `V1`–`V10`，共 10 个 | 0 |
+| PR 全量 | `gh pr list --state all --limit 30 --json ...` | 23 个：#20 OPEN；#9、#8、#7、#6、#5 CLOSED；其余 MERGED | 0 |
+| PR #20 | `gh pr view 20 --json ...` | `open / MERGEABLE / BLOCKED / REVIEW_REQUIRED`，`reviews=[]`，`comments=[]`，`statusCheckRollup=[]` | 0 |
+| Issue | `gh issue list --state all` | `[]`（0 个 open/closed） | 0 |
+| 协作者 | `gh api repos/.../collaborators` | `kamiweiwei12`(admin)、`Janovo2117`(write) | 0 |
+| main 保护 | `gh api repos/.../branches/main/protection` | `required_approving_review_count=1`、`enforce_admins=true`、`allow_force_pushes=false`、`allow_deletions=false`、`required_signatures=false` | 0 |
+| CI 运行 | `gh run list --limit 5` | 空输出（仓库无工作流运行） | 0 |
+| 空白检查 | `git diff --check` | 见 OP-20261223-01 记录 | 0 |
+
+| 构建/测试 | 状态 | 说明 |
+|---|---|---|
+| 后端默认 `mvnw.cmd -B test` | **NOT RUN** | 本轮无代码/迁移改动；引用归档 21/21（TE-20261222-01） |
+| 后端 `mvnw.cmd -B -Pdb test` | **NOT RUN** | 引用归档 249/249（TE-20261222-01） |
+| 干净库 V1→V10 | **NOT RUN** | 引用归档 10/10（TE-20261222-01） |
+| 前端 test/lint/build | **NOT RUN** | 引用归档 22/22、0 warning（TE-20261222-02） |
+| JMeter 长稳态 | **NOT RUN** | 上一阶段即为 NOT RUN，本轮未推进 |
+
+发现但未处理：`docs/report/COURSE_REPORT_DRAFT.md` 封面「报告版本」为 `develop 0080c3c`，实际 develop `5db0b4f`，属过时引用；已记入开发日志待办，本轮未改。
+
+
+## TE-20261223-02：PR #20 独立 Approve、合并及 main 合并后回归
+
+| 项目 | 结果 |
+|---|---|
+| 时间 | 2026-12-23 14:53–16:20 +08:00（Asia/Taipei） |
+| 分类 | GIT + TEST + DOC |
+| 审批证据 | `gh api repos/.../pulls/20/reviews` → user `Janovo2117`，state `APPROVED`，commit_id `ad5b686aa8ce0f3a745089ba4762660b96b4b59b`，submitted_at `2026-12-23T06:19:24Z`，review id `6474294277`，author_association `COLLABORATOR` |
+| 合并前状态 | `gh pr view 20 --json ...` → state OPEN、reviewDecision APPROVED、mergeable MERGEABLE、mergeStateStatus CLEAN、mergedAt null |
+| 合并命令 1 | `gh pr merge 20 --merge` → GraphQL `EOF`，退出码 1；复查 PR 仍 `merged=false` 后才重试 |
+| 合并命令 2 | `gh api --method PUT repos/.../pulls/20/merge -f merge_method=merge ...` → `{"sha":"e190dc2d1c659dd4a79f41798a178fe81fc267e6","merged":true,"message":"Pull Request successfully merged"}`，退出码 0 |
+| 合并结果 | `gh pr view 20 --json ...` → state **MERGED**、mergeCommit `e190dc2d1c659dd4a79f41798a178fe81fc267e6`、mergedAt `2026-12-23T07:09:19Z`、reviewDecision APPROVED |
+| 本地 main | `b9a6313` 快进 15 个提交至 `e190dc2`（`main...origin/main` 一致） |
+| 合并后分歧 | `git rev-list --left-right --count origin/develop...origin/main` → `0 3`（develop 缺 `b9a6313`、`ad5b686`、`e190dc2`；本轮以 docs PR 把发布提交带回 develop） |
+
+| 检查 | 命令 | 结果 | 退出码 |
+|---|---|---|---|
+| 后端默认测试 | `cd backend; .\mvnw.cmd -B test` | Tests run: 21, Failures: 0, Errors: 0, Skipped: 0；BUILD SUCCESS | 0 |
+| 真实 PostgreSQL 集成 | `$env:SNOWFIELD_TEST_DB_URL='jdbc:postgresql://127.0.0.1:5533/snowfield_test'; $env:SNOWFIELD_DB_PASSWORD=...; .\mvnw.cmd -B -Pdb test` | Tests run: 249, Failures: 0, Errors: 0, Skipped: 0；BUILD SUCCESS；Total time 04:22 min | 0 |
+| 前端测试 | `npm --prefix frontend test` | tests 22 / pass 22 / fail 0 | 0 |
+| 前端 lint | `npm --prefix frontend run lint` | Found 0 warnings and 0 errors | 0 |
+| 前端 build | `npm --prefix frontend run build` | `✓ built in ...` 成功 | 0 |
+
+原始日志：`docs/testing/results/2026-12-23/mvn-default-test.log`、`mvn-db-test.log`、`frontend-test.log`、`frontend-lint.log`、`frontend-build.log`。
+
+环境：Windows；Docker Desktop 29.6.1（本轮启动）；`snowfield-db` healthy，端口映射 5533→5432；`scripts/test-db-init.ps1` 返回 `test database snowfield_test already exists; nothing changed.`。无 GitHub Actions（`gh run list` 空）。
+
+| 未运行项 | 状态 | 说明 |
+|---|---|---|
+| 干净库 V1→V10 | **NOT RUN** | 本轮未重跑；沿用 2026-12-22 归档（TE-20261222-01） |
+| 主流程真实 API | **NOT RUN** | 本轮未重跑；沿用 2026-12-22 归档 |
+| JMeter 长稳态 | **NOT RUN** | 未推进 |
+
+发现：PR #24（`Janovo2117`，`92b6b1a`，base develop，缺参校验修复）于 `2026-12-23T05:06:09Z` 被 `kamiweiwei12` APPROVED，`2026-12-23T06:38:52Z` 被 `kamiweiwei12` 关闭，`mergedAt=null`；修复不在 main/develop，`ISSUE-20261222-01` 仍 OPEN。
+
+
+## TE-20261223-03：必填查询参数错误响应（PR #24 复核与合并）
+
+> 编号说明：原 PR #24 分支内曾使用 `TE-20261223-01`，与 develop 上 2026-12-23 的协作核查条目重号；按追加式规则，本条以 `TE-20261223-03` 归档，原内容不改写。
+
+- 环境：Windows x64 / PowerShell，分支 `feature/api-validation-400`（基线 `5db0b4f`），Microsoft OpenJDK 21.0.13.1，Maven Wrapper 3.9.16。
+- 原作者复测（2026-12-23 12:17–12:22）：首轮 `-Dtest=CatalogControllerTest` 因 Mockito 动态代理在 Windows 触发 `could not open (5) pipe` 中止（退出码 1，无结论）；改用测试替身后修复前 **1 失败**（`Status expected:<400> but was:<500>`，退出码 1）；修复后默认测试 **23/23 PASS**，退出码 0。
+- 负责人复核（2026-12-23 16:05）：检出 `92b6b1a`，`cd backend; .\mvnw.cmd -B test` → **Tests run: 23, Failures: 0, Errors: 0, Skipped: 0；BUILD SUCCESS**，退出码 0。
+
+| 检查 | 结果 | 说明 |
+|---|---|---|
+| 分支基线兼容性 | 冲突 | `92b6b1a` 基于 `5db0b4f`；在 `develop@e0870b7` 重开后 `mergeable=CONFLICTING` |
+| 冲突范围 | 仅日志 | `git merge-tree --write-tree origin/develop 92b6b1a` → 5 处冲突均在 `docs/audit/{ISSUES,OPERATION_LOG,SKILL_COMPLIANCE,TEST_EVIDENCE}.md` 与 `docs/development-log/2026-12.md`；`GlobalExceptionHandler.java`、`CatalogControllerTest.java` 无冲突 |
+| 冲突解决 | PASS | 在 `fix/api-validation-400-merge` 合并 `develop`，双方记录全保留、按时间排序；代码文件保持原作者实现 |
+| 契约一致性 | PASS | 错误码 `VALIDATION_FAILED` 与 `docs/API_CONTRACT.md` 第 305 行「400 → VALIDATION_FAILED」一致 |
+| 合并后 `mvnw.cmd -B test` | PASS | 见下方复跑 |
+| 真实 PostgreSQL `-Pdb` | **NOT RUN** | 改动仅限 web 异常映射与展示单元测试，未触及数据访问 |
+
+待在下一次全量 `-Pdb` 回归中确认：公共 web 层缺参统一改为 400 后，无既有集成用例依赖 500。
