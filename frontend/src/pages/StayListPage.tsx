@@ -7,7 +7,7 @@ import { buildLodgingSelection, staySearchFromParams, staySearchParams, type Sta
 import { BookingSearch } from '../components/booking/BookingSearch'
 import { PriceDisplay } from '../components/booking/PriceDisplay'
 import { AsyncStatePanel } from '../components/feedback/AsyncStatePanel'
-import type { PageResponse, ResourceResponse } from '../types/api'
+import type { CampgroundResponse, PageResponse, ResourceResponse } from '../types/api'
 
 export function StayListPage() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -15,6 +15,7 @@ export function StayListPage() {
   const search = useMemo(() => staySearchFromParams(new URLSearchParams(queryKey)), [queryKey])
   const page = Math.max(0, Number(searchParams.get('page')) || 0)
   const [result, setResult] = useState<PageResponse<ResourceResponse> | null>(null)
+  const [campgrounds, setCampgrounds] = useState<CampgroundResponse[]>([])
   const [campgroundName, setCampgroundName] = useState('Snowfield Resort')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<unknown>(null)
@@ -27,11 +28,12 @@ export function StayListPage() {
       setError(null)
       try {
         const campgrounds = await getCampgrounds()
+        if (active) setCampgrounds(campgrounds)
         if (!campgrounds.length) {
           if (active) setResult({ content: [], page: 0, size: 12, totalElements: 0, totalPages: 0 })
           return
         }
-        const campground = campgrounds[0]
+        const campground = campgrounds.find((candidate) => candidate.id === search.campgroundId) ?? campgrounds[0]
         const selection = buildLodgingSelection('1', search)
         if (active) setCampgroundName(campground.name)
         const data = await getAvailableResources({
@@ -66,7 +68,12 @@ export function StayListPage() {
         <Typography.Text className="route-eyebrow">SUMMER STAYS · {campgroundName}</Typography.Text>
         <Typography.Title>把山野留给清晨，<br />把选择交给真实可用性。</Typography.Title>
         <Typography.Paragraph>按日期、人数和住宿模式查询。页面展示的是服务端实时快照，最终库存将在下单事务中再次确认。</Typography.Paragraph>
-        <BookingSearch key={queryKey} values={search} onSubmit={searchResources} />
+        <BookingSearch
+          key={`${queryKey}:${campgrounds.map((campground) => campground.id).join(',')}`}
+          values={{ ...search, campgroundId: search.campgroundId ?? campgrounds[0]?.id }}
+          campgrounds={campgrounds}
+          onSubmit={searchResources}
+        />
       </section>
 
       <section className="resource-results" aria-live="polite">
@@ -82,7 +89,7 @@ export function StayListPage() {
                 <Space orientation="vertical" size="middle">
                   <div><Typography.Text type="secondary">{resource.resourceTypeName}</Typography.Text><Typography.Title level={3}>{resource.name}</Typography.Title></div>
                   <Space wrap><Tag icon={<TeamOutlined />}>最多 {resource.capacity} 人</Tag>{resource.stayModes.map((mode) => <Tag key={mode}>{mode === 'OVERNIGHT' ? '过夜' : '日间'}</Tag>)}</Space>
-                  <div className="resource-card-footer"><PriceDisplay prefix="起 " value={resource.basePrice} /><Link to={`/stay/${resource.id}?${staySearchParams(search)}`}><Button type="link" icon={<ArrowRightOutlined />} iconPlacement="end">查看报价</Button></Link></div>
+                  <div className="resource-card-footer"><PriceDisplay prefix="起 " value={resource.basePrice} /><Link to={`/stay/${resource.id}?${staySearchParams({ ...search, campgroundId: search.campgroundId ?? resource.campgroundId })}`}><Button type="link" icon={<ArrowRightOutlined />} iconPlacement="end">查看报价</Button></Link></div>
                 </Space>
               </Card>
             ))}

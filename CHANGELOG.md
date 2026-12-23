@@ -4,8 +4,14 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- 修复住宿搜索固定使用首个营地的问题：搜索表单新增营地选择，`campgroundId`随URL参数往返并用于可用性查询；人工验收fixture可明确选择“创建订单压测营地”，不再因fixture位于第二个营地而错误显示空结果。
+- 修复Windows端口绑定失败后的数据库初始化诊断：确认当前主机5433落在系统排除区间5433–5532，本机`.env`改用5533；`test-db-init.ps1`不再对未启动容器强读不存在的Health字段，而是给出容器状态、Compose和排除端口处理提示；人工验收与开发文档同步明确先检查端口、成功启动后再读取映射。
+
 ### Added
 
+- 新增 `docs/COLLABORATION_HANDOFF.md` 协作上手说明：以 2026-12-23 实查结果记录 `main`/`develop`/`release` 位置与分歧（13/1、0/0）、`main` 分支保护与 PR #20 `BLOCKED` 的真实原因及三条可选路径、任务板各状态的真实完成度、`ISSUES.md` 中仍 OPEN 的契约缺口清单（F-01~F-13、ISSUE-20261222-01）、Windows 本机环境搭建与测试门禁命令、GitHub 协作硬规则与第一轮动作清单；文档只陈述可复核事实，不含代码、契约或迁移变更。
 - 新增`docs/testing/MANUAL_ACCEPTANCE_GUIDE.md`，提供从`main`拉取、隔离测试库启动、fixture、客户住宿全流程、权限/空错态/移动端、管理员边界、Swagger/自动测试到清理的人工验收步骤，并明确前端占位页和未实现套餐/统计不得验收为完成。
 - 启动 DOC-01 课程报告：新增 `docs/report/COURSE_REPORT_DRAFT.md`，按引言、需求、架构、数据库设计、高级数据库特性、业务/前端实现、测试性能、已知问题、总结和参考资料形成证据化初稿；明确区分已验证结果与套餐、统计、管理端、JMeter长稳态、视频及干净环境重装等未完成项。
 - 新增创建订单HTTP并发幂等JMeter场景、隔离fixture、runner与原始结果：100线程×10次共1,000样本，0错误，1次201/999次200，数据库最终仅1张订单/1明细/1住宿占用；保留原始JTL和摘要并明确本机短时结果不是长稳态或生产SLA。
@@ -107,6 +113,11 @@
 - 新增 `LodgingExclusionConstraintIT`：12 个排斥约束语义测试（重叠/包含/首尾相接/RELEASED 释放/跨资源/空区间/无界区间/非法状态/一单一占用/级联清除）。
 - 新增 `LodgingConcurrencyIT`：**100 并发抢 1 资源**真实验证（独立连接并发），成功 1 / 冲突 99 / 无残留；另有 20 个互不重叠并发窗口全部成功的反向验证。
 - 新增 `WebContractIT`：以 `RANDOM_PORT` 真实启动内嵌服务器，验证统一成功信封、匿名未登记路由401错误信封、错误响应不泄漏堆栈/SQL/内部包名、OpenAPI 文档可访问且含健康接口；已认证未登记路由404边界由 `SecurityPaymentWebIT` 覆盖。
+
+- 补齐课程报告（任务 C）：新增封面与目录、ER 图与 3 张架构图 PNG（mermaid-cli 渲染，源文件同目录）、16 张干净库真实页面截图、14 步主流程演示视频（真实截图序列 + ffmpeg 编码）；报告重写第 7/8/9 节，新增「干净环境 V1→V10 迁移」「主流程真实 API 链路」「未完成范围裁剪说明」与附录 A 复现命令。
+- 合并 PR #18（Windows 保留端口启动诊断）与 PR #19（住宿搜索营地选择）到 `develop`；#19 因日志文件追加冲突，采用「双方记录全保留、按时间排序」解决，0 记录丢失。
+- 新增 `scripts/demo/`（`demo-seed.sql`、`verify-demo-api.mjs`、`capture-pages.mjs`、`record-main-flow.mjs`）：干净库演示数据与可复现取证工具，不修改公共契约与迁移；`demo-seed.sql` 仅允许演示库且要求 schema=V10。
+- `.gitignore` 新增 `.tools/`、`.video-work/`、`.ds-harness/`，避免本地工具链与临时产物进入版本库。
 
 ### Changed
 

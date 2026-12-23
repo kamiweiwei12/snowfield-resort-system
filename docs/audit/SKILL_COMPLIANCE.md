@@ -721,3 +721,63 @@
 | contract-change | 公共契约只读核对 | 不适用：验收手册只消费现有路由、API和数据边界 | API/DB/ENUM/BUSINESS_FLOWS及Flyway零修改 | NOT APPLICABLE |
 
 本记录不构成独立Review；最终人工产品验收由用户亲自执行并记录。
+
+## SC-20261203-05
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | AGENTS、本Skill、DEVELOPMENT、验收手册、任务/开发/审计日志及Git状态 | 适用：环境诊断、脚本修复、文档和Git闭环 | 恢复分支/工作树/远端；区分环境与代码根因；最小修复；保留用户亲自验收边界；同步强制文档 | APPLIED |
+| test-evidence | 本Skill | 适用：真实失败、Windows端口事实、脚本负路径及NOT RUN边界 | 保留Compose/模板原始失败；记录inspect/netsh/监听结果；执行语法解析；脚本负路径和产品验收按用户边界均NOT RUN | APPLIED；TE-20261203-05 |
+| git-pr | 本Skill | 适用：修复分支、提交、推送和PR | 从最新develop派生；完整diff与`git diff --check`后常规提交/推送；未取得新PR合并授权，不合并 | APPLIED |
+| contract-change | API/DB/ENUM/BUSINESS_FLOWS只读边界 | 不适用：只改本机端口说明与诊断脚本，不改变公共契约或数据库结构 | 四份公共事实源、Flyway、DTO及前后端产品代码零修改 | NOT APPLICABLE |
+
+本记录不构成独立Review；脚本负路径通过不等于数据库或产品功能通过，最终人工验收由用户亲自执行。
+
+## SC-20261204-06
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | AGENTS、本Skill、DEVELOPMENT、任务板、API契约、前端搜索代码、fixture、审计日志及Git状态 | 适用：人工验收故障诊断和前端修复 | 恢复真实分支；只读复现两个营地；区分fixture/API与前端根因；从develop创建独立分支；同步强制文档 | APPLIED |
+| test-evidence | 本Skill | 适用：真实GET、Node测试、lint、build与用户验收边界 | 保留沙箱`spawn EPERM`；授权复测22/22、lint/build；真实ID1/ID7查询；浏览器流程NOT RUN | APPLIED；TE-20261204-06 |
+| git-pr | 本Skill、TEAM_WORKFLOW及Git状态 | 适用：分支、后续提交/推送/PR | 与端口PR #18分离，从最新develop派生；完整diff和门禁后常规提交/PR，未经批准不合并 | APPLIED |
+| contract-change | API_CONTRACT只读核对 | 不适用：前端开始消费既有`campgroundId`查询字段，不修改公共API、DTO、数据库、枚举或流程 | 公共契约和Flyway零修改 | NOT APPLICABLE |
+
+本记录不构成独立Review；自动测试通过不等于用户浏览器全流程通过。
+
+
+## SC-20261222-01
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | AGENTS、本Skill、DEVELOPMENT、TEAM_TASK_BOARD、API/DB 契约、审计日志、Git/GitHub 状态 | 适用：环境恢复、双修复合并、版本 PR、报告补齐 | 恢复真实分支/工作树/远端；分类 MAINTENANCE+GIT+TEST+DOC；先计划后执行并取得用户“批准，继续”；分支保护受阻即停止；结束同步 7 份治理文档 | APPLIED |
+| git-pr | 本Skill、AGENTS、TEAM_WORKFLOW、Git/GitHub 状态 | 适用：合并、release 分支、PR #20 | 核对完整 diff→合并 #18→解决 #19 冲突（双方记录全保留）→合并后回归→release 分支→PR #20；受阻于保护规则时不绕过 | APPLIED |
+| test-evidence | 本Skill、既有 TE 记录 | 适用：全量回归、干净库迁移、主流程 API、截图/视频证据 | 保留 228 errors 两轮真实失败与根因；记录命令/环境/退出码；249/249、V1→V10、API 全链路、22/22 均真实执行；JMeter 长稳态标 NOT RUN | APPLIED；TE-20261222-01/02 |
+| contract-change | API_CONTRACT、DATABASE_CONTRACT、DATABASE_DESIGN | 不适用：未修改公共契约；`/resource-types` 缺参 500 只记录缺陷不改契约 | 契约与 Flyway 零修改；新增 demo 脚本不进入契约 | NOT APPLICABLE |
+| computer-use | 本Skill | 适用：浏览器截图与视频录制 | 使用窗口级/CDP 操作自有浏览器实例，未操作用户已有标签页；未使用系统输入；结束后关闭自有页面 | APPLIED |
+
+本记录不构成独立 Review；249/249 与截图通过不等于管理端、套餐、统计或长稳态性能已验证。
+
+
+## SC-20261222-02
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | AGENTS、本Skill、Git/GitHub 状态、TEAM_TASK_BOARD | 适用：分支保护受阻后的合规处理 | 先恢复网络与真实远端状态；发现 Protected branch 后改走 PR 流程；遇到 review 硬限制即停止并报告 | APPLIED |
+| git-pr | 本Skill、AGENTS §15 | 适用：分支、PR #21、release 同步、PR #20 | 建分支→推送→PR #21→合并→release 快进；PR #20 受阻时不修改保护、不自批、不冒用身份 | APPLIED |
+| test-evidence | 本Skill、既有 TE | 适用：记录本轮阻塞与重试 | 如实记录 push rejected、review 被拒等真实输��与退出码 | APPLIED；TE-20261222-03 |
+| contract-change | 无 | 不适用：无契约变更 | 契约与迁移零修改 | NOT APPLICABLE |
+
+本记录不构成独立 Review；PR #20 仍待所有者本人批准。
+
+
+## SC-20261223-01
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | AGENTS、本Skill、DEVELOPMENT、TEAM_TASK_BOARD、ISSUES、开发日志、报告草稿、Git/GitHub 状态 | 适用：协作核实与交接文档 | 先恢复真实分支/工作树/远端与保护状态；分类 DOC+RESEARCH；只做文档新增；结束时逐项同步开发日志、任务板、CHANGELOG、TE、OP、SC | APPLIED |
+| git-pr | 本Skill、AGENTS §15、GitHub 保护与 PR 状态 | 部分适用：只执行只读核查与 `fetch` | 只执行 `git fetch origin --prune`；未提交、未推送、未建/合 PR、未审批、未改保护/权限/历史/全局配置 | APPLIED（只读范围） |
+| test-evidence | 本Skill、既有 TE 记录 | 适用：记录本轮只读核查 | 如实记录默认 fetch 失败（退出码 1）与临时代理成功（退出码 0）；构建与测试全部标 **NOT RUN**，仅引用既有归档；保留报告封面过时引用 | APPLIED；TE-20261223-01 |
+| contract-change | 无 | 不适用：无契约变更 | 未修改 API/DB/ENUM/业务流程任何事实源，未新增迁移 | NOT APPLICABLE |
+| computer-use | 无 | 不适用：本轮无浏览器/GUI 操作 | 无 | NOT APPLICABLE |
+
+本记录不构成独立 Review；交接文档不改变任何任务的真实完成状态，PR #20 仍待负责人决定。

@@ -29,3 +29,8 @@ coverage/
 
 # AI working memory (duplicates docs/development-log/, not a project fact source)
 .workbuddy/
+
+# Local tooling and scratch (not project artifacts)
+.tools/
+.video-work/
+.ds-harness/
