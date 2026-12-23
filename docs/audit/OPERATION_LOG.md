@@ -1387,3 +1387,19 @@ booking/application/BookingApplicationService  (@Transactional)
 | 复审 | 在 `92b6b1a` 上 `mvnw.cmd -B test` → 23/23 PASS，退出码 0 |
 | 合并后 | 合并提交合入 `develop`；`ISSUE-20261222-01` 置为 CLOSED |
 | 未执行 | 真实 PostgreSQL `-Pdb` 本轮 **NOT RUN**；计划在下一次全量回归确认 web 契约无 500 依赖 |
+
+
+## OP-20261223-05：IN_REVIEW 任务收口（DB-01~04、BK-01~02、SKI-01、LIFT-01、VER-01、EQ-01）
+
+| 项目 | 记录 |
+|---|---|
+| 日期 | 2026-12-23 16:16–16:30 +08:00（Asia/Taipei） |
+| 分类 | DOC + REVIEW |
+| 授权 | 用户指令「收口 6 个停留在 IN_REVIEW 的任务（DB-01~04、BK-01~02、VER、SKI、LIFT、EQ-01）」 |
+| 启动 | 本地 `develop`，已 `pull --ff-only` 至含 PR #27（`3f55d80`）的最新提交 |
+| 证据核对 | 逐条比对任务板验收标准与 `TEST_EVIDENCE.md` 既有条目（TE-20261127-01/02、TE-20261201-05~14）；确认 BK-03 不在本次范围并显式保留其 IN_REVIEW 状态 |
+| 在最新基线复验 | 合并 PR #24 后在 `develop` 运行 `mvnw.cmd -B -Pdb test` → **251/251 PASS**，逐个确认各任务对应测试类均通过（见 TE-20261223-04） |
+| 状态变更 | DB-01、DB-02、DB-03、DB-04、BK-01、BK-02、SKI-01、LIFT-01、VER-01、EQ-01 → **DONE**，每条注明收口的测试类与证据编号 |
+| 未变更 | BK-03 保持 IN_REVIEW（长稳态 NOT RUN）；UI-02、UI-03 保持 IN_PROGRESS；PKG-01、RPT-01 保持 TODO；PERF-01 保持 IN_PROGRESS |
+| 审查性质 | 负责人自审，**不是**独立第二人 Review；任务板与证据均如实标注 |
+| 风险 | 无代码改动；仅状态与证据引用变更。开工前若已有他人认领需复核，本轮确认无 |

@@ -17,21 +17,21 @@
 | INF-04 | 统一响应/异常/健康/OpenAPI | P0 | INF-01 | A | 朱承威 | DONE | 真实启动 HTTP 验证统一信封/404/安全头/Swagger默认关闭/`bearerAuth`；协议/方法/内容协商在业务写入前拒绝，未登记路由默认需认证，过滤链验证HSTS仅用于secure request（TE-20261128-04/05/07/08/09） |
 | INF-05 | 初始化React/Vite/TS/Ant Design | P0 | UI-04 | 负责人 | 朱承威 | DONE | PR #12经负责人明确授权合并为`33f29d2`；`feature/frontend`从最新`develop`派生，工程地基、统一主题/API/认证模块及lint/build证据见TE-20261202-02；实现提交`edb95ab`已推送并创建PR #13，业务页面仍归INF-06/UI任务 |
 | INF-06 | 前端路由/API客户端/状态页 | P0 | INF-04, INF-05 | 负责人 | 朱承威 | DONE | 统一路由表、C/B双布局、顾客/ADMIN守卫、403/404及Loading/Empty/Error/Success组件已落地；Node内置测试7/7、lint/build及公开/重定向/404浏览器抽查通过（TE-20261202-03）；真实表单与API联调仍归UI-01~03 |
-| DB-01 | V1基础扩展/用户/角色迁移 | P0 | INF-03 | A | 朱承威 | IN_REVIEW | V1三表及注册/登录/当前用户真实HTTP已落地；邮箱规范化、BCrypt、角色授予与错误边界通过（TE-20261201-05） |
-| DB-02 | 营地/资源/开放规则迁移 | P0 | DB-01 | A | 朱承威 | IN_REVIEW | `V2__campground_and_resource.sql` 七表落地，干净库全量迁移成功；约束反例测试通过（TE-20261127-01/02） |
-| DB-03 | 价格规则/日历迁移 | P0 | GOV-04, DB-02 | A | 朱承威 | IN_REVIEW | `V3__price_rules_and_calendar.sql` 四表落地，D-001/D-007 宽范围规则已定义并验证；最高优先级并列冲突已有应用层测试 |
-| DB-04 | 统一订单/价格快照迁移 | P0 | DB-01, DB-03 | 负责人 | 朱承威 | IN_REVIEW | V4/V5订单、V6联系人、V7/V8冬季活动、V9核销审计、V10装备及`package_component`均已落地；空库V1→V10与约束验证通过 |
-| BK-01 | 住宿可用性和报价 | P0 | DB-02, DB-03 | A | 朱承威 | IN_REVIEW | 匿名目录、分页可用性、开放/维修/有效占用过滤及逐日解释报价已用真实HTTP/PostgreSQL验证（TE-20261201-07） |
-| BK-02 | 创建、支付、取消住宿订单 | P0 | DB-04, BK-01 | A | 朱承威 | IN_REVIEW | 创建/重放、分页/详情、联系人快照、支付、所有者/管理员取消、过期和释放均有真实HTTP/PostgreSQL证据（TE-20261201-06） |
-| BK-03 | 住宿并发测试 | P0 | BK-02 | A | 朱承威 | IN_REVIEW | 数据库100并发抢1资源达成1成功/99冲突；创建订单HTTP已可测，JMeter创建场景仍待补 |
+| DB-01 | V1基础扩展/用户/角色迁移 | P0 | INF-03 | A | 朱承威 | DONE | V1三表及注册/登录/当前用户真实HTTP已落地；邮箱规范化、BCrypt、角色授予与错误边界通过（TE-20261201-05）。2026-12-23 收口：`IdentityWebIT`、`AppUserMapperIT` 在 `develop` 全量回归 251/251 中通过（TE-20261223-04），负责人自审通过，非独立 Review |
+| DB-02 | 营地/资源/开放规则迁移 | P0 | DB-01 | A | 朱承威 | DONE | `V2__campground_and_resource.sql` 七表落地，干净库全量迁移成功；约束反例测试通过（TE-20261127-01/02）。2026-12-23 收口：`FlywayMigrationIT` 9/9、`ResourceAndPriceConstraintIT` 21/21 在最新 `develop` 回归通过（TE-20261223-04） |
+| DB-03 | 价格规则/日历迁移 | P0 | GOV-04, DB-02 | A | 朱承威 | DONE | `V3__price_rules_and_calendar.sql` 四表落地，D-001/D-007 宽范围规则已定义并验证；最高优先级并列冲突已有应用层测试。2026-12-23 收口：`ResourceAndPriceConstraintIT` 21/21、`BookingApplicationServiceIT` 33/33 通过（TE-20261223-04） |
+| DB-04 | 统一订单/价格快照迁移 | P0 | DB-01, DB-03 | 负责人 | 朱承威 | DONE | V4/V5订单、V6联系人、V7/V8冬季活动、V9核销审计、V10装备及`package_component`均已落地；空库V1→V10与约束验证通过。2026-12-23 收口：`FlywayMigrationIT` 9/9（V1→V10）、`OrderAndPaymentConstraintIT` 20/20、`WinterActivityConstraintIT` 9/9 通过（TE-20261223-04） |
+| BK-01 | 住宿可用性和报价 | P0 | DB-02, DB-03 | A | 朱承威 | DONE | 匿名目录、分页可用性、开放/维修/有效占用过滤及逐日解释报价已用真实HTTP/PostgreSQL验证（TE-20261201-07）。2026-12-23 收口：`DiscoveryWebIT`、`WinterCatalogWebIT` 3/3 在最新回归通过（TE-20261223-04） |
+| BK-02 | 创建、支付、取消住宿订单 | P0 | DB-04, BK-01 | A | 朱承威 | DONE | 创建/重放、分页/详情、联系人快照、支付、所有者/管理员取消、过期和释放均有真实HTTP/PostgreSQL证据（TE-20261201-06）。2026-12-23 收口：`BookingApplicationServiceIT` 33/33、`OrderWebIT`、`PaymentApplicationServiceIT`、`SecurityPaymentWebIT` 23/23 在最新回归通过（TE-20261223-04） |
+| BK-03 | 住宿并发测试 | P0 | BK-02 | A | 朱承威 | IN_REVIEW | 数据库100并发抢1资源达成1成功/99冲突；创建订单 HTTP JMeter 已归档1,000样本（TE-20261203-03），但长稳态与资源监控仍 NOT RUN。2026-12-23 未随6类任务一并收口，待单独确认 |
 | UI-01 | 登录和权限路由 | P0 | INF-06, DB-01 | 负责人 | 朱承威 | DONE | 真实注册/登录/`users/me`已联调；401只使携带令牌的受保护请求失效，普通用户管理端登录与路由均拒绝；TE-20261202-04 |
 | UI-02 | 住宿搜索/报价/下单 | P0 | BK-02, UI-01 | 负责人 | 朱承威 | IN_PROGRESS | 住宿发现→报价→购物车→登录回跳→真实创建订单→模拟支付已贯通；隔离订单#5完成失败后新键成功，订单/明细/住宿占用均CONFIRMED且支付为1 FAILED+1 SUCCEEDED（TE-20261202-06）。人工验收发现并修复多营地搜索固定取首项的问题（TE-20261204-06）；冲突、完整空态和接口错误浏览器路径待后续 |
 | UI-03 | 我的订单/管理房态价格 | P0 | BK-02, UI-01 | 负责人 | 朱承威 | IN_PROGRESS | 用户侧真实分页/筛选/详情/价格说明/支付回跳已完成；一次性待支付订单最终取消后，页面与数据库确认订单/明细`CANCELLED`、住宿`RELEASED`，完整无订单态与API错误态通过（TE-20261203-01）。票务码浏览器分支和管理房态/价格仍待后续 |
 | UI-04 | 前端设计方案与契约核对 | P0 | 无 | 负责人 | 朱承威 | DONE | 用户确认统一方向，PR #12已获明确授权并合入`develop`；`FRONTEND_DESIGN.md`+七份附录为唯一实施基线，`PROPOSAL/RESEARCH`为历史参考，F-01~F-13仍为唯一正式问题编号 |
-| SKI-01 | 滑雪票/课程场次与容量 | P1 | GOV-04, DB-04 | 负责人 | 朱承威 | IN_REVIEW | 产品/场次、匿名查询、统一订单行锁、取消/过期释放及8并发抢3容量无超卖均通过；待负责人最终自审（TE-20261201-10） |
-| LIFT-01 | 缆车时段和预约容量 | P1 | SKI-01 | 负责人 | 朱承威 | IN_REVIEW | 时段价格/容量、匿名查询、统一订单行锁和取消/过期释放通过；待负责人最终自审（TE-20261201-10） |
-| VER-01 | 文本码核销 | P1 | SKI-01, LIFT-01 | 负责人 | 朱承威 | IN_REVIEW | 支付签发、明文一次性交付、权限、有效期、VOID/REJECTED、重复409、同键并发与真实HTTP/PostgreSQL已闭环（TE-20261201-11）；待负责人最终自审 |
-| EQ-01 | 装备型号/批量库存/资产迁移 | P1 | GOV-04, DB-04 | 负责人 | 朱承威 | IN_REVIEW | D-020~D-022落地：V10七表+package_component、两个GiST排斥、流水不可变触发器、闭合CHECK；空库V1→V10 9/9、定向10/10、全量230/230（TE-20261201-12）；待负责人最终自审 |
+| SKI-01 | 滑雪票/课程场次与容量 | P1 | GOV-04, DB-04 | 负责人 | 朱承威 | DONE | 产品/场次、匿名查询、统一订单行锁、取消/过期释放及8并发抢3容量无超卖均通过（TE-20261201-10）。2026-12-23 收口：`WinterActivityConstraintIT` 9/9、`BookingApplicationServiceIT` 33/33 在最新 `develop` 回归通过（TE-20261223-04），负责人自审通过，非独立 Review |
+| LIFT-01 | 缆车时段和预约容量 | P1 | SKI-01 | 负责人 | 朱承威 | DONE | 时段价格/容量、匿名查询、统一订单行锁和取消/过期释放通过（TE-20261201-10）。2026-12-23 收口：`WinterCatalogWebIT` 3/3 与 `BookingApplicationServiceIT` 33/33 在最新回归通过（TE-20261223-04），负责人自审通过，非独立 Review |
+| VER-01 | 文本码核销 | P1 | SKI-01, LIFT-01 | 负责人 | 朱承威 | DONE | 支付签发、明文一次性交付、权限、有效期、VOID/REJECTED、重复409、同键并发与真实HTTP/PostgreSQL已闭环（TE-20261201-11）。2026-12-23 收口：`VerificationWebIT` 6/6、`VerificationApplicationIT` 在最新回归通过（TE-20261223-04），负责人自审通过，非独立 Review |
+| EQ-01 | 装备型号/批量库存/资产迁移 | P1 | GOV-04, DB-04 | 负责人 | 朱承威 | DONE | D-020~D-022落地：V10七表+package_component、两个GiST排斥、流水不可变触发器、闭合CHECK；空库V1→V10 9/9、定向10/10、全量230/230（TE-20261201-12）。2026-12-23 收口：`EquipmentConstraintIT` 10/10 与 `FlywayMigrationIT` 9/9 在最新 `develop` 回归通过（TE-20261223-04），负责人自审通过，非独立 Review |
 | EQ-02 | 装备租赁/取还/维修 | P1 | EQ-01 | 负责人 | 朱承威 | DONE | D-028补齐已支付取件、订单项IN_USE/FULFILLED、取消阻断、共享型号锁、损坏维修冲突、维修进出流水与完成端点；定向19/19、默认21/21、全量249/249通过（TE-20261201-14） |
 | PKG-01 | 套餐目录、报价与统一订单组件 | P1 | DB-04, BK-02, SKI-01, LIFT-01, EQ-02 | 负责人 | 朱承威 | TODO | 复用`package_offer/package_component`与统一订单；启用`packageSelections`，服务端展开组件、重算价格并保证整单原子回滚 |
 | RPT-01 | 统计视图与Dashboard | P1 | BK-02, SKI-01, EQ-02 | 负责人 | 朱承威 | TODO | 统计口径明确且源于真实业务数据 |
