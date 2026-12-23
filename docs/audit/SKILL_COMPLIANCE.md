@@ -768,3 +768,16 @@
 | contract-change | 无 | 不适用：无契约变更 | 契约与迁移零修改 | NOT APPLICABLE |
 
 本记录不构成独立 Review；PR #20 仍待所有者本人批准。
+
+
+## SC-20261223-01
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | AGENTS、本Skill、DEVELOPMENT、TEAM_TASK_BOARD、ISSUES、开发日志、报告草稿、Git/GitHub 状态 | 适用：协作核实与交接文档 | 先恢复真实分支/工作树/远端与保护状态；分类 DOC+RESEARCH；只做文档新增；结束时逐项同步开发日志、任务板、CHANGELOG、TE、OP、SC | APPLIED |
+| git-pr | 本Skill、AGENTS §15、GitHub 保护与 PR 状态 | 部分适用：只执行只读核查与 `fetch` | 只执行 `git fetch origin --prune`；未提交、未推送、未建/合 PR、未审批、未改保护/权限/历史/全局配置 | APPLIED（只读范围） |
+| test-evidence | 本Skill、既有 TE 记录 | 适用：记录本轮只读核查 | 如实记录默认 fetch 失败（退出码 1）与临时代理成功（退出码 0）；构建与测试全部标 **NOT RUN**，仅引用既有归档；保留报告封面过时引用 | APPLIED；TE-20261223-01 |
+| contract-change | 无 | 不适用：无契约变更 | 未修改 API/DB/ENUM/业务流程任何事实源，未新增迁移 | NOT APPLICABLE |
+| computer-use | 无 | 不适用：本轮无浏览器/GUI 操作 | 无 | NOT APPLICABLE |
+
+本记录不构成独立 Review；交接文档不改变任何任务的真实完成状态，PR #20 仍待负责人决定。

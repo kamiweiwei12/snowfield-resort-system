@@ -1571,3 +1571,39 @@
 | 未执行的绕过手段 | 未修改分支保护（`required_approving_review_count` / `enforce_admins`）、未使用他人账号、未冒用协作者身份、未强推 main |
 | 合规判断 | 按 AGENTS.md §15「不得擅自合并 PR、修改分支保护」与 `git-pr` Skill 禁止事项，停止并报告；PR #20 保持 OPEN |
 | 结论 | PASS（报告材料已入 develop）；PR #20 **BLOCKED**，等待仓库所有者本人或已邀请协作者 Approve |
+
+
+## TE-20261223-01：协作进度核查（只读，无构建）
+
+| 项目 | 结果 |
+|---|---|
+| 时间 | 2026-12-23 10:57–11:40 +08:00（Asia/Taipei） |
+| 范围 | GIT + DOC：核查本地/远端状态、PR/Issue/保护/协作者/CI，产出交接文档；**不运行构建或测试** |
+| 分类 | `PASS`（只读核查项） / `NOT RUN`（单元、集成、前端、性能） / `UNKNOWN`（无） |
+
+| 检查项 | 命令 | 结果 | 退出码 |
+|---|---|---|---|
+| 当前分支与工作树 | `git status --sb` | `## release/2026-12-22...origin/release/2026-12-22`，无未跟踪/未提交改动 | 0 |
+| 全局代理有效性 | `Get-NetTCPConnection` 过滤 10808/10818 | 10808 无监听；10818 由 PID 26128 监听 | 0 |
+| 默认 fetch | `git fetch origin --prune` | **失败**：`Failed to connect to 127.0.0.1 port 10808` | 1（如实保留） |
+| 临时代理 fetch | `git -c http.proxy=http://127.0.0.1:10818 -c https.proxy=http://127.0.0.1:10818 fetch origin --prune` | 成功，无新引用 | 0 |
+| main/develop 分歧 | `git rev-list --left-right --count origin/develop...origin/main` | `13 1`（main 落后 13 提交，head `b9a6313`） | 0 |
+| release/develop 分歧 | `git rev-list --left-right --count origin/develop...origin/release/2026-12-22` | `0 0`（均 `5db0b4f`） | 0 |
+| 迁移清单 | `git ls-tree --name-only origin/develop backend/src/main/resources/db/migration/` | `V1`–`V10`，共 10 个 | 0 |
+| PR 全量 | `gh pr list --state all --limit 30 --json ...` | 23 个：#20 OPEN；#9、#8、#7、#6、#5 CLOSED；其余 MERGED | 0 |
+| PR #20 | `gh pr view 20 --json ...` | `open / MERGEABLE / BLOCKED / REVIEW_REQUIRED`，`reviews=[]`，`comments=[]`，`statusCheckRollup=[]` | 0 |
+| Issue | `gh issue list --state all` | `[]`（0 个 open/closed） | 0 |
+| 协作者 | `gh api repos/.../collaborators` | `kamiweiwei12`(admin)、`Janovo2117`(write) | 0 |
+| main 保护 | `gh api repos/.../branches/main/protection` | `required_approving_review_count=1`、`enforce_admins=true`、`allow_force_pushes=false`、`allow_deletions=false`、`required_signatures=false` | 0 |
+| CI 运行 | `gh run list --limit 5` | 空输出（仓库无工作流运行） | 0 |
+| 空白检查 | `git diff --check` | 见 OP-20261223-01 记录 | 0 |
+
+| 构建/测试 | 状态 | 说明 |
+|---|---|---|
+| 后端默认 `mvnw.cmd -B test` | **NOT RUN** | 本轮无代码/迁移改动；引用归档 21/21（TE-20261222-01） |
+| 后端 `mvnw.cmd -B -Pdb test` | **NOT RUN** | 引用归档 249/249（TE-20261222-01） |
+| 干净库 V1→V10 | **NOT RUN** | 引用归档 10/10（TE-20261222-01） |
+| 前端 test/lint/build | **NOT RUN** | 引用归档 22/22、0 warning（TE-20261222-02） |
+| JMeter 长稳态 | **NOT RUN** | 上一阶段即为 NOT RUN，本轮未推进 |
+
+发现但未处理：`docs/report/COURSE_REPORT_DRAFT.md` 封面「报告版本」为 `develop 0080c3c`，实际 develop `5db0b4f`，属过时引用；已记入开发日志待办，本轮未改。
