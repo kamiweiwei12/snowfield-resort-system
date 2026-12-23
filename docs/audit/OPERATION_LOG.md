@@ -1359,5 +1359,5 @@ booking/application/BookingApplicationService  (@Transactional)
 | 环境 | Docker 引擎未运行；启动 Docker Desktop 后 `docker info` = 29.6.1；`snowfield-db` healthy，5533→5432；`scripts/test-db-init.ps1` → already exists |
 | 测试 | 在 `main@e190dc2` 重跑后端默认 21/21、PostgreSQL 249/249、前端 22/22、lint 0/0、build PASS；日志 `docs/testing/results/2026-12-23/` |
 | 文档 | `AGENTS.md` §7、`TEAM_WORKFLOW.md`、`DEVELOPMENT.md`、`COLLABORATION_HANDOFF.md`、`TEAM_TASK_BOARD.md`、`COURSE_REPORT_DRAFT.md` 封面、`ISSUES.md`、`CHANGELOG.md`、TE/OP/SC、开发日志 |
-| Git/GitHub 操作 | 合并 PR #20（REST，merge commit）；新建 `docs/post-release-closure` 并推送；向 `develop` 发文档同步 PR 并合并（develop 批准数 0）；向 `main` 发文档发布 PR 并请 `Janovo2117` 审阅（待 Approve）；未改保护/权限/历史/全局配置 |
+| Git/GitHub 操作 | 合并 PR #20（REST，merge commit）；新建 `docs/post-release-closure` 并推送；向 `develop` 发文档同步 PR #25 并合并（develop 批准数 0）；向 `main` 发文档发布 PR 并请 `Janovo2117` 审阅（待 Approve）；未改保护/权限/历史/全局配置 |
 | 未解决 | PR #24 关闭未合并（`ISSUE-20261222-01` 仍 OPEN）；main 文档发布 PR 需再次 Approve；报告封面「指导教师/班级」待填；JMeter 长稳态 NOT RUN |
