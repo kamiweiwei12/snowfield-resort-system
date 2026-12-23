@@ -48,6 +48,20 @@ public interface OrderQueryPort {
                      OffsetDateTime skiEndAt,
                      Long liftSlotId,
                      OffsetDateTime liftStartAt,
-                     OffsetDateTime liftEndAt) {
+                     OffsetDateTime liftEndAt,
+                     Long rentalId,
+                     Long rentalModelId,
+                     String rentalModelCode,
+                     String rentalModelName,
+                     String rentalTrackingMode,
+                     OffsetDateTime rentalStartAt,
+                     OffsetDateTime rentalEndAt,
+                     String rentalStatus,
+                     Integer rentalQuantity,
+                     String rentalDepositAmount,
+                     OffsetDateTime rentalPickedUpAt,
+                     OffsetDateTime rentalOverdueAt,
+                     OffsetDateTime rentalReturnedAt,
+                     List<String> rentalAssetCodes) {
     }
 }

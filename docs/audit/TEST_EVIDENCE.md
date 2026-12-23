@@ -1695,3 +1695,38 @@
 | 浏览器端管理端房态、价格、票务核销码分支 | **NOT RUN** | 前端未接（UI-02/UI-03 仍 IN_PROGRESS） |
 
 **验证边界**：本条证明 6 类任务的自动化与数据库证据在最新 `develop` 上依然成立，属**负责人自审**；不构成独立第二人 Review，也不代表管理端、套餐、统计或长稳态性能已验证。
+
+
+## TE-20261223-05：D-029 订单详情装备子对象（F-08/F-09）
+
+| 项目 | 结果 |
+|---|---|
+| 时间 | 2026-12-23 16:20–20:55 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/contract-f08-equipment-item`，自 `develop@0f3c427` |
+| 环境 | Windows；Docker Desktop 29.6.1；`snowfield-db` healthy，5533→5432；PostgreSQL 16 |
+| 变更性质 | 纯增量只读投影；未改 Flyway（仍 V1–V10）、数据库结构、公共枚举 |
+
+### 失败与修复过程（如实保留）
+
+| 轮次 | 现象 | 根因 | 处理 |
+|---|---|---|---|
+| 1 | `RentalWebIT` 22 项中 14 errors + 1 failure；**连原有 19 项也失败** | 首版用 `array_agg(...)` 返回 `character varying[]`，MyBatis 无法映射为 `List<String>`，订单详情抛异常 → 创建/读取订单接口 500 | 改为 `string_agg(ea.asset_code, ',' ORDER BY ea.asset_code)`，适配层 `splitAssetCodes` 拆分为 `List<String>` |
+| 2 | 新增 3 例中 2 例失败 | ①测试期望总额沿用硬编码 `"300.00"`，而 BULK×2=300、ASSET×2=600、BULK×1=150，触发 `PRICE_CHANGED`；②租期在未来导致取件被 `INVALID_STATE_TRANSITION` 拒绝 | ①新增 `createOrder(key, selection, expectedTotal)` 重载并按型号单价+押金传正确总额；②按既有测试做法先把租期移到已开始 |
+| 3 | 1 例 `DateTimeParse` | `lower(rental_period)::text` 返回 `2026-12-25 20:48:06.876739+08`，非 ISO-8601 | 改用 `to_char(... AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US') \|\| 'Z'` 与 `OffsetDateTime.parse` 比较 |
+
+### 最终结果
+
+| 检查 | 命令 | 结果 | 退出码 |
+|---|---|---|---|
+| 定向 | `.\mvnw.cmd -B -Pdb "-Dtest=RentalWebIT" test` | **Tests run: 22, Failures: 0, Errors: 0, Skipped: 0**（原 19 + 新增 3） | 0 |
+| 全量 | `.\mvnw.cmd -B -Pdb test` | **Tests run: 254, Failures: 0, Errors: 0, Skipped: 0**；Total time 04:02 | 0 |
+
+原始日志：`docs/testing/results/2026-12-23/mvn-db-test-f08.log`。
+
+新增用例覆盖：`orderDetailExposesEquipmentProjectionForBulkRental`（BULK 子对象字段、`assetCodes` 为空、租期与数据库区间一致、三个时间戳为 null）、`orderDetailExposesAllocatedAssetCodesForAssetRental`（ASSET 分配 `A-1`/`A-2` 且升序）、`orderDetailExposesOverdueRentalStatusAndTimestamp`（`OVERDUE` + `overdueAt` + `pickedUpAt` 非空）。
+
+| 未运行项 | 状态 | 说明 |
+|---|---|---|
+| 前端装备详情展示 | **NOT RUN** | 前端尚未接入该子对象 |
+| 干净库 V1→V10 | **NOT RUN** | 无迁移变更，未重跑 |
+| JMeter 长稳态 | **NOT RUN** | 未推进 |

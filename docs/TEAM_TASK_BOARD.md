@@ -41,6 +41,7 @@
 | GOV-09 | 版本 PR #20 独立 Review 与合并 | P0 | DOC-01 | 负责人 | 朱承威 | DONE | `Janovo2117` 于 2026-12-23T06:19:24Z 对头提交 `ad5b686` Approve（review 6474294277）；PR #20 于 07:09:19Z 以 merge commit `e190dc2` 合入 main；未改保护。合并后 `main@e190dc2` 复跑默认 21/21、PostgreSQL 249/249、前端 22/22、lint/build PASS（TE-20261223-02） |
 | DOC-03 | 合并后验证与协作者定位同步 | P1 | GOV-09 | 负责人 | 朱承威 | DONE | 记录独立 Review 事实；同步 AGENTS §7、TEAM_WORKFLOW、DEVELOPMENT、COLLABORATION_HANDOFF、报告封面版本；追加 PR #24 / ISSUE-20261222-01 状态；以 `docs/post-release-closure` PR #25 将发布提交与文档同步回 develop（OP-20261223-02） |
 | FIX-01 | `GET /resource-types` 缺参 500→400 | P2 | 无 | 负责人 | 朱承威 | TODO | `ISSUE-20261222-01`：`Janovo2117` 的 PR #24（`92b6b1a`）已获负责人 Approve 但随后关闭未合并；可重开审查合并或重新实现，需补齐缺参/类型错误→400 的契约测试并回填 TE 后关闭问题 |
+| FIX-02 | 订单详情装备子对象（F-08/F-09） | P2 | EQ-02 | 负责人 | 朱承威 | DONE | 按 D-029 在 `OrderItemResponse` 增加可空 `equipment` 子对象（型号/租期/状态/数量/押金/资产编码/取件逾期归还时间戳），纯增量、不改迁移与枚举；`RentalWebIT` 22/22（含新增 BULK/ASSET/OVERDUE 三例）、全量 PostgreSQL 254/254 PASS（TE-20261223-05）。F-08、F-09 关闭；F-03/RPT-01 仍待 D-030 口径决定 |
 
 ## 领取规则
 

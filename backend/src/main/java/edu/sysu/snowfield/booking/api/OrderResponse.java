@@ -33,7 +33,8 @@ public record OrderResponse(
             JsonNode priceExplanation,
             LodgingResponse lodging,
             SkiResponse ski,
-            LiftResponse lift) {
+            LiftResponse lift,
+            EquipmentResponse equipment) {
     }
 
     public record LodgingResponse(
@@ -49,5 +50,24 @@ public record OrderResponse(
     }
 
     public record LiftResponse(String liftSlotId, OffsetDateTime startAt, OffsetDateTime endAt) {
+    }
+
+    /** D-029：装备订单项的只读投影，来源 equipment_rental + equipment_model。 */
+    public record EquipmentResponse(
+            String modelId,
+            String modelCode,
+            String modelName,
+            String trackingMode,
+            RentalPeriodResponse rentalPeriod,
+            String rentalStatus,
+            int quantity,
+            String depositAmount,
+            List<String> assetCodes,
+            OffsetDateTime pickedUpAt,
+            OffsetDateTime overdueAt,
+            OffsetDateTime returnedAt) {
+    }
+
+    public record RentalPeriodResponse(OffsetDateTime startAt, OffsetDateTime endAt) {
     }
 }

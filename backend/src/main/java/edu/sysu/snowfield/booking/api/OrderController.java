@@ -153,9 +153,16 @@ public class OrderController {
         OrderResponse.LiftResponse lift = item.liftSlotId() == null ? null
                 : new OrderResponse.LiftResponse(Long.toString(item.liftSlotId()),
                 item.liftStartAt(), item.liftEndAt());
+        OrderResponse.EquipmentResponse equipment = item.rentalId() == null ? null
+                : new OrderResponse.EquipmentResponse(Long.toString(item.rentalModelId()), item.rentalModelCode(),
+                item.rentalModelName(), item.rentalTrackingMode(),
+                new OrderResponse.RentalPeriodResponse(item.rentalStartAt(), item.rentalEndAt()),
+                item.rentalStatus(), item.rentalQuantity(), item.rentalDepositAmount(),
+                item.rentalAssetCodes() == null ? List.of() : item.rentalAssetCodes(),
+                item.rentalPickedUpAt(), item.rentalOverdueAt(), item.rentalReturnedAt());
         return new OrderResponse.OrderItemResponse(Long.toString(item.orderItemId()), item.itemType(),
                 item.itemName(), item.status(), item.quantity(), item.unitPrice(), item.subtotal(),
-                parseJson(item.priceExplanationJson()), lodging, ski, lift);
+                parseJson(item.priceExplanationJson()), lodging, ski, lift, equipment);
     }
 
     private static JsonNode parseJson(String value) {

@@ -1403,3 +1403,20 @@ booking/application/BookingApplicationService  (@Transactional)
 | 未变更 | BK-03 保持 IN_REVIEW（长稳态 NOT RUN）；UI-02、UI-03 保持 IN_PROGRESS；PKG-01、RPT-01 保持 TODO；PERF-01 保持 IN_PROGRESS |
 | 审查性质 | 负责人自审，**不是**独立第二人 Review；任务板与证据均如实标注 |
 | 风险 | 无代码改动；仅状态与证据引用变更。开工前若已有他人认领需复核，本轮确认无 |
+
+
+## OP-20261223-06：contract-change 实施 F-08/F-09 与 F-03 口径待决
+
+| 项目 | 记录 |
+|---|---|
+| 日期 | 2026-12-23 20:00–21:00 +08:00（Asia/Taipei） |
+| 分类 | DESIGN + FEAT + TEST + DOC |
+| 授权 | 用户指令「走 contract-change 做 F-03→RPT-01，或 F-06+F-08」二选一 |
+| 选择与理由 | 选 **F-08（附 F-09）**：可由既有结构与已批准语义直接推导，无口径歧义；F-06（管理端装备查询列表）属新增端点、F-03 属统计口径未定，均不在本轮授权的最小范围内 |
+| F-03 处理 | 按 `contract-change` 第 6 步登记 **D-030 为 `PENDING`**：`REQUIREMENTS.md` FR-G 只给方向未定口径，收入/入住率各存在两种合理解释，暂停实现并列出四项待决事项 |
+| 契约变更 | 仅 `docs/API_CONTRACT.md` 的 `OrderItemResponse` 增 `equipment` 子对象 + 语义段；8 项消费者逐条核对，其中 6 项写明「无需修改」理由（见 D-029） |
+| 实现 | `OrderQueryMapper`（LEFT JOIN `equipment_rental`/`equipment_model` + `string_agg` 子查询）、`OrderQueryAdapter`、`OrderQueryPort`、`OrderResponse`、`OrderController` |
+| 失败与修复 | 三轮真实失败均保留：`array_agg` 类型映射导致订单详情 500（连原有测试一起挂）→ 改 `string_agg`；测试期望总额与取件时机错误 → 修正；时间格式非 ISO → `to_char` 比对。详见 TE-20261223-05 |
+| 测试 | 定向 `RentalWebIT` **22/22 PASS**；全量 PostgreSQL **254/254 PASS**，退出码 0；日志 `docs/testing/results/2026-12-23/mvn-db-test-f08.log` |
+| 未改 | Flyway 迁移（仍 V1–V10）、数据库结构、公共枚举、前端 |
+| 审查性质 | 负责人自审，非独立 Review；D-029 批准证据为用户本轮指令 |
