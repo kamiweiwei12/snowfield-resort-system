@@ -829,3 +829,16 @@
 | computer-use | 无 | 不适用 | 无 | NOT APPLICABLE |
 
 本记录不构成独立 Review；10 个任务的 DONE 为负责人自审结论，附可复核测试证据。
+
+
+## SC-20261223-06
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | AGENTS、本Skill、TEAM_TASK_BOARD、ISSUES、DECISION_LOG、REQUIREMENTS | 适用：契约变更任务 | 启动检查分支/工作区；分类 DESIGN+FEAT+TEST+DOC；先计划后写；结束同步任务板/ISSUES/CHANGELOG/TE/OP/SC/决策日志 | APPLIED |
+| contract-change | 本Skill、API_CONTRACT、DATABASE_CONTRACT、ENUMS、BUSINESS_FLOWS、CONTRACT_FREEZE、REQUIREMENTS、TEAM_TASK_BOARD、DECISION_LOG | 适用：新增 `OrderItemResponse.equipment` | 读取四份事实源与冻结记录；用 `git log`/`git show` 确认历史来源；写明原因/范围/兼容性/版本/审批状态/影响；**8 项消费者逐条勾选并写明无需修改理由**；F-03 因存在两组合理解释而登记 D-030 `PENDING` 并暂停实现 | APPLIED |
+| git-pr | 本Skill、AGENTS §15 | 适用：feature 分支与 PR | 自 `develop@0f3c427` 派生 `feature/contract-f08-equipment-item`；只暂存明确文件；提交前 `git diff --check`；PR 目标 `develop` | APPLIED |
+| test-evidence | 本Skill、既有 TE | 适用：契约变更验证 | 真实运行定向 22/22 与全量 254/254 并归档；**三轮真实失败与根因完整保留**，未把失败写成通过；前端/干净库/长稳态标 NOT RUN | APPLIED；TE-20261223-05 |
+| computer-use | 无 | 不适用 | 无 | NOT APPLICABLE |
+
+本记录不构成独立 Review；D-029 为负责人自审批准（依据用户本轮指令），D-030 保持 `PENDING` 未实现。

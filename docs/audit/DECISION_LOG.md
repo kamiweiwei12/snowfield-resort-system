@@ -247,3 +247,35 @@
   4. 四个装备管理端点的`Idempotency-Key`统一Bean Validation为1~128字符；不改变D-027“不提供响应快照重放”的边界。
 - 兼容性：增加一个管理端点并收紧原有错误行为；不改V1~V10、公共枚举或金额公式。此前未支付取件会被拒绝，属于缺陷修复。
 - 消费者核对：DB/API/业务流程/冻结/需求/任务板已同步；ENUMS与ER/数据库设计不变，因为未新增状态、表或关系；前端尚不存在，无类型消费者可同步。
+
+### D-029：订单详情暴露装备子对象（F-08/F-09）
+
+- 状态：`APPROVED_IN_RC`，2026-12-23（Asia/Taipei）。
+- 批准证据：用户在 2026-12-23 明确指令「走 contract-change 做 F-03→RPT-01，或 F-06+F-08」，授权在两项中择一实施；负责人选择 F-08（附 F-09），因它可由既有数据库结构与已批准语义直接推导、无统计口径歧义。此为负责人自审批准，**不是**独立第二人 Review。
+- 最终决定：`OrderItemResponse` 新增可空 `equipment` 子对象，按 `itemType` 判别，与 `lodging/ski/lift` 互斥。字段为 `modelId/modelCode/modelName/trackingMode`（来自 `equipment_model`）、`rentalPeriod{startAt,endAt}`（`equipment_rental.rental_period` 半开区间）、`rentalStatus`（既有 `RentalStatus`，含 `OVERDUE`）、`quantity`、`depositAmount`（`em.deposit_amount`，按件）、`assetCodes`（仅 `trackingMode='ASSET'` 时给出已分配 `asset_code`，`BULK` 为空数组）、`pickedUpAt/overdueAt/returnedAt`（空表示未发生）。只读投影，不新增端点、不新增枚举、不新增表。
+- 理由：F-08 与 F-09 的根因是订单详情缺少装备子对象；装备事实已在 `equipment_rental`/`equipment_rental_asset`/`equipment_model` 中权威存在，暴露投影即可，不需要第二套库存或价格体系。`OVERDUE` 由 D-002 定时任务写入，直接透出即可让用户自行判断逾期。
+- 兼容性：**向后兼容的纯增量**——新字段可空，既有字段名与类型不变，前端与既有客户端不受影响。不改 V1~V10 迁移、不改数据库结构、不改公共枚举。
+- 实现注意（如实记录）：PostgreSQL `array_agg` 返回 `character varying[]`，MyBatis 无法映射为 `List<String>`，曾导致全部订单详情 500。改为 `string_agg(code, ',' ORDER BY code)` 后在适配层拆分；该失败与修复过程保留在 TE-20261223-05。
+- 消费者核对（8 项）：
+  1. `DATABASE_CONTRACT.md`：**无需修改**，未改表/列/约束/索引，仅新增只读投影查询。
+  2. `API_CONTRACT.md`：已修改 `OrderItemResponse` 定义并新增字段语义段。
+  3. `ENUMS.md`：**无需修改**，复用既有 `RentalStatus` 与 `EquipmentTrackingMode`，未新增枚举值。
+  4. `design/BUSINESS_FLOWS.md`：**无需修改**，未改事务边界或状态转换；履约动作仍走既有管理端点。
+  5. `design/DATABASE_DESIGN.md`：**无需修改**，ER 关系与基数不变（仍是订单项 1:0..1 租赁）。
+  6. `CONTRACT_FREEZE.md`：**无需修改**，版本仍为 `v1.0-rc`，本条属候选期增量；未升级正式冻结版。
+  7. `REQUIREMENTS.md`：**无需修改**，未新增业务规则，仅使既有「用户可查看订单装备状态」可被观测。
+  8. `TEAM_TASK_BOARD.md`：已更新 F-08/F-09 对应问题状态与 FIX 任务。
+- 验证：`RentalWebIT` 22/22（原 19 + 新增 3：BULK 投影、ASSET 资产编码、OVERDUE 状态与时间戳）；全量 PostgreSQL **254/254 PASS**（TE-20261223-05）。
+- 未纳入本决定的相邻缺口：`F-10`（非住宿报价接口）、`F-13`（`/equipment/models` 参数未入契约）、`F-03`（统计 DTO，见 D-030）。
+
+### D-030：统计 Dashboard 契约口径（PENDING，暂缓实现）
+
+- 状态：`PENDING`，2026-12-23（Asia/Taipei）。**未批准，未实现。**
+- 背景：用户指令允许「F-03→RPT-01 或 F-06+F-08」二选一；本轮选择 F-08 后，F-03 与 RPT-01 继续搁置。
+- 无法直接实施的原因：`docs/REQUIREMENTS.md` FR-G 只给出方向（「至少显示收入、订单量、住宿入住率、票务/缆车核销和装备利用率」），未定义各指标的计算口径；至少存在两组合理解：
+  - 方案A：以「支付成功的 `payment.amount` 之和」为收入，按 `paid_at` 落在统计窗口。
+  - 方案B：以「订单 `total_amount`」为收入，按订单状态 ∈ `{CONFIRMED, IN_USE, FULFILLED}` 统计，剔除已退款。
+  - 入住率亦有两种口径：按「已确认占用 / 总可售资源」，或按「入住间夜 / 可售间夜」。
+- 影响差异：方案A与B在含取消/退款订单时会给出不同数字；口径不同会直接影响报告结论与验收，必须由负责人明确选择后才能冻结 DTO。
+- 待决事项：①收入口径（A/B/其他）；②入住率分母与时间粒度（按日/按月）；③核销「预约人数 vs 实际核销人数」是否需要并列展示（`REQUIREMENTS.md` 第 55 行已要求缆车区分两者）；④统计窗口默认值（近 7 天/30 天/自定义）。
+- 后续步骤：负责人明确选择后，按 `contract-change` 定义 `GET /admin/statistics/overview` 的 DTO 与错误码，再实现 `v_*` 视图、报表模块与前端 Dashboard。

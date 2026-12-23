@@ -155,6 +155,75 @@ class RentalWebIT {
     }
 
     @Test
+    void orderDetailExposesEquipmentProjectionForBulkRental() throws Exception {
+        // D-029 / F-08：BULK 模式的 equipment 子对象，assetCodes 必须为空数组
+        // BULK 单价 100 + 押金 50 = 150/件，2 件共 300.00
+        String orderId = createOrder("rt-proj-bulk",
+                Map.of("equipmentModelId", Long.toString(bulkModelId), "quantity", 2), "300.00");
+        JsonNode equipment = JSON.readTree(get("/api/v1/orders/" + orderId, token(customerId, "CUSTOMER"))
+                .getBody()).get("data").get("items").get(0).get("equipment");
+
+        assertThat(equipment).isNotNull();
+        assertThat(equipment.get("modelId").asText()).isEqualTo(Long.toString(bulkModelId));
+        assertThat(equipment.get("modelCode").asText()).isEqualTo("BULK");
+        assertThat(equipment.get("trackingMode").asText()).isEqualTo("BULK");
+        assertThat(equipment.get("rentalStatus").asText()).isEqualTo("RESERVED");
+        assertThat(equipment.get("quantity").asInt()).isEqualTo(2);
+        assertThat(equipment.get("depositAmount").asText()).isEqualTo("50.00");
+        assertThat(equipment.get("assetCodes")).isEmpty();
+        // 租期必须与数据库中的半开区间一致（按时间点比较，避免时区表示差异）
+        assertThat(OffsetDateTime.parse(equipment.get("rentalPeriod").get("startAt").asText()).toInstant())
+                .isEqualTo(OffsetDateTime.parse(textScalar("SELECT to_char(lower(rental_period) AT TIME ZONE 'UTC',"
+                        + " 'YYYY-MM-DD\"T\"HH24:MI:SS.US') || 'Z' FROM equipment_rental")).toInstant());
+        assertThat(OffsetDateTime.parse(equipment.get("rentalPeriod").get("endAt").asText()).toInstant())
+                .isEqualTo(OffsetDateTime.parse(textScalar("SELECT to_char(upper(rental_period) AT TIME ZONE 'UTC',"
+                        + " 'YYYY-MM-DD\"T\"HH24:MI:SS.US') || 'Z' FROM equipment_rental")).toInstant());
+        // 尚未取件/逾期/归还，三个时间戳均为空
+        assertThat(equipment.get("pickedUpAt").isNull()).isTrue();
+        assertThat(equipment.get("overdueAt").isNull()).isTrue();
+        assertThat(equipment.get("returnedAt").isNull()).isTrue();
+    }
+
+    @Test
+    void orderDetailExposesAllocatedAssetCodesForAssetRental() throws Exception {
+        // D-029 / F-08：ASSET 模式暴露已分配资产编码，按 asset_code 升序
+        // ASSET 单价 200 + 押金 100 = 300/件，2 件共 600.00
+        String orderId = createOrder("rt-proj-asset",
+                Map.of("equipmentModelId", Long.toString(assetModelId), "quantity", 2), "600.00");
+        JsonNode equipment = JSON.readTree(get("/api/v1/orders/" + orderId, token(customerId, "CUSTOMER"))
+                .getBody()).get("data").get("items").get(0).get("equipment");
+
+        assertThat(equipment.get("trackingMode").asText()).isEqualTo("ASSET");
+        assertThat(equipment.get("modelCode").asText()).isEqualTo("ASSET");
+        assertThat(equipment.get("assetCodes")).hasSize(2);
+        assertThat(equipment.get("assetCodes").get(0).asText()).isEqualTo("A-1");
+        assertThat(equipment.get("assetCodes").get(1).asText()).isEqualTo("A-2");
+    }
+
+    @Test
+    void orderDetailExposesOverdueRentalStatusAndTimestamp() throws Exception {
+        // D-029 / F-09：OVERDUE 通过 equipment.rentalStatus 与 overdueAt 暴露给用户
+        // BULK 单价 100 + 押金 50 = 150/件，1 件共 150.00
+        String orderId = createOrder("rt-proj-overdue",
+                Map.of("equipmentModelId", Long.toString(bulkModelId), "quantity", 1), "150.00");
+        payOrder(orderId, "rt-proj-overdue-pay");
+        long rentalId = scalar("SELECT rental_id FROM equipment_rental");
+        // 租期默认在未来：按既有测试的做法把租期移到已开始，才能合法取件
+        execute("UPDATE equipment_rental SET rental_period = tstzrange(now()-interval '2 day',"
+                + " now()+interval '1 day', '[)') WHERE rental_id=" + rentalId);
+        post("/api/v1/admin/equipment/rentals/" + rentalId + "/pickup",
+                token(adminId, "ADMIN"), "rt-proj-overdue-pickup", "{}");
+        execute("UPDATE equipment_rental SET status='OVERDUE', overdue_at=now() WHERE rental_id=" + rentalId);
+
+        JsonNode equipment = JSON.readTree(get("/api/v1/orders/" + orderId, token(customerId, "CUSTOMER"))
+                .getBody()).get("data").get("items").get(0).get("equipment");
+
+        assertThat(equipment.get("rentalStatus").asText()).isEqualTo("OVERDUE");
+        assertThat(equipment.get("overdueAt").isNull()).isFalse();
+        assertThat(equipment.get("pickedUpAt").isNull()).isFalse();
+    }
+
+    @Test
     void pickupReturnWithDamageCreatesMaintenanceAndMovement() throws Exception {
         String orderId = createOrder("rt-fulfill",
                 Map.of("equipmentModelId", Long.toString(assetModelId), "quantity", 1));
@@ -473,6 +542,13 @@ class RentalWebIT {
 
     private String createOrder(String key, Map<String, Object> equipmentSelection) throws Exception {
         ResponseEntity<String> created = postOrder(key, equipmentSelection, "300.00");
+        assertThat(created.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        return JSON.readTree(created.getBody()).get("data").get("id").asText();
+    }
+
+    private String createOrder(String key, Map<String, Object> equipmentSelection, String expectedTotal)
+            throws Exception {
+        ResponseEntity<String> created = postOrder(key, equipmentSelection, expectedTotal);
         assertThat(created.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         return JSON.readTree(created.getBody()).get("data").get("id").asText();
     }

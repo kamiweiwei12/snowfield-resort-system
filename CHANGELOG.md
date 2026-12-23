@@ -19,6 +19,8 @@
 
 ### Added
 
+- 2026-12-23 按 **D-029** 为 `OrderItemResponse` 新增可空 `equipment` 子对象（F-08/F-09）：暴露型号 `modelId/modelCode/modelName/trackingMode`、`rentalPeriod{startAt,endAt}`、`rentalStatus`（含 `OVERDUE`）、`quantity`、`depositAmount`、`assetCodes`（仅 ASSET 模式）与 `pickedUpAt/overdueAt/returnedAt`。纯增量只读投影，不改 Flyway（仍 V1–V10）、数据库结构或公共枚举，前端既有行为不受影响。`RentalWebIT` 22/22（新增 3 例）、全量 PostgreSQL 254/254 PASS（TE-20261223-05）。
+- 2026-12-23 登记 **D-030 统计口径为 `PENDING`**：`GET /admin/statistics/overview` 的 DTO 因 `REQUIREMENTS.md` FR-G 未定义收入/入住率口径而暂缓实现，列出四项待决事项；`F-03` 与 `RPT-01` 保持 OPEN/TODO，未编造指标。
 - 新增 `docs/COLLABORATION_HANDOFF.md` 协作上手说明：以 2026-12-23 实查结果记录 `main`/`develop`/`release` 位置与分歧（13/1、0/0）、`main` 分支保护与 PR #20 `BLOCKED` 的真实原因及三条可选路径、任务板各状态的真实完成度、`ISSUES.md` 中仍 OPEN 的契约缺口清单（F-01~F-13、ISSUE-20261222-01）、Windows 本机环境搭建与测试门禁命令、GitHub 协作硬规则与第一轮动作清单；文档只陈述可复核事实，不含代码、契约或迁移变更。
 - 新增`docs/testing/MANUAL_ACCEPTANCE_GUIDE.md`，提供从`main`拉取、隔离测试库启动、fixture、客户住宿全流程、权限/空错态/移动端、管理员边界、Swagger/自动测试到清理的人工验收步骤，并明确前端占位页和未实现套餐/统计不得验收为完成。
 - 启动 DOC-01 课程报告：新增 `docs/report/COURSE_REPORT_DRAFT.md`，按引言、需求、架构、数据库设计、高级数据库特性、业务/前端实现、测试性能、已知问题、总结和参考资料形成证据化初稿；明确区分已验证结果与套餐、统计、管理端、JMeter长稳态、视频及干净环境重装等未完成项。

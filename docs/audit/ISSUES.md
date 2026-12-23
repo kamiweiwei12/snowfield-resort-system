@@ -55,8 +55,8 @@
 | F-05 | P2 | 无“按资源查询占用/维修区间”接口，房态日历无法区分HELD/CONFIRMED/维修 | 建议新增管理端占用查询端点；期间B-06标记BLOCKED | API_CONTRACT、catalog/booking | B-06不可实现 | 契约审查；CONTRACT_AUDIT §5 | 朱承威 | OPEN |
 | F-06 | P1 | 装备管理只有写动作，无租赁列表/资产列表查询接口，前端无法获得`rentalId`/`assetId` | 建议新增`GET /admin/equipment/rentals`、`/assets`等查询端点 | API_CONTRACT、rental | B-10/B-11取件归还不可操作 | 契约审查；CONTRACT_AUDIT §5 | 朱承威 | OPEN |
 | F-07 | P3 | 资源/商品/装备型号均无图片字段，C端无法展示真实图片 | 本期用自绘分类插画并标注“示意图”，不使用第三方图片 | DATABASE_CONTRACT、catalog | C-01~C-06视觉表现 | 设计取舍记录；CONTRACT_AUDIT §2.2 | 朱承威 | ACCEPTED_DESIGN_TRADEOFF |
-| F-08 | P2 | `OrderItemResponse`只有`lodging/ski/lift`子对象，缺少`equipment` | 建议契约补充装备子对象（型号、租期、数量、状态） | API_CONTRACT、booking API | C-10/B-04看不到装备租期与状态 | 契约审查；CONTRACT_AUDIT §2.5 | 朱承威 | OPEN |
-| F-09 | P3 | 装备租赁可能为`OVERDUE`，但用户订单详情无装备子对象，看不到逾期提示 | 随F-08一并解决 | API_CONTRACT、rental | 用户无法感知逾期 | 契约审查；CONTRACT_AUDIT §5 | 朱承威 | OPEN |
+| F-08 | P2 | `OrderItemResponse`只有`lodging/ski/lift`子对象，缺少`equipment` | 2026-12-23 按 **D-029** 补充 `OrderItemResponse.equipment`：`modelId/modelCode/modelName/trackingMode`、`rentalPeriod{startAt,endAt}`、`rentalStatus`、`quantity`、`depositAmount`、`assetCodes`、`pickedUpAt/overdueAt/returnedAt`；只读投影 `equipment_rental`+`equipment_model`，不新增枚举/表/第二套库存事实 | `docs/API_CONTRACT.md`、`OrderResponse`、`OrderQueryPort`、`OrderController`、`OrderWebIT` | C-10/B-04 可看到装备租期与状态 | 契约审查 + 真实 PostgreSQL HTTP 断言（TE-20261223-05） | 朱承威 | CLOSED（PR 合并后生效） |
+| F-09 | P3 | 装备租赁可能为`OVERDUE`，但用户订单详情无装备子对象，看不到逾期提示 | 随 F-08 一并解决：`equipment.rentalStatus` 直接暴露 `RentalStatus`（含 `OVERDUE`）与 `overdueAt` | `docs/API_CONTRACT.md`、`OrderResponse` | 用户可自行判断逾期 | 同上，含 OVERDUE 断言 | 朱承威 | CLOSED（PR 合并后生效） |
 | F-10 | P2 | `POST /quotes`只接受住宿数组，滑雪/缆车/装备无报价接口；而`POST /orders`要求必填`expectedTotal` | 前端暂按已知单价求和并提示以服务端重算为准；建议增加四类报价或允许`expectedTotal`为空 | API_CONTRACT、booking | C-07可能频繁触发`PRICE_CHANGED` | 契约审查与代码核对；CONTRACT_AUDIT §5 | 朱承威 | OPEN |
 | F-11 | P3 | `GET /price-calendar`契约定义但未实现 | 随F-04一并处理 | API_CONTRACT、pricing | B-07预览不可用 | 代码端点检索；CONTRACT_AUDIT §1 | 朱承威 | OPEN |
 | F-12 | P3 | `GET /packages`契约定义但未实现 | 随PKG-01处理 | API_CONTRACT、pricing | 套餐入口暂不做 | 代码端点检索；CONTRACT_AUDIT §1 | 朱承威 | OPEN |
