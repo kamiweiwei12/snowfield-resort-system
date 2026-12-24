@@ -293,3 +293,8 @@ button, input, textarea, select { font: inherit; }
 .winter-page h1.ant-typography { margin: 0; }
 .winter-list { display: grid; gap: 16px; margin: 16px 0; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
 .winter-list .ant-card { border-top: 3px solid #317875; }
+
+.verification-desk { max-width: 610px; margin: 0 auto; }
+.verification-desk .ant-alert { margin-top: 20px; }
+.desk-tab { display: inline-block; padding: 8px 16px; border-radius: 8px; color: #24516a; background: white; }
+.desk-tab[aria-current="page"] { color: white; background: #17586b; }

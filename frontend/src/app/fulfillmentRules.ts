@@ -1,0 +1,19 @@
+import type { DeskRental } from '../types/api'
+
+export function pickupBlock(row: DeskRental, now: number) {
+  if (row.status !== 'RESERVED') return '当前状态不可取件'
+  if (row.orderStatus !== 'CONFIRMED' || row.itemStatus !== 'CONFIRMED') return '待订单和明细确认'
+  if (Date.parse(row.startAt) > now) return '未到取件时间'
+  return ''
+}
+
+export function returnActions(row: DeskRental): ('return' | 'damage')[] {
+  if (row.status !== 'PICKED_UP' && row.status !== 'OVERDUE') return []
+  return row.trackingMode === 'ASSET' ? ['return', 'damage'] : ['return']
+}
+
+export function repairWindow(start: string, end: string) {
+  const startAt = start + ':00+08:00'
+  const endAt = end + ':00+08:00'
+  return Date.parse(startAt) < Date.parse(endAt) ? { startAt, endAt } : null
+}

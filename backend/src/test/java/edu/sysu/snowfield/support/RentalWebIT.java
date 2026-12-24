@@ -224,6 +224,26 @@ class RentalWebIT {
     }
 
     @Test
+    void deskPagesAreAdminOnlyAndFilterByExactBusinessKeys() throws Exception {
+        String root = "/api/v1/admin/equipment/";
+        String admin = token(adminId, "ADMIN");
+        String user = token(customerId, "CUSTOMER");
+        for (String path : List.of("rentals", "assets", "maintenance")) {
+            assertError(() -> get(root + path, user), HttpStatus.FORBIDDEN, "ACCESS_DENIED");
+            assertError(() -> get(root + path + "?size=101", admin), HttpStatus.BAD_REQUEST, "VALIDATION_FAILED");
+        }
+        String orderId = createOrder("desk", Map.of("equipmentModelId", Long.toString(assetModelId), "quantity", 1));
+        String number = textScalar("SELECT order_no FROM customer_order WHERE order_id=" + orderId);
+        String rentals = get(root + "rentals?orderNo=" + number, admin).getBody();
+        assertThat(rentals).contains(number, "A-1", "RESERVED").doesNotContain("contact", "tokenCode", "phone");
+        assertThat(JSON.readTree(get(root + "rentals?orderNo=unknown", admin).getBody()).get("data").get("content")).isEmpty();
+        JsonNode page = JSON.readTree(get(root + "assets?page=1&size=1", admin).getBody()).get("data");
+        assertThat(page.get("totalElements").asInt()).isEqualTo(2);
+        assertThat(page.get("content").get(0).get("assetCode").asText()).isEqualTo("A-1");
+        assertThat(get(root + "assets?assetCode=A-2", admin).getBody()).contains("A-2").doesNotContain("A-1");
+    }
+
+    @Test
     void pickupReturnWithDamageCreatesMaintenanceAndMovement() throws Exception {
         String orderId = createOrder("rt-fulfill",
                 Map.of("equipmentModelId", Long.toString(assetModelId), "quantity", 1));
@@ -255,12 +275,16 @@ class RentalWebIT {
         assertThat(textScalar("SELECT status FROM order_item")).isEqualTo("FULFILLED");
 
         long maintenanceId = scalar("SELECT maintenance_id FROM equipment_maintenance");
+        String history = "/api/v1/admin/equipment/maintenance?assetCode=A-1";
+        assertThat(get(history, admin).getBody()).contains("A-1", "OPEN", "80.00");
+        assertThat(get("/api/v1/admin/equipment/maintenance?assetCode=A-2", admin).getBody()).doesNotContain("A-1");
         ResponseEntity<String> completed = client().post()
                 .uri("/api/v1/admin/equipment/maintenance/{id}/complete", maintenanceId)
                 .header("Authorization", "Bearer " + admin)
                 .header("Idempotency-Key", "complete-1")
                 .retrieve().toEntity(String.class);
         assertThat(completed.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(get(history, admin).getBody()).contains("COMPLETED");
         assertThat(textScalar("SELECT status FROM equipment_maintenance")).isEqualTo("COMPLETED");
         assertThat(textScalar("SELECT status FROM equipment_asset WHERE asset_id=" + assetId1))
                 .isEqualTo("AVAILABLE");

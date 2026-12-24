@@ -117,6 +117,23 @@ class VerificationWebIT {
     }
 
     @Test
+    void missingSlotRejectsAndReplaysWithoutConsumingToken() throws Exception {
+        String orderId = createWinterOrder("missing-slot");
+        JsonNode codes = JSON.readTree(pay(orderId, "slot-pay", "SUCCESS", token(ownerId, "CUSTOMER"))
+                .getBody()).get("data").get("verificationCodes");
+        makeTokensCurrentlyValid();
+        String plain = codes.get(0).get("tokenCode").asText();
+        String admin = token(adminId, "ADMIN");
+        for (int attempt = 0; attempt < 2; attempt++) {
+            assertError(() -> verify(plain, Long.MAX_VALUE, "invalid-slot", admin),
+                    HttpStatus.CONFLICT, "VERIFICATION_SLOT_MISMATCH");
+        }
+        assertThat(scalar("SELECT count(*) FROM verification_event WHERE result='REJECTED' AND lift_slot_id IS NULL"))
+                .isEqualTo(1);
+        assertThat(verify(plain, null, "correct-slot", admin).getStatusCode()).isEqualTo(HttpStatus.OK);
+    }
+
+    @Test
     void adminCanVerifyWithPlainCodeAndIdempotentReplay() throws Exception {
         String orderId = createWinterOrder("verify-ok");
         JsonNode codes = JSON.readTree(pay(orderId, "verify-pay", "SUCCESS", token(ownerId, "CUSTOMER"))

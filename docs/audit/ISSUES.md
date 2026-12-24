@@ -53,7 +53,7 @@
 | F-03 | P1 | `GET /admin/statistics/overview`只有路径，无DTO；FR-G五类指标无字段；`v_*`视图仍为候选 | 待统计口径确定后再定DTO并实现前端图表，不编造字段 | API_CONTRACT、reporting、FR-G | B-02/B-13不可实现 | 契约审查；CONTRACT_AUDIT §2.9 | 朱承威 | OPEN |
 | F-04 | P1 | `/admin/resources`、`/admin/resource-open-rules`、`/admin/price-rules`、`/admin/orders`、`/admin/ski-sessions`、`/admin/lift-slots`只有路径，方法/请求体/响应/分页未定义 | 需先走`contract-change`定义DTO，再实现B-05/B-07/B-08/B-09/B-03 | API_CONTRACT、admin端点 | 管理端CRUD不可实现 | 契约审查；CONTRACT_AUDIT §5 | 朱承威 | OPEN |
 | F-05 | P2 | 无“按资源查询占用/维修区间”接口，房态日历无法区分HELD/CONFIRMED/维修 | 建议新增管理端占用查询端点；期间B-06标记BLOCKED | API_CONTRACT、catalog/booking | B-06不可实现 | 契约审查；CONTRACT_AUDIT §5 | 朱承威 | OPEN |
-| F-06 | P1 | 装备管理只有写动作，无租赁列表/资产列表查询接口，前端无法获得`rentalId`/`assetId` | 建议新增`GET /admin/equipment/rentals`、`/assets`等查询端点 | API_CONTRACT、rental | B-10/B-11取件归还不可操作 | 契约审查；CONTRACT_AUDIT §5 | 朱承威 | OPEN |
+| F-06 | P1 | 装备管理只有写动作，无租赁列表/资产列表查询接口，前端无法获得`rentalId`/`assetId` | 建议新增`GET /admin/equipment/rentals`、`/assets`等查询端点 | API_CONTRACT、rental | B-10/B-11取件归还不可操作 | 契约审查；CONTRACT_AUDIT §5 | 朱承威 | CLOSED，D-033 查询已实现，页面待验收 |
 | F-07 | P3 | 资源/商品/装备型号均无图片字段，C端无法展示真实图片 | 本期用自绘分类插画并标注“示意图”，不使用第三方图片 | DATABASE_CONTRACT、catalog | C-01~C-06视觉表现 | 设计取舍记录；CONTRACT_AUDIT §2.2 | 朱承威 | ACCEPTED_DESIGN_TRADEOFF |
 | F-08 | P2 | `OrderItemResponse`只有`lodging/ski/lift`子对象，缺少`equipment` | 2026-12-23 按 **D-029** 补充 `OrderItemResponse.equipment`：`modelId/modelCode/modelName/trackingMode`、`rentalPeriod{startAt,endAt}`、`rentalStatus`、`quantity`、`depositAmount`、`assetCodes`、`pickedUpAt/overdueAt/returnedAt`；只读投影 `equipment_rental`+`equipment_model`，不新增枚举/表/第二套库存事实 | `docs/API_CONTRACT.md`、`OrderResponse`、`OrderQueryPort`、`OrderController`、`OrderWebIT` | C-10/B-04 可看到装备租期与状态 | 契约审查 + 真实 PostgreSQL HTTP 断言（TE-20261223-05） | 朱承威 | CLOSED（PR 合并后生效） |
 | F-09 | P3 | 装备租赁可能为`OVERDUE`，但用户订单详情无装备子对象，看不到逾期提示 | 随 F-08 一并解决：`equipment.rentalStatus` 直接暴露 `RentalStatus`（含 `OVERDUE`）与 `overdueAt` | `docs/API_CONTRACT.md`、`OrderResponse` | 用户可自行判断逾期 | 同上，含 OVERDUE 断言 | 朱承威 | CLOSED（PR 合并后生效） |
@@ -121,3 +121,6 @@ F-05 查询接口与房态月历已实现，待浏览器验收。F-04 部分完�
 
 ### D-032 | F-10 / F-13
 F-13 已按 RentalController 补足参数与非分页返回。F-10 使用目录重查预估与服务端订单重算，仍无独立冬季 /quotes。变价需主动确认；待 §7.3 浏览器验收。
+
+### D-033 | F-06
+2026-12-24 查询契约缺口 CLOSED。租赁、资产与维修均有管理员分页检索，见 TE-20261224-07。页面验收另由 UI-06 跟踪。核销输入不存在的缆车时段时，原拒绝日志有外键冲突风险，本次改为仅关联真实时段。

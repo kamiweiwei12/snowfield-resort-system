@@ -1803,3 +1803,9 @@
 
 ## TE-20261224-06 | D-032 验收
 2026-12-24 15:24 +08:00，feature/winter-checkout@0de13e5。负责人回复「通过，下一步」，按整体通过登记，未提供分项截图，不推断逐项结果。自动化见 TE-20261224-05。git diff --check origin/develop...HEAD exit 0，无输出。本次仅记录，自动化 NOT RUN。
+
+## TE-20261224-07 | 2026-12-24 15:26–15:36 +08:00 | feature/admin-fulfillment 基于 8c0f23a
+- Windows、Java 21，backend 下 mvnw.cmd -B -Pdb test，使用两个独立临时 postgres:16-alpine 随机本机端口，各自新建 snowfield_test。首轮 261/261，加入不存在时段拒绝及重放用例后最终 262/262 PASS，0 失败、错误、跳过，BUILD SUCCESS，exit 0。最终 Flyway V1→V11，RentalWebIT 23、VerificationWebIT 7、VerificationApplicationIT 11。覆盖 ADMIN 查询、顾客 403、非法分页 400、精确过滤、维修状态与核销拒绝后可用。日志 backend/target/d033.log、d033-final.log 仅本地。
+- 两轮 cmd.exe 重定向 scripts/demo/admin-fulfillment.sql 至 docker exec -i psql -X，UTF8，BEGIN/DO/COMMIT，exit 0。临时容器均停止并自动删除。原 5533 未写入。
+- frontend 下 npm.cmd test 33/33，npm.cmd run lint 和 npm.cmd run build PASS，各 exit 0。既有 OverviewPage 按需包 537.99 kB 警告。node --input-type=module 使用 Vite ssrLoadModule、MemoryRouter、renderToStaticMarkup 核对 5 页初始渲染，Axios 测试适配器核对 6 种 POST 路径、幂等键及报损嵌套体，exit 0。未接浏览器，§7.4 人工验收及 JMeter NOT RUN。
+- git diff --check、git diff --cached --check 均无差异错误，exit 0。

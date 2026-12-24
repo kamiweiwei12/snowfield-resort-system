@@ -320,3 +320,61 @@ export interface ReportingDay {
   rentalSeconds: number
   capacitySeconds: number
 }
+
+export interface VerificationRequest {
+  tokenCode: string
+  liftSlotId?: string
+}
+
+export interface VerificationResponse {
+  verificationEventId: string
+  tokenId: string
+  orderItemId: string
+  status: 'USED'
+  result: 'ACCEPTED'
+  verifiedAt: string
+  liftSlotId?: string | null
+  operatorId: string
+}
+
+export interface DeskRental {
+  id: string
+  orderId: string
+  orderNo: string
+  modelName: string
+  trackingMode: 'BULK' | 'ASSET'
+  quantity: number
+  status: NonNullable<OrderItemResponse['equipment']>['rentalStatus']
+  orderStatus: OrderStatus
+  itemStatus: OrderItemStatus
+  startAt: string
+  endAt: string
+  assetLabels?: string | null
+}
+
+export interface DeskAsset {
+  id: string
+  assetCode: string
+  modelName: string
+  status: 'AVAILABLE' | 'RESERVED' | 'RENTED' | 'MAINTENANCE' | 'RETIRED'
+}
+
+export interface DeskRepair {
+  id: string
+  assetCode: string
+  modelName: string
+  status: 'OPEN' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED'
+  startAt: string
+  endAt: string
+  description?: string | null
+  cost?: string | null
+}
+
+export interface DamageRequest {
+  description: string
+  cost?: string
+}
+export interface MaintenanceRequest extends DamageRequest {
+  startAt: string
+  endAt: string
+}

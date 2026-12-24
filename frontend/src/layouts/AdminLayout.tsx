@@ -21,7 +21,7 @@ const adminItems = [
   { key: '/admin/resources', icon: <AppstoreOutlined />, label: <Link to="/admin/resources">资源管理</Link> },
   { key: '/admin/price-rules', icon: <DollarOutlined />, label: <Link to="/admin/price-rules">价格管理</Link> },
   { key: '/admin/ski-sessions', icon: <CalendarOutlined />, label: <Link to="/admin/ski-sessions">冬季容量</Link> },
-  { key: '/admin/equipment', icon: <ToolOutlined />, label: <Link to="/admin/equipment/models">装备管理</Link> },
+  { key: '/admin/equipment', icon: <ToolOutlined />, label: <Link to="/admin/equipment/rentals">装备管理</Link> },
   { key: '/admin/verify', icon: <SafetyCertificateOutlined />, label: <Link to="/admin/verify">核销工作台</Link> },
   { key: '/admin/statistics', icon: <BarChartOutlined />, label: <Link to="/admin/statistics">统计分析</Link> },
 ]

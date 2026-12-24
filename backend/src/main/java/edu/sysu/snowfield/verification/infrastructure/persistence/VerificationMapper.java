@@ -42,7 +42,8 @@ public interface VerificationMapper {
             INSERT INTO verification_event
               (token_id, lift_slot_id, result, operator_id, idempotency_key,
                request_fingerprint, failure_code)
-            VALUES (#{e.tokenId}, #{e.liftSlotId}, #{e.result}, #{e.operatorId},
+            VALUES (#{e.tokenId}, (SELECT lift_slot_id FROM lift_slot WHERE lift_slot_id = #{e.liftSlotId}),
+                    #{e.result}, #{e.operatorId},
                     #{e.idempotencyKey}, #{e.requestFingerprint}, #{e.failureCode})
             RETURNING event_id
             """)

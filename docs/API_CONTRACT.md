@@ -355,3 +355,15 @@ GET /api/v1/admin/statistics/overview，仅 ADMIN，401/403 沿用统一错误�
 ### D-032 · 冬季目录与混合结算
 GET /api/v1/equipment/models 为公开接口，campgroundId 正整数、from 和 to 为必填带偏移时刻，to > from，否则 400 INVALID_TIME_RANGE（缺参或类型错误按通用校验）。返回 data 为 EquipmentModelResponse 数组，无分页，按型号 ID 排序，仅 ACTIVE 型号，availableQuantity 为查询区间快照，可为零。字段 id、campgroundId、code、name、trackingMode、rentalPrice、depositAmount、currency、availableQuantity、status 沿用现有 DTO。
 POST /quotes 仍仅支持住宿。冬季结算通过目录重读时段与余量，滑雪及缆车按 basePrice，租赁按 rentalPrice 加每件 depositAmount，按数量计入 expectedTotal。POST /orders 是最终计价和库存裁决入口。每种场次、时段、型号 ID 在各自数组中唯一。
+
+## D-033 管理端装备查询
+
+仅 ADMIN。GET 路径相对 /api/v1/admin/equipment。沿用 ApiResponse<PageResponse<T>>，content、page、size、totalElements、totalPages。page 默认 0 且非负，size 默认 20，范围 1～100。筛选参数可省略，传入时按完整值精确匹配，最多 64 字符。全站按对应主键降序，空结果 200，参数错误 400，未认证 401，权限不足 403。
+
+| 路径 | 筛选 | 行字段 |
+|---|---|---|
+| /rentals | orderNo | id、orderId、orderNo、modelName、trackingMode、quantity、status、orderStatus、itemStatus、startAt、endAt、assetLabels |
+| /assets | assetCode | id、assetCode、modelName、status |
+| /maintenance | assetCode | id、assetCode、modelName、status、startAt、endAt、description、cost |
+
+id 分别为租赁、资产、维修 ID，所有 ID 用十进制字符串。status 分别沿用租赁、资产、维修状态。起止时刻含偏移，quantity 为整数，assetLabels 是按编码升序以顿号连接的展示文本，无分配时为空。description 和十进制字符串 cost 可空。无联系方式、票码或用户凭据。写操作沿用原路径。核销拒绝时若请求的时段不存在，事件时段外键留空，保留请求指纹与失败码。

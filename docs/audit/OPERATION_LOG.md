@@ -1464,3 +1464,8 @@ booking/application/BookingApplicationService  (@Transactional)
 
 ## OP-20261224-06 | 冬季验收
 负责人确认验收及检查通过后合入 develop。fetch 后领先 1 落后 0，工作树干净，远端仅 #26。冬季任务改用 UI-05，避免与原设计 UI-04 重号。
+
+## OP-20261224-07 | D-033
+15:26 +08:00，#32 CLEAN，无远端 CI，依据 TE-20261224-05/06 与负责人授权，gh pr merge 32 --merge 固定 3f192f9，MERGED 8c0f23a。fetch、pull --ff-only、祖先确认后建 feature/admin-fulfillment，工作树干净。计划新增只读查询、管理页面、临时 PG16 验证及前端回归。
+
+D-033 实施完成。核销拒绝事件的时段外键改为查询匹配，避免不存在的 ID 触发外键错误。检查 git status、git rev-list --left-right --count origin/develop...HEAD 为 0/0，git diff --check、git diff --cached --check 均无差异错误，exit 0。逐文件复核 git diff --cached --no-color -U0，git add 仅换行规范提示。仅本地提交，未推送本功能。

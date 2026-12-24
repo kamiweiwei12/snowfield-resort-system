@@ -24,3 +24,5 @@ export const StayListPage = lazy(() => import('../pages/StayListPage').then((mod
 
 export const OverviewPage = lazy(() => import('../pages/OverviewPage').then(module => ({ default: module.OverviewPage })))
 export const WinterPage = lazy(() => import('../pages/WinterPage').then(module => ({ default: module.WinterPage })))
+export const VerificationPage = lazy(() => import('../pages/VerificationPage').then(module => ({ default: module.VerificationPage })))
+export const EquipmentDeskPage = lazy(() => import('../pages/EquipmentDeskPage').then(module => ({ default: module.EquipmentDeskPage })))

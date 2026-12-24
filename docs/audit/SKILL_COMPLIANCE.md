@@ -872,3 +872,6 @@ project-governance、git-pr 见 OP-20261224-05，test-evidence 见 TE-20261224-0
 
 ## SC-20261224-06
 project-governance、git-pr、test-evidence 见 OP/TE-20261224-06。验收记录不涉及契约变更，contract-change 随下一单元 D-033 执行。
+
+## SC-20261224-07
+project-governance 与 git-pr 见 OP-20261224-07，test-evidence 见 TE-20261224-07。contract-change 按 D-033 先批准再开发，同步 API_CONTRACT、CONTRACT_FREEZE、design/BUSINESS_FLOWS、TEAM_TASK_BOARD、Springdoc 控制器、类型及测试。DATABASE_CONTRACT、design/DATABASE_DESIGN 无表或关系变动，ENUMS 无新状态，REQUIREMENTS 已覆盖履约。无独立 Review。
