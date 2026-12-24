@@ -1445,3 +1445,6 @@ booking/application/BookingApplicationService  (@Transactional)
 | 文档同步 | `TEST_EVIDENCE.md`（TE-20261224-01）、`ISSUES.md`（ISSUE-20261224-01/02）、`TEAM_TASK_BOARD.md`（UI-03 验收记录，状态仍 IN_PROGRESS）、`CHANGELOG.md`、`development-log/2026-12.md`、本文件、`SKILL_COMPLIANCE.md` |
 | 安全边界 | 未执行危险 Git 操作；未改分支保护/权限/历史；未提交真实口令或 JWT；本地 `acceptance.properties` 等含配置的临时文件不入库 |
 | Git | 文档与证据在 `feature/admin-lodging` 本地提交（见下）；未推送、未建/合 PR |
+
+## OP-20261224-02 | D-031 手册与验收结论
+14:38 +08:00 起，feature/admin-lodging@d34dded 干净，git -c http.proxy= fetch origin 后相对 origin/develop 领先 2、落后 0，gh pr list 仅 #26。负责人反馈六步验收通过，按 TE-20261224-01 澄清两项手册问题并同步报告。只做字节传输及文档检查（TE-20261224-02），未执行 fixture 或清理。

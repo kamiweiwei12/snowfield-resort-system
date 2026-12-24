@@ -74,14 +74,15 @@ Push-Location backend
 
 ## 4. 写入可丢弃的住宿目录数据
 
-后端首次启动完成V1→V10迁移后，在另一个PowerShell窗口执行：
+后端首次启动完成 V1→V10 迁移后，在仓库根目录的 PowerShell 窗口执行。脚本会重置已有测试数据，保留验收现场时请勿重跑。用 cmd.exe 的输入重定向直接传递 UTF-8 字节，避免 Windows PowerShell 5.1 文本管道转码。
 
 ```powershell
-Get-Content -Raw .\scripts\jmeter\create-order-fixture-setup.sql |
-  docker exec -i snowfield-db psql -X -U snowfield -d snowfield_test
+cmd.exe /d /c "docker exec -i -e PGCLIENTENCODING=UTF8 snowfield-db psql -X -v ON_ERROR_STOP=1 -U snowfield -d snowfield_test < .\scripts\jmeter\create-order-fixture-setup.sql"
+if ($LASTEXITCODE -ne 0) { throw 'Fixture setup failed' }
+docker exec snowfield-db psql -X -U snowfield -d snowfield_test -c "SELECT name FROM resource_unit WHERE code='PERF_HTTP_CREATE_UNIT';"
 ```
 
-该fixture只允许写入`snowfield_test`，会建立一个营地、一种木屋类型和一间木屋。可验收日期为2027-12-20至2027-12-21，基础价1280.00元。
+该 fixture 只允许写入 `snowfield_test`，会建立一个营地、一种木屋类型和一间木屋。核对名称为「创建订单压测木屋」再开始验收。可验收日期为 2027-12-20 至 2027-12-21，基础价 1280.00 元。
 
 ## 5. 启动前端
 
@@ -144,7 +145,7 @@ npm --prefix frontend run dev -- --host 127.0.0.1 --port 5173
 2. 暂停后端，刷新订单页，应显示网络错误和重试按钮；重启后端再点击重试。
 3. 访问`/not-a-real-route`，应显示404。
 4. 浏览器切换到390×844，检查住宿列表、支付、订单列表和详情：不能横向溢出，按钮可点击，订单号可换行。
-5. Console不应出现新的error；warning需记录原文。
+5. Console 异常按 §10 判定，warning 记录原文。
 
 ## 7. 管理员身份与管理端边界
 
@@ -200,11 +201,11 @@ Swagger中可进一步检查这些接口组：
 
 ## 9. 清理
 
-先取消仍在使用fixture资源的订单，再执行：
+只在明确不再保留验收数据后执行。先核对引用 fixture 的订单、占用和价格规则。取消订单、停用规则仍可能保留外键引用；若存在，暂停清理并确认处理范围。确认无阻塞后在仓库根目录执行：
 
 ```powershell
-Get-Content -Raw .\scripts\jmeter\create-order-fixture-cleanup.sql |
-  docker exec -i snowfield-db psql -X -U snowfield -d snowfield_test
+cmd.exe /d /c "docker exec -i -e PGCLIENTENCODING=UTF8 snowfield-db psql -X -v ON_ERROR_STOP=1 -U snowfield -d snowfield_test < .\scripts\jmeter\create-order-fixture-cleanup.sql"
+if ($LASTEXITCODE -ne 0) { throw 'Fixture cleanup failed' }
 
 docker compose stop db
 ```
@@ -228,4 +229,9 @@ Console错误：
 备注：
 ```
 
-以下情况必须记为FAIL或未完成，不能口头忽略：页面白屏、Console error、请求5xx、越权访问成功、重复支付/取消产生重复记录、金额与服务端不一致、取消后资源仍不可用、占位页被误写成完整功能。
+以下情况必须记为 FAIL 或未完成：页面白屏、未捕获的 JavaScript 异常、非预期 Console error、请求 5xx、越权访问成功、重复支付或取消产生重复记录、金额与服务端不一致、取消后未释放占用、占位页被误写成完整功能。
+
+逐条核对 Console 与 Network，保留原始计数。
+
+- 预设反向用例中，只有请求、HTTP 状态、契约错误码、页面反馈（如适用）和数据副作用均符合预期时，浏览器自动生成的网络 4xx 日志才可记为预期拒绝。记录用例、路径、状态和次数，不因此判 FAIL。
+- 独立工具误探单列为测试操作错误，说明来源与影响，不计作通过用例。若实际页面发起错误请求，按产品异常处理。来源或影响无法核实记 UNVERIFIED。

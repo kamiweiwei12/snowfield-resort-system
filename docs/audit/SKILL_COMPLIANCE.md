@@ -857,3 +857,6 @@ project-governance 启动检查、基线和范围见 OP-20261223-D031。git-pr �
 | contract-change | MANUAL_ACCEPTANCE_GUIDE、相关页面与控制器只读 | 不适用：未改公共契约 | 未改 API/DB/ENUM/业务流程、Flyway 或产品代码；新登记 ISSUE 待裁定 | NOT APPLICABLE |
 
 本记录不构成独立 Review；验收结论属负责人自审证据，Console 4xx 口径问题已如实留待负责人裁定。
+
+## SC-20261224-02
+project-governance、git-pr、test-evidence 见 OP-20261224-02、TE-20261224-02。contract-change 对手册修订不适用（无产品契约变更）。D-030 尚待批准。验收归属负责人，未作独立 Review。

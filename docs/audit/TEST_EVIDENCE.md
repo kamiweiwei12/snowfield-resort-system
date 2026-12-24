@@ -1780,3 +1780,8 @@
 - 最终 DB：订单 CANCELLED、支付 FAILED+REFUNDED、占用 RELEASED、资源 ACTIVE、测试规则 id=1 enabled=false（1680.00/priority 100）。未执行 §9 cleanup，保留证据状态。
 - **NOT RUN**：§8 完整自动化门禁（默认/`-Pdb`、前端 test/lint/build）、干净库重建、JMeter 长稳态、§9 fixture cleanup。不在 §7.1 范围，自动化引用 TE-20261223-06。
 - 证据：`docs/testing/results/2026-12-24/manual-d031/SUMMARY.md`、`acceptance-state.json`（已移除含 JWT 的 storage 字段）、`screenshots/d031-01…27.png`。驱动脚本为本轮本机临时工具（含一次性测试账户），已移至系统临时目录，未入库。
+
+## TE-20261224-02 | 2026-12-24 14:39–14:41 +08:00 | feature/admin-lodging@d34dded
+- 负责人确认 TE-20261224-01 的 §7.1 六步 PASS，基线 fddea8a。复核归档 SUMMARY.md、27 张 PNG 文件计数及 acceptance-state.json 可解析。未重新驱动浏览器。11 条日志按 3×409、2×404、5×403 预期拒绝和 1×404 独立误探拆分，后者不计入用例。
+- PASS，仓库根目录 Windows PowerShell 5.1.26100.10248，分别将 setup、cleanup 代入：`cmd.exe /d /c "docker exec -i snowfield-db sha256sum - < .\scripts\jmeter\create-order-fixture-<操作>.sql"`。与 Get-FileHash -Algorithm SHA256 比对，setup identical、cleanup identical，exit 0。仅证明传输一致。
+- git diff --check 无输出，exit 0。NOT RUN：SQL 重导、清理、§8 回归、空库重建、JMeter（保留验收数据，本轮仅文档）。
