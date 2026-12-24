@@ -175,6 +175,42 @@ class OrderWebIT {
     private static final String ADMIN = "/api/v1/admin/";
 
     @Test
+    void winterCheckoutPaysOnceAndIssuesOnlyAdmissionCodes() throws Exception {
+        execute("""
+                INSERT INTO ski_product(campground_id,code,name,product_kind,base_price)
+                SELECT campground_id,'LESSON','Lesson','SKI_LESSON',200 FROM campground;
+                INSERT INTO ski_session(ski_product_id,start_at,end_at,capacity)
+                SELECT ski_product_id,'2027-12-20T10:00+08','2027-12-20T11:30+08',6
+                FROM ski_product WHERE code='LESSON';
+                INSERT INTO equipment_model(campground_id,code,name,tracking_mode,rental_price,deposit_amount)
+                SELECT campground_id,'BOARD','Board','BULK',100,50 FROM campground;
+                INSERT INTO equipment_stock(model_id,total_quantity,maintenance_quantity)
+                SELECT model_id,8,0 FROM equipment_model
+                """);
+        String customer = token(ownerId, "CUSTOMER");
+        var body = new java.util.LinkedHashMap<>(requestBody(List.of(
+                Map.of("skiSessionId", Long.toString(skiSessionId), "quantity", 1),
+                Map.of("skiSessionId", textScalar("SELECT max(ski_session_id) FROM ski_session"), "quantity", 1))));
+        body.put("liftSelections", List.of(Map.of("liftSlotId", Long.toString(liftSlotId), "quantity", 1)));
+        body.put("equipmentSelections", List.of(Map.of("equipmentModelId", textScalar("SELECT model_id FROM equipment_model"),
+                "quantity", 1, "startAt", "2027-12-20T09:00:00+08:00", "endAt", "2027-12-20T17:00:00+08:00")));
+        assertError(() -> create(customer, "winter-old", body), HttpStatus.CONFLICT, "PRICE_CHANGED");
+        assertThat(scalar("SELECT count(*) FROM customer_order")).isZero();
+        body.put("expectedTotal", "1820.00");
+        JsonNode order = JSON.readTree(create(customer, "winter-all", body).getBody()).get("data");
+        assertThat(order.get("items")).hasSize(5);
+        String payment = client().post().uri("/api/v1/orders/" + order.get("id").asText() + "/payments/simulate")
+                .header("Authorization", "Bearer " + customer).header("Idempotency-Key", "winter-pay")
+                .contentType(MediaType.APPLICATION_JSON).body("{\"desiredOutcome\":\"SUCCESS\"}")
+                .retrieve().body(String.class);
+        assertThat(JSON.readTree(payment).get("data").get("verificationCodes")).hasSize(3);
+        assertThat(scalar("SELECT count(*) FROM payment WHERE status='SUCCEEDED' AND amount=1820")).isOne();
+        cancel(order.get("id").asText(), customer, "winter-release");
+        assertThat(scalar("SELECT count(*) FROM verification_token WHERE status='VOID'")).isEqualTo(3);
+        assertThat(scalar("SELECT count(*) FROM equipment_rental WHERE status='CANCELLED'")).isOne();
+    }
+
+    @Test
     void overviewSeparatesSessionCountsAndClipsRentalAtLocalMidnight() throws Exception {
         String customer = token(ownerId, "CUSTOMER");
         var body = new java.util.LinkedHashMap<>(requestBody(List.of(

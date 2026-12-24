@@ -866,3 +866,6 @@ project-governance 及 git-pr 见 OP-20261224-03；test-evidence 见 TE-20261224
 
 ## SC-20261224-04
 project-governance、git-pr、test-evidence 见 OP/TE-20261224-04。仅确认验收，contract-change 不适用。无独立 Review。
+
+## SC-20261224-05
+project-governance、git-pr 见 OP-20261224-05，test-evidence 见 TE-20261224-05。contract-change 按 D-032 同步 API_CONTRACT、BUSINESS_FLOWS、CONTRACT_FREEZE、TEAM_TASK_BOARD、前端和测试。数据库契约与设计无表关系变更，ENUMS 无新状态，REQUIREMENTS 已覆盖混合订单，原 DTO 和 Springdoc 接口未改。无独立 Review。

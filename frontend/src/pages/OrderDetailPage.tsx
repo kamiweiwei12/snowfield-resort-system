@@ -111,7 +111,10 @@ function OrderDetail({ admin, orderId, back }: { admin: boolean; orderId: string
         </div>
         {!admin && <section className="verification-section">
           <Typography.Title level={2}>核销与到店</Typography.Title>
-          {verificationCodes.length ? <VerificationCodeList codes={verificationCodes} /> : hasTicketItems ? <Alert showIcon type="warning" title="当前无法再次显示核销码" description="核销码明文只在首次模拟支付成功响应中展示。若已刷新或换设备，请联系现场管理员核对订单，不会在此伪造恢复。" /> : <Alert showIcon type="info" title="住宿订单无需票务核销码" description="到店时出示订单号和联系人信息即可由工作人员核对。" />}
+          {order.status === 'CANCELLED' || order.status === 'EXPIRED'
+            ? <Alert showIcon type="info" title="订单已失效，无法核销或取件" />
+            : order.status === 'PENDING_PAYMENT' ? <Alert showIcon type="info" title="请先完成模拟支付" />
+            : verificationCodes.length ? <VerificationCodeList codes={verificationCodes} /> : hasTicketItems ? <Alert showIcon type="warning" title="当前无法再次显示核销码" description="核销码明文只在首次模拟支付成功响应中展示。若已刷新或换设备，请联系现场管理员核对订单，不会在此伪造恢复。" /> : <Alert showIcon type="info" title="住宿和装备无需票务核销码" description="到店时出示订单号和联系人信息即可由工作人员核对。" />}
         </section>}
       </section>
       <aside className="order-summary-panel">

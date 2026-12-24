@@ -24,6 +24,7 @@ export function StayDetailPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<unknown>(null)
   const [retry, setRetry] = useState(0)
+  const [campConflict, setCampConflict] = useState(false)
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -55,7 +56,7 @@ export function StayDetailPage() {
 
   function addToCart() {
     if (!resource || !quote?.items[0]) return
-    cartStore.addLodging({ resource, quote: quote.items[0] })
+    if (!cartStore.addLodging({ resource, quote: quote.items[0] })) return setCampConflict(true)
     navigate('/checkout')
   }
 
@@ -76,6 +77,7 @@ export function StayDetailPage() {
         <Typography.Paragraph className="route-description">真实库存会在创建订单时重新确认；查询与报价不建立占用。</Typography.Paragraph>
         <BookingSearch key={queryKey} compact values={search} onSubmit={updateSearch} />
         <Divider />
+        {campConflict && <Alert type="warning" title="一张订单只能选择同一营地" description={<Link to="/checkout">查看现有行程</Link>} />}
         <div className="quote-heading"><div><Typography.Text type="secondary">本次住宿报价</Typography.Text><Typography.Title level={2}><PriceDisplay value={quote.totalAmount} /></Typography.Title></div><Button type="primary" size="large" icon={<ShoppingOutlined />} onClick={addToCart}>加入订单</Button></div>
         <Alert showIcon type="info" title="价格由服务端逐日计算" description="订单提交时会再次计算；如价格变化，将在写入前提示确认。" />
         <Card className="price-breakdown" title="逐日价格说明">

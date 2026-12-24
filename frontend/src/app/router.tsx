@@ -1,6 +1,6 @@
 import { createBrowserRouter } from 'react-router-dom'
 import { RequireAdmin, RequireAuth } from './guards'
-import { OverviewPage, AdminLayout, AdminOrdersPage, AdminResourcesPage, AdminCalendarPage, AdminPricePage, AdminLoginPage, CheckoutPage, ForbiddenPage, FoundationPage, LoginPage, MyOrdersPage, NotFoundPage, OrderDetailPage, PaymentPage, RegisterPage, RoutePlaceholderPage, SiteLayout, StayDetailPage, StayListPage } from './lazyComponents'
+import { WinterPage, OverviewPage, AdminLayout, AdminOrdersPage, AdminResourcesPage, AdminCalendarPage, AdminPricePage, AdminLoginPage, CheckoutPage, ForbiddenPage, FoundationPage, LoginPage, MyOrdersPage, NotFoundPage, OrderDetailPage, PaymentPage, RegisterPage, RoutePlaceholderPage, SiteLayout, StayDetailPage, StayListPage } from './lazyComponents'
 
 function routePage(eyebrow: string, title: string, description: string, nextTask: string, admin = false) {
   return <RoutePlaceholderPage {...{ eyebrow, title, description, nextTask, admin }} />
@@ -13,9 +13,9 @@ export const appRouter = createBrowserRouter([
       { path: '/', element: <FoundationPage /> },
       { path: '/stay', element: <StayListPage /> },
       { path: '/stay/:resourceUnitId', element: <StayDetailPage /> },
-      { path: '/ski', element: routePage('C-04 · WINTER', '滑雪票与课程', '产品与场次目录将接入已实现的冬季公共查询接口。', 'UI-02') },
-      { path: '/ski/lifts', element: routePage('C-05 · LIFT', '缆车时段', '容量只展示服务端查询快照，成交仍以事务内锁定结果为准。', 'UI-02') },
-      { path: '/ski/rental', element: routePage('C-06 · RENTAL', '装备租赁', '只选择装备型号与数量，具体资产由服务端分配。', 'UI-02') },
+      { path: '/ski', element: <WinterPage kind="ski" /> },
+      { path: '/ski/lifts', element: <WinterPage kind="lift" /> },
+      { path: '/ski/rental', element: <WinterPage kind="equipment" /> },
       { path: '/checkout', element: <CheckoutPage /> },
       { path: '/about', element: routePage('C-11 · ABOUT', '关于 Snowfield Resort', '课程项目说明、模拟支付边界与服务信息将在静态内容任务中补齐。', 'UI-03') },
       {

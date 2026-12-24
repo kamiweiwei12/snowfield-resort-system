@@ -132,15 +132,51 @@ export interface QuoteResponse {
   items: QuoteItemResponse[]
 }
 
+interface SessionResponse {
+  id: string
+  startAt: string
+  endAt: string
+  capacity: number
+  remainingCapacity: number
+  basePrice: string
+  currency: 'CNY'
+}
+
+export interface SkiSessionResponse extends SessionResponse {
+  productId: string
+  productName: string
+  productCode: string
+  productKind: 'SKI_TICKET' | 'SKI_LESSON'
+}
+
+export interface LiftSlotResponse extends SessionResponse {
+  liftId: string
+  liftName: string
+  liftCode: string
+}
+
+export interface EquipmentModelResponse {
+  id: string
+  campgroundId: string
+  name: string
+  code: string
+  trackingMode: 'ASSET' | 'BULK'
+  rentalPrice: string
+  depositAmount: string
+  currency: 'CNY'
+  availableQuantity: number
+  status: string
+}
+
 export interface CreateOrderRequest {
   expectedTotal: string
   contact: { name: string; phone: string }
   remark?: string
   lodgingSelections: LodgingSelection[]
   packageSelections: never[]
-  skiSelections: never[]
-  liftSelections: never[]
-  equipmentSelections: never[]
+  skiSelections: { skiSessionId: string; quantity: number }[]
+  liftSelections: { liftSlotId: string; quantity: number }[]
+  equipmentSelections: { equipmentModelId: string; startAt: string; endAt: string; quantity: number }[]
 }
 
 export type OrderStatus = 'PENDING_PAYMENT' | 'CONFIRMED' | 'IN_USE' | 'COMPLETED' | 'CANCELLED' | 'EXPIRED'

@@ -1456,3 +1456,8 @@ booking/application/BookingApplicationService  (@Transactional)
 
 ## OP-20261224-04 | 看板验收
 负责人确认通过，记录 TE-20261224-04。git -c http.proxy= fetch origin 后分支领先 develop 1，落后 0，工作区干净，gh pr list 仅 #26。继续前核对冬季 API 和报价缺口。
+
+## OP-20261224-05 | 冬季顾客端
+14:57 +08:00，负责人确认推送和检查通过合入 develop。#31 CLEAN 无 CI，基于 TE-20261224-03/04 及 diff 检查，gh pr merge 31 --merge 固定 06cc5d5，MERGED bef16f2。fetch、pull --ff-only、祖先检查后建 feature/winter-checkout。计划核对冬季目录及统一结算、运行前端 test/lint/build 和隔离测试。
+
+15:10 +08:00 完成 D-032，测试记录 TE-20261224-05。git diff --check exit 0，无空白错误，换行转换提示。冬季分支仅本地提交，未改 main 或原验收库。

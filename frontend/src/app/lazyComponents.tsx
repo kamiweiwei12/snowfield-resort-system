@@ -23,3 +23,4 @@ export const StayDetailPage = lazy(() => import('../pages/StayDetailPage').then(
 export const StayListPage = lazy(() => import('../pages/StayListPage').then((module) => ({ default: module.StayListPage })))
 
 export const OverviewPage = lazy(() => import('../pages/OverviewPage').then(module => ({ default: module.OverviewPage })))
+export const WinterPage = lazy(() => import('../pages/WinterPage').then(module => ({ default: module.WinterPage })))
