@@ -270,3 +270,17 @@ export interface PaymentResponse {
   paidAt?: string
   verificationCodes: VerificationCodeResponse[]
 }
+
+export interface ReportingDay {
+  date: string
+  orders: number
+  revenue: string
+  bookedNights: number
+  availableNights: number
+  skiBooked: number
+  skiUsed: number
+  liftBooked: number
+  liftUsed: number
+  rentalSeconds: number
+  capacitySeconds: number
+}

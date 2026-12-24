@@ -1,6 +1,6 @@
 import { createBrowserRouter } from 'react-router-dom'
 import { RequireAdmin, RequireAuth } from './guards'
-import { AdminLayout, AdminOrdersPage, AdminResourcesPage, AdminCalendarPage, AdminPricePage, AdminLoginPage, CheckoutPage, ForbiddenPage, FoundationPage, LoginPage, MyOrdersPage, NotFoundPage, OrderDetailPage, PaymentPage, RegisterPage, RoutePlaceholderPage, SiteLayout, StayDetailPage, StayListPage } from './lazyComponents'
+import { OverviewPage, AdminLayout, AdminOrdersPage, AdminResourcesPage, AdminCalendarPage, AdminPricePage, AdminLoginPage, CheckoutPage, ForbiddenPage, FoundationPage, LoginPage, MyOrdersPage, NotFoundPage, OrderDetailPage, PaymentPage, RegisterPage, RoutePlaceholderPage, SiteLayout, StayDetailPage, StayListPage } from './lazyComponents'
 
 function routePage(eyebrow: string, title: string, description: string, nextTask: string, admin = false) {
   return <RoutePlaceholderPage {...{ eyebrow, title, description, nextTask, admin }} />
@@ -39,7 +39,7 @@ export const appRouter = createBrowserRouter([
       {
         element: <AdminLayout />,
         children: [
-          { path: '/admin', element: routePage('B-02 · OVERVIEW', '运营仪表盘', '统计 DTO 尚未交付，因此当前不制作假图表或静态指标。', 'RPT-01', true) },
+          { path: '/admin', element: <OverviewPage /> },
           { path: '/admin/orders', element: <AdminOrdersPage /> },
           { path: '/admin/orders/:orderId', element: <OrderDetailPage admin /> },
           { path: '/admin/resources', element: <AdminResourcesPage /> },
@@ -50,7 +50,7 @@ export const appRouter = createBrowserRouter([
           { path: '/admin/equipment/models', element: routePage('B-10 · EQUIPMENT', '装备型号与库存', '查询参数与管理 DTO 缺口仍按 F-06/F-13 跟踪。', 'F-06/F-13 待裁定', true) },
           { path: '/admin/equipment/assets', element: routePage('B-11 · ASSETS', '装备资产与维修', '写操作必须使用已实现状态机，不制作缺少查询契约的假列表。', 'F-06 待裁定', true) },
           { path: '/admin/verify', element: routePage('B-12 · VERIFY', '核销工作台', '核销动作将在真实 ADMIN 身份与幂等键支持下联调。', 'UI-03', true) },
-          { path: '/admin/statistics', element: routePage('B-13 · ANALYTICS', '统计分析', '统计 DTO 尚未交付，当前不制作假数据可视化。', 'RPT-01/F-03', true) },
+          { path: '/admin/statistics', element: <OverviewPage /> },
         ],
       },
     ],

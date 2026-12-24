@@ -1785,3 +1785,13 @@
 - 负责人确认 TE-20261224-01 的 §7.1 六步 PASS，基线 fddea8a。复核归档 SUMMARY.md、27 张 PNG 文件计数及 acceptance-state.json 可解析。未重新驱动浏览器。11 条日志按 3×409、2×404、5×403 预期拒绝和 1×404 独立误探拆分，后者不计入用例。
 - PASS，仓库根目录 Windows PowerShell 5.1.26100.10248，分别将 setup、cleanup 代入：`cmd.exe /d /c "docker exec -i snowfield-db sha256sum - < .\scripts\jmeter\create-order-fixture-<操作>.sql"`。与 Get-FileHash -Algorithm SHA256 比对，setup identical、cleanup identical，exit 0。仅证明传输一致。
 - git diff --check 无输出，exit 0。NOT RUN：SQL 重导、清理、§8 回归、空库重建、JMeter（保留验收数据，本轮仅文档）。
+
+## TE-20261224-03 | feature/reporting-dashboard 基线 dfd6ac5
+2026-12-24 +08:00，Windows Java 21，独立 postgres:16-alpine 随机回环端口 snowfield_test，未接入 5533。两次临时库均完成 Flyway V1→V11 并在结束后停止自动清除。
+- 14:46–14:50 backend 下 mvnw.cmd -B -Pdb test，exit 0，258/258，失败、错误和跳过均 0。含 OrderWebIT 7 例（权限、默认日期、上限、退款、退房日）。
+- 14:50–14:51 添加多人核销与跨日件秒测试后，mvnw.cmd -B -Pdb -Dtest=OrderWebIT test，exit 0，8/8。非第二次全量。日志 backend/target/d030.log 与 d030-target.log 仅本机。
+- 14:47–14:49 frontend 下 npm.cmd test 26/26 exit 0；npm.cmd run lint 首次 exit 1（ECharts use 被当作 Hook），别名修正后复跑 test、lint、npm.cmd run build 均 exit 0，Vite 提示按需加载的 OverviewPage 537.99 kB 超过 500 kB。浏览器与压测 NOT RUN，手工步骤 §7.2。
+- git diff --check exit 0，无空白错误，仅换行提示。
+
+## TE-20261224-04 | D-030 负责人验收
+2026-12-24 14:53 +08:00，feature/reporting-dashboard@389e517，负责人反馈「通过，下一步」。按看板整体验收通过记录。未收到逐项结果、截图或现场数据，不推断 §7.2 各分项实测。自动化引用 TE-20261224-03。git diff --check origin/develop...HEAD 无输出，exit 0。仅文档，应用及数据库重测 NOT RUN。

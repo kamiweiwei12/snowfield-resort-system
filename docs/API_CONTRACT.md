@@ -344,3 +344,10 @@ D-028 固定装备履约闭环：只有订单和对应订单项均为 `CONFIRMED
 | POST /price-rules、PUT /price-rules/{id} | 新建或全量替换，规则字段如下 | {id}，找不到目标或营地不符 404；并列最高优先级 409 PRICE_RULE_CONFLICT |
 
 规则体包含 campgroundId、resourceTypeId?、stayMode?、ruleType、operation、value（非负十进制字符串，最多十位整数及两位小数）、priority（整数）、validFrom、validTo（含首尾）、enabled、description?（≤255）、weekdays（ISO 1～7）、dates（有效期内业务日期）。两个数组均必传，空表示该维度不限，两者取交集。类型和模式遵循 D-001/D-007。详情与取消继续调用已有 /orders/{id} 和 /orders/{id}/cancel。
+
+### D-030 · 全站统计（2026-12-24，v1.0-rc）
+
+GET /api/v1/admin/statistics/overview，仅 ADMIN，401/403 沿用统一错误。可选 start、end 为 YYYY-MM-DD，北京时间含首尾，end 默认今天，start 默认 end 前 29 天。单次 1～366 天，逆序、超长或非法日期返回 400。统一响应 data 为按日升序数组，无业务日期也补齐零值。
+- date 业务日期，orders 创建单数，revenue 两位小数字符串（人民币，含押金，当前仍 SUCCEEDED 的支付按支付日归属）。
+- bookedNights、availableNights 为确认及履约过夜间夜与估算供给间夜。skiBooked、skiUsed（含课程）、liftBooked、liftUsed 为场次日预约和核销人次。
+- rentalSeconds、capacitySeconds 分别是实际租用、供给的件秒。除 date、revenue 外均为非负整数。比率按区间分子合计除以分母合计，分母为零显示“—”。
