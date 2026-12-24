@@ -175,6 +175,75 @@ class OrderWebIT {
     private static final String ADMIN = "/api/v1/admin/";
 
     @Test
+    void overviewSeparatesSessionCountsAndClipsRentalAtLocalMidnight() throws Exception {
+        String customer = token(ownerId, "CUSTOMER");
+        var body = new java.util.LinkedHashMap<>(requestBody(List.of(
+                Map.of("skiSessionId", Long.toString(skiSessionId), "quantity", 2))));
+        body.put("expectedTotal", "1570.00");
+        body.put("liftSelections", List.of(Map.of("liftSlotId", Long.toString(liftSlotId), "quantity", 1)));
+        String id = JSON.readTree(create(customer, "mixed-report", body).getBody()).get("data").get("id").asText();
+        client().post().uri("/api/v1/orders/" + id + "/payments/simulate")
+                .header("Authorization", "Bearer " + customer).header("Idempotency-Key", "mixed-payment")
+                .contentType(MediaType.APPLICATION_JSON).body("{\"desiredOutcome\":\"SUCCESS\"}")
+                .retrieve().toBodilessEntity();
+        execute("""
+                INSERT INTO verification_event(token_id,result,operator_id,idempotency_key,request_fingerprint)
+                SELECT token_id,'ACCEPTED',%d,'accepted-' || token_id,'report'
+                FROM verification_token JOIN order_item USING(order_item_id) WHERE item_type='SKI_TICKET';
+                INSERT INTO equipment_model(campground_id,code,name,tracking_mode,rental_price)
+                SELECT campground_id,'TEST','Board','BULK',0 FROM campground;
+                INSERT INTO equipment_stock(model_id,total_quantity,maintenance_quantity)
+                SELECT model_id,3,1 FROM equipment_model;
+                INSERT INTO order_item(order_id,item_type,item_name_snapshot,quantity,unit_price,subtotal)
+                SELECT order_id,'EQUIPMENT_RENTAL','Board',2,0,0 FROM customer_order;
+                INSERT INTO equipment_rental(order_item_id,model_id,rental_period,quantity,status,picked_up_at,returned_at)
+                SELECT order_item_id,model_id,tstzrange('2027-12-20T23:00+08','2027-12-21T02:00+08'),2,
+                       'RETURNED','2027-12-20T23:00+08','2027-12-21T02:00+08'
+                FROM order_item CROSS JOIN equipment_model WHERE item_type='EQUIPMENT_RENTAL'
+                """.formatted(adminId));
+        JsonNode days = JSON.readTree(get(ADMIN + "statistics/overview?start=2027-12-20&end=2027-12-21",
+                token(adminId, "ADMIN")).getBody()).get("data");
+        assertThat(days.get(0).get("skiBooked").asInt()).isEqualTo(2);
+        assertThat(days.get(0).get("skiUsed").asInt()).isEqualTo(2);
+        assertThat(days.get(0).get("liftBooked").asInt()).isOne();
+        assertThat(days.get(0).get("liftUsed").asInt()).isZero();
+        assertThat(days.get(0).get("capacitySeconds").asInt()).isEqualTo(172800);
+        assertThat(days.get(0).get("rentalSeconds").asInt()).isEqualTo(7200);
+        assertThat(days.get(1).get("rentalSeconds").asInt()).isEqualTo(14400);
+    }
+
+    @Test
+    void overviewProtectsDatesAndCountsPaidOrdersOnce() throws Exception {
+        String admin = token(adminId, "ADMIN");
+        String customer = token(ownerId, "CUSTOMER");
+        String url = ADMIN + "statistics/overview";
+        assertError(() -> get(url, customer), HttpStatus.FORBIDDEN, "ACCESS_DENIED");
+        assertError(() -> get(url + "?start=2027-02-01&end=2027-01-01", admin),
+                HttpStatus.BAD_REQUEST, "VALIDATION_FAILED");
+        assertError(() -> get(url + "?start=2025-01-01&end=2027-01-01", admin),
+                HttpStatus.BAD_REQUEST, "VALIDATION_FAILED");
+        assertThat(JSON.readTree(get(url, admin).getBody()).get("data")).hasSize(30);
+        String id = JSON.readTree(create(customer, "reporting", requestBody(List.of())).getBody())
+                .get("data").get("id").asText();
+        client().post().uri("/api/v1/orders/" + id + "/payments/simulate")
+                .header("Authorization", "Bearer " + customer).header("Idempotency-Key", "report-payment")
+                .contentType(MediaType.APPLICATION_JSON).body("{\"desiredOutcome\":\"SUCCESS\"}")
+                .retrieve().toBodilessEntity();
+        String day = textScalar("SELECT (paid_at AT TIME ZONE 'Asia/Shanghai')::date FROM payment");
+        String paid = url + "?start=" + day + "&end=" + day;
+        assertThat(get(paid, admin).getBody()).contains("\"revenue\":\"1280.00\"");
+        String window = url + "?start=2027-12-20&end=2027-12-21";
+        JsonNode nights = JSON.readTree(get(window, admin).getBody()).get("data");
+        assertThat(nights).hasSize(2);
+        assertThat(nights.get(0).get("bookedNights").asInt()).isOne();
+        assertThat(nights.get(1).get("bookedNights").asInt()).isZero();
+        assertThat(nights.get(1).get("availableNights").asInt()).isOne();
+        cancel(id, admin, "report-cancel");
+        assertThat(get(paid, admin).getBody()).contains("\"revenue\":\"0.00\"");
+        assertThat(get(window, admin).getBody()).doesNotContain("\"bookedNights\":1");
+    }
+
+    @Test
     void adminSearchCalendarAndStatusRespectOccupancy() throws Exception {
         String admin = token(adminId, "ADMIN");
         String customer = token(ownerId, "CUSTOMER");

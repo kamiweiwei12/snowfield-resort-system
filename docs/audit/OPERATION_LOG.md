@@ -1448,3 +1448,8 @@ booking/application/BookingApplicationService  (@Transactional)
 
 ## OP-20261224-02 | D-031 手册与验收结论
 14:38 +08:00 起，feature/admin-lodging@d34dded 干净，git -c http.proxy= fetch origin 后相对 origin/develop 领先 2、落后 0，gh pr list 仅 #26。负责人反馈六步验收通过，按 TE-20261224-01 澄清两项手册问题并同步报告。只做字节传输及文档检查（TE-20261224-02），未执行 fixture 或清理。
+
+## OP-20261224-03 | 集成及 RPT-01
+负责人批准推送、建 PR、检查通过合入 develop。git diff --check origin/develop...HEAD exit 0，#30 CLEAN、无 CI，基于 TE-20261223-06、TE-20261224-01/02，gh pr merge 30 --merge 固定 1ebd280，MERGED dfd6ac5。fetch、pull --ff-only、祖先检查后新建 feature/reporting-dashboard。计划隔离 PG16 从空库 V1→V11 运行测试，前端 test/lint/build。保留原 5533。
+
+14:51 +08:00，TE-20261224-03 两次临时库验证完成；前端 lint 修复后通过。未使用原验收库。D-030 本地提交，未推送或合并。

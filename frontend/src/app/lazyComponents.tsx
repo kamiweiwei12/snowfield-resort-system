@@ -21,3 +21,5 @@ export const RoutePlaceholderPage = lazy(() => import('../pages/RoutePlaceholder
 export const RegisterPage = lazy(() => import('../pages/AuthPage').then((module) => ({ default: module.RegisterPage })))
 export const StayDetailPage = lazy(() => import('../pages/StayDetailPage').then((module) => ({ default: module.StayDetailPage })))
 export const StayListPage = lazy(() => import('../pages/StayListPage').then((module) => ({ default: module.StayListPage })))
+
+export const OverviewPage = lazy(() => import('../pages/OverviewPage').then(module => ({ default: module.OverviewPage })))

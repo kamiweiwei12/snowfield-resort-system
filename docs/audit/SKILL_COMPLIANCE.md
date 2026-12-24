@@ -860,3 +860,6 @@ project-governance 启动检查、基线和范围见 OP-20261223-D031。git-pr �
 
 ## SC-20261224-02
 project-governance、git-pr、test-evidence 见 OP-20261224-02、TE-20261224-02。contract-change 对手册修订不适用（无产品契约变更）。D-030 尚待批准。验收归属负责人，未作独立 Review。
+
+## SC-20261224-03 | D-030
+project-governance 及 git-pr 见 OP-20261224-03；test-evidence 见 TE-20261224-03。contract-change 依据负责人本轮批准，已同步 DATABASE_CONTRACT、API_CONTRACT、BUSINESS_FLOWS、DATABASE_DESIGN、CONTRACT_FREEZE、TEAM_TASK_BOARD 与实现、Springdoc、前端类型、测试；ENUMS 无新状态，REQUIREMENTS FR-G 既有统计范围未变。无独立审查。
