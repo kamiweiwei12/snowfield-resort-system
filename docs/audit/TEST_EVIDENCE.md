@@ -1795,3 +1795,11 @@
 
 ## TE-20261224-04 | D-030 负责人验收
 2026-12-24 14:53 +08:00，feature/reporting-dashboard@389e517，负责人反馈「通过，下一步」。按看板整体验收通过记录。未收到逐项结果、截图或现场数据，不推断 §7.2 各分项实测。自动化引用 TE-20261224-03。git diff --check origin/develop...HEAD 无输出，exit 0。仅文档，应用及数据库重测 NOT RUN。
+
+## TE-20261224-05 | 2026-12-24 15:01–15:10 +08:00 | feature/winter-checkout 基于 bef16f2
+- Windows Java 21，独立临时 postgres:16-alpine 随机回环端口 snowfield_test，V1→V11 完成。backend 下 mvnw.cmd -B -Pdb -Dtest=OrderWebIT,WinterCatalogWebIT,RentalWebIT test，BUILD SUCCESS，34/34（9+3+22），0 失败/错误/跳过，exit 0。新增五项订单断言旧价拒绝、一次成功支付 1820、三枚码、取消作废和装备释放。日志 backend/target/d032.log 仅本机。随后通过 cmd.exe 输入重定向 psql -X 导入 scripts/demo/winter-checkout.sql，BEGIN/DO/COMMIT exit 0，容器已停止自动清除，未写原 5533。
+- frontend 下 npm.cmd test 30/30，npm.cmd run lint 首次 exit 0 有一次 Date.now 渲染警告，改用时钟状态后复跑无警告；npm.cmd run build 通过，三项最终 exit 0。既有看板按需包 537.99 kB 警告保留。
+- node --input-type=module 使用 Vite ssrLoadModule + MemoryRouter + renderToStaticMarkup，三种选择页及空购物车 4 个初始渲染断言通过，exit 0。真实浏览器、后端全量、JMeter NOT RUN；本轮为前端集成、定向真实 HTTP 及样例验证。
+
+## TE-20261224-06 | D-032 验收
+2026-12-24 15:24 +08:00，feature/winter-checkout@0de13e5。负责人回复「通过，下一步」，按整体通过登记，未提供分项截图，不推断逐项结果。自动化见 TE-20261224-05。git diff --check origin/develop...HEAD exit 0，无输出。本次仅记录，自动化 NOT RUN。

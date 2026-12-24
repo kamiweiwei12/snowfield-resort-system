@@ -108,7 +108,7 @@ export function PaymentPage() {
             <Alert showIcon type="success" icon={<CheckCircleOutlined />} title="模拟支付成功，订单已确认" description={`支付流水 ${payment.paymentNo}`} />
             {payment.verificationCodes.length > 0 ? (
               <VerificationCodeList codes={payment.verificationCodes} />
-            ) : <Alert type="info" showIcon title="本订单没有核销码" description="住宿订单确认后无需票务核销码；可前往订单详情查看状态。" />}
+            ) : <Alert type="info" showIcon title="本次未返回核销码" description="住宿及装备无需票务核销码。票务核销码仅在首次支付成功时展示，重复请求不会重新签发。" />}
           </Space>
         )}
         {!payable && !payment && <Alert showIcon type={order.status === 'CONFIRMED' ? 'success' : 'info'} title={order.status === 'CONFIRMED' ? '订单已经确认' : expired ? '支付时间已结束' : '当前订单不可支付'} description="请返回订单详情查看服务端最新状态。" />}

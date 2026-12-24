@@ -351,3 +351,7 @@ GET /api/v1/admin/statistics/overview，仅 ADMIN，401/403 沿用统一错误�
 - date 业务日期，orders 创建单数，revenue 两位小数字符串（人民币，含押金，当前仍 SUCCEEDED 的支付按支付日归属）。
 - bookedNights、availableNights 为确认及履约过夜间夜与估算供给间夜。skiBooked、skiUsed（含课程）、liftBooked、liftUsed 为场次日预约和核销人次。
 - rentalSeconds、capacitySeconds 分别是实际租用、供给的件秒。除 date、revenue 外均为非负整数。比率按区间分子合计除以分母合计，分母为零显示“—”。
+
+### D-032 · 冬季目录与混合结算
+GET /api/v1/equipment/models 为公开接口，campgroundId 正整数、from 和 to 为必填带偏移时刻，to > from，否则 400 INVALID_TIME_RANGE（缺参或类型错误按通用校验）。返回 data 为 EquipmentModelResponse 数组，无分页，按型号 ID 排序，仅 ACTIVE 型号，availableQuantity 为查询区间快照，可为零。字段 id、campgroundId、code、name、trackingMode、rentalPrice、depositAmount、currency、availableQuantity、status 沿用现有 DTO。
+POST /quotes 仍仅支持住宿。冬季结算通过目录重读时段与余量，滑雪及缆车按 basePrice，租赁按 rentalPrice 加每件 depositAmount，按数量计入 expectedTotal。POST /orders 是最终计价和库存裁决入口。每种场次、时段、型号 ID 在各自数组中唯一。

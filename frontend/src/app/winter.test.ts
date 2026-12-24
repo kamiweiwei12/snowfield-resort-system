@@ -1,0 +1,45 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { estimatedTotal, matchOffer, replaceItem, winterSelections, type WinterItem } from './winter.ts'
+
+const item: WinterItem = {
+  id: '1', name: '雪板', category: '装备', campgroundId: '2', kind: 'equipment', quantity: 2,
+  startAt: '2027-12-20T09:00:00+08:00', endAt: '2027-12-20T17:00:00+08:00',
+  price: '100.00', deposit: '50.00', available: 2,
+}
+
+test('mixed selections omit local price labels and include deposit exactly once per unit', () => {
+  const items: WinterItem[] = [
+    { ...item, quantity: 1 },
+    { ...item, kind: 'ski', quantity: 1, deposit: '0.00' },
+    { ...item, kind: 'ski', id: '2', quantity: 1, price: '200.00', deposit: '0.00' },
+    { ...item, kind: 'lift', quantity: 1, price: '90.00', deposit: '0.00' },
+  ]
+  assert.equal(estimatedTotal('1280.00', items), '1820.00')
+  assert.deepEqual(winterSelections(items), {
+    skiSelections: [{ skiSessionId: '1', quantity: 1 }, { skiSessionId: '2', quantity: 1 }],
+    liftSelections: [{ liftSlotId: '1', quantity: 1 }],
+    equipmentSelections: [{ equipmentModelId: '1', startAt: item.startAt, endAt: item.endAt, quantity: 1 }],
+  })
+})
+
+test('winter-only totals retain fractional cents precision without floating point', () => {
+  assert.equal(estimatedTotal('0.00', [{ ...item, price: '0.10', deposit: '0.20' }]), '0.60')
+  assert.equal(estimatedTotal('1280.00', []), '1280.00')
+})
+
+test('a duplicate model replaces its previous rental without replacing a different kind', () => {
+  const ticket = { ...item, kind: 'ski' as const }
+  const changed = { ...item, quantity: 1 }
+  assert.deepEqual(replaceItem([item, ticket], changed), [ticket, changed])
+})
+
+test('revalidation rejects expired, rescheduled, missing, wrong camp or insufficient offers', () => {
+  const start = Date.parse(item.startAt)
+  assert.equal(matchOffer(item, [], 0), null)
+  assert.equal(matchOffer(item, [item], start), null)
+  for (const change of [{ available: 1 }, { campgroundId: '3' }, { startAt: item.endAt }]) {
+    assert.equal(matchOffer(item, [{ ...item, ...change }], 0), null)
+  }
+  assert.equal(matchOffer(item, [{ ...item, price: '80.00', startAt: '2027-12-20T01:00:00Z' }], 0)?.price, '80.00')
+})
