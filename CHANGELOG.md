@@ -6,6 +6,7 @@
 
 ### Changed
 
+- 2026-12-24 按 `docs/testing/MANUAL_ACCEPTANCE_GUIDE.md` §7.1 完成 D-031 住宿管理浏览器人工验收（`feature/admin-lodging@fddea8a`，只操作 `snowfield_test`）：顾客下单 ¥1,280.00、模拟支付失败→成功、管理员查单/详情无代付、日历占用、停用/维修 409 拒绝、价格规则新增/重复冲突/编辑不改历史订单、取消退款并释放、顾客按新价 ¥1,680.00 重新报价、维修期不可预订、恢复后停用规则回基础价、CUSTOMER 管理路由 `/admin/forbidden` 与管理 API 403。六步功能 PASS（TE-20261224-01，27 张截图）；同步登记 `ISSUE-20261224-01`（手册 §4 fixture 管道编码）与 `ISSUE-20261224-02`（§10 Console 4xx 口径）。未改产品代码、契约或迁移。
 - 2026-12-23 `ISSUE-20261222-01` 收口：重开协作者 PR #24，在派生分支解决过期基线产生的日志冲突后以 PR #27 合并（`3f55d80`）。`GET /api/v1/resource-types` 缺少 `campgroundId` 现返回 400 `VALIDATION_FAILED` 而非 500；新增 `CatalogControllerTest` 两例。合并后全量 PostgreSQL 回归 **251/251 PASS**，确认无既有用例依赖 500。
 - 2026-12-23 任务状态收口：`DB-01`、`DB-02`、`DB-03`、`DB-04`、`BK-01`、`BK-02`、`SKI-01`、`LIFT-01`、`VER-01`、`EQ-01` 在最新 `develop` 全量回归通过后由 `IN_REVIEW` 改为 `DONE`（负责人自审，附测试证据 TE-20261223-04）；`BK-03` 因长稳态 NOT RUN 保持 `IN_REVIEW`。
 - 2026-12-23 版本发布闭环：PR #20 经协作者 `Janovo2117` 独立 Approve（2026-12-23T06:19:24Z，被审提交 `ad5b686`，review id `6474294277`）后以 merge commit 合并至 `main`（`e190dc2`，07:09:19Z）。合并后在 `main@e190dc2` 复跑后端默认 21/21、真实 PostgreSQL 249/249、前端 22/22、lint 0 error、build PASS（TE-20261223-02）。
