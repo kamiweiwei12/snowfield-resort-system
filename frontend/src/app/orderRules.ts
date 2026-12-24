@@ -2,6 +2,25 @@ import type { OrderItemResponse, OrderResponse, OrderStatus, OrderSummaryRespons
 
 export type OrderStatusFilter = 'ALL' | OrderStatus
 
+export function validOrderId(value: string) {
+  return /^[1-9]\d{0,18}$/.test(value) && BigInt(value) <= 9223372036854775807n
+}
+
+export function equipmentFacts(equipment: NonNullable<OrderItemResponse['equipment']>) {
+  const statuses = { RESERVED: '已预订', PICKED_UP: '已取件', RETURNED: '已归还', CANCELLED: '已取消', OVERDUE: '已逾期' }
+  const lines = [
+    `${equipment.modelName}（${equipment.modelCode}） · ${statuses[equipment.rentalStatus]}`,
+    `数量 ${equipment.quantity} · 每件押金 ¥${equipment.depositAmount}`,
+  ]
+  if (equipment.trackingMode === 'ASSET' && equipment.assetCodes.length) {
+    lines.push(`资产编号 ${equipment.assetCodes.join('、')}`)
+  }
+  if (equipment.pickedUpAt) lines.push(`取件 ${formatOrderDate(equipment.pickedUpAt)}`)
+  if (equipment.overdueAt) lines.push(`逾期 ${formatOrderDate(equipment.overdueAt)}`)
+  if (equipment.returnedAt) lines.push(`归还 ${formatOrderDate(equipment.returnedAt)}`)
+  return lines
+}
+
 export function filterOrders(orders: OrderSummaryResponse[], query: string, status: OrderStatusFilter) {
   const keyword = query.trim().toLocaleLowerCase()
   return orders.filter((order) => {

@@ -842,3 +842,21 @@
 | computer-use | 无 | 不适用 | 无 | NOT APPLICABLE |
 
 本记录不构成独立 Review；D-029 为负责人自审批准（依据用户本轮指令），D-030 保持 `PENDING` 未实现。
+
+### SC-20261223-D031
+project-governance 启动检查、基线和范围见 OP-20261223-D031。git-pr 按 develop 新分支、本地检查和提交，未合并。test-evidence 见 TE-20261223-06。contract-change 已执行，负责人批准 B；API_CONTRACT、BUSINESS_FLOWS、CONTRACT_FREEZE、TEAM_TASK_BOARD 同步，DATABASE_CONTRACT、DATABASE_DESIGN 无表/关系变动，ENUMS 无新增状态，REQUIREMENTS 原 FR-B/C/D/G 已有目标，无需改写。非独立审查。
+
+## SC-20261224-01
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | AGENTS、本Skill、TEAM_TASK_BOARD、ISSUES、审计日志、验收手册、Git 状态 | 适用：人工验收任务 | 恢复真实分支/工作树与 Docker 状态；分类 TEST+DOC；先读手册再逐步验收；只改文档与证据；结束同步 TEST_EVIDENCE/OPERATION_LOG/SC/开发日志/任务板/CHANGELOG/ISSUES | APPLIED |
+| test-evidence | 本Skill、`docs/testing/MANUAL_ACCEPTANCE_GUIDE.md` §7.1 | 适用：验收证据 | 记录环境/基线/命令/退出与真实 DOM+API 结果；保留 11 条 4xx console log-error、fixture 编码异常与失败启动过程；未运行项标 NOT RUN，装备分支标 NOT APPLICABLE | APPLIED；TE-20261224-01 |
+| computer-use | 本Skill | 适用：浏览器人工验收 | 仅查询 Capabilities；因用户已有 Edge 在用，改用独立 Edge profile/CDP 9223 与独立 BrowserContext，未操作或激活用户窗口、未用系统输入；截图存证据目录 | APPLIED |
+| git-pr | AGENTS §6/§15、本Skill | 部分适用：本地提交 | 仅在本轮 `feature/admin-lodging` 上做一次文档/证据提交并跑 `git diff --check`；未 push、未建/合 PR、未改分支保护/历史/全局配置 | APPLIED（只读/本地范围） |
+| contract-change | MANUAL_ACCEPTANCE_GUIDE、相关页面与控制器只读 | 不适用：未改公共契约 | 未改 API/DB/ENUM/业务流程、Flyway 或产品代码；新登记 ISSUE 待裁定 | NOT APPLICABLE |
+
+本记录不构成独立 Review；验收结论属负责人自审证据，Console 4xx 口径问题已如实留待负责人裁定。
+
+## SC-20261224-02
+project-governance、git-pr、test-evidence 见 OP-20261224-02、TE-20261224-02。contract-change 对手册修订不适用（无产品契约变更）。D-030 尚待批准。验收归属负责人，未作独立 Review。

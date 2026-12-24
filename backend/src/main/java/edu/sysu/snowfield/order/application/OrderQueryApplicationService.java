@@ -42,6 +42,12 @@ public class OrderQueryApplicationService {
         return new OrderDetail(header, orders.findItems(orderId));
     }
 
+    @Transactional(readOnly = true)
+    public OrderPage search(String orderNo, String status, int page, int size) {
+        return new OrderPage(page, size, orders.countFiltered(orderNo, status),
+                orders.findFiltered(orderNo, status, size, (long) page * size));
+    }
+
     public record OrderPage(int page, int size, long totalElements, List<OrderHeader> content) {
     }
 

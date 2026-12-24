@@ -147,6 +147,55 @@ export type OrderStatus = 'PENDING_PAYMENT' | 'CONFIRMED' | 'IN_USE' | 'COMPLETE
 export type OrderItemStatus = 'HELD' | 'CONFIRMED' | 'IN_USE' | 'FULFILLED' | 'CANCELLED' | 'EXPIRED'
 export type OrderItemType = 'LODGING' | 'SKI_TICKET' | 'SKI_LESSON' | 'LIFT_SLOT' | 'EQUIPMENT_RENTAL'
 
+export interface AdminUnit {
+  id: string
+  resourceTypeId: string
+  typeName: string
+  code: string
+  name: string
+  capacity: number
+  status: 'ACTIVE' | 'INACTIVE' | 'MAINTENANCE' | 'RETIRED'
+}
+
+export interface CalendarInterval {
+  source: 'LODGING' | 'MAINTENANCE'
+  status: 'HELD' | 'CONFIRMED' | 'IN_USE' | 'OPEN' | 'IN_PROGRESS'
+  startAt?: string | null
+  endAt?: string | null
+  orderId?: string | null
+}
+
+export interface ResourceTypeResponse {
+  id: string
+  campgroundId: string
+  code: string
+  name: string
+  kind: ResourceKind
+  baseCapacity: number
+  basePrice: string
+  stayModes: StayMode[]
+}
+
+export interface PriceRuleInput {
+  campgroundId: string
+  resourceTypeId?: string | null
+  stayMode?: StayMode | null
+  ruleType: 'WEEKEND' | 'SEASON' | 'HOLIDAY' | 'SPECIAL_DATE' | 'MANUAL_OVERRIDE'
+  operation: 'FIXED' | 'MULTIPLIER' | 'ADDITION'
+  value: string
+  priority: number
+  validFrom: string
+  validTo: string
+  enabled: boolean
+  description?: string | null
+  weekdays: number[]
+  dates: string[]
+}
+
+export interface PriceRule extends PriceRuleInput {
+  id: string
+}
+
 export interface OrderSummaryResponse {
   id: string
   orderNo: string
@@ -170,6 +219,20 @@ export interface OrderItemResponse {
   lodging?: { resourceUnitId: string; stayMode: StayMode; startAt: string; endAt: string; guestCount: number; occupancyStatus: string }
   ski?: { skiSessionId: string; startAt: string; endAt: string }
   lift?: { liftSlotId: string; startAt: string; endAt: string }
+  equipment?: {
+    modelId: string
+    modelCode: string
+    modelName: string
+    trackingMode: 'ASSET' | 'BULK'
+    rentalPeriod: { startAt: string; endAt: string }
+    rentalStatus: 'RESERVED' | 'PICKED_UP' | 'RETURNED' | 'CANCELLED' | 'OVERDUE'
+    quantity: number
+    depositAmount: string
+    assetCodes: string[]
+    pickedUpAt?: string | null
+    overdueAt?: string | null
+    returnedAt?: string | null
+  } | null
 }
 
 export interface OrderResponse extends OrderSummaryResponse {

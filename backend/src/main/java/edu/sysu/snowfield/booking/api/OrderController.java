@@ -127,7 +127,7 @@ public class OrderController {
                 cancelled.status(), cancelled.refunded(), cancelled.replayed()));
     }
 
-    private static OrderSummaryResponse toSummary(OrderHeader order) {
+    static OrderSummaryResponse toSummary(OrderHeader order) {
         return new OrderSummaryResponse(Long.toString(order.orderId()), order.orderNo(), order.status(),
                 order.currency(), order.totalAmount(), order.expiresAt(), order.createdAt(), order.updatedAt());
     }

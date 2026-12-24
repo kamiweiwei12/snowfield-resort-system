@@ -172,6 +172,114 @@ class OrderWebIT {
                 .isEqualTo(1);
     }
 
+    private static final String ADMIN = "/api/v1/admin/";
+
+    @Test
+    void adminSearchCalendarAndStatusRespectOccupancy() throws Exception {
+        String admin = token(adminId, "ADMIN");
+        String customer = token(ownerId, "CUSTOMER");
+        String unit = ADMIN + "resources/" + resourceUnitId;
+        String calendar = unit + "/calendar?startAt=2027-12-19T16:00:00Z&endAt=2027-12-21T16:00:00Z";
+        assertError(() -> get(ADMIN + "orders", customer), HttpStatus.FORBIDDEN, "ACCESS_DENIED");
+        assertError(() -> get(calendar, customer), HttpStatus.FORBIDDEN, "ACCESS_DENIED");
+        assertError(() -> get(ADMIN + "price-rules?campgroundId=1", customer), HttpStatus.FORBIDDEN, "ACCESS_DENIED");
+        assertError(() -> get(unit + "/calendar?startAt=2027-10-01T00:00Z&endAt=2027-12-01T00:00Z", admin),
+                HttpStatus.BAD_REQUEST, "VALIDATION_FAILED");
+        assertThat(get(ADMIN + "resources?campgroundId=1&size=1", admin).getBody()).contains("ORDER-A");
+        JsonNode order = JSON.readTree(create(customer, "managed", requestBody(List.of())).getBody()).get("data");
+        String id = order.get("id").asText();
+        String filter = ADMIN + "orders?status=PENDING_PAYMENT&orderNo=" + order.get("orderNo").asText();
+        assertThat(get(filter, admin).getBody()).contains(order.get("orderNo").asText()).doesNotContain("contactPhone");
+        assertThat(JSON.readTree(get(filter + "&page=1", admin).getBody()).get("data").get("content")).isEmpty();
+        execute("""
+                INSERT INTO resource_maintenance(resource_unit_id, period)
+                VALUES (%d, tstzrange('2027-12-21T12:00+08', '2027-12-22T12:00+08', '[)'))
+                """.formatted(resourceUnitId));
+        assertThat(get(calendar, admin).getBody()).contains("HELD", "MAINTENANCE");
+        String adjacent = unit + "/calendar?startAt=2027-12-21T04:00:00Z&endAt=2027-12-22T04:00:00Z";
+        assertThat(get(adjacent, admin).getBody()).contains("MAINTENANCE").doesNotContain("HELD");
+        assertError(() -> changeStatus(admin, "INACTIVE"), HttpStatus.CONFLICT, "BOOKING_CONFLICT");
+        assertError(() -> changeStatus(admin, "MAINTENANCE"), HttpStatus.CONFLICT, "BOOKING_CONFLICT");
+        cancel(id, admin, "release-admin");
+        assertThat(get(calendar, admin).getBody()).doesNotContain("HELD", "RELEASED");
+        changeStatus(admin, "MAINTENANCE");
+        assertThat(textScalar("SELECT status FROM resource_unit")).isEqualTo("MAINTENANCE");
+        assertError(() -> create(customer, "blocked", requestBody(List.of())), HttpStatus.NOT_FOUND, "RESOURCE_NOT_FOUND");
+        changeStatus(admin, "ACTIVE");
+    }
+
+    @Test
+    void concurrentBookingAndDeactivationCannotBothSucceed() throws Exception {
+        String admin = token(adminId, "ADMIN");
+        String customer = token(ownerId, "CUSTOMER");
+        var start = new java.util.concurrent.CyclicBarrier(2);
+        try (var executor = java.util.concurrent.Executors.newFixedThreadPool(2)) {
+            var booking = executor.submit(() -> {
+                start.await(5, java.util.concurrent.TimeUnit.SECONDS);
+                try {
+                    create(customer, "race-status", requestBody(List.of()));
+                    return true;
+                } catch (HttpClientErrorException.NotFound expected) {
+                    return false;
+                }
+            });
+            var close = executor.submit(() -> {
+                start.await(5, java.util.concurrent.TimeUnit.SECONDS);
+                try {
+                    changeStatus(admin, "INACTIVE");
+                    return true;
+                } catch (HttpClientErrorException.Conflict expected) {
+                    return false;
+                }
+            });
+            assertThat(booking.get()).isNotEqualTo(close.get());
+            assertThat(scalar("SELECT count(*) FROM lodging_reservation")).isEqualTo(booking.get() ? 1 : 0);
+            assertThat(textScalar("SELECT status FROM resource_unit")).isEqualTo(close.get() ? "INACTIVE" : "ACTIVE");
+        }
+    }
+
+    private void changeStatus(String admin, String status) {
+        client().patch().uri(ADMIN + "resources/" + resourceUnitId + "/status")
+                .header("Authorization", "Bearer " + admin).contentType(MediaType.APPLICATION_JSON)
+                .body("{\"status\":\"" + status + "\"}").retrieve().toBodilessEntity();
+    }
+
+    @Test
+    void publishedPricePreservesSnapshotAndRejectsTiedRules() throws Exception {
+        String admin = token(adminId, "ADMIN");
+        String customer = token(ownerId, "CUSTOMER");
+        String id = JSON.readTree(create(customer, "old-price", requestBody(List.of())).getBody())
+                .get("data").get("id").asText();
+        client().post().uri("/api/v1/orders/" + id + "/payments/simulate")
+                .header("Authorization", "Bearer " + customer).header("Idempotency-Key", "snapshot-payment")
+                .contentType(MediaType.APPLICATION_JSON).body("{\"desiredOutcome\":\"SUCCESS\"}")
+                .retrieve().toBodilessEntity();
+        assertThat(get("/api/v1/orders/" + id, admin).getBody()).contains("CONFIRMED");
+        String rule = """
+                {"campgroundId":"1","stayMode":"OVERNIGHT","ruleType":"SPECIAL_DATE","operation":"FIXED",
+                 "value":"1500.00","priority":20,"enabled":true,"validFrom":"2027-12-01","validTo":"2027-12-31",
+                 "weekdays":[1],"dates":["2027-12-20"]}
+                """;
+        assertError(() -> publish(customer, rule), HttpStatus.FORBIDDEN, "ACCESS_DENIED");
+        assertError(() -> publish(admin, rule.replace("OVERNIGHT", "DAY_PASS")), HttpStatus.BAD_REQUEST, "VALIDATION_FAILED");
+        String ruleId = JSON.readTree(publish(admin, rule)).get("data").get("id").asText();
+        assertError(() -> publish(admin, rule), HttpStatus.CONFLICT, "PRICE_RULE_CONFLICT");
+        assertThat(scalar("SELECT count(*) FROM price_rule")).isOne();
+        assertThat(get(ADMIN + "price-rules?campgroundId=1", admin).getBody()).contains("1500.00", "2027-12-20");
+        client().put().uri(ADMIN + "price-rules/" + ruleId).header("Authorization", "Bearer " + admin)
+                .contentType(MediaType.APPLICATION_JSON).body(rule.replace("1500", "1600")).retrieve().toBodilessEntity();
+        assertThat(get("/api/v1/orders/" + id, admin).getBody()).contains("1280.00").doesNotContain("1600.00");
+        cancel(id, admin, "release-price");
+        var body = new java.util.LinkedHashMap<>(requestBody(List.of()));
+        body.put("expectedTotal", "1600.00");
+        assertThat(create(customer, "new-price", body).getBody()).contains("1600.00");
+    }
+
+    private String publish(String admin, String rule) {
+        return client().post().uri(ADMIN + "price-rules").header("Authorization", "Bearer " + admin)
+                .contentType(MediaType.APPLICATION_JSON).body(rule).retrieve().body(String.class);
+    }
+
     private Map<String, Object> requestBody(List<?> skiSelections) {
         return Map.of(
                 "expectedTotal", "1280.00",

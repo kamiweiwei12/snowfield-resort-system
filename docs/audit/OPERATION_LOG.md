@@ -1420,3 +1420,31 @@ booking/application/BookingApplicationService  (@Transactional)
 | 测试 | 定向 `RentalWebIT` **22/22 PASS**；全量 PostgreSQL **254/254 PASS**，退出码 0；日志 `docs/testing/results/2026-12-23/mvn-db-test-f08.log` |
 | 未改 | Flyway 迁移（仍 V1–V10）、数据库结构、公共枚举、前端 |
 | 审查性质 | 负责人自审，非独立 Review；D-029 批准证据为用户本轮指令 |
+
+## OP-20261223-D031 | 住宿管理
+21:56 +08:00 起，develop 5cf4035 干净，常规 fetch 先遇权限限制、再遇 10808 拒绝；仅命令级 git -c http.proxy= fetch origin 与 pull --ff-only 成功。新建 feature/admin-lodging，负责人批准 D-031 B 及专用测试库。容器已运行，无需启动。按订单、资源、价格归属接入，保留 V1–V10。定向测试及回归见 TE-20261223-06。
+更正历史状态：gh pr view 24 确认 2026-12-23T08:16:28Z MERGED，84998db。#26 已存在，develop → main，REVIEW_REQUIRED。未操作远端写入。
+
+22:10 +08:00 完成本地代码、契约、报告增量和手册 §7.1；回归及首次失败见 TE-20261223-06。git diff --check exit 0，只有换行转换提示。未变更数据库结构、全局代理或分支保护。
+
+## OP-20261224-01：按人工验收指南 §7.1 执行 D-031 住宿管理验收
+
+| 项目 | 记录 |
+|---|---|
+| 日期 | 2026-12-24 14:11–14:40 +08:00（Asia/Taipei） |
+| 分类 | TEST + DOC（只做验收与证据归档；无产品代码、契约、迁移改动） |
+| 授权 | 用户直接指令「D:\...\MANUAL_ACCEPTANCE_GUIDE.md 按照人工验收指南 7.1 一步步验收」 |
+| 启动 | 分支 `feature/admin-lodging` @ `fddea8a`，与本轮起点一致；工作树仅本轮新产生的未跟踪 `scripts/demo/` 验收脚本与截图 |
+| 环境恢复 | 跨日恢复时 Docker Desktop 未运行、后端/前端/CDP 均已停；启动本机 Docker Desktop 后 `snowfield-db` healthy（5533→5432）；重启后端与前端（Vite 5173）、重开独立 Edge CDP 9223 会话。未改全局/仓库 Git 配置，未碰用户既有 Edge 窗口 |
+| 数据准备 | 只操作 `snowfield_test`：应用 `scripts/jmeter/create-order-fixture-setup.sql`；注册一次性顾客与管理员账户，按 §7 SQL 为管理员授 ADMIN。发现并按手册命令执行时 fixture 中文名因 PowerShell 管道 ANSI 转码变乱码，用 UPDATE 显式 COMMIT 改回正确显示名后继续（记 `ISSUE-20261224-01`，未改 fixture 文件） |
+| 执行 | 浏览器逐步完成 §7.1 第 1–6 步：顾客下单¥1,280.00 + 模拟失败/成功 + 刷新；管理员独立上下文查单/查详情（无代付按钮）；资源营地→2027-12 日历（已确认、查看订单#1）→停用/维修均 409 拒绝；新增 1580.00/priority100 规则 → 重复规则 409 冲突无重复 → 编辑 1680.00 后原订单仍 1280.00；取消订单（退款提示）→ 占用 RELEASED、日历清空 → 顾客重新报价 ¥1,680.00 → 维修期 0 可用/报价 404 → 恢复 ACTIVE → 停用规则 → 报价回 ¥1,280.00；CUSTOMER 访问管理路由全部跳 `/admin/forbidden`，5 个管理 API 全 403 `ACCESS_DENIED` |
+| 结果 | **§7.1 六步功能 PASS**；无 JS 异常/白屏/5xx/越权成功/重复支付或取消/金额不一致。浏览器自动 `log-error` 11 条（1 条为探测不存在端点的脚本错误；10 条为故意反向用例 409×3/404×2/403×5）已如实记录并登记 `ISSUE-20261224-02` 待澄清 §10 口径 |
+| 结束状态 | order CANCELLED、payment FAILED+REFUNDED、reservation RELEASED、resource ACTIVE、测试价格规则 id=1 `enabled=false`（1680.00/priority100）；未执行 §9 cleanup（保留证据） |
+| 未运行 | §8 自动化门禁、干净库重建、JMeter 长稳态、§9 cleanup（不在 §7.1 范围；自动化引用 TE-20261223-06） |
+| 证据 | `docs/testing/results/2026-12-24/manual-d031/`（SUMMARY.md、acceptance-state.json（已移除 JWT storage）、27 张截图）；TE-20261224-01 |
+| 文档同步 | `TEST_EVIDENCE.md`（TE-20261224-01）、`ISSUES.md`（ISSUE-20261224-01/02）、`TEAM_TASK_BOARD.md`（UI-03 验收记录，状态仍 IN_PROGRESS）、`CHANGELOG.md`、`development-log/2026-12.md`、本文件、`SKILL_COMPLIANCE.md` |
+| 安全边界 | 未执行危险 Git 操作；未改分支保护/权限/历史；未提交真实口令或 JWT；本地 `acceptance.properties` 等含配置的临时文件不入库 |
+| Git | 文档与证据在 `feature/admin-lodging` 本地提交（见下）；未推送、未建/合 PR |
+
+## OP-20261224-02 | D-031 手册与验收结论
+14:38 +08:00 起，feature/admin-lodging@d34dded 干净，git -c http.proxy= fetch origin 后相对 origin/develop 领先 2、落后 0，gh pr list 仅 #26。负责人反馈六步验收通过，按 TE-20261224-01 澄清两项手册问题并同步报告。只做字节传输及文档检查（TE-20261224-02），未执行 fixture 或清理。

@@ -12,7 +12,7 @@
 | 模拟支付失败/成功、我的订单、详情、取消 | 已接真实接口 | 浏览器手工检查 |
 | 空状态、网络错误、403、404、移动端 | 已实现 | 浏览器手工检查 |
 | 滑雪票/课程、缆车、装备客户页面 | 前端仍为占位页；后端接口已实现 | Swagger + PostgreSQL集成测试 |
-| 核销工作台、管理订单/房态/价格/装备、Dashboard | 前端仍为占位页或受契约缺口阻塞 | 只检查权限路由；业务用Swagger/集成测试 |
+| 核销工作台、装备管理、Dashboard | 前端仍为占位页或受契约缺口阻塞 | 只检查权限路由；业务用Swagger/集成测试 |
 | 套餐成交、统计Dashboard | 未实现 | 不应验收为通过 |
 
 若页面明确显示“后续任务”“接口待补”或“当前不制作假数据”，这是当前范围声明，不是运行故障。
@@ -74,14 +74,15 @@ Push-Location backend
 
 ## 4. 写入可丢弃的住宿目录数据
 
-后端首次启动完成V1→V10迁移后，在另一个PowerShell窗口执行：
+后端首次启动完成 V1→V10 迁移后，在仓库根目录的 PowerShell 窗口执行。脚本会重置已有测试数据，保留验收现场时请勿重跑。用 cmd.exe 的输入重定向直接传递 UTF-8 字节，避免 Windows PowerShell 5.1 文本管道转码。
 
 ```powershell
-Get-Content -Raw .\scripts\jmeter\create-order-fixture-setup.sql |
-  docker exec -i snowfield-db psql -X -U snowfield -d snowfield_test
+cmd.exe /d /c "docker exec -i -e PGCLIENTENCODING=UTF8 snowfield-db psql -X -v ON_ERROR_STOP=1 -U snowfield -d snowfield_test < .\scripts\jmeter\create-order-fixture-setup.sql"
+if ($LASTEXITCODE -ne 0) { throw 'Fixture setup failed' }
+docker exec snowfield-db psql -X -U snowfield -d snowfield_test -c "SELECT name FROM resource_unit WHERE code='PERF_HTTP_CREATE_UNIT';"
 ```
 
-该fixture只允许写入`snowfield_test`，会建立一个营地、一种木屋类型和一间木屋。可验收日期为2027-12-20至2027-12-21，基础价1280.00元。
+该 fixture 只允许写入 `snowfield_test`，会建立一个营地、一种木屋类型和一间木屋。核对名称为「创建订单压测木屋」再开始验收。可验收日期为 2027-12-20 至 2027-12-21，基础价 1280.00 元。
 
 ## 5. 启动前端
 
@@ -144,7 +145,7 @@ npm --prefix frontend run dev -- --host 127.0.0.1 --port 5173
 2. 暂停后端，刷新订单页，应显示网络错误和重试按钮；重启后端再点击重试。
 3. 访问`/not-a-real-route`，应显示404。
 4. 浏览器切换到390×844，检查住宿列表、支付、订单列表和详情：不能横向溢出，按钮可点击，订单号可换行。
-5. Console不应出现新的error；warning需记录原文。
+5. Console 异常按 §10 判定，warning 记录原文。
 
 ## 7. 管理员身份与管理端边界
 
@@ -158,9 +159,18 @@ docker exec snowfield-db psql -X -U snowfield -d snowfield_test -c `
 退出原会话后从`/admin/login`登录：
 
 1. ADMIN应能进入`/admin`和管理端导航。
-2. `/admin`、订单、资源、价格、场次、装备、核销和统计页面当前主要是受保护占位页。
+2. 仪表盘、冬季容量、装备管理、核销和统计仍是占位。订单、资源、价格按下方 D-031 步骤核对。
 3. 占位页必须明确说明缺少的DTO/契约或后续任务；不要把占位页记为完整管理功能通过。
 4. CUSTOMER再次访问这些路由必须被拒绝。
+
+### 7.1 D-031 住宿管理（仅使用隔离验收数据）
+
+1. 顾客预订未来木屋并模拟支付，记录订单号、营地、日期和金额。另开独立浏览器会话登录管理员。
+2. 在 /admin/orders 按完整订单号和状态查询，错误订单号应为空。核对详情与金额，管理员没有代付按钮。若含装备，核对租期、押金和资产编号。
+3. 在 /admin/resources 选择同一营地，进入木屋日历，切换到预订月份，核对占用及关联订单。停用或维修应被拒绝。空白日期不代表一定开放。
+4. 在 /admin/price-rules 为测试房型、模式和入住日新增更高优先级固定价规则。再新增同范围同优先级规则，应提示冲突且无重复记录。编辑首次规则并核对原订单金额未变。
+5. 取消这笔测试订单，核对日历已释放、顾客重新报价使用新价。仅在无其他占用的测试资源上验证维修时不可预订，最后恢复原状态并停用测试价格规则。
+6. 用普通顾客访问管理页及管理 API，验证路由拒绝及 HTTP 403。分别记录实际结果。
 
 ## 8. 后端功能亲自检查
 
@@ -191,11 +201,11 @@ Swagger中可进一步检查这些接口组：
 
 ## 9. 清理
 
-先取消仍在使用fixture资源的订单，再执行：
+只在明确不再保留验收数据后执行。先核对引用 fixture 的订单、占用和价格规则。取消订单、停用规则仍可能保留外键引用；若存在，暂停清理并确认处理范围。确认无阻塞后在仓库根目录执行：
 
 ```powershell
-Get-Content -Raw .\scripts\jmeter\create-order-fixture-cleanup.sql |
-  docker exec -i snowfield-db psql -X -U snowfield -d snowfield_test
+cmd.exe /d /c "docker exec -i -e PGCLIENTENCODING=UTF8 snowfield-db psql -X -v ON_ERROR_STOP=1 -U snowfield -d snowfield_test < .\scripts\jmeter\create-order-fixture-cleanup.sql"
+if ($LASTEXITCODE -ne 0) { throw 'Fixture cleanup failed' }
 
 docker compose stop db
 ```
@@ -219,4 +229,9 @@ Console错误：
 备注：
 ```
 
-以下情况必须记为FAIL或未完成，不能口头忽略：页面白屏、Console error、请求5xx、越权访问成功、重复支付/取消产生重复记录、金额与服务端不一致、取消后资源仍不可用、占位页被误写成完整功能。
+以下情况必须记为 FAIL 或未完成：页面白屏、未捕获的 JavaScript 异常、非预期 Console error、请求 5xx、越权访问成功、重复支付或取消产生重复记录、金额与服务端不一致、取消后未释放占用、占位页被误写成完整功能。
+
+逐条核对 Console 与 Network，保留原始计数。
+
+- 预设反向用例中，只有请求、HTTP 状态、契约错误码、页面反馈（如适用）和数据副作用均符合预期时，浏览器自动生成的网络 4xx 日志才可记为预期拒绝。记录用例、路径、状态和次数，不因此判 FAIL。
+- 独立工具误探单列为测试操作错误，说明来源与影响，不计作通过用例。若实际页面发起错误请求，按产品异常处理。来源或影响无法核实记 UNVERIFIED。

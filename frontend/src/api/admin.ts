@@ -1,0 +1,30 @@
+import { apiRequest } from './client'
+import type { AdminUnit, CalendarInterval, OrderStatus, OrderSummaryResponse, PageResponse, PriceRule, PriceRuleInput, ResourceTypeResponse } from '../types/api'
+
+export function searchOrders(page: number, orderNo?: string, status?: OrderStatus) {
+  return apiRequest<PageResponse<OrderSummaryResponse>>({ url: '/admin/orders', params: { page, orderNo, status } })
+}
+
+export function listUnits(campgroundId: string, page: number) {
+  return apiRequest<PageResponse<AdminUnit>>({ url: '/admin/resources', params: { campgroundId, page } })
+}
+
+export function changeUnitStatus(id: string, status: Exclude<AdminUnit['status'], 'RETIRED'>) {
+  return apiRequest<{ status: AdminUnit['status'] }>({ method: 'PATCH', url: `/admin/resources/${id}/status`, data: { status } })
+}
+
+export function loadCalendar(id: string, startAt: string, endAt: string) {
+  return apiRequest<CalendarInterval[]>({ url: `/admin/resources/${id}/calendar`, params: { startAt, endAt } })
+}
+
+export function resourceTypes(campgroundId: string) {
+  return apiRequest<ResourceTypeResponse[]>({ url: '/resource-types', params: { campgroundId } })
+}
+
+export function listPrices(campgroundId: string, page: number) {
+  return apiRequest<PageResponse<PriceRule>>({ url: '/admin/price-rules', params: { campgroundId, page } })
+}
+
+export function savePrice(data: PriceRuleInput, id?: string) {
+  return apiRequest<{ id: string }>({ method: id ? 'PUT' : 'POST', url: id ? `/admin/price-rules/${id}` : '/admin/price-rules', data })
+}

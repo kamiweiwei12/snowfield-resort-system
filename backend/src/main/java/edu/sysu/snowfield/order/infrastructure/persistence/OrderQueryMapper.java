@@ -11,6 +11,22 @@ import org.apache.ibatis.annotations.Select;
 @Mapper
 public interface OrderQueryMapper {
 
+    String FILTER = """
+            FROM customer_order
+            WHERE (CAST(#{orderNo} AS text) IS NULL OR order_no=#{orderNo})
+              AND (CAST(#{status} AS text) IS NULL OR status=#{status})
+            """;
+
+    @Select("SELECT count(*) " + FILTER)
+    long countFiltered(@Param("orderNo") String orderNo, @Param("status") String status);
+
+    @Select("""
+            SELECT order_id, order_no, user_id, status, currency, total_amount,
+                   contact_name, contact_phone, remark, expires_at, created_at, updated_at
+            """ + FILTER + " ORDER BY created_at DESC, order_id DESC LIMIT #{limit} OFFSET #{offset}")
+    List<OrderHeaderRow> findFiltered(@Param("orderNo") String orderNo, @Param("status") String status,
+                                      @Param("limit") int limit, @Param("offset") long offset);
+
     @Select("SELECT count(*) FROM customer_order WHERE user_id = #{userId}")
     long countByUser(@Param("userId") long userId);
 

@@ -262,3 +262,19 @@ button, input, textarea, select { font: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
 }
+
+/* 住宿运营 */
+.management-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 16px 0; }
+.management-heading .ant-typography { margin: 0; }
+.admin-filters { gap: 12px; margin-bottom: 20px; }
+.admin-content { min-width: 0; }
+.admin-content .order-detail-page { width: 100%; padding: 12px 0; }
+.calendar-scroll { overflow-x: auto; }
+.room-month { display: grid; grid-template-columns: repeat(7, minmax(90px, 1fr)); gap: 1px; min-width: 640px; background: #dbe4e8; border: 1px solid #dbe4e8; }
+.room-month > * { background: white; padding: 8px; }
+.room-month > b { text-align: center; background: #f1f6f7; }
+.room-month > div { min-height: 88px; }
+.room-month a { display: block; margin-top: 4px; }
+.calendar-event { padding: 10px 0; border-bottom: 1px solid #dbe4e8; }
+.calendar-event:target { background: #fff7dc; }
+.price-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0 16px; }

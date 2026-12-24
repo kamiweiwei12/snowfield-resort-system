@@ -1730,3 +1730,58 @@
 | 前端装备详情展示 | **NOT RUN** | 前端尚未接入该子对象 |
 | 干净库 V1→V10 | **NOT RUN** | 无迁移变更，未重跑 |
 | JMeter 长稳态 | **NOT RUN** | 未推进 |
+
+## TE-20261223-06 | D-031 | feature/admin-lodging 基于 5cf4035
+2026-12-23 +08:00，Windows Java 21，backend 目录，专用 127.0.0.1:5533/snowfield_test。约 22:01–22:03，mvnw.cmd -B -Pdb -Dtest=OrderWebIT test 首次沙箱连接拒绝，exit 1（5 errors，未进入业务断言）；授权重试 5/5，exit 0。继续补充并发与已支付快照后执行全量。
+
+- 22:03–22:08，backend 下 mvnw.cmd -B -Pdb test，exit 0，BUILD SUCCESS，257 tests，0 failures/errors/skipped，含 OrderWebIT 6/6、ArchitectureTest 8/8。覆盖真实 ADMIN/403、订单分页、相邻区间与维修、释放、并发、冲突回滚和已支付快照。原始本机输出 backend/target/d031-test.log（忽略目录）。
+- 22:06–22:09，frontend 下 npm.cmd test 25/25 exit 0；npm.cmd run lint exit 0 有 3 警告；npm.cmd run build exit 1，OrderDetailPage TS2322。修正条件渲染并拆分 hook 后依次复跑 25/25、无 lint 警告、tsc -b 与 vite build 成功，三项 exit 0。
+- Vite ssrLoadModule + React renderToStaticMarkup（node --input-type=module，MemoryRouter），订单、资源、价格、日历初始页面及非法订单 ID 共 5 个标题断言通过，exit 0。浏览器操作、空库重建、JMeter NOT RUN（保留人工验收，未改迁移，本轮不做压测）。
+- git diff --check exit 0，仅 CRLF 转 LF 提示，无空白错误。
+
+## TE-20261224-01：D-031 §7.1 住宿管理人工验收（真实浏览器）
+
+| 项目 | 结果 |
+|---|---|
+| 时间 | 2026-12-24 14:11–14:40 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/admin-lodging` @ `fddea8a`（工作树起始干净）；本轮不改产品代码、契约、迁移 |
+| 环境 | Windows；Docker Desktop 本轮重新启动；`snowfield-db` healthy `5533→5432`；库 `snowfield_test`；Flyway 校验 V1–V10 共 10 个迁移成功；Java 21；Node 24 |
+| 启动 | 后端 `spring-boot:run`（本机未跟踪 `scripts/demo/acceptance.properties` 注入测试库配置与 Swagger）；前端 `npm --prefix frontend run dev -- --host 127.0.0.1 --port 5173`；`/api/v1/health` 返回 `{"success":true,"data":{"status":"UP"}}` |
+| 浏览器方法 | 独立 Edge 159.0.4402.78 进程（独立用户目录，CDP 9223）；顾客与管理员各用独立 BrowserContext，localStorage/JWT 隔离；未触碰用户既有 Edge 窗口；页面文本/API 响应逐项断言并截图 |
+| 数据 | fixture 营地 `创建订单压测营地`(2)、类型 `创建订单压测木屋类型`(1)、木屋 `创建订单压测木屋`(1, 容量4, 基础价1280.00)；一次性账户 `manual-customer-d031@example.com`(CUSTOMER)、`manual-admin@example.com`(按§7 SQL授ADMIN) |
+| 被测订单 | `SO1798092920009000`（order_id=1，2027-12-20→2027-12-21，2 人，过夜，总额 **1280.00**） |
+| 结论 | **§7.1 六步功能 PASS**；未发现白屏、5xx、越权成功、重复支付/重复取消、金额不一致、取消后资源仍不可用 |
+
+### 步骤结果
+
+| §7.1 | 实际结果 | 状态 |
+|---|---|---|
+| 1 顾客预订+模拟支付 | 搜索/报价¥1,280.00→加入订单→结算→创建待支付订单→「模拟支付失败」（订单仍待支付）→「模拟支付成功」（已确认，无票务核销码）→刷新仍已确认且成功按钮消失。DB：订单 CONFIRMED、支付 1 FAILED + 1 SUCCEEDED、住宿占用 CONFIRMED（`[15:00+08, 11:00+08)`）。 | **PASS** |
+| 2 /admin/orders | 管理员独立上下文登录；完整单号+已确认 → 1条（¥1280.00，totalElements=1）；错单号/待支付筛选 → 「没有匹配的订单」；详情金额/期间/联系人与顾客一致，无支付/代付按钮（匹配数为0）。订单不含装备，装备核对 NOT APPLICABLE。 | **PASS** |
+| 3 /admin/resources → 日历 | 选择营地后资源表含木屋(启用)；日历切 2027-12 → 20/21日「已确认」及区间、`查看订单 #1`；API 返回 CONFIRMED 区间与 orderId=1；点「停用」「维修」确认后均显示「已有当前或未来预订…」且 HTTP 409，资源仍 ACTIVE。 | **PASS** |
+| 4 /admin/price-rules | 新建固定价 1580.00 / priority 100 / 类型+过夜+2027-12-20（validFrom=validTo）规则 id=1；再次新建同范围同优先级 → HTTP 409「价格规则存在冲突」，仍 1 条；编辑为 1680.00 后原订单 total/item unitPrice/subtotal 仍 1280.00。 | **PASS** |
+| 5 取消/释放/新价/维修/恢复 | 管理端二次确认取消 → 页面「订单已取消 / 模拟支付已同步标记为退款。」；DB 订单+明细 CANCELLED、payment#2 REFUNDED、住宿 RELEASED；日历清空（API `[]`）；顾客重新报价 ¥1,680.00（ruleId=1），可用性恢复1；资源置维修 → 可用性0、报价404 `RESOURCE_NOT_FOUND`、页面空态；恢复启用→ACTIVE；停用规则→enabled=false，报价回 ¥1,280.00。 | **PASS** |
+| 6 CUSTOMER 越权 | CUSTOMER 访问 `/admin`、`/admin/orders`、`/admin/resources`、`/admin/price-rules` 均跳 `/admin/forbidden` 且显示「无管理权限」；带顾客令牌调管理 API（GET orders/resources/price-rules、POST price-rules、PATCH resources/1/status）全部 HTTP **403 `ACCESS_DENIED`**。 | **PASS** |
+
+### 控制台与失败记录（如实保留）
+
+- **无 JS 异常、无白屏、无 5xx**；所有正向页面 console 0 error。
+- 浏览器自动记录 **11 条 `log-error`**：1 条来自我方探测不存在的 `GET /api/v1/admin/orders/1`（404，端点本就只有 GET `/admin/orders` 列表，管理端详情复用 `GET /orders/{id}`；属探测脚本错误，非缺陷）；10 条来自故意反向用例：409×3（规则冲突1、资源状态拒绝2）、404×2（维修期报价）、403×5（顾客越权 API）。
+- 手册 §10 将「Console error」列为必须 FAIL；该字面口径与 Chrome 对预期 4xx 的自动网络日志重叠，已登记 `ISSUE-20261224-02` 待负责人裁定；未写成 0 error。
+
+### 环境偏差
+
+- 按手册 §4 的 `Get-Content -Raw ... | docker exec -i ... psql` 在 PowerShell 5.1 执行时，管道按 ANSI 转码，fixture 中文名入库为乱码（`campground`/`resource_type`/`resource_unit`）。在 `snowfield_test` 用 UPDATE（显式 COMMIT）改回正确显示名后完成验收（未改 fixture 文件、未改产品代码）；登记 `ISSUE-20261224-01`。
+- 本轮中 Docker Desktop 曾停止，重启本机 Docker Desktop 后容器 healthy；后端/前端会话恢复后继续。后端早期两次启动失败源于操作者口令/环境变量注入（非产品缺陷），最终用本机未跟踪配置文件启动成功。
+- 价格规则弹窗「指定日期」tags 未成功提交（`price_rule_date` 0 行，API dates=[]）；生效日由 validFrom=validTo=2027-12-20 限定，报价实测只命中该日，效果等价。
+
+### 结束状态与未运行项
+
+- 最终 DB：订单 CANCELLED、支付 FAILED+REFUNDED、占用 RELEASED、资源 ACTIVE、测试规则 id=1 enabled=false（1680.00/priority 100）。未执行 §9 cleanup，保留证据状态。
+- **NOT RUN**：§8 完整自动化门禁（默认/`-Pdb`、前端 test/lint/build）、干净库重建、JMeter 长稳态、§9 fixture cleanup。不在 §7.1 范围，自动化引用 TE-20261223-06。
+- 证据：`docs/testing/results/2026-12-24/manual-d031/SUMMARY.md`、`acceptance-state.json`（已移除含 JWT 的 storage 字段）、`screenshots/d031-01…27.png`。驱动脚本为本轮本机临时工具（含一次性测试账户），已移至系统临时目录，未入库。
+
+## TE-20261224-02 | 2026-12-24 14:39–14:41 +08:00 | feature/admin-lodging@d34dded
+- 负责人确认 TE-20261224-01 的 §7.1 六步 PASS，基线 fddea8a。复核归档 SUMMARY.md、27 张 PNG 文件计数及 acceptance-state.json 可解析。未重新驱动浏览器。11 条日志按 3×409、2×404、5×403 预期拒绝和 1×404 独立误探拆分，后者不计入用例。
+- PASS，仓库根目录 Windows PowerShell 5.1.26100.10248，分别将 setup、cleanup 代入：`cmd.exe /d /c "docker exec -i snowfield-db sha256sum - < .\scripts\jmeter\create-order-fixture-<操作>.sql"`。与 Get-FileHash -Algorithm SHA256 比对，setup identical、cleanup identical，exit 0。仅证明传输一致。
+- git diff --check 无输出，exit 0。NOT RUN：SQL 重导、清理、§8 回归、空库重建、JMeter（保留验收数据，本轮仅文档）。

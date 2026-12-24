@@ -84,3 +84,34 @@
 - `kamiweiwei12` 于 2026-12-23T05:06:09Z 对该 PR 给出 APPROVED；随后 PR 于 2026-12-23T06:38:52Z 被关闭，`mergedAt=null`，修复未进入 main 或 develop。
 - 2026-12-23 收口：按用户指令重开 PR #24，负责人在分支内合并最新 `develop` 解决日志冲突（双方记录全保留）后本地复核：默认测试 23/23 PASS（含新增 `CatalogControllerTest` 2 例），错误码 `VALIDATION_FAILED` 与 API 契约 400 约定一致。合并证据见 TE-20261223-03，本条随之关闭。
 - 状态：**CLOSED**（2026-12-23，PR #24 合并后生效）。
+
+### 2026-12-23 D-031 进度
+F-05 查询接口与房态月历已实现，待浏览器验收。F-04 部分完成（订单、资源状态、价格）；资源新建、开放规则维护、冬季容量、F-11 独立价格预览不在本轮。F-08/F-09 已接入订单详情，实际浏览器展示待验收。PR #24 已于 08:16:28Z 合并，历史关闭状态以 OP-20261223-D031 为准。
+
+### 2026-12-24 D-031 §7.1 验收后续
+
+`TE-20261224-01` 六步浏览器人工验收功能通过（查单/日历/价格规则/取消释放/维修/403）。F-05 的浏览器验收已执行；本轮不改产品代码、契约或迁移，以下为验收中发现的文档/环境问题：
+
+## P2：手册 §4 fixture 在 PowerShell 5.1 管道中中文名乱码
+
+- 编号：ISSUE-20261224-01 | 严重度：P2 | 状态：OPEN
+- 发现时间：2026-12-24 14:10 +08:00
+- 来源：按 `MANUAL_ACCEPTANCE_GUIDE.md` §4 执行 fixture（TE-20261224-01）
+- 现象：Windows PowerShell 5.1 中执行 `Get-Content -Raw .\scripts\jmeter\create-order-fixture-setup.sql | docker exec -i snowfield-db psql -X -U snowfield -d snowfield_test`，UTF-8 文件经管道按 ANSI 代码页转码后写入，`campground`/`resource_type`/`resource_unit` 的中文 name 变成 `鍒涘缓璁㈠崟...` 等乱码；之后 §7.1 第 3 步无法按中文名「创建订单压测营地」选择营地。
+- 影响：仅显示名，资源/库存/下单功能本身正常；但阻断按手册用中文名操作与对照页面。
+- 本轮处理：只读确认 UTF-8 字节被 GBK 二次编码；在 `snowfield_test` 对 4 行 name 做 UPDATE 并显式 COMMIT 恢复；未改 fixture 文件、手册或产品代码。
+- 建议：手册 §4 改为 `cmd /c "docker exec -i snowfield-db psql -X -U snowfield -d snowfield_test < scripts\jmeter\create-order-fixture-setup.sql"` 以按字节直传，或先设置 `[Console]::OutputEncoding`/`$OutputEncoding` 为 UTF-8。需负责人裁定后单独修复文档。
+- 关联证据：TE-20261224-01、`docs/testing/results/2026-12-24/manual-d031/SUMMARY.md`。
+
+## P3：验收指南 §10「Console error」与预期业务 4xx 自动 log-error 的判定冲突
+
+- 编号：ISSUE-20261224-02 | 严重度：P3 | 状态：OPEN
+- 发现时间：2026-12-24 14:30 +08:00
+- 现象：按 §7.1 做反向用例时，Chrome DevTools 对 409/404/403 响应自动输出 `Failed to load resource: ...`（console 类型 error）；页面无 JS 异常、无白屏、无 5xx，错误由页面 ErrorAlert 正确展示。§10 字面要求「Console error」必须记 FAIL。
+- 影响：不澄清会把所有通过业务反向验证的验收项判为 FAIL，或诱使验收者跳过反向用例。
+- 建议：手册区分「未捕获 JS error / 非预期 console error」与「预期业务拒绝 4xx 的浏览器自动网络日志」并规定后者记录口径；产品无需修改。
+- 关联证据：TE-20261224-01。
+
+### 2026-12-24 | D-031 验收后续（TE-20261224-02）
+- ISSUE-20261224-01 CLOSED（手册命令修复）。§4、§9 改为原始字节输入并指定 UTF-8；PowerShell 5.1 到容器的两个文件摘要一致。未重写保留中的验收库。
+- ISSUE-20261224-02 CLOSED（判定口径澄清）。按负责人确认接受 §7.1 六步。10 条预期拒绝及 1 条独立工具误探分别保留；应用主动请求错误地址仍判 FAIL。
