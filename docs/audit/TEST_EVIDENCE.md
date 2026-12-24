@@ -1792,3 +1792,6 @@
 - 14:50–14:51 添加多人核销与跨日件秒测试后，mvnw.cmd -B -Pdb -Dtest=OrderWebIT test，exit 0，8/8。非第二次全量。日志 backend/target/d030.log 与 d030-target.log 仅本机。
 - 14:47–14:49 frontend 下 npm.cmd test 26/26 exit 0；npm.cmd run lint 首次 exit 1（ECharts use 被当作 Hook），别名修正后复跑 test、lint、npm.cmd run build 均 exit 0，Vite 提示按需加载的 OverviewPage 537.99 kB 超过 500 kB。浏览器与压测 NOT RUN，手工步骤 §7.2。
 - git diff --check exit 0，无空白错误，仅换行提示。
+
+## TE-20261224-04 | D-030 负责人验收
+2026-12-24 14:53 +08:00，feature/reporting-dashboard@389e517，负责人反馈「通过，下一步」。按看板整体验收通过记录。未收到逐项结果、截图或现场数据，不推断 §7.2 各分项实测。自动化引用 TE-20261224-03。git diff --check origin/develop...HEAD 无输出，exit 0。仅文档，应用及数据库重测 NOT RUN。
