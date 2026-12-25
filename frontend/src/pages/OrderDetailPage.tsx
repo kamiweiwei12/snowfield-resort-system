@@ -93,13 +93,14 @@ function OrderDetail({ admin, orderId, back }: { admin: boolean; orderId: string
         <Divider />
         <Typography.Title level={2}>行程项目</Typography.Title>
         <div className="order-item-list">
+          {order.packages.map(pack => <p key={pack.id}>{pack.name} · 原价 ¥{pack.subtotalBeforeDiscount} · 套餐优惠 −¥{pack.discountAmount}</p>)}
           {order.items.map((item) => {
             const itemDefinition = getStatusDefinition(item.itemType)
             const statusDefinition = getStatusDefinition(item.status)
             const explanations = priceExplanationLines(item)
             return (
               <article className="order-item-card" key={item.id}>
-                <div className="order-item-head"><div><Tag color={itemDefinition.color}>{itemDefinition.label}</Tag><Typography.Title level={4}>{item.itemName}</Typography.Title></div><Tag color={statusDefinition.color}>{statusDefinition.label}</Tag></div>
+                <div className="order-item-head"><div><Tag color={itemDefinition.color}>{itemDefinition.label}</Tag>{item.orderPackageId && <Tag>{order.packages.find(pack => pack.id === item.orderPackageId)?.name}</Tag>}<Typography.Title level={4}>{item.itemName}</Typography.Title></div><Tag color={statusDefinition.color}>{statusDefinition.label}</Tag></div>
                 {itemPeriod(item) ? <Typography.Paragraph type="secondary">{itemPeriod(item)}</Typography.Paragraph> : null}
                 {item.lodging ? <Typography.Text type="secondary">{item.lodging.guestCount} 人 · {getStatusDefinition(item.lodging.stayMode).label}</Typography.Text> : null}
                 {item.equipment && <ul className="price-explanation">{equipmentFacts(item.equipment).map(line => <li key={line}>{line}</li>)}</ul>}

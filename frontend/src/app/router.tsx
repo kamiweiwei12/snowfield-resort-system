@@ -1,6 +1,6 @@
 import { createBrowserRouter } from 'react-router-dom'
 import { RequireAdmin, RequireAuth } from './guards'
-import { WinterPage, OverviewPage, AdminLayout, AdminOrdersPage, AdminResourcesPage, AdminCalendarPage, AdminPricePage, AdminLoginPage, CheckoutPage, ForbiddenPage, FoundationPage, LoginPage, MyOrdersPage, NotFoundPage, OrderDetailPage, PaymentPage, RegisterPage, RoutePlaceholderPage, SiteLayout, StayDetailPage, StayListPage } from './lazyComponents'
+import { PackagesPage, WinterPage, OverviewPage, AdminLayout, AdminOrdersPage, AdminResourcesPage, AdminCalendarPage, AdminPricePage, AdminLoginPage, CheckoutPage, ForbiddenPage, FoundationPage, LoginPage, MyOrdersPage, NotFoundPage, OrderDetailPage, PaymentPage, RegisterPage, RoutePlaceholderPage, SiteLayout, StayDetailPage, StayListPage } from './lazyComponents'
 
 function routePage(eyebrow: string, title: string, description: string, nextTask: string, admin = false) {
   return <RoutePlaceholderPage {...{ eyebrow, title, description, nextTask, admin }} />
@@ -13,6 +13,7 @@ export const appRouter = createBrowserRouter([
       { path: '/', element: <FoundationPage /> },
       { path: '/stay', element: <StayListPage /> },
       { path: '/stay/:resourceUnitId', element: <StayDetailPage /> },
+      { path: '/packages', element: <PackagesPage /> },
       { path: '/ski', element: <WinterPage kind="ski" /> },
       { path: '/ski/lifts', element: <WinterPage kind="lift" /> },
       { path: '/ski/rental', element: <WinterPage kind="equipment" /> },

@@ -21,6 +21,7 @@ import edu.sysu.snowfield.lodging.application.LodgingConflictException;
 import edu.sysu.snowfield.lodging.application.LodgingReservationPort;
 import edu.sysu.snowfield.order.application.OrderWritePort;
 import edu.sysu.snowfield.pricing.application.PricingQueryPort;
+import edu.sysu.snowfield.pricing.application.OfferPort;
 import edu.sysu.snowfield.pricing.domain.PriceCalculator;
 import edu.sysu.snowfield.rental.application.RentalReservationPort;
 import edu.sysu.snowfield.winter.application.WinterReservationPort;
@@ -44,6 +45,7 @@ public class BookingApplicationService {
     private static final int HOLD_MINUTES = 15;
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
+    private final OfferPort offers;
     private final CatalogQueryPort catalogQuery;
     private final PricingQueryPort pricingQuery;
     private final OrderWritePort orderWrite;
@@ -52,13 +54,14 @@ public class BookingApplicationService {
     private final RentalReservationPort rentalReservation;
     private final OrderNumberGenerator orderNumberGenerator;
 
-    public BookingApplicationService(CatalogQueryPort catalogQuery,
+    public BookingApplicationService(OfferPort offers, CatalogQueryPort catalogQuery,
                                      PricingQueryPort pricingQuery,
                                      OrderWritePort orderWrite,
                                      LodgingReservationPort lodgingReservation,
                                      WinterReservationPort winterReservation,
                                      RentalReservationPort rentalReservation,
                                      OrderNumberGenerator orderNumberGenerator) {
+        this.offers = offers;
         this.catalogQuery = catalogQuery;
         this.pricingQuery = pricingQuery;
         this.orderWrite = orderWrite;
@@ -81,7 +84,7 @@ public class BookingApplicationService {
     @Transactional
     public CreatedLodgingOrder createLodgingOrder(CreateLodgingOrderCommand command) {
         if (command.lodgings().isEmpty() && command.skis().isEmpty() && command.lifts().isEmpty()
-                && command.equipments().isEmpty()) {
+                && command.equipments().isEmpty() && command.packages().isEmpty()) {
             throw new BusinessException(ErrorCode.VALIDATION_FAILED, "至少需要一个可预订项目");
         }
         if (command.idempotencyKey() == null || command.idempotencyKey().isBlank()) {
@@ -115,12 +118,131 @@ public class BookingApplicationService {
         }
 
         // 2. 校验并重算价格（服务端权威，客户端 expectedTotal 只用于发现价格变化）
+        var pricedOrder = price(command.expanded(), true);
+        var total = pricedOrder.total();
+        var campgroundId = pricedOrder.campgroundId();
+        if (command.expectedTotal() != null && !command.expectedTotal().isBlank()) {
+            BigDecimal expected;
+            try {
+                expected = new BigDecimal(command.expectedTotal()).setScale(2, RoundingMode.HALF_UP);
+            } catch (NumberFormatException exception) {
+                throw new BusinessException(ErrorCode.VALIDATION_FAILED, "expectedTotal 必须是十进制金额");
+            }
+            if (expected.compareTo(total) != 0) {
+                throw new BusinessException(ErrorCode.PRICE_CHANGED,
+                        "价格已变化，请确认最新报价",
+                        java.util.Map.of("newTotal", total.toPlainString(), "quote", pricedOrder.quote()));
+            }
+        }
+
+        // 3. 建订单主体
+        OffsetDateTime expiresAt = OffsetDateTime.now(BUSINESS_ZONE).plusMinutes(HOLD_MINUTES);
+        String orderNo = orderNumberGenerator.next();
+        long orderId = orderWrite.createOrder(new OrderWritePort.NewOrder(
+                orderNo, command.userId(), campgroundId, "PENDING_PAYMENT", total,
+                command.contact().name(), command.contact().phone(), command.remark(),
+                command.idempotencyKey(), fingerprint, expiresAt));
+
+        // 4. 逐行建明细、快照与占用（任一冲突整单回滚）
+        List<Long> ids = new ArrayList<>();
+        for (var summary : pricedOrder.summaries()) {
+            var offer = summary.offer();
+            ids.add(orderWrite.createPackage(new OrderWritePort.NewPackage(orderId, offer.id(), offer.code(),
+                    offer.name(), offer.pricingMode(), offer.pricingValue(), summary.discount().amount(), summary.subtotal())));
+        }
+        for (PricedLine priced : pricedOrder.rooms()) {
+            long itemId = orderWrite.createItem(pricedOrder.item(ids, priced.line().resourceUnitId(),
+                    orderId, "LODGING", priced.itemName(), "HELD", 1,
+                    priced.unitPrice(), priced.subtotal(), priced.explanationJson()));
+
+            orderWrite.createSnapshotLines(priced.snapshotLines(itemId));
+
+            try {
+                lodgingReservation.hold(itemId, priced.line().resourceUnitId(), priced.line().stayMode(),
+                        priced.line().startAt(), priced.line().endAt(), priced.line().guestCount());
+            } catch (LodgingConflictException conflict) {
+                throw new BusinessException(ErrorCode.BOOKING_CONFLICT, conflict.getMessage());
+            }
+        }
+
+        for (WinterPricedLine priced : pricedOrder.winter()) {
+            long itemId = orderWrite.createItem(pricedOrder.item(ids, priced.resourceId(),
+                    orderId, priced.itemType(), priced.itemName(), "HELD", priced.quantity(),
+                    priced.unitPrice(), priced.subtotal(), priced.explanationJson()));
+            if (priced.ski()) {
+                winterReservation.reserveSki(itemId, priced.resourceId(), priced.quantity());
+            } else {
+                winterReservation.reserveLift(itemId, priced.resourceId(), priced.quantity());
+            }
+        }
+
+        for (EquipmentPricedLine priced : pricedOrder.gear()) {
+            long itemId = orderWrite.createItem(pricedOrder.item(ids, priced.line().equipmentModelId(),
+                    orderId, "EQUIPMENT_RENTAL", priced.itemName(), "HELD", priced.line().quantity(),
+                    priced.unitPrice(), priced.subtotal(), priced.explanationJson()));
+            var line = priced.line();
+            long rentalId = rentalReservation.createRental(new RentalReservationPort.NewRental(
+                    itemId, line.equipmentModelId(), line.startAt(), line.endAt(),
+                    line.quantity(), "RESERVED"));
+            if ("ASSET".equals(priced.trackingMode())) {
+                for (int i = 0; i < line.quantity(); i++) {
+                    long assetId = rentalReservation.findAvailableAsset(line.equipmentModelId(),
+                            line.startAt(), line.endAt())
+                            .orElseThrow(() -> new BusinessException(ErrorCode.INVENTORY_INSUFFICIENT,
+                                    "可用资产不足：" + line.equipmentModelId()));
+                    rentalReservation.bindAsset(rentalId, assetId, line.startAt(), line.endAt(), "RESERVED");
+                    rentalReservation.recordMovement(new RentalReservationPort.NewMovement(
+                            line.equipmentModelId(), assetId, itemId, "RESERVE", 1, null,
+                            "EQUIPMENT_RESERVED"));
+                }
+            } else {
+                rentalReservation.recordMovement(new RentalReservationPort.NewMovement(
+                        line.equipmentModelId(), null, itemId, "RESERVE", line.quantity(), null,
+                        "EQUIPMENT_RESERVED"));
+            }
+        }
+
+        return new CreatedLodgingOrder(
+                orderId, orderNo, "PENDING_PAYMENT", total.toPlainString(), expiresAt, false);
+    }
+
+
+    public record CatalogPart(String id, String itemType, int quantity, String resourceTypeId,
+                              String skiProductId, String equipmentModelId) {}
+    public record CatalogOffer(String id, String campgroundId, String code, String name, String description,
+                               int stayNights, String pricingMode, String pricingValue, LocalDate validFrom,
+                               LocalDate validTo, List<CatalogPart> components) {}
+
+    @Transactional(readOnly = true)
+    public List<CatalogOffer> catalog(long camp, LocalDate arrival) {
+        return offers.available(camp, arrival).stream()
+                .map(o -> new PackagePlan.Entry(o, offers.components(o.id(), false)))
+                .filter(PackagePlan.Entry::supported).map(entry -> {
+                    var o = entry.offer();
+                    return new CatalogOffer(Long.toString(o.id()), Long.toString(camp), o.code(), o.name(),
+                            o.description(), o.stayNights(), o.pricingMode(), o.pricingValue().toPlainString(),
+                            o.validFrom(), o.validTo(), entry.components().stream().map(c -> new CatalogPart(
+                                    Long.toString(c.id()), c.itemType(), c.quantity(),
+                                    java.util.Objects.toString(c.resourceTypeId(), null),
+                                    java.util.Objects.toString(c.skiProductId(), null),
+                                    java.util.Objects.toString(c.equipmentModelId(), null))).toList());
+                }).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public MixedQuote quotePackages(CreateLodgingOrderCommand request) {
+        return price(request.expanded(), false).quote();
+    }
+
+    private PricedOrder price(CreateLodgingOrderCommand command, boolean locking) {
+        PackagePlan plan = new PackagePlan();
+        plan.load(offers, command.packages(), locking);
         List<PricedLine> pricedLines = new ArrayList<>();
         BigDecimal total = BigDecimal.ZERO;
         Long campgroundId = null;
         Set<Long> selectedResourceIds = new HashSet<>();
         // 统一锁序；共享锁允许并发预订，但排斥管理端的状态更新。
-        command.lodgings().stream().map(line -> line.resourceUnitId()).distinct().sorted()
+        if (locking) command.lodgings().stream().map(line -> line.resourceUnitId()).distinct().sorted()
                 .forEach(catalogQuery::lockForBooking);
 
         for (var line : command.lodgings()) {
@@ -168,6 +290,10 @@ public class BookingApplicationService {
             }
 
             PricedLine priced = priceLine(line, resource);
+            if (!locking && lodgingReservation.hasActiveOverlap(line.resourceUnitId(), line.startAt(), line.endAt())) {
+                throw new BusinessException(ErrorCode.BOOKING_CONFLICT);
+            }
+            plan.room(line.resourceUnitId(), resource.campgroundId(), resource.resourceTypeId(), priced.subtotal());
             pricedLines.add(priced);
             total = total.add(priced.subtotal());
         }
@@ -181,7 +307,7 @@ public class BookingApplicationService {
             if (line.skiSessionId() <= 0 || line.quantity() <= 0 || !skiIds.add(line.skiSessionId())) {
                 throw new BusinessException(ErrorCode.VALIDATION_FAILED, "滑雪场次ID和数量必须为正且不得重复");
             }
-            var session = winterReservation.lockSkiSession(line.skiSessionId())
+            var session = winterReservation.findSkiSession(line.skiSessionId(), locking)
                     .orElseThrow(() -> new BusinessException(ErrorCode.RESOURCE_NOT_FOUND,
                             "滑雪场次不存在或产品不可售：" + line.skiSessionId()));
             campgroundId = sameCampground(campgroundId, session.campgroundId());
@@ -190,6 +316,7 @@ public class BookingApplicationService {
                     session.reservedQuantity(), line.quantity());
             BigDecimal subtotal = session.basePrice().multiply(BigDecimal.valueOf(line.quantity()))
                     .setScale(2, RoundingMode.HALF_UP);
+            plan.ski(session, subtotal);
             winterLines.add(new WinterPricedLine(session.productKind(), session.productName(), line.quantity(),
                     session.basePrice(), subtotal, toJson(List.of("ski_product.base_price")),
                     session.id(), true));
@@ -203,7 +330,7 @@ public class BookingApplicationService {
             if (line.liftSlotId() <= 0 || line.quantity() <= 0 || !liftIds.add(line.liftSlotId())) {
                 throw new BusinessException(ErrorCode.VALIDATION_FAILED, "缆车时段ID和数量必须为正且不得重复");
             }
-            var slot = winterReservation.lockLiftSlot(line.liftSlotId())
+            var slot = winterReservation.findLiftSlot(line.liftSlotId(), locking)
                     .orElseThrow(() -> new BusinessException(ErrorCode.RESOURCE_NOT_FOUND,
                             "缆车时段不存在或缆车不可售：" + line.liftSlotId()));
             campgroundId = sameCampground(campgroundId, slot.campgroundId());
@@ -234,7 +361,8 @@ public class BookingApplicationService {
                 throw new BusinessException(ErrorCode.RESOURCE_NOT_OPEN,
                         "装备租期已开始或已结束：" + line.equipmentModelId());
             }
-            var model = rentalReservation.lockModel(line.equipmentModelId())
+            var model = (locking ? rentalReservation.lockModel(line.equipmentModelId())
+                    : rentalReservation.findModel(line.equipmentModelId()))
                     .orElseThrow(() -> new BusinessException(ErrorCode.RESOURCE_NOT_FOUND,
                             "装备型号不存在或不可售：" + line.equipmentModelId()));
             campgroundId = sameCampground(campgroundId, model.campgroundId());
@@ -243,7 +371,7 @@ public class BookingApplicationService {
             }
             int available;
             if ("BULK".equals(model.trackingMode())) {
-                rentalReservation.lockStock(line.equipmentModelId());
+                if (locking) rentalReservation.lockStock(line.equipmentModelId());
                 available = rentalReservation.bulkTotalMinusMaintenance(line.equipmentModelId())
                         - rentalReservation.overlappingReserved(line.equipmentModelId(),
                                 line.startAt(), line.endAt());
@@ -259,6 +387,7 @@ public class BookingApplicationService {
                     .setScale(2, RoundingMode.HALF_UP);
             BigDecimal subtotal = unitPrice.multiply(BigDecimal.valueOf(line.quantity()))
                     .setScale(2, RoundingMode.HALF_UP);
+            plan.equipment(model.modelId(), subtotal, model.depositAmount().multiply(BigDecimal.valueOf(line.quantity())));
             equipmentLines.add(new EquipmentPricedLine(line, model.name(), model.trackingMode(),
                     model.rentalPrice(), model.depositAmount(), unitPrice, subtotal,
                     toJson(List.of("equipment_model.rental_price=" + model.rentalPrice().toPlainString(),
@@ -268,83 +397,51 @@ public class BookingApplicationService {
 
         total = total.setScale(2, RoundingMode.HALF_UP);
 
-        if (command.expectedTotal() != null && !command.expectedTotal().isBlank()) {
-            BigDecimal expected;
-            try {
-                expected = new BigDecimal(command.expectedTotal()).setScale(2, RoundingMode.HALF_UP);
-            } catch (NumberFormatException exception) {
-                throw new BusinessException(ErrorCode.VALIDATION_FAILED, "expectedTotal 必须是十进制金额");
+        var summaries = plan.settle();
+        for (var summary : summaries) total = total.subtract(summary.discount().amount());
+        return new PricedOrder(campgroundId, total, pricedLines, winterLines, equipmentLines, plan, summaries);
+    }
+
+    public record PackageQuote(String packageOfferId, String name, String subtotalBeforeDiscount,
+                               String depositAmount, String discountAmount, String payableAmount) {}
+    public record WinterQuote(String itemType, String targetId, String name, int quantity,
+                              String subtotal, Integer packageIndex) {}
+    public record RoomQuote(CreateLodgingOrderCommand.LodgingLine selection, String name, String subtotal,
+                            List<OrderWritePort.SnapshotLine> days, Integer packageIndex) {}
+    public record MixedQuote(String totalAmount, List<RoomQuote> items, List<WinterQuote> winterItems,
+                             List<PackageQuote> packages) {}
+
+    private record PricedOrder(long campgroundId, BigDecimal total, List<PricedLine> rooms,
+                               List<WinterPricedLine> winter, List<EquipmentPricedLine> gear,
+                               PackagePlan plan, List<PackagePlan.Summary> summaries) {
+        OrderWritePort.NewItem item(List<Long> ids, long key, long orderId, String type, String name,
+                                    String status, int quantity, BigDecimal unit, BigDecimal subtotal, String explanation) {
+            Integer index = plan.index(type, key);
+            if (index != null) {
+                var json = (tools.jackson.databind.node.ObjectNode) JSON.readTree(explanation);
+                json.put("packageDiscount", plan.allocation(type, key).toPlainString());
+                explanation = json.toString();
             }
-            if (expected.compareTo(total) != 0) {
-                throw new BusinessException(ErrorCode.PRICE_CHANGED,
-                        "价格已变化，请确认最新报价",
-                        java.util.Map.of("newTotal", total.toPlainString()));
-            }
+            return new OrderWritePort.NewItem(index == null ? null : ids.get(index), orderId, type, name,
+                    status, quantity, unit, subtotal, explanation);
         }
 
-        // 3. 建订单主体
-        OffsetDateTime expiresAt = OffsetDateTime.now(BUSINESS_ZONE).plusMinutes(HOLD_MINUTES);
-        String orderNo = orderNumberGenerator.next();
-        long orderId = orderWrite.createOrder(new OrderWritePort.NewOrder(
-                orderNo, command.userId(), campgroundId, "PENDING_PAYMENT", total,
-                command.contact().name(), command.contact().phone(), command.remark(),
-                command.idempotencyKey(), fingerprint, expiresAt));
-
-        // 4. 逐行建明细、快照与占用（任一冲突整单回滚）
-        for (PricedLine priced : pricedLines) {
-            long itemId = orderWrite.createItem(new OrderWritePort.NewItem(
-                    orderId, "LODGING", priced.itemName(), "HELD", 1,
-                    priced.unitPrice(), priced.subtotal(), priced.explanationJson()));
-
-            orderWrite.createSnapshotLines(priced.snapshotLines(itemId));
-
-            try {
-                lodgingReservation.hold(itemId, priced.line().resourceUnitId(), priced.line().stayMode(),
-                        priced.line().startAt(), priced.line().endAt(), priced.line().guestCount());
-            } catch (LodgingConflictException conflict) {
-                throw new BusinessException(ErrorCode.BOOKING_CONFLICT, conflict.getMessage());
+        MixedQuote quote() {
+            List<WinterQuote> items = new ArrayList<>();
+            for (var w : winter) items.add(new WinterQuote(w.itemType(), Long.toString(w.resourceId()), w.itemName(),
+                    w.quantity(), w.subtotal().toPlainString(), plan.index(w.itemType(), w.resourceId())));
+            for (var g : gear) {
+                long id = g.line().equipmentModelId();
+                items.add(new WinterQuote("EQUIPMENT_RENTAL", Long.toString(id), g.itemName(), g.line().quantity(),
+                        g.subtotal().toPlainString(), plan.index("EQUIPMENT_RENTAL", id)));
             }
+            return new MixedQuote(total.toPlainString(), rooms.stream().map(r -> new RoomQuote(r.line(), r.itemName(),
+                    r.subtotal().toPlainString(), r.pendingSnapshots(), plan.index("LODGING", r.line().resourceUnitId())))
+                    .toList(), items, summaries.stream().map(s -> new PackageQuote(Long.toString(s.offer().id()),
+                    s.offer().name(), s.subtotal().toPlainString(), s.deposit().toPlainString(),
+                    s.discount().amount().toPlainString(), s.subtotal().subtract(s.discount().amount()).toPlainString()))
+                    .toList());
         }
-
-        for (WinterPricedLine priced : winterLines) {
-            long itemId = orderWrite.createItem(new OrderWritePort.NewItem(
-                    orderId, priced.itemType(), priced.itemName(), "HELD", priced.quantity(),
-                    priced.unitPrice(), priced.subtotal(), priced.explanationJson()));
-            if (priced.ski()) {
-                winterReservation.reserveSki(itemId, priced.resourceId(), priced.quantity());
-            } else {
-                winterReservation.reserveLift(itemId, priced.resourceId(), priced.quantity());
-            }
-        }
-
-        for (EquipmentPricedLine priced : equipmentLines) {
-            long itemId = orderWrite.createItem(new OrderWritePort.NewItem(
-                    orderId, "EQUIPMENT_RENTAL", priced.itemName(), "HELD", priced.line().quantity(),
-                    priced.unitPrice(), priced.subtotal(), priced.explanationJson()));
-            var line = priced.line();
-            long rentalId = rentalReservation.createRental(new RentalReservationPort.NewRental(
-                    itemId, line.equipmentModelId(), line.startAt(), line.endAt(),
-                    line.quantity(), "RESERVED"));
-            if ("ASSET".equals(priced.trackingMode())) {
-                for (int i = 0; i < line.quantity(); i++) {
-                    long assetId = rentalReservation.findAvailableAsset(line.equipmentModelId(),
-                            line.startAt(), line.endAt())
-                            .orElseThrow(() -> new BusinessException(ErrorCode.INVENTORY_INSUFFICIENT,
-                                    "可用资产不足：" + line.equipmentModelId()));
-                    rentalReservation.bindAsset(rentalId, assetId, line.startAt(), line.endAt(), "RESERVED");
-                    rentalReservation.recordMovement(new RentalReservationPort.NewMovement(
-                            line.equipmentModelId(), assetId, itemId, "RESERVE", 1, null,
-                            "EQUIPMENT_RESERVED"));
-                }
-            } else {
-                rentalReservation.recordMovement(new RentalReservationPort.NewMovement(
-                        line.equipmentModelId(), null, itemId, "RESERVE", line.quantity(), null,
-                        "EQUIPMENT_RESERVED"));
-            }
-        }
-
-        return new CreatedLodgingOrder(
-                orderId, orderNo, "PENDING_PAYMENT", total.toPlainString(), expiresAt, false);
     }
 
     private static Long sameCampground(Long current, long candidate) {

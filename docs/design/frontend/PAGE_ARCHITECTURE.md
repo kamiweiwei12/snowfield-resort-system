@@ -13,7 +13,7 @@
 | 创建订单/支付/取消/核销必须带 `Idempotency-Key` | `API_CONTRACT §1` | 幂等键在**用户点击提交时生成并缓存**，重试复用同一键；成功后清除 |
 | `PENDING_PAYMENT` 订单 15 分钟过期 | `API_CONTRACT §6` | 订单确认页显示倒计时，过期后禁用支付按钮 |
 | 游客可查询与报价，创建订单必须登录 | `API_CONTRACT §6` | 游客可走完搜索与详情，在“提交订单”处拦截登录并 `returnTo` 回跳 |
-| `packageSelections` 目前必须为空 | `API_CONTRACT §3` | 前端**不**渲染套餐选择入口（避免提交必失败的请求） |
+| D-035 双人住滑 | API_CONTRACT D-035 | /packages 从住宿详情及冬季入口进入，报价后加入统一行程，按实例移除 |
 | 管理端 `/admin/**` 要求 ADMIN | `SecurityConfig` | 路由守卫按 `user.roles` 判定；403 与 404 区分提示 |
 | 前端不决定颜色语义之外的状态 | `ENUMS.md` | `OrderStatusTag` 等只做映射展示，不提供“手工改状态”的按钮 |
 

@@ -21,7 +21,7 @@ const emptySelections: Omit<QuoteRequest, 'lodgingSelections'> = { packageSelect
 interface Review {
   cart: CartState
   lodging?: QuoteResponse
-  winter: (WinterItem | null)[]
+  winter: ((WinterItem & { subtotal?: string }) | null)[]
   total?: string
   changed: boolean
 }
@@ -34,6 +34,22 @@ function lodgingSelections(cart: CartState) {
 }
 
 async function reviewCart(cart: CartState): Promise<Review> {
+  if (cart.packages.length) {
+    const lodging = await getQuote({
+      lodgingSelections: lodgingSelections(cart), ...winterSelections(cart.winterItems),
+      packageSelections: cart.packages.map(item => item.selection),
+    })
+    const winter = cart.winterItems.map(item => {
+      const current = lodging.winterItems.find(line => line.packageIndex == null && line.targetId === item.id &&
+        (item.kind === 'ski' ? line.itemType.startsWith('SKI_') : line.itemType === (item.kind === 'lift' ? 'LIFT_SLOT' : 'EQUIPMENT_RENTAL')))
+      if (!current) throw new Error('请重新选择冬季项目')
+      return { ...item, subtotal: current.subtotal }
+    })
+    const changed = cart.packages.some((item, i) => lodging.packages[i]?.payableAmount !== item.quote.payableAmount)
+      || winter.some(item => item.subtotal !== estimatedTotal('0.00', [item]))
+      || cart.lodgingItems.some(({ quote }) => lodging.items.find(i => i.resourceUnitId === quote.resourceUnitId)?.subtotal !== quote.subtotal)
+    return { cart, lodging, winter, total: lodging.totalAmount, changed }
+  }
   const [lodging, winter] = await Promise.all([
     cart.lodgingItems.length ? getQuote({ lodgingSelections: lodgingSelections(cart), ...emptySelections }) : undefined,
     Promise.all(cart.winterItems.map(refreshItem)),
@@ -54,7 +70,7 @@ export function CheckoutPage() {
   const [accepted, setAccepted] = useState<Review>()
   const [priceChanged, setPriceChanged] = useState(false)
   const needsConfirmation = (priceChanged || quote?.changed) && accepted !== quote
-  const empty = !cart.lodgingItems.length && !cart.winterItems.length
+  const empty = !cart.packages.length && !cart.lodgingItems.length && !cart.winterItems.length
   const [loading, setLoading] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<unknown>(null)
@@ -98,7 +114,7 @@ export function CheckoutPage() {
         contact: { name: values.name.trim(), phone: values.phone.trim() },
         ...(values.remark?.trim() ? { remark: values.remark.trim() } : {}),
         lodgingSelections: lodgingSelections(cart),
-        packageSelections: [],
+        packageSelections: cart.packages.map(item => item.selection),
         ...winterSelections(cart.winterItems),
       }, attempt.current.key)
       attempt.current = null
@@ -124,12 +140,23 @@ export function CheckoutPage() {
       <section>
         <Typography.Text className="route-eyebrow">CHECKOUT</Typography.Text>
         <Typography.Title>确认山野行程</Typography.Title>
-        <Typography.Paragraph type="secondary">住宿按最新报价，冬季项目按最新目录价预估，含装备押金。下单时由服务端确认金额与库存。</Typography.Paragraph>
+        <Typography.Paragraph type="secondary">{cart.packages.length ? '套餐与单品已合并报价，押金不参与折扣。下单时重新核对库存和价格。' : '住宿按最新报价，冬季项目按最新目录价预估，含装备押金。下单时由服务端确认金额与库存。'}</Typography.Paragraph>
         {loading && <PageSkeleton />}
         {error ? <ErrorAlert error={error} onRetry={() => setRetry((value) => value + 1)} /> : null}
-        <Space wrap><Link to="/stay">继续选住宿</Link><Link to="/ski">继续选冬季项目</Link></Space>
+        <Space wrap><Link to="/packages">双人住滑套餐</Link><Link to="/stay">继续选住宿</Link><Link to="/ski">继续选冬季项目</Link></Space>
         {!loading && (
           <div className="checkout-items">
+            {cart.packages.map((item, i) => {
+              const summary = quote?.lodging?.packages[i] ?? item.quote
+              return <article key={i} className="checkout-item">
+                <div><Typography.Title level={4}>{summary.name}</Typography.Title>
+                  <p>{item.description}</p>
+                  <span>原价 ¥{summary.subtotalBeforeDiscount} · 已省 ¥{summary.discountAmount} · 含押金 ¥{summary.depositAmount}</span>
+                </div>
+                <PriceDisplay value={summary.payableAmount} />
+                <Button type="text" danger disabled={submitting} onClick={() => cartStore.removePackage(i)}>移除套餐</Button>
+              </article>
+            })}
             {cart.lodgingItems.map(({ resource, quote: item }) => (
               <article className="checkout-item" key={resource.id}>
                 <div>
@@ -147,9 +174,9 @@ export function CheckoutPage() {
                   <Typography.Title level={4}>{item.name} × {item.quantity}</Typography.Title>
                   <p>{formatOrderDate(item.startAt)} — {formatOrderDate(item.endAt)}</p>
                   {current === null && <Alert type="warning" title="时段已变化、已开始或余量不足，请移除后重新选择。" />}
-                  {current && <span>单价 ¥{current.price}{item.kind === 'equipment' && ' · 每件押金 ¥' + current.deposit}</span>}
+                  {current && !current.subtotal && <span>单价 ¥{current.price}{item.kind === 'equipment' && ' · 每件押金 ¥' + current.deposit}</span>}
                 </div>
-                {current ? <PriceDisplay value={estimatedTotal('0.00', [current])} /> : <span>—</span>}
+                {current ? <PriceDisplay value={current.subtotal ?? estimatedTotal('0.00', [current])} /> : <span>—</span>}
                 <Button type="text" danger disabled={submitting} onClick={() => cartStore.removeWinter(itemKey(item))}>移除</Button>
               </article>
             })}
@@ -162,7 +189,7 @@ export function CheckoutPage() {
           <Form.Item name="name" label="联系人" rules={[{ required: true, whitespace: true, message: '请输入联系人' }, { max: 64 }]}><Input autoComplete="name" /></Form.Item>
           <Form.Item name="phone" label="联系电话" rules={[{ required: true, whitespace: true, message: '请输入联系电话' }, { max: 32 }]}><Input autoComplete="tel" /></Form.Item>
           <Form.Item name="remark" label="备注（选填）" rules={[{ max: 500 }]}><Input.TextArea rows={3} /></Form.Item>
-          <div className="checkout-total"><Typography.Text>{cart.winterItems.length ? '预估总额' : '服务端最新报价'}</Typography.Text>{quote?.total ? <PriceDisplay value={quote.total} /> : <Typography.Text>—</Typography.Text>}</div>
+          <div className="checkout-total"><Typography.Text>{!cart.packages.length && cart.winterItems.length ? '预估总额' : '服务端最新报价'}</Typography.Text>{quote?.total ? <PriceDisplay value={quote.total} /> : <Typography.Text>—</Typography.Text>}</div>
           {needsConfirmation && quote?.total && <Alert type="warning" title="价格已变化，请核对最新金额"
             action={<Button onClick={() => setAccepted(quote)}>确认新价格</Button>} />}
           <Alert showIcon type="warning" icon={<SafetyCertificateOutlined />} title="模拟预订环境" description="下一步仅进行模拟支付，不会产生真实扣款。网络超时时请先到订单列表确认，重试会复用同一幂等键。" />

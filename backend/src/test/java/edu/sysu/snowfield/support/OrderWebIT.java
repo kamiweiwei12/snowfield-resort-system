@@ -380,6 +380,121 @@ class OrderWebIT {
         assertThat(create(customer, "new-price", body).getBody()).contains("1600.00");
     }
 
+    private Map<String, Object> packageBody() throws SQLException {
+        execute("""
+                INSERT INTO package_offer(campground_id,code,name,pricing_mode,pricing_value,valid_from,valid_to,stay_nights)
+                VALUES (1,'SKI','双人住滑','DISCOUNT_RATE',0.10,'2027-12-20','2027-12-21',1);
+                INSERT INTO package_component(package_offer_id,item_type,quantity,resource_type_id,ski_product_id)
+                VALUES (1,'LODGING',1,1,NULL),(1,'SKI_TICKET',2,NULL,1)
+                """);
+        var room = Map.of("packageComponentId","1","itemType","LODGING","quantity",1,
+                "resourceUnitId",Long.toString(resourceUnitId),"stayMode","OVERNIGHT","guestCount",2,
+                "startAt","2027-12-20T15:00:00+08:00","endAt","2027-12-21T11:00:00+08:00");
+        var ski = Map.of("packageComponentId","2","itemType","SKI_TICKET","quantity",2,
+                "skiSessionId", Long.toString(skiSessionId));
+        Map<String,Object> body = new java.util.HashMap<>();
+        body.put("lodgingSelections", List.of());
+        body.put("packageSelections", List.of(Map.of("packageOfferId","1","components",List.of(room,ski))));
+        body.put("liftSelections",List.of(Map.of("liftSlotId",Long.toString(liftSlotId),"quantity",1)));
+        return body;
+    }
+
+    @Test
+    void mixedPackageRepricesAndPreservesHistory() throws Exception {
+        var body = packageBody();
+        String owner = token(ownerId,"CUSTOMER");
+        var catalog = client().get().uri("/api/v1/packages?campgroundId=1&arrivalDate=2027-12-20")
+                .retrieve().body(String.class);
+        assertThat(JSON.readTree(catalog).at("/data/content/0/components")).hasSize(2);
+        var quote = client().post().uri("/api/v1/quotes").contentType(MediaType.APPLICATION_JSON)
+                .body(body).retrieve().body(String.class);
+        assertThat(JSON.readTree(quote).at("/data/totalAmount").asText()).isEqualTo("1422.00");
+        assertThat(scalar("SELECT reserved_quantity FROM ski_session")).isZero();
+        body.put("contact", requestBody(List.of()).get("contact"));
+        body.put("expectedTotal","1.00");
+        assertError(() -> create(owner,"stale",body), HttpStatus.CONFLICT,"PRICE_CHANGED");
+        assertThat(scalar("SELECT count(*) FROM customer_order")).isZero();
+        body.put("expectedTotal","1422.00");
+        var order = JSON.readTree(create(owner,"mixed",body).getBody()).get("data");
+        assertThat(order.at("/packages/0/discountAmount").asText()).isEqualTo("148.00");
+        assertThat(order.at("/items/0/priceExplanation/packageDiscount").asText()).isEqualTo("128.00");
+        assertThat(scalar("SELECT count(*) FROM order_item WHERE order_package_id IS NOT NULL")).isEqualTo(2);
+        execute("UPDATE package_offer SET enabled=false,name='changed'");
+        assertThat(create(owner,"mixed",body).getBody()).contains("双人住滑");
+        assertError(() -> create(owner,"disabled",body), HttpStatus.UNPROCESSABLE_CONTENT,"PACKAGE_NOT_AVAILABLE");
+        cancel(order.get("id").asText(),owner,"cancel-package");
+        assertThat(scalar("SELECT reserved_quantity FROM ski_session")).isZero();
+        assertThat(scalar("SELECT reserved_quantity FROM lift_slot")).isZero();
+    }
+
+    @Test
+    void wrongDurationCannotClaimPackage() throws Exception {
+        var body = packageBody();
+        execute("UPDATE package_offer SET stay_nights=2");
+        body.put("contact",requestBody(List.of()).get("contact"));
+        body.put("expectedTotal","1422.00");
+        assertError(() -> create(token(ownerId,"CUSTOMER"),"wrong",body),
+                HttpStatus.UNPROCESSABLE_CONTENT,"PACKAGE_NOT_AVAILABLE");
+        assertThat(scalar("SELECT count(*) FROM order_package")).isZero();
+        assertThatThrownBy(() -> execute("UPDATE package_offer SET stay_nights=0")).isInstanceOf(SQLException.class);
+    }
+
+    @Test
+    void equipmentDepositStaysFullAndInsufficientStockRollsBack() throws Exception {
+        var body = packageBody();
+        execute("""
+                INSERT INTO equipment_model(campground_id,code,name,tracking_mode,rental_price,deposit_amount)
+                VALUES(1,'DUO','雪具','BULK',100,50);
+                INSERT INTO equipment_stock(model_id,total_quantity) VALUES(1,1);
+                INSERT INTO package_component(package_offer_id,item_type,quantity,equipment_model_id)
+                VALUES(1,'EQUIPMENT_RENTAL',2,1)
+                """);
+        var bundle = JSON.valueToTree(body).at("/packageSelections/0");
+        var components = (tools.jackson.databind.node.ArrayNode) bundle.get("components");
+        components.addObject().put("packageComponentId","3").put("itemType","EQUIPMENT_RENTAL")
+                .put("quantity",2).put("equipmentModelId","1")
+                .put("startAt","2027-12-20T08:00:00+08:00").put("endAt","2027-12-20T17:00:00+08:00");
+        body.put("packageSelections",List.of(bundle));
+        body.put("expectedTotal","1702.00");
+        body.put("contact",requestBody(List.of()).get("contact"));
+        String owner = token(ownerId,"CUSTOMER");
+        assertError(() -> create(owner,"no-stock",body),HttpStatus.CONFLICT,"INVENTORY_INSUFFICIENT");
+        assertThat(scalar("SELECT count(*) FROM customer_order")).isZero();
+        execute("UPDATE equipment_stock SET total_quantity=2");
+        var order = JSON.readTree(create(owner,"with-gear",body).getBody()).get("data");
+        assertThat(order.at("/packages/0/discountAmount").asText()).isEqualTo("168.00");
+        assertThat(order.at("/totalAmount").asText()).isEqualTo("1702.00");
+        cancel(order.get("id").asText(),owner,"release-gear");
+        assertThat(scalar("SELECT count(*) FROM equipment_rental WHERE status='RESERVED'")).isZero();
+    }
+
+    @Test
+    void concurrentPackageAttemptsLeaveOnlyOneSetOfHolds() throws Exception {
+        var body = packageBody();
+        body.put("expectedTotal","1422.00");
+        body.put("contact",requestBody(List.of()).get("contact"));
+        String owner = token(ownerId,"CUSTOMER");
+        var gate = new java.util.concurrent.CyclicBarrier(2);
+        try (var pool = java.util.concurrent.Executors.newFixedThreadPool(2)) {
+            java.util.concurrent.Callable<Integer> buy = () -> {
+                gate.await(10, java.util.concurrent.TimeUnit.SECONDS);
+                try {
+                    return create(owner,java.util.UUID.randomUUID().toString(),body).getStatusCode().value();
+                } catch (HttpClientErrorException ex) {
+                    assertThat(ex.getResponseBodyAsString()).contains("BOOKING_CONFLICT");
+                    return ex.getStatusCode().value();
+                }
+            };
+            var left = pool.submit(buy);
+            var right = pool.submit(buy);
+            assertThat(List.of(left.get(), right.get())).containsExactlyInAnyOrder(201,409);
+        }
+        assertThat(scalar("SELECT count(*) FROM customer_order")).isEqualTo(1);
+        assertThat(scalar("SELECT count(*) FROM order_package")).isEqualTo(1);
+        assertThat(scalar("SELECT count(*) FROM order_item")).isEqualTo(3);
+        assertThat(scalar("SELECT reserved_quantity FROM ski_session")).isEqualTo(2);
+    }
+
     private String publish(String admin, String rule) {
         return client().post().uri(ADMIN + "price-rules").header("Authorization", "Bearer " + admin)
                 .contentType(MediaType.APPLICATION_JSON).body(rule).retrieve().body(String.class);

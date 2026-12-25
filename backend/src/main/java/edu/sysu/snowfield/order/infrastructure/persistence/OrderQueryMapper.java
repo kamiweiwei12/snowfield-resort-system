@@ -54,7 +54,7 @@ public interface OrderQueryMapper {
                                     @Param("admin") boolean admin);
 
     @Select("""
-            SELECT oi.order_item_id, oi.item_type, oi.item_name_snapshot, oi.status,
+            SELECT oi.order_item_id, oi.order_package_id, oi.item_type, oi.item_name_snapshot, oi.status,
                    oi.quantity, oi.unit_price, oi.subtotal, oi.price_explanation::text AS price_explanation_json,
                    lr.resource_unit_id, lr.stay_mode,
                    lower(lr.stay_period) AS start_at, upper(lr.stay_period) AS end_at,
@@ -99,7 +99,14 @@ public interface OrderQueryMapper {
                           OffsetDateTime updatedAt) {
     }
 
-    record OrderItemRow(Long orderItemId,
+    @Select("""
+            SELECT order_package_id::text, package_offer_id::text, package_code_snapshot, package_name_snapshot,
+                   pricing_mode_snapshot, pricing_value_snapshot::text, discount_amount::text, subtotal_before_discount::text
+            FROM order_package WHERE order_id = #{orderId} ORDER BY order_package_id
+            """)
+    List<edu.sysu.snowfield.order.application.OrderQueryPort.PurchasedPackage> packages(@Param("orderId") long orderId);
+
+    record OrderItemRow(Long orderItemId, Long orderPackageId,
                         String itemType,
                         String itemNameSnapshot,
                         String status,

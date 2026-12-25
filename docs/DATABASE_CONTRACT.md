@@ -260,3 +260,6 @@ v1只支持整单支付、整单取消和模拟整单退款。订单项独立履
 
 ### V11 · D-030 运营视图
 reporting 只读 v_report_sales（创建和支付分行）、v_report_sessions（核销按订单项预聚合后关联场次）、v_report_nights（本地退房日排除）、v_report_open、v_report_repairs（资源供给候选与维修）、v_report_rentals（实际取还区间）、v_report_capacity（可租件数与时段）。单件按取得至退役区间减去非取消维修的 range_agg 并集，批量按当前总量减维修量，自型号创建时起估算。无账户信息或核销码，无新增持久化事实表。
+
+### D-035 · V12
+package_offer.stay_nights integer NULL CHECK (stay_nights > 0)。旧行保持 NULL，不进入住滑目录。组件 quantity 仍为房间、票或装备数。order_package.subtotal_before_discount 包含押金，discount_amount 排除押金后计算。order_item.order_package_id 关联成交实例，price_explanation.packageDiscount 记录分摊（字符串元）。订单总额仅扣减一次套餐优惠。

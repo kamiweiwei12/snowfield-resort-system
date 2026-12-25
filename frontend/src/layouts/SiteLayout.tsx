@@ -38,7 +38,7 @@ export function SiteLayout() {
           ]}
         />
         <Space>
-          <Link to="/checkout"><Badge size="small" count={cart.lodgingItems.length + cart.winterItems.length}><Button type="text" aria-label="订单确认" icon={<ShoppingCartOutlined />} /></Badge></Link>
+          <Link to="/checkout"><Badge size="small" count={cart.lodgingItems.length + cart.winterItems.length + cart.packages.length}><Button type="text" aria-label="订单确认" icon={<ShoppingCartOutlined />} /></Badge></Link>
           {auth.user ? (
             <>
               {auth.user.roles.includes('ADMIN') && <Link to="/admin"><Button type="text">管理端</Button></Link>}

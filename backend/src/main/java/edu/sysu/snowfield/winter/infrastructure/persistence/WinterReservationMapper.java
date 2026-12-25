@@ -14,24 +14,24 @@ import org.apache.ibatis.annotations.Update;
 public interface WinterReservationMapper {
 
     @Select("""
-            SELECT ss.ski_session_id AS id, sp.campground_id, sp.product_kind, sp.name AS product_name,
+            <script>SELECT ss.ski_session_id AS id, sp.campground_id, sp.ski_product_id, sp.product_kind, sp.name AS product_name,
                    ss.start_at, ss.end_at, ss.capacity, ss.reserved_quantity, ss.status, sp.base_price
             FROM ski_session ss JOIN ski_product sp ON sp.ski_product_id = ss.ski_product_id
             JOIN campground c ON c.campground_id = sp.campground_id
             WHERE ss.ski_session_id = #{id} AND sp.status = 'ACTIVE' AND c.status = 'ACTIVE'
-            FOR UPDATE OF ss
+            <if test="locking">FOR UPDATE OF ss</if></script>
             """)
-    SkiSessionRow lockSkiSession(@Param("id") long id);
+    SkiSessionRow findSkiSession(@Param("id") long id, @Param("locking") boolean locking);
 
     @Select("""
-            SELECT ls.lift_slot_id AS id, l.campground_id, l.name AS lift_name,
+            <script>SELECT ls.lift_slot_id AS id, l.campground_id, l.name AS lift_name,
                    ls.start_at, ls.end_at, ls.capacity, ls.reserved_quantity, ls.status, ls.base_price
             FROM lift_slot ls JOIN lift l ON l.lift_id = ls.lift_id
             JOIN campground c ON c.campground_id = l.campground_id
             WHERE ls.lift_slot_id = #{id} AND l.status = 'ACTIVE' AND c.status = 'ACTIVE'
-            FOR UPDATE OF ls
+            <if test="locking">FOR UPDATE OF ls</if></script>
             """)
-    LiftSlotRow lockLiftSlot(@Param("id") long id);
+    LiftSlotRow findLiftSlot(@Param("id") long id, @Param("locking") boolean locking);
 
     @Update("""
             UPDATE ski_session SET reserved_quantity = reserved_quantity + #{quantity}, updated_at = now()
@@ -85,7 +85,7 @@ public interface WinterReservationMapper {
             """)
     int decrementLift(@Param("id") long id, @Param("quantity") int quantity);
 
-    record SkiSessionRow(Long id, Long campgroundId, String productKind, String productName,
+    record SkiSessionRow(Long id, Long campgroundId, Long productId, String productKind, String productName,
                          OffsetDateTime startAt, OffsetDateTime endAt, Integer capacity,
                          Integer reservedQuantity, String status, BigDecimal basePrice) {}
     record LiftSlotRow(Long id, Long campgroundId, String liftName, OffsetDateTime startAt,

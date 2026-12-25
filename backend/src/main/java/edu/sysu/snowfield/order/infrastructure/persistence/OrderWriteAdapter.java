@@ -43,8 +43,14 @@ public class OrderWriteAdapter implements OrderWritePort {
     }
 
     @Override
+    public long createPackage(NewPackage snapshot) {
+        return orderMapper.insertPackage(snapshot);
+    }
+
+    @Override
     public long createItem(NewItem item) {
         OrderMapper.NewItemParams params = new OrderMapper.NewItemParams();
+        params.packageId = item.packageId();
         params.orderId = item.orderId();
         params.itemType = item.itemType();
         params.itemNameSnapshot = item.itemNameSnapshot();

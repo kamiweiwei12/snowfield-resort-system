@@ -43,9 +43,14 @@ public class OrderQueryAdapter implements OrderQueryPort {
     }
 
     @Override
+    public List<PurchasedPackage> findPackages(long orderId) {
+        return mapper.packages(orderId);
+    }
+
+    @Override
     public List<OrderItem> findItems(long orderId) {
         return mapper.findItems(orderId).stream()
-                .map(row -> new OrderItem(row.orderItemId(), row.itemType(), row.itemNameSnapshot(), row.status(),
+                .map(row -> new OrderItem(row.orderItemId(), row.orderPackageId(), row.itemType(), row.itemNameSnapshot(), row.status(),
                         row.quantity(), row.unitPrice().toPlainString(), row.subtotal().toPlainString(),
                         row.priceExplanationJson(), row.resourceUnitId(), row.stayMode(), row.startAt(), row.endAt(),
                         row.guestCount(), row.occupancyStatus(), row.skiSessionId(), row.skiStartAt(), row.skiEndAt(),

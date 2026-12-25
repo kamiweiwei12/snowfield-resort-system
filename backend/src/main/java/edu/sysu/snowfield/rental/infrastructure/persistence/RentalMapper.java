@@ -20,6 +20,12 @@ public interface RentalMapper {
 
     @Select("""
             SELECT model_id, campground_id, code, name, tracking_mode, rental_price, deposit_amount, status
+            FROM equipment_model WHERE model_id = #{id}
+            """)
+    EquipmentModel findModel(@Param("id") long id);
+
+    @Select("""
+            SELECT model_id, campground_id, code, name, tracking_mode, rental_price, deposit_amount, status
             FROM equipment_model WHERE model_id = #{id} FOR UPDATE
             """)
     EquipmentModel lockModel(@Param("id") long id);

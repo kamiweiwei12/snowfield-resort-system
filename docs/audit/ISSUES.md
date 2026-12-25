@@ -124,3 +124,6 @@ F-13 已按 RentalController 补足参数与非分页返回。F-10 使用目录�
 
 ### D-035-A | 2026-12-25 | P1 OPEN | 负责人 | PKG-01
 API_CONTRACT 已声明组合选择，运行时 DiscoveryController、OrderController 仍拒绝非空套餐。V10 quantity 无法同时表达房间数与晚数。先确认 D-035，再以混购成交、押金、并发与失败回滚实测关闭。
+
+### D-035-A | IN_REVIEW | 2026-12-25
+已按方案 A 接入实际接口与交易。见 TE-20261225-D035B。待集成与负责人验收。开发或演示环境仅在隔离的 snowfield_test 迁移到 V12 且 main 目录满足脚本要求时，在同一 psql 会话先 SET snowfield.preview = on 再执行 scripts/demo/stay-ski-packages.sql。脚本只新增，重复编码回滚。

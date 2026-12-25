@@ -73,11 +73,12 @@ export function StayDetailPage() {
       <section className="stay-detail-content">
         <Typography.Text className="route-eyebrow">{resource.resourceTypeName} · {resource.code}</Typography.Text>
         <Typography.Title>{resource.name}</Typography.Title>
+        <Link to={`/packages?campgroundId=${resource.campgroundId}&arrivalDate=${search.arrivalDate}&room=${resource.id}`}>查看双人住滑套餐 →</Link>
         <Space wrap><Tag icon={<TeamOutlined />}>最多 {resource.capacity} 人</Tag><Tag color="success" icon={<CheckCircleOutlined />}>服务端报价可用</Tag></Space>
         <Typography.Paragraph className="route-description">真实库存会在创建订单时重新确认；查询与报价不建立占用。</Typography.Paragraph>
         <BookingSearch key={queryKey} compact values={search} onSubmit={updateSearch} />
         <Divider />
-        {campConflict && <Alert type="warning" title="一张订单只能选择同一营地" description={<Link to="/checkout">查看现有行程</Link>} />}
+        {campConflict && <Alert type="warning" title="请核对营地，或检查套餐中是否已有这间房" description={<Link to="/checkout">查看现有行程</Link>} />}
         <div className="quote-heading"><div><Typography.Text type="secondary">本次住宿报价</Typography.Text><Typography.Title level={2}><PriceDisplay value={quote.totalAmount} /></Typography.Title></div><Button type="primary" size="large" icon={<ShoppingOutlined />} onClick={addToCart}>加入订单</Button></div>
         <Alert showIcon type="info" title="价格由服务端逐日计算" description="订单提交时会再次计算；如价格变化，将在写入前提示确认。" />
         <Card className="price-breakdown" title="逐日价格说明">

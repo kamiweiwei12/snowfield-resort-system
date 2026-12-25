@@ -66,7 +66,6 @@ public class OrderController {
             @RequestHeader("Idempotency-Key") @NotBlank String idempotencyKey,
             @Valid @RequestBody CreateOrderRequest request,
             Authentication authentication) {
-        rejectUnsupportedSelections(request);
         long userId = authenticatedUserId(authentication);
         List<CreateLodgingOrderCommand.LodgingLine> lines = safe(request.lodgingSelections()).stream()
                 .map(line -> new CreateLodgingOrderCommand.LodgingLine(
@@ -90,7 +89,7 @@ public class OrderController {
                                 positiveId(line.equipmentModelId(), "equipmentModelId"),
                                 line.startAt(), line.endAt(), line.quantity()))
                         .toList(),
-                request.expectedTotal()));
+                request.expectedTotal(), PackageSelection.convert(request.packageSelections())));
         OrderResponse response = toResponse(queryService.findDetail(created.orderId(), userId, false));
         HttpStatus status = created.replayed() ? HttpStatus.OK : HttpStatus.CREATED;
         return ResponseEntity.status(status).body(ApiResponse.ok(response));
@@ -140,7 +139,7 @@ public class OrderController {
         return new OrderResponse(Long.toString(order.orderId()), order.orderNo(), order.status(),
                 order.currency(), order.totalAmount(), order.expiresAt(),
                 new OrderResponse.ContactResponse(order.contactName(), order.contactPhone()), order.remark(),
-                List.of(), items, order.createdAt(), order.updatedAt());
+                detail.packages(), items, order.createdAt(), order.updatedAt());
     }
 
     private static OrderResponse.OrderItemResponse toItem(OrderItem item) {
@@ -160,7 +159,8 @@ public class OrderController {
                 item.rentalStatus(), item.rentalQuantity(), item.rentalDepositAmount(),
                 item.rentalAssetCodes() == null ? List.of() : item.rentalAssetCodes(),
                 item.rentalPickedUpAt(), item.rentalOverdueAt(), item.rentalReturnedAt());
-        return new OrderResponse.OrderItemResponse(Long.toString(item.orderItemId()), item.itemType(),
+        return new OrderResponse.OrderItemResponse(Long.toString(item.orderItemId()),
+                item.orderPackageId() == null ? null : item.orderPackageId().toString(), item.itemType(),
                 item.itemName(), item.status(), item.quantity(), item.unitPrice(), item.subtotal(),
                 parseJson(item.priceExplanationJson()), lodging, ski, lift, equipment);
     }
@@ -176,19 +176,8 @@ public class OrderController {
         }
     }
 
-    private static void rejectUnsupportedSelections(CreateOrderRequest request) {
-        if (notEmpty(request.packageSelections())) {
-            throw new BusinessException(ErrorCode.PACKAGE_NOT_AVAILABLE,
-                    "套餐订单项将在对应后端模块完成后启用");
-        }
-    }
-
     private static <T> List<T> safe(List<T> values) {
         return values == null ? List.of() : values;
-    }
-
-    private static boolean notEmpty(List<?> values) {
-        return values != null && !values.isEmpty();
     }
 
     private static long positiveId(String value, String field) {

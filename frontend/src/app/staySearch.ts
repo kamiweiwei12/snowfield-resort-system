@@ -13,7 +13,7 @@ function shanghaiDate(now: Date) {
   return new Date(now.getTime() + 8 * 60 * 60 * 1000).toISOString().slice(0, 10)
 }
 
-function addDays(date: string, days: number) {
+export function addDays(date: string, days: number) {
   const parsed = new Date(`${date}T00:00:00Z`)
   parsed.setUTCDate(parsed.getUTCDate() + days)
   return parsed.toISOString().slice(0, 10)

@@ -35,7 +35,8 @@ export function WinterPage({ kind }: { kind: WinterKind }) {
     <Typography.Title>{tabs[kind][0]}</Typography.Title>
     <Space wrap>{Object.entries(tabs).map(([key, [name, url]]) =>
       <Link key={key} to={url}><Button type={kind === key ? 'primary' : 'default'}>{name}</Button></Link>)}
-      <Link to="/checkout">查看行程（{cart.lodgingItems.length + cart.winterItems.length}）</Link>
+      <Link to={`/packages?campgroundId=${selected ?? ''}&arrivalDate=${date}`}>双人住滑套餐</Link>
+      <Link to="/checkout">查看行程（{cart.lodgingItems.length + cart.winterItems.length + cart.packages.length}）</Link>
     </Space>
     <Card>
       <Space wrap align="end">
@@ -97,7 +98,7 @@ function Choice({ offer }: { offer: Offer }) {
           if (!quantity) return
           if (Date.parse(offer.startAt) <= Date.now()) return setNow(Date.now())
           const added = cartStore.addWinter({ ...offer, quantity })
-          setNotice(added ? '行程已更新' : '请选择同一营地')
+          setNotice(added ? '行程已更新' : '请核对营地，或检查套餐中是否已有该场次或装备')
         }}>{existing ? '更新行程' : '加入行程'}</Button>
     </Space>
     {notice && <p role="status">{notice} · <Link to="/checkout">去结算</Link></p>}

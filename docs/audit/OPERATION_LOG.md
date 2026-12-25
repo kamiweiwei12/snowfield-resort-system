@@ -1467,3 +1467,9 @@ booking/application/BookingApplicationService  (@Transactional)
 
 ## OP-20261225-D035A | 2026-12-25 22:48 +08:00 | DESIGN / DOC
 负责人同意继续 D-035。fetch 后 Alpine 6b4c1c5 与上游 0/0，develop 独有 0，Alpine 独有 10。仅有无关 D033 演示文件未跟踪。gh 显示 kamiweiwei12，开放 PR 仅 #26，套餐 Issue 搜索无结果，未见 Alpine CI 记录。保留原预览，在独立工作树从 develop 拉取 ff-only 后创建 feature/stay-ski-packages@8c0f23a。先提交候选设计，原库、旧迁移及已冻结行为不变。
+
+## OP-20261225-D035B | 22:58 +08:00
+FEAT/DB。feature/stay-ski-packages@b6cbf27 工作树干净，fetch 同名上游 0/0，develop 0/1，当前开放 PR #26 无关。按批准的 A 实施 V12、报价、订单与界面。仅隔离 PostgreSQL，不改原库或原预览。
+
+### OP-20261225-D035B | 23:13 +08:00
+已按 D-035 接入报价、统一订单与顾客端。隔离测试容器 snowfield-d035-tests 与预览容器 snowfield-d035-preview 分开，临时预览仅绑定回环 5185/8095。未改原预览、原库或旧迁移。见 TE-20261225-D035B。只同步同名任务分支，不合并。回退先停用套餐入口和目录，保留历史可读能力。
