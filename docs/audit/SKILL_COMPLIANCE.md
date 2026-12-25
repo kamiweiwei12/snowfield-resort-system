@@ -899,3 +899,6 @@ project-governance、git-pr、test-evidence 见 OP/TE-20261225-DB11。contract-c
 
 ## SC-20261225-LIVE
 project-governance、git-pr、test-evidence 见 OP/TE-20261225-LIVE。ui-ux-pro-max 用于响应式复核。contract-change 不适用，未改契约。无独立审查。
+
+## SC-20261225-D034
+project-governance、git-pr、test-evidence 见 OP/TE-20261225-D034。contract-change 评估见 D-034，现有契约足够。ui-ux-pro-max 用于 React 日期交互、焦点和响应式视觉复核。无独立审查。

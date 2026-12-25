@@ -1,11 +1,12 @@
 import { ArrowLeftOutlined, ShoppingOutlined, TeamOutlined } from '@ant-design/icons'
 import { Alert, Button } from 'antd'
-import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { getQuote } from '../api/booking'
 import { getResource } from '../api/catalog'
 import { buildLodgingSelection, lodgingPhoto, stayDetailParams, staySearchFromParams, type StaySearchValues } from '../app/staySearch'
 import { BookingSearch } from '../components/booking/BookingSearch'
+import { StayCalendar } from '../components/booking/StayCalendar'
 import { PriceDisplay } from '../components/booking/PriceDisplay'
 import { ErrorAlert } from '../components/feedback/ErrorAlert'
 import { PageSkeleton } from '../components/feedback/PageSkeleton'
@@ -26,6 +27,8 @@ export function StayDetailPage() {
   const [error, setError] = useState<unknown>(null)
   const [retry, setRetry] = useState(0)
   const [campConflict, setCampConflict] = useState(false)
+  const focusTotal = useRef(false)
+  const total = useRef<HTMLDivElement>(null)
   const navigate = useNavigate()
 
 
@@ -58,6 +61,12 @@ export function StayDetailPage() {
     void load()
     return () => { active = false }
   }, [resourceUnitId, retry, search])
+
+  useLayoutEffect(() => {
+    if (loading || !focusTotal.current) return
+    focusTotal.current = false
+    total.current?.focus()
+  }, [loading])
 
   function updateSearch(values: StaySearchValues) {
     if (!resource) return
@@ -96,16 +105,20 @@ export function StayDetailPage() {
             onEdit={() => { setEdited(true); setCampConflict(false) }} />
           {edited ? <p role="status">条件已修改，请更新报价后再加入行程。</p>
             : error || !quote?.items[0] ? failure : <>
-              <div className="stay-total">
+              <div className="stay-total" ref={total} tabIndex={-1}>
                 <div>本次住宿合计<PriceDisplay value={quote.totalAmount} /></div>
                 <Button type="primary" size="large" icon={<ShoppingOutlined />} onClick={addToCart}>加入行程</Button>
               </div>
               <p>加入行程不会锁定房源。下单前会再次核对价格和余量。</p>
               {campConflict && <Alert type="warning" title="一张订单只能选择同一营地" description={<Link to="/checkout">查看现有行程</Link>} />}
+              {search.stayMode === 'OVERNIGHT' && <StayCalendar resourceId={resource.id} search={search} onSelect={values => {
+                focusTotal.current = true
+                updateSearch(values)
+              }} />}
               <details className="stay-breakdown" open>
                 <summary>逐日价格明细</summary>
                 {quote.items[0].dailyPrices.map(day => <div key={day.serviceDate}>
-                  <div><time>{day.serviceDate}</time><p>{day.explanation}</p></div>
+                  <div><time>{day.serviceDate}</time><p>{day.explanation.replace('（MULTIPLIER）：', ' × ')}</p></div>
                   <PriceDisplay value={day.amount} />
                 </div>)}
               </details>

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { buildLodgingSelection, defaultStaySearch, lodgingPhoto, normalizeStaySearch, stayDetailParams, staySearchFromParams, staySearchParams } from './staySearch.ts'
+import { shiftStay, buildLodgingSelection, defaultStaySearch, lodgingPhoto, normalizeStaySearch, stayDetailParams, staySearchFromParams, staySearchParams } from './staySearch.ts'
 
 test('home day pass ignores a cleared departure and preserves the chosen campground', () => {
   const search = normalizeStaySearch({ ...defaultStaySearch(), campgroundId: '7', stayMode: 'DAY_PASS', departureDate: '' })
@@ -56,4 +56,13 @@ test('every lodging category has a local landscape illustration', () => {
   for (const kind of ['CABIN', 'HOMESTAY_ROOM', 'GRASS_SITE', 'PLATFORM_SITE', 'RV_SITE'] as const) {
     assert.match(lodgingPhoto(kind), /^\/alpine\/[a-z]+\.jpg$/)
   }
+})
+
+test('calendar moves both boundaries across years and keeps day passes on one date', () => {
+  const stay = { ...defaultStaySearch(), arrivalDate: '2026-12-30', departureDate: '2027-01-02' }
+  const next = shiftStay(stay, 2)
+  assert.equal(next.arrivalDate, '2027-01-01')
+  assert.equal(next.departureDate, '2027-01-04')
+  assert.deepEqual(shiftStay(next, -2), stay)
+  assert.equal(shiftStay({ ...stay, stayMode: 'DAY_PASS' }, 2).departureDate, next.arrivalDate)
 })

@@ -1494,3 +1494,6 @@ booking/application/BookingApplicationService  (@Transactional)
 
 ## OP-20261225-LIVE | 2026-12-25 22:24–22:26 +08:00
 负责人同意启动完整前后端并浏览器验收。feature/alpine-home@c882d42 fetch 后同名分支 0/0，无对应 PR。从 5533 snowfield_test 经 pg_dump 流式恢复至临时 PostgreSQL 16，启用完整后端及 Vite，仅回环地址，保留运行供体验。原库不写入。无代码变更，截图与临时账号不入库。
+
+## OP-20261225-D034 | 2026-12-25 22:40–22:44 +08:00
+负责人同意分期实施。fetch 后 feature/alpine-home@9a2f255 与同名上游 0/0，origin/develop 独有 0，本分支独有 9，延续现有住宿页面。记录 D-034 后实施前端及演示脚本。仅临时副本 snowfield_test 通过 psql 设置会话 snowfield.preview = on 后执行 scripts/demo/alpine-prices.sql。首次匹配不到旧示例代码，事务退出，核实 main 后成功。未写原库。仅提交本单元，排除 D033 临时文件，不合并。

@@ -2,6 +2,7 @@ import { ArrowRightOutlined, TeamOutlined } from '@ant-design/icons'
 import { Pagination } from 'antd'
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { getQuote } from '../api/booking'
 import { getAvailableResources, getCampgrounds } from '../api/catalog'
 import { buildLodgingSelection, lodgingPhoto, stayDetailParams, staySearchFromParams, staySearchParams, type StaySearchValues } from '../app/staySearch'
 import { BookingSearch } from '../components/booking/BookingSearch'
@@ -15,6 +16,7 @@ export function StayListPage() {
   const queryKey = searchParams.toString()
   const search = useMemo(() => staySearchFromParams(new URLSearchParams(queryKey)), [queryKey])
   const page = Math.max(0, Number.parseInt(searchParams.get('page') ?? '0', 10) || 0)
+  const [prices, setPrices] = useState(new Map<string, string>())
   const [result, setResult] = useState<PageResponse<ResourceResponse> | null>(null)
   const [campgrounds, setCampgrounds] = useState<CampgroundResponse[]>([])
   const current = campgrounds.find(ground => ground.id === search.campgroundId) ?? campgrounds[0]
@@ -30,6 +32,7 @@ export function StayListPage() {
       setLoading(true)
       setError(null)
       setResult(null)
+      setPrices(new Map())
       try {
         const campgrounds = await getCampgrounds()
         if (active) setCampgrounds(campgrounds)
@@ -49,7 +52,20 @@ export function StayListPage() {
           page,
           size: 12,
         })
-        if (active) setResult(data)
+        if (!active) return
+        setResult(data)
+        if (data.content.length) {
+          try {
+            const quote = await getQuote({
+              lodgingSelections: data.content.map(unit => buildLodgingSelection(unit.id, search)),
+              packageSelections: [], skiSelections: [], liftSelections: [], equipmentSelections: [],
+            })
+            if (active) setPrices(new Map(quote.items.map(item => [item.resourceUnitId, item.subtotal])))
+          } catch {
+            // A single unavailable room can invalidate the batch. Keep the search usable.
+            if (active) setPrices(new Map())
+          }
+        }
       } catch (caught) {
         if (active) setError(caught)
       } finally {
@@ -94,6 +110,8 @@ export function StayListPage() {
           onRetry={() => { setLoading(true); setRetry(value => value + 1) }}
           emptyTitle={current ? '没有符合条件的住宿' : '营地暂未开放'}
           emptyDescription={current ? '试试其他日期、人数或住宿类型。' : '请稍后再来。'}>
+          {result?.content.some(unit => !prices.has(unit.id)) &&
+            <p role="status">部分合计暂不可用，基础价仅供参考。请进入详情重新报价。</p>}
           <div className="stay-grid">
             {result?.content.map(resource => (
               <Link key={resource.id} className="stay-option" to={`/stay/${resource.id}?${stayDetailParams(search, resource.campgroundId, page)}`}>
@@ -105,7 +123,7 @@ export function StayListPage() {
                 <h3>{resource.name}</h3>
                 <span><TeamOutlined /> 最多 {resource.capacity} 人</span>
                 <div className="stay-price">
-                  <PriceDisplay prefix="基础价 " value={resource.basePrice} />
+                  <PriceDisplay prefix={prices.has(resource.id) ? '合计 ' : '基础价 '} value={prices.get(resource.id) ?? resource.basePrice} />
                   <strong>查看报价 <ArrowRightOutlined /></strong>
                 </div>
               </Link>

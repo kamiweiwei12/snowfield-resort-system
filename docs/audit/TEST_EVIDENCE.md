@@ -1853,3 +1853,9 @@
 - PASS exit 0。pg_dump -Fc | pg_restore --exit-on-error -O -x，副本 V11、16 个住宿单元、1 笔既有订单。未修改源码的副本 mvn -o -B -Dmaven.test.skip=true package，java -jar 8080 校验 11 条无新增迁移，Vite localhost:5173 代理到 127.0.0.1:8080，首页 200。
 - node + Playwright Chrome 直接访问 Vite，无拦截。首轮注册后过早定位同名电话字段，结算页电话仍空，支付页等待超时 exit 1，未创建订单。等待结算标题并限定表单重跑 PASS exit 0。1440 和 375 宽度均经首页、住宿列表（营地 1，12 月 27 至 28 日，2 人）、详情报价、加入行程、登录转注册、回跳、创建订单 201、模拟失败后成功、订单详情、取消 200、我的订单已取消。截图节点无整页横向溢出，未捕获页面异常。
 - psql 复核副本 CANCELLED 2、FAILED 2、REFUNDED 2，真实可用性 GET 恢复 15，原库订单仍为 1。git diff --check exit 0。真机、负责人验收、全量测试与压测 NOT RUN，本轮仅顾客住宿浏览器流程。
+
+## TE-20261225-D034 | feature/alpine-home | 2026-12-25
+- PASS 前端 npm.cmd test 38/38、npm.cmd run lint、npm.cmd run build 均退出 0。OverviewPage 538.94 kB 提示仍在。
+- PASS 预览库 psql 和 POST /api/v1/quotes 实测房源 2，12/26 周末 322、12/28 平日 280、12/31 特殊 504、1/1–3 节日 448，周末无重复加价。
+- PASS Node + Chrome 1440/375 宽，列表 322，日历键盘选节日、总价焦点、翻页旺季、无横向溢出。1/8–11 合计 924，顺延一天 994。99 人空态。拦截请求模拟批量失败、单晚占用和重试通过。最终脚本退出 0。
+- PASS git diff --check 退出 0，无空白错误，含换行提示。NOT RUN 后端全量、迁移、支付回归，服务端及结构未改。UNVERIFIED 人工验收。

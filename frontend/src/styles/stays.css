@@ -111,3 +111,35 @@
 @media (max-width: 359px) {
   .stay-filter .booking-search, .stay-offer .booking-search { grid-template-columns: minmax(0, 1fr); }
 }
+
+.stay-price { flex-wrap: wrap; }
+.stay-week { container-type: inline-size; margin-block: 24px; }
+.stay-week header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+.stay-week p { margin-block: 10px; font-size: 14px; }
+.stay-days { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+@container (min-width: 540px) {
+  .stay-days { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+}
+@container (max-width: 300px) {
+  .stay-days { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.stay-days time span { display: block; }
+.stay-days button {
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  min-height: 90px;
+  border: 1px solid #b6c8ca;
+  border-radius: 8px;
+  color: #24464c;
+  background: white;
+  font: inherit;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.stay-days b { font-size: 16px; font-variant-numeric: tabular-nums; }
+.stay-days button:disabled { cursor: default; color: #536568; background: #edf0ef; }
+.stay-days button:hover:enabled { border-color: #20474e; }
+.stay-days button[aria-pressed="true"] { background: #20474e; color: white; }
+.stay-days button:focus-visible { outline: 3px solid #914b26; outline-offset: 2px; }
