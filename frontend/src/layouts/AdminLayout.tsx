@@ -7,31 +7,37 @@ import {
   SafetyCertificateOutlined,
   ShoppingOutlined,
   ToolOutlined,
+  MenuOutlined,
+  LogoutOutlined,
 } from '@ant-design/icons'
-import { Breadcrumb, Button, Layout, Menu, Space, Tag, Typography } from 'antd'
-import { useSyncExternalStore } from 'react'
-import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Button, Drawer, Layout } from 'antd'
+import { useState, useSyncExternalStore } from 'react'
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { authStore } from '../state/authStore'
+
+import { Brand } from './SiteLayout'
+import '../styles/admin.css'
 
 const { Header, Sider, Content } = Layout
 
 const adminItems = [
-  { key: '/admin', icon: <DashboardOutlined />, label: <Link to="/admin">仪表盘</Link> },
-  { key: '/admin/orders', icon: <ShoppingOutlined />, label: <Link to="/admin/orders">订单管理</Link> },
-  { key: '/admin/resources', icon: <AppstoreOutlined />, label: <Link to="/admin/resources">资源管理</Link> },
-  { key: '/admin/price-rules', icon: <DollarOutlined />, label: <Link to="/admin/price-rules">价格管理</Link> },
-  { key: '/admin/ski-sessions', icon: <CalendarOutlined />, label: <Link to="/admin/ski-sessions">冬季容量</Link> },
-  { key: '/admin/equipment', icon: <ToolOutlined />, label: <Link to="/admin/equipment/models">装备管理</Link> },
-  { key: '/admin/verify', icon: <SafetyCertificateOutlined />, label: <Link to="/admin/verify">核销工作台</Link> },
-  { key: '/admin/statistics', icon: <BarChartOutlined />, label: <Link to="/admin/statistics">统计分析</Link> },
+  { key: '/admin', icon: <DashboardOutlined />, label: '仪表盘' },
+  { key: '/admin/orders', icon: <ShoppingOutlined />, label: '订单管理' },
+  { key: '/admin/resources', icon: <AppstoreOutlined />, label: '住宿资源' },
+  { key: '/admin/price-rules', icon: <DollarOutlined />, label: '价格管理' },
+  { key: '/admin/ski-sessions', icon: <CalendarOutlined />, label: '冬季容量', planned: true },
+  { key: '/admin/equipment/models', icon: <ToolOutlined />, label: '装备库存' },
+  { key: '/admin/verify', icon: <SafetyCertificateOutlined />, label: '核销工作台' },
+  { key: '/admin/statistics', icon: <BarChartOutlined />, label: '统计分析' },
 ]
 
-function selectedAdminPath(pathname: string) {
-  return adminItems.findLast((item) => pathname.startsWith(item.key))?.key ?? '/admin'
-}
-
 export function AdminLayout() {
-  const location = useLocation()
+  const [open, setOpen] = useState(false)
+  const navigation = <nav className="ops-nav" aria-label="运营导航">
+    {adminItems.map(item => <NavLink key={item.key} to={item.key} end={item.key === '/admin'} onClick={() => setOpen(false)}>
+      {item.icon}{item.label}{item.planned && <small>待开放</small>}
+    </NavLink>)}
+  </nav>
   const navigate = useNavigate()
   const auth = useSyncExternalStore(authStore.subscribe, authStore.getSnapshot, authStore.getSnapshot)
 
@@ -42,21 +48,20 @@ export function AdminLayout() {
 
   return (
     <Layout className="admin-shell">
-      <Sider className="admin-sidebar" breakpoint="lg" collapsedWidth={72} width={232}>
-        <Link className="admin-brand" to="/admin">SNOWFIELD</Link>
-        <Menu theme="dark" mode="inline" selectedKeys={[selectedAdminPath(location.pathname)]} items={adminItems} />
+      <Sider className="admin-sidebar" width={224}>
+        <Brand />
+        {navigation}
+        <div className="ops-landscape" aria-hidden="true" />
       </Sider>
+      <Drawer title="运营导航" placement="left" size={280} open={open} onClose={() => setOpen(false)}
+        styles={{ body: { padding: 0, background: '#17313b' } }}>{navigation}</Drawer>
       <Layout>
         <Header className="admin-header">
-          <div>
-            <Breadcrumb items={[{ title: '管理端' }, { title: '运营工作台' }]} />
-            <Typography.Title level={4}>Snowfield Resort 运营管理</Typography.Title>
-          </div>
-          <Space>
-            <Typography.Text>{auth.user?.displayName}</Typography.Text>
-            <Tag color="blue">ADMIN</Tag>
-            <Button type="text" onClick={logout}>退出</Button>
-          </Space>
+          <Button type="text" className="ops-toggle" aria-label="打开运营导航" aria-expanded={open} icon={<MenuOutlined />} onClick={() => setOpen(true)} />
+          <strong>雪野营地 <span> / 运营管理</span></strong>
+          <Link to="/">用户端</Link>
+          <span className="ops-user">{auth.user?.displayName}</span>
+          <Button type="text" icon={<LogoutOutlined />} onClick={logout}>退出</Button>
         </Header>
         <Content className="admin-content"><Outlet /></Content>
       </Layout>

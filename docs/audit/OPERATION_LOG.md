@@ -1480,3 +1480,6 @@ booking/application/BookingApplicationService  (@Transactional)
 
 ## OP-20261225-ACCOUNT | 2026-12-25 17:50–17:57 +08:00
 负责人同意延续 A 方案至登录、注册、订单与详情。feature/alpine-home@932783b fetch 后与同名远端 0/0，相比 develop 0/4。调整页面、共享品牌和样式。保留原权限、取消和核销规则。仅同步同名功能分支，排除 scripts/demo 本地文件。
+
+## OP-20261225-OPS | 2026-12-25 19:11–19:18 +08:00
+负责人批准继续运营后台。feature/alpine-home@542ab28 fetch 后同名分支 0/0、相对 develop 0/5，gh 未列出本分支 PR。调整后台布局、报表、订单、住宿、库存及核销。参考 ea95717 的核销表单、请求和类型，核对当前分支契约后复用，未合并履约分支或引入其后端改动。后续集成须核对重叠路由及类型。排除 scripts/demo，仅同步同名功能分支。

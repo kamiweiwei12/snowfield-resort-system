@@ -63,11 +63,6 @@ button, input, textarea, select { font: inherit; }
 .admin-shell { min-height: 100vh; }
 .admin-login-shell { display: grid; min-height: 100vh; padding: var(--space-8); place-items: center; background: radial-gradient(circle at 80% 10%, rgba(111, 168, 184, 0.24), transparent 28rem), #edf3f5; }
 .admin-login-shell .route-page-admin { width: min(720px, 100%); }
-.admin-sidebar { position: sticky !important; top: 0; height: 100vh; background: #17313b !important; }
-.admin-brand { display: flex; align-items: center; height: 72px; padding: 0 24px; overflow: hidden; color: #f8fafb; font-weight: 800; letter-spacing: 0.14em; white-space: nowrap; }
-.admin-header { display: flex; align-items: center; justify-content: space-between; height: 72px; padding: 0 28px; border-bottom: 1px solid var(--color-border); background: #fff; }
-.admin-header h4.ant-typography { margin: 2px 0 0; }
-.admin-content { padding: 28px; background: #f4f7f8; }
 @media (max-width: 760px) {
   .booking-search, .booking-search-compact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .booking-search-action { grid-column: span 2; }
@@ -77,7 +72,6 @@ button, input, textarea, select { font: inherit; }
   .order-summary-panel { position: static; }
   .route-page { width: calc(100% - 24px); padding: var(--space-8) 0; }
   .route-card .ant-card-body { padding: var(--space-6); }
-  .admin-content { padding: var(--space-4); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }

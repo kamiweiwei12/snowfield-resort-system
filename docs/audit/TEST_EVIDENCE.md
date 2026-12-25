@@ -1830,3 +1830,8 @@
 - frontend 下两轮 npm.cmd test 37/37、npm.cmd run lint、npm.cmd run build PASS exit 0。已有 OverviewPage 538.03 kB 警告。
 - Node + Playwright Chrome 加载 dist，本地拦截 API。首轮重试按钮空格导致定位超时，扩展脚本拼接缺少分隔符，均修正后复跑 PASS exit 0。登录、注册、订单、详情在 320/375/768/1024/1440 无页面横向溢出。验证 Tab 品牌焦点、注册必填、站内回跳与外链过滤、普通用户被管理登录拒绝、网络失败重试、空列表、无匹配分页与重置、返回原页、详情倒计时到期、保留与确认取消、已履约禁止取消和无核销码提示。
 - git diff --check PASS exit 0，仅换行提示。真实后端、数据库、真实登录注册和订单写入、JMeter、真机及人工验收 NOT RUN。完整对比度审计 UNVERIFIED。
+
+## TE-20261225-OPS | 2026-12-25 19:11–19:18 +08:00 Windows · feature/alpine-home 基于 542ab28
+- frontend 三轮 npm.cmd test 37/37、npm.cmd run lint、npm.cmd run build 均 PASS exit 0。OverviewPage 最终 538.93 kB，有大于 500 kB 提示。
+- node + Playwright Chrome 加载 dist，所有接口拦截，最终 PASS exit 0。概览、订单、住宿资源、库存、核销在 320/375/768/1024/1440 宽度下页面未横向溢出。验证访客转登录、普通用户禁止访问、Tab 焦点、抽屉跳转、订单号查询空态与重置、断网重试、库存时间反序校验与成功、核销必填及断网同键重试成功后清空和票证编号反馈。
+- git diff --check PASS exit 0，仅换行提示。真实服务、数据库、真实核销及资源写入、JMeter、真机和人工验收 NOT RUN。本轮未启动后端，未进行完整无障碍审计。

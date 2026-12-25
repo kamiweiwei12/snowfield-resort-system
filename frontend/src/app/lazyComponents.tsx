@@ -1,5 +1,7 @@
 import { lazy } from 'react'
 
+export const VerificationPage = lazy(() => import('../pages/VerificationPage').then(module => ({ default: module.VerificationPage })))
+export const StockPage = lazy(() => import('../pages/StockPage').then(module => ({ default: module.StockPage })))
 export const AdminResourcesPage = lazy(() => import('../pages/AdminResourcesPage').then(module => ({ default: module.AdminResourcesPage })))
 export const AdminCalendarPage = lazy(() => import('../pages/AdminCalendarPage').then(module => ({ default: module.AdminCalendarPage })))
 export const AdminPricePage = lazy(() => import('../pages/AdminPricePage').then(module => ({ default: module.AdminPricePage })))

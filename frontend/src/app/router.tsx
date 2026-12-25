@@ -1,6 +1,6 @@
 import { createBrowserRouter } from 'react-router-dom'
 import { RequireAdmin, RequireAuth } from './guards'
-import { WinterPage, OverviewPage, AdminLayout, AdminOrdersPage, AdminResourcesPage, AdminCalendarPage, AdminPricePage, AdminLoginPage, CheckoutPage, ForbiddenPage, FoundationPage, LoginPage, MyOrdersPage, NotFoundPage, OrderDetailPage, PaymentPage, RegisterPage, RoutePlaceholderPage, SiteLayout, StayDetailPage, StayListPage } from './lazyComponents'
+import { StockPage, VerificationPage, WinterPage, OverviewPage, AdminLayout, AdminOrdersPage, AdminResourcesPage, AdminCalendarPage, AdminPricePage, AdminLoginPage, CheckoutPage, ForbiddenPage, FoundationPage, LoginPage, MyOrdersPage, NotFoundPage, OrderDetailPage, PaymentPage, RegisterPage, RoutePlaceholderPage, SiteLayout, StayDetailPage, StayListPage } from './lazyComponents'
 
 function routePage(eyebrow: string, title: string, description: string, nextTask: string, admin = false) {
   return <RoutePlaceholderPage {...{ eyebrow, title, description, nextTask, admin }} />
@@ -47,9 +47,9 @@ export const appRouter = createBrowserRouter([
           { path: '/admin/price-rules', element: <AdminPricePage /> },
           { path: '/admin/ski-sessions', element: routePage('B-08 · SKI CAPACITY', '滑雪场次容量', '只建立管理入口，不提供任意目标状态提交。', 'F-04 待裁定', true) },
           { path: '/admin/lift-slots', element: routePage('B-09 · LIFT CAPACITY', '缆车时段容量', '容量修改接口待契约补足。', 'F-04 待裁定', true) },
-          { path: '/admin/equipment/models', element: routePage('B-10 · EQUIPMENT', '装备型号与库存', '查询参数与管理 DTO 缺口仍按 F-06/F-13 跟踪。', 'F-06/F-13 待裁定', true) },
+          { path: '/admin/equipment/models', element: <StockPage /> },
           { path: '/admin/equipment/assets', element: routePage('B-11 · ASSETS', '装备资产与维修', '写操作必须使用已实现状态机，不制作缺少查询契约的假列表。', 'F-06 待裁定', true) },
-          { path: '/admin/verify', element: routePage('B-12 · VERIFY', '核销工作台', '核销动作将在真实 ADMIN 身份与幂等键支持下联调。', 'UI-03', true) },
+          { path: '/admin/verify', element: <VerificationPage /> },
           { path: '/admin/statistics', element: <OverviewPage /> },
         ],
       },

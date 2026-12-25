@@ -320,3 +320,19 @@ export interface ReportingDay {
   rentalSeconds: number
   capacitySeconds: number
 }
+
+export interface VerificationRequest {
+  tokenCode: string
+  liftSlotId?: string
+}
+
+export interface VerificationResponse {
+  verificationEventId: string
+  tokenId: string
+  orderItemId: string
+  status: 'USED'
+  result: 'ACCEPTED'
+  verifiedAt: string
+  liftSlotId?: string | null
+  operatorId: string
+}

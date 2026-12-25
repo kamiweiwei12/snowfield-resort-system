@@ -1,0 +1,131 @@
+.admin-shell .admin-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  overflow: auto;
+  background: var(--color-alpine-900);
+}
+.admin-sidebar .ant-layout-sider-children { display: flex; flex-direction: column; }
+.admin-sidebar .snow-brand { margin: 30px auto 36px; color: white; text-decoration: none; }
+.ops-nav { display: grid; gap: 5px; padding: 12px; }
+.ops-nav a {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  gap: 14px;
+  color: #e0edf0;
+  padding: 0 18px;
+  border-radius: 6px;
+  text-decoration: none;
+}
+.ops-nav .anticon { font-size: 18px; }
+.ops-nav small { font-size: 12px; margin-left: auto; }
+.ops-nav a:hover { background: #28505c; color: white; }
+.ops-nav a[aria-current] { background: #f2f6f4; color: #17313b; font-weight: 600; }
+.ops-landscape { flex: auto; background: linear-gradient(#17313b, #17313b44), url('/alpine/peak.jpg') center / cover; }
+.admin-shell .admin-header {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 0 3vw;
+  border-bottom: 1px solid #d8e3e4;
+  background: white;
+  color: var(--color-alpine-900);
+  line-height: normal;
+}
+.admin-header strong { margin-right: auto; font-size: 16px; }
+.admin-header strong span, .ops-user { font-weight: 400; color: #52646a; }
+.ops-user { max-width: 20vw; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.admin-shell .ops-toggle { display: none; }
+.admin-shell .admin-content { padding: 32px 3vw 60px; background: #f4f6f4; font-variant-numeric: tabular-nums; }
+.admin-content > main { max-width: 1480px; margin: 0 auto; }
+.admin-content .route-page-admin { width: 100%; padding: 0; }
+.admin-content .management-heading { margin: 0 0 22px; }
+.admin-content h2.ant-typography { font: 600 30px/1.4 var(--font-display); color: var(--color-alpine-900); margin: 0; }
+.admin-content .ant-card, .admin-content .route-card, .ops-lookup {
+  background: white;
+  border: 1px solid #d9e3e2;
+  border-radius: 8px;
+  box-shadow: none;
+  min-width: 0;
+}
+.admin-content .ant-card-head { color: var(--color-alpine-900); }
+.admin-content .ant-btn, .admin-content .ant-input, .admin-content .ant-select, .admin-content .ant-input-affix-wrapper { min-height: 40px; border-radius: 6px; }
+.admin-content .ant-input-affix-wrapper .ant-input { min-height: auto; }
+.admin-content .ant-form-inline .ant-form-item { margin: 0; }
+.admin-content .admin-filters { align-items: start; gap: 12px; margin-bottom: 20px; }
+.admin-content .admin-filters label { height: 40px; }
+.admin-content .ops-status { width: 156px; }
+.admin-content .ant-tag { color: #193944; }
+.admin-content .ant-table-thead > tr > th { background: #edf3f3; color: #324f56; }
+.admin-content .ant-table-cell a, .ops-shortcuts a, .admin-header a { font-weight: 600; color: #1f4e5f; }
+.admin-content .ant-table-cell a:hover, .ops-shortcuts a:hover { text-decoration: underline; }
+.ops-lookup { margin-top: 16px; padding: 8px 22px; }
+.ops-lookup form { max-width: 460px; padding-bottom: 16px; }
+.admin-content summary { cursor: pointer; line-height: 44px; color: #1f4e5f; font-weight: 600; }
+.admin-shell :is(a, summary):focus-visible, .ops-nav a:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+.ops-nav a[aria-current]:focus-visible { outline-color: white; }
+.report-overview .management-heading, .report-overview .admin-filters, .ops-period { margin: 0; }
+.ops-period { color: #506569; }
+.ops-shortcuts { display: flex; gap: 18px; align-items: center; }
+.ops-shortcuts a { line-height: 44px; }
+.ops-shortcuts a:last-child { background: #1f4e5f; color: white; padding: 0 20px; border-radius: 6px; }
+.ops-shortcuts a:last-child:focus-visible { outline-color: #17313b; }
+.report-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.report-metrics .ant-typography-secondary { color: #53676a; }
+.report-metrics h3.ant-typography { margin: 8px 0 0; color: #17313b; font-size: clamp(20px, 1.9vw, 32px); }
+.report-metrics .ant-card:first-child { background: #1f4e5f; }
+.report-metrics .ant-card:first-child .ant-typography { color: white; }
+.ops-reports { display: grid; gap: 16px; grid-template-columns: minmax(0, 1.65fr) minmax(360px, 1fr); }
+.ops-usage { padding: 12px 0; }
+.ops-usage h3 { display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; margin: 0; font-size: 16px; }
+.ops-usage strong { color: #1f4e5f; font-size: 14px; }
+.ops-usage div { height: 8px; border-radius: 4px; margin: 12px 0; overflow: hidden; background: #e0ebec; }
+.ops-usage span { display: block; height: 100%; background: #296474; }
+.ops-reports p, .admin-content .ant-form-item-extra, .admin-content input::placeholder { color: #51636a; }
+.ops-reports p { font-size: 13px; }
+.ops-scroll-tip { display: none; }
+.report-table { overflow-wrap: anywhere; }
+.report-overview details { border-top: 1px solid #ccd9d9; }
+.verification-desk { display: grid; grid-template-columns: minmax(0, 600px) minmax(240px, 380px); gap: 24px 4vw; }
+.verification-desk h2 { grid-column: 1/-1; }
+.verification-desk form { margin: 24px 0 12px; }
+.verification-desk .ant-btn, .verification-desk .ant-input-affix-wrapper, .verification-desk input.ant-input { min-height: 46px; }
+.verification-desk aside { line-height: 1.8; color: #39535c; }
+.verification-desk ol { padding-left: 20px; }
+.verification-desk li { padding: 0 0 14px 6px; }
+.verification-desk .page-state { padding: 0; }
+@media (max-width: 1230px) {
+  .ops-reports { grid-template-columns: minmax(0, 1fr); }
+  .report-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 960px) {
+  .admin-shell .admin-sidebar { display: none; }
+  .admin-shell .ops-toggle { display: inline-flex; width: 44px; height: 44px; }
+  .admin-shell .admin-header { gap: 12px; }
+  .admin-content .order-detail-page { grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
+}
+@media (max-width: 720px) {
+  .admin-shell .admin-header { gap: 4px; padding: 0 6px; }
+  .ops-user, .admin-header strong span { display: none; }
+  .admin-shell .admin-content { padding: 22px 4vw 48px; }
+  .admin-content h2.ant-typography { font-size: 24px; }
+  .admin-content .ant-card-body { padding: 14px; }
+  .admin-content .ant-card-head { padding: 0 14px; }
+  .admin-content .admin-filters .ant-form-item { width: 100%; min-width: 0; }
+  .admin-content .admin-filters .ant-form-item-row { flex-wrap: nowrap; align-items: start; }
+  .admin-content .admin-filters .ant-form-item-label { flex: 0 0 58px; text-align: left; padding: 0; }
+  .admin-content .admin-filters .ant-form-item-control { flex: 1; min-width: 0; }
+  .admin-content .ops-status { width: 100%; }
+  .admin-content .ant-btn { min-height: 44px; }
+  .ops-scroll-tip { display: block; margin: 0 0 10px; font-size: 13px; color: #52646a; }
+  .admin-content .ant-table-content { overscroll-behavior-inline: contain; }
+  .admin-content .ant-table-pagination { flex-wrap: wrap; }
+  .report-metrics, .admin-content .management-heading, .ops-shortcuts { gap: 8px; }
+  .ops-shortcuts a:last-child { padding: 0 12px; }
+  .report-metrics .ant-card-body { padding: 12px 10px; }
+  .report-metrics .ant-typography-secondary { font-size: 12px; }
+  .report-metrics h3.ant-typography { font-size: 18px; }
+  .verification-desk { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .admin-content .page-state { padding: 8px; }
+}
