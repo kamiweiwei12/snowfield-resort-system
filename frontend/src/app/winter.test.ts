@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { estimatedTotal, matchOffer, replaceItem, winterSelections, type WinterItem } from './winter.ts'
+import { estimatedTotal, matchOffer, offerSubtotal, winterWindow, replaceItem, winterSelections, type WinterItem } from './winter.ts'
 
 const item: WinterItem = {
   id: '1', name: '雪板', category: '装备', campgroundId: '2', kind: 'equipment', quantity: 2,
@@ -42,4 +42,23 @@ test('revalidation rejects expired, rescheduled, missing, wrong camp or insuffic
     assert.equal(matchOffer(item, [{ ...item, ...change }], 0), null)
   }
   assert.equal(matchOffer(item, [{ ...item, price: '80.00', startAt: '2027-12-20T01:00:00Z' }], 0)?.price, '80.00')
+})
+
+test('ski and lift queries span one Shanghai calendar day including year end', () => {
+  assert.deepEqual(winterWindow('2027-12-31'), { from: '2027-12-31T00:00:00+08:00', to: '2027-12-31T16:00:00.000Z' })
+  assert.equal(winterWindow(''), null)
+})
+
+test('rentals reject missing or reversed times and allow overnight returns', () => {
+  const rental = { start: '17:00', until: '2027-12-20', end: '09:00' }
+  assert.equal(winterWindow('2027-12-20', rental), null)
+  assert.equal(winterWindow('2027-12-20', { ...rental, end: '17:00' }), null)
+  assert.equal(winterWindow('2027-12-20', { ...rental, start: '' }), null)
+  assert.equal(winterWindow('2027-12-20', { ...rental, until: '2027-12-21' })?.to, '2027-12-21T09:00:00+08:00')
+})
+
+test('offer preview includes deposit per unit and suppresses invalid quantities', () => {
+  assert.equal(offerSubtotal(item, 2), '300.00')
+  assert.equal(offerSubtotal({ ...item, kind: 'lift', deposit: '0.00' }, 2), '200.00')
+  for (const q of [null, 0, -1, 1.1, 3]) assert.equal(offerSubtotal(item, q), null)
 })

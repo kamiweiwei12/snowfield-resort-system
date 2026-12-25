@@ -183,9 +183,3 @@ button, input, textarea, select { font: inherit; }
 .report-table :is(th, td) { padding: 12px 4px; text-align: right; border-bottom: 1px solid #dbe4e8; }
 .report-table th:first-child { text-align: left; }
 .report-overview summary { cursor: pointer; color: #13564e; }
-
-.winter-page { display: grid; gap: 22px; }
-.winter-page label { display: grid; gap: 6px; }
-.winter-page h1.ant-typography { margin: 0; }
-.winter-list { display: grid; gap: 16px; margin: 16px 0; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
-.winter-list .ant-card { border-top: 3px solid #317875; }

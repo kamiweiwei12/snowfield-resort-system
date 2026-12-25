@@ -1814,3 +1814,8 @@
 - frontend 下 npm.cmd test 首轮 31/31，新增链接参数、五种资源图片路径回归后 33/33，npm.cmd run lint、npm.cmd run build 两轮 PASS exit 0。OverviewPage 538.03 kB 警告保留。
 - node + Playwright，Chrome 加载 dist，拦截 API 使用示例营地 6、7 和模拟报价。首页选择 7 → /stay 保留 7 → 同条件重查、空结果再查 → 进入木屋详情 → 原条件更新报价 → 人数改为 3 后旧加入按钮消失 → 模拟报价断网并重试 → 加入行程，确认 /checkout 渲染及本地购物车营地 7、人数 3。320/375/768/1024/1440 两页测 scrollWidth 与控件右界，回归新增跨页 scrollY=0 断言。首轮流程 PASS，两次合并生成预览图在业务断言后因拦截 file URL 和过早解除路由分别 FAIL exit 1。拆开复跑流程 PASS exit 0，预览读取 4 张图 PASS exit 0。
 - git diff --check exit 0，仅换行提示。数据库、真实接口、真实下单、后端回归、JMeter、人工验收 NOT RUN，范围限顾客端展示和交互。
+
+## TE-20261225-WINTER | Windows +08:00 · 2026-12-25 14:42–14:46 · feature/alpine-home 基于 ef487bd
+- frontend 下 npm.cmd test 36/36，两轮 npm.cmd run lint、npm.cmd run build 均 PASS exit 0。新增北京时间跨年、租期和含押金小计测试。已有 OverviewPage 538.03 kB 构建警告。
+- node + Playwright，Chrome 运行 dist，隔离拦截 API，最终 exit 0。三页在 320、375、768、1024、1440px 检查文档宽度及控件右边界。示例营地 6 选 2027-12-20，滑雪票 360 × 2 预估 720。售罄禁用、改选营地 7 触发冲突、刷新断网重试到空态、恢复后切换缆车保留日期、加入缆车、租期倒置拦截、两件装备含押金预估 (120 + 300) × 2 = 840、归还由 17 时改至 18 时同型号替换后购物车仍三项、过期禁用、进入 checkout 页面通过。验的是演示响应与前端状态。
+- git diff --check exit 0，仅换行提示。真实接口、下单、支付、数据库、后端回归、JMeter、真机和人工验收 NOT RUN，本轮范围为前端。

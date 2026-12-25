@@ -51,3 +51,16 @@ export function matchOffer(item: WinterItem, offers: Offer[], now: number) {
     || Date.parse(offer.startAt) <= now) return null
   return { ...offer, quantity: item.quantity }
 }
+
+export function winterWindow(date: string, rental?: { start: string; until: string; end: string }) {
+  const from = date + 'T' + (rental ? rental.start : '00:00') + ':00+08:00'
+  const start = Date.parse(from)
+  if (!Number.isFinite(start)) return null
+  const to = rental ? rental.until + 'T' + rental.end + ':00+08:00' : new Date(start + 86400000).toISOString()
+  return Date.parse(to) > start ? { from, to } : null
+}
+
+export function offerSubtotal(offer: Offer, quantity: number | null) {
+  if (!quantity || !Number.isSafeInteger(quantity) || quantity < 1 || quantity > offer.available) return null
+  return estimatedTotal('0.00', [{ ...offer, quantity }])
+}

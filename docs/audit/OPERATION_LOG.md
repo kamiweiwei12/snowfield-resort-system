@@ -1470,3 +1470,6 @@ booking/application/BookingApplicationService  (@Transactional)
 
 ## OP-20261225-STAY | 2026-12-25 14:33–14:38 +08:00
 负责人指示继续 A 的住宿列表和详情优化。feature/alpine-home@fdb82c5 与上游 0/0，基于 develop 多首页一提交，继续同一前端工作单元。复用既有 API、报价、购物车和 checkout。未改数据库、公共契约或依赖，不包含 scripts/demo 本地资料。仅向同名分支同步。
+
+## OP-20261225-WINTER | 2026-12-25 14:42–14:46 +08:00
+负责人同意延续 A 方案至冬季。fetch 后 feature/alpine-home@ef487bd 与上游 0/0，基于 develop 多同组首页及住宿两次提交。复用已有摄影及接口，改 WinterPage、前端时间与预估辅助函数、样式和测试。未改数据库和依赖。仅同步同名分支，排除 scripts/demo 本地资料。

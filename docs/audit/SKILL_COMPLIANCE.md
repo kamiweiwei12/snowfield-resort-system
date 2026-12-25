@@ -878,3 +878,6 @@ project-governance、git-pr、test-evidence 见 OP/TE-20261225-HOME。ui-ux-pro-
 
 ## SC-20261225-STAY
 project-governance、git-pr、test-evidence 见 OP/TE-20261225-STAY。ui-ux-pro-max 用于搜索入口、状态和响应式验证。contract-change 不适用，未改公共契约。无独立 Review。
+
+## SC-20261225-WINTER
+project-governance、git-pr、test-evidence 见 OP/TE-20261225-WINTER。ui-ux-pro-max 用于表单标签、导航、首屏与响应式检查。contract-change 不适用，既有接口、枚举、计费和库存语义不变。无独立 Review。
