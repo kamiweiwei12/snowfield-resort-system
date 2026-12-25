@@ -33,7 +33,7 @@
 | VER-01 | 文本码核销 | P1 | SKI-01, LIFT-01 | 负责人 | 朱承威 | DONE | 支付签发、明文一次性交付、权限、有效期、VOID/REJECTED、重复409、同键并发与真实HTTP/PostgreSQL已闭环（TE-20261201-11）。2026-12-23 收口：`VerificationWebIT` 6/6、`VerificationApplicationIT` 在最新回归通过（TE-20261223-04），负责人自审通过，非独立 Review |
 | EQ-01 | 装备型号/批量库存/资产迁移 | P1 | GOV-04, DB-04 | 负责人 | 朱承威 | DONE | D-020~D-022落地：V10七表+package_component、两个GiST排斥、流水不可变触发器、闭合CHECK；空库V1→V10 9/9、定向10/10、全量230/230（TE-20261201-12）。2026-12-23 收口：`EquipmentConstraintIT` 10/10 与 `FlywayMigrationIT` 9/9 在最新 `develop` 回归通过（TE-20261223-04），负责人自审通过，非独立 Review |
 | EQ-02 | 装备租赁/取还/维修 | P1 | EQ-01 | 负责人 | 朱承威 | DONE | D-028补齐已支付取件、订单项IN_USE/FULFILLED、取消阻断、共享型号锁、损坏维修冲突、维修进出流水与完成端点；定向19/19、默认21/21、全量249/249通过（TE-20261201-14） |
-| PKG-01 | 套餐目录、报价与统一订单组件 | P1 | DB-04, BK-02, SKI-01, LIFT-01, EQ-02 | 负责人 | 朱承威 | TODO | 复用`package_offer/package_component`与统一订单；启用`packageSelections`，服务端展开组件、重算价格并保证整单原子回滚 |
+| PKG-01 | 套餐目录、报价与统一订单组件 | P1 | DB-04, BK-02, SKI-01, LIFT-01, EQ-02 | 负责人 | 朱承威 | IN_PROGRESS | 复用`package_offer/package_component`与统一订单；启用`packageSelections`，服务端展开组件、重算价格并保证整单原子回滚 |
 | UI-05 | 冬季预订与混合购物车 | P0 | UI-02, D-029 | 负责人 | 朱承威 | DONE | D-032，负责人确认通过，TE-20261224-05/06 |
 | RPT-01 | 统计视图与Dashboard | P1 | BK-02, SKI-01, EQ-02 | 负责人 | 朱承威 | DONE | D-030 已批准，V11 视图与 ADMIN 看板已实现，负责人确认通过（TE-20261224-04） |
 | PERF-01 | JMeter和EXPLAIN优化证据 | P0 | P0功能稳定 | 负责人 | 朱承威 | IN_PROGRESS | SQL 1千/1万/5万矩阵及1万条80%热点资源偏斜场景均走预期索引；健康、支付和创建订单HTTP均完成真实JMeter，创建订单1,000样本JTL/摘要已归档（TE-20261203-03）；仍需长稳态、资源监控与优化前后对照 |
@@ -47,3 +47,6 @@
 ## 领取规则
 
 开始任务前更新可用集成基线，在任务卡记录计划使用的 Flyway 版本和 feature 分支。任务未满足验收标准不得改为 DONE；负责人自审不得写成独立 Review。
+
+### PKG-01 / D-035 | 2026-12-25
+基线 develop@8c0f23a，feature/stay-ski-packages，负责人朱承威。候选 V12，仅计划，待确认后核对版本占用。先审查[套餐设计](design/STAY_SKI_PACKAGES.md)，再按报价、下单、履约和展示分步验收。

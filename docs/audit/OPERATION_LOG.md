@@ -1464,3 +1464,6 @@ booking/application/BookingApplicationService  (@Transactional)
 
 ## OP-20261224-06 | 冬季验收
 负责人确认验收及检查通过后合入 develop。fetch 后领先 1 落后 0，工作树干净，远端仅 #26。冬季任务改用 UI-05，避免与原设计 UI-04 重号。
+
+## OP-20261225-D035A | 2026-12-25 22:48 +08:00 | DESIGN / DOC
+负责人同意继续 D-035。fetch 后 Alpine 6b4c1c5 与上游 0/0，develop 独有 0，Alpine 独有 10。仅有无关 D033 演示文件未跟踪。gh 显示 kamiweiwei12，开放 PR 仅 #26，套餐 Issue 搜索无结果，未见 Alpine CI 记录。保留原预览，在独立工作树从 develop 拉取 ff-only 后创建 feature/stay-ski-packages@8c0f23a。先提交候选设计，原库、旧迁移及已冻结行为不变。

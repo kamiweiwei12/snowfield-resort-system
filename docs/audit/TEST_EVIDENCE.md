@@ -1803,3 +1803,10 @@
 
 ## TE-20261224-06 | D-032 验收
 2026-12-24 15:24 +08:00，feature/winter-checkout@0de13e5。负责人回复「通过，下一步」，按整体通过登记，未提供分项截图，不推断逐项结果。自动化见 TE-20261224-05。git diff --check origin/develop...HEAD exit 0，无输出。本次仅记录，自动化 NOT RUN。
+
+## TE-20261225-D035A | 2026-12-25 +08:00 | feature/stay-ski-packages@8c0f23a
+计划在独立工作树用 PowerShell 校验候选文档相对链接和四组算例，执行 git diff --check。仅验证文档与示例，不验证交易。
+
+- 22:50 PASS docker exec -i snowfield-preview-c882d42-2224 psql -X -v ON_ERROR_STOP=1 -U postgres -d snowfield_test，BEGIN READ ONLY 查询 package_offer 数量和 main 房型、票课、装备价格，COMMIT，退出 0。目录 0，木屋 1280、日票 188、课程 388、租金 100、押金 50。
+- 22:51:55–22:51:56 PASS PowerShell 用 Test-Path 核对 5 个链接，用 decimal 重算（住宿总价 + 2 × 单人票课 + 套数 × 100）×（100 − 优惠百分数）/100 + 套数 × 50。输出 1490.4、2765.6、2085.28、1663.2。git diff --check 退出 0，仅换行提示。
+- NOT RUN API、迁移、并发、支付、性能、浏览器交互。候选设计无可运行变更。实际可售与人工验收 UNVERIFIED。
