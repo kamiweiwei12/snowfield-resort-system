@@ -1,7 +1,7 @@
 import { ArrowLeftOutlined, PrinterOutlined } from '@ant-design/icons'
 import { Alert, Button, Card, Divider, Modal, Space, Tag, Typography } from 'antd'
 import { useEffect, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import { cancelOrder, getOrder } from '../api/booking'
 import { AppError } from '../api/client'
 import { cancellationAvailability, equipmentFacts, validOrderId, formatOrderDate, priceExplanationLines } from '../app/orderRules'
@@ -14,6 +14,25 @@ import { verificationCodeStore } from '../state/verificationCodeStore'
 import { getStatusDefinition } from '../theme/statusMap'
 import type { CancelOrderResponse, OrderItemResponse, OrderResponse } from '../types/api'
 
+import { formatCountdown, remainingSeconds } from '../app/paymentRules'
+import '../styles/account.css'
+
+function PaymentLink({ order }: { order: OrderResponse }) {
+  const [seconds, setSeconds] = useState(() => remainingSeconds(order.expiresAt))
+  useEffect(() => {
+    if (!order.expiresAt) return
+    const timer = window.setInterval(() => {
+      const left = remainingSeconds(order.expiresAt)
+      setSeconds(left)
+      if (!left) window.clearInterval(timer)
+    }, 1000)
+    return () => window.clearInterval(timer)
+  }, [order.expiresAt])
+
+  return seconds ? <Link className="account-pay" to={`/orders/${order.id}/pay`}>继续模拟支付 <span role="timer">{formatCountdown(seconds)}</span></Link>
+    : <Alert type="warning" title="支付时限已过，请刷新确认订单状态" />
+}
+
 function itemPeriod(item: OrderItemResponse) {
   const period = item.lodging ?? item.ski ?? item.lift ?? item.equipment?.rentalPeriod
   return period ? `${formatOrderDate(period.startAt)} — ${formatOrderDate(period.endAt)}` : null
@@ -21,7 +40,9 @@ function itemPeriod(item: OrderItemResponse) {
 
 export function OrderDetailPage({ admin = false }: { admin?: boolean }) {
   const { orderId = '' } = useParams()
-  const back = <Link to={admin ? '/admin/orders' : '/me/orders'}><Button type="link" icon={<ArrowLeftOutlined />}>{admin ? '返回订单管理' : '返回我的订单'}</Button></Link>
+  const page = useLocation().state?.page
+  const list = Number.isSafeInteger(page) && page > 0 ? `/me/orders?page=${page}` : '/me/orders'
+  const back = <Link to={admin ? '/admin/orders' : list}><ArrowLeftOutlined /> {admin ? '返回订单管理' : '返回我的订单'}</Link>
   if (!validOrderId(orderId)) return <main>{back}<Alert type="error" title="无效的订单 ID" /></main>
   return <OrderDetail key={orderId} admin={admin} orderId={orderId} back={back} />
 }
@@ -84,7 +105,7 @@ function OrderDetail({ admin, orderId, back }: { admin: boolean; orderId: string
   const hasTicketItems = order.items.some((item) => item.itemType === 'SKI_TICKET' || item.itemType === 'SKI_LESSON' || item.itemType === 'LIFT_SLOT')
 
   return (
-    <main className="order-detail-page">
+    <main className={admin ? 'order-detail-page' : 'order-detail-page journey-detail'}>
       <section className="order-detail-main">
         <div className="order-detail-nav">{back}<Button type="text" icon={<PrinterOutlined />} onClick={() => window.print()}>打印行程</Button></div>
         <div className="order-detail-heading"><div><Typography.Text className="route-eyebrow">RESERVATION SUMMARY</Typography.Text><Typography.Title>{order.orderNo}</Typography.Title><Typography.Text type="secondary">下单于 {formatOrderDate(order.createdAt)}</Typography.Text></div><OrderStatusTag status={order.status} /></div>
@@ -114,16 +135,17 @@ function OrderDetail({ admin, orderId, back }: { admin: boolean; orderId: string
           {order.status === 'CANCELLED' || order.status === 'EXPIRED'
             ? <Alert showIcon type="info" title="订单已失效，无法核销或取件" />
             : order.status === 'PENDING_PAYMENT' ? <Alert showIcon type="info" title="请先完成模拟支付" />
-            : verificationCodes.length ? <VerificationCodeList codes={verificationCodes} /> : hasTicketItems ? <Alert showIcon type="warning" title="当前无法再次显示核销码" description="核销码明文只在首次模拟支付成功响应中展示。若已刷新或换设备，请联系现场管理员核对订单，不会在此伪造恢复。" /> : <Alert showIcon type="info" title="住宿和装备无需票务核销码" description="到店时出示订单号和联系人信息即可由工作人员核对。" />}
+            : verificationCodes.length ? <VerificationCodeList codes={verificationCodes} /> : hasTicketItems ? <Alert showIcon type="warning" title="当前无法再次显示核销码" description="核销码仅在首次模拟支付成功后显示。若已刷新或更换设备，请到现场出示订单，由工作人员核对。" /> : <Alert showIcon type="info" title="住宿和装备无需票务核销码" description="到店时出示订单号和联系人信息即可由工作人员核对。" />}
         </section>}
       </section>
       <aside className="order-summary-panel">
         <Card variant="borderless">
           <Typography.Text type="secondary">订单总额</Typography.Text><div className="order-total"><PriceDisplay value={order.totalAmount} /></div>
           <Divider />
+          {order.status === 'PENDING_PAYMENT' && order.expiresAt && <p>支付截止 {formatOrderDate(order.expiresAt)}</p>}
           <dl className="order-facts"><div><dt>联系人</dt><dd>{order.contact.name}</dd></div><div><dt>联系电话</dt><dd>{order.contact.phone}</dd></div><div><dt>最后更新</dt><dd>{formatOrderDate(order.updatedAt)}</dd></div>{order.remark ? <div><dt>订单备注</dt><dd>{order.remark}</dd></div> : null}</dl>
           <Space className="order-actions" orientation="vertical" size="middle">
-            {!admin && order.status === 'PENDING_PAYMENT' ? <Link to={`/orders/${order.id}/pay`}><Button block type="primary" size="large">继续模拟支付</Button></Link> : null}
+            {!admin && order.status === 'PENDING_PAYMENT' ? <PaymentLink order={order} /> : null}
             {(order.status === 'PENDING_PAYMENT' || order.status === 'CONFIRMED') ? <Button block danger disabled={!cancellation.allowed} title={cancellation.reason} onClick={() => setCancelOpen(true)}>取消订单</Button> : null}
             {!cancellation.allowed && cancellation.reason ? <Typography.Text type="secondary">{cancellation.reason}</Typography.Text> : null}
           </Space>

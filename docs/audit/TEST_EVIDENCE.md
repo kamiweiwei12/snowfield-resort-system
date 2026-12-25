@@ -1825,3 +1825,8 @@
 - node + Playwright 驱动 Chrome 加载 dist，全部 API 本地拦截，两轮 PASS exit 0。空行程、混合结算、待支付、成功态在 320/375/768/1024/1440 检查文档宽度。访客直达带 returnTo 的登录页面，模拟账号装备无库存禁提交、移除、价格变化确认、联系电话必填。最终样例 880 住宿 + 360 票 + 2 × (120 租金 + 300 押金) = 2080。模拟 POST orders 返回 409 PRICE_CHANGED 后确认使用新键，断网重试同键；模拟支付失败后切换成功请求，断网同结果重试同键，核销码组件显示；短倒计时到期后按钮消失。
 - git diff --check exit 0，仅换行提示。真实登录、数据库、真实接口下单及模拟支付、JMeter、真机和负责人验收 NOT RUN。无实际交易。
 - 17:13 +08:00 恢复后再执行 frontend 下 npm.cmd test 37/37、npm.cmd run lint、npm.cmd run build 均 PASS exit 0，保留相同包体警告。浏览器证据沿用上轮。
+
+## TE-20261225-ACCOUNT | 2026-12-25 17:50–17:57 +08:00 Windows · feature/alpine-home 基于 932783b
+- frontend 下两轮 npm.cmd test 37/37、npm.cmd run lint、npm.cmd run build PASS exit 0。已有 OverviewPage 538.03 kB 警告。
+- Node + Playwright Chrome 加载 dist，本地拦截 API。首轮重试按钮空格导致定位超时，扩展脚本拼接缺少分隔符，均修正后复跑 PASS exit 0。登录、注册、订单、详情在 320/375/768/1024/1440 无页面横向溢出。验证 Tab 品牌焦点、注册必填、站内回跳与外链过滤、普通用户被管理登录拒绝、网络失败重试、空列表、无匹配分页与重置、返回原页、详情倒计时到期、保留与确认取消、已履约禁止取消和无核销码提示。
+- git diff --check PASS exit 0，仅换行提示。真实后端、数据库、真实登录注册和订单写入、JMeter、真机及人工验收 NOT RUN。完整对比度审计 UNVERIFIED。

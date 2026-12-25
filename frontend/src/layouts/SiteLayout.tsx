@@ -6,7 +6,7 @@ import { authStore } from '../state/authStore'
 import { cartStore } from '../state/cartStore'
 import '../styles/site.css'
 
-function Brand() {
+export function Brand() {
   return <Link className="snow-brand" to="/" aria-label="Snowfield Resort 首页">
     <svg aria-hidden="true" viewBox="0 0 52 40" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
       <path d="M2 30 19 8l8 11L36 5l14 25H2zm11 0 8-10 8 10m-9 0L36 5m-7 12 5 4 5-3 6 12M5 35h42" />

@@ -1477,3 +1477,6 @@ booking/application/BookingApplicationService  (@Transactional)
 ## OP-20261225-CHECKOUT | 2026-12-25 15:34–15:39 +08:00
 负责人同意继续购物车、结算与模拟支付。feature/alpine-home@b4e4bea fetch 后与同名分支 0/0，基于 develop 多三次同组 UI 提交。调整顾客端两页及样式、时间边界测试，沿用既有接口和幂等规则。仅同步同名功能分支，不纳入 scripts/demo 本地资料。
 - 17:13 +08:00 恢复。首次暂存因自动审批额度用尽未执行。负责人要求继续后重新 fetch，确认原 HEAD 与远端分歧 0/0，重新核验提交范围。
+
+## OP-20261225-ACCOUNT | 2026-12-25 17:50–17:57 +08:00
+负责人同意延续 A 方案至登录、注册、订单与详情。feature/alpine-home@932783b fetch 后与同名远端 0/0，相比 develop 0/4。调整页面、共享品牌和样式。保留原权限、取消和核销规则。仅同步同名功能分支，排除 scripts/demo 本地文件。

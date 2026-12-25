@@ -171,12 +171,16 @@
 
 ### C-09 我的订单 `/me/orders`
 
+- A 方案按行显示订单，筛选仅限当前页，无匹配时仍可翻页或清除条件。从详情页的返回链接恢复页码，不保存搜索内容。
+
 - **功能**：分页订单列表；状态筛选（**前端过滤**，因接口无 status 参数）；订单号搜索（前端过滤，见问题 F-01）。
 - **接口**：`GET /orders/me?page&size`。
 - **组件**：`OrderListTable`、`OrderStatusTag`、`Pagination`、`EmptyState`。
 - **跳转**：行 → `/me/orders/:orderId`。
 
 ### C-10 订单详情与核销信息 `/me/orders/:orderId`
+
+- 顾客端宽屏并列显示行程与金额，窄屏纵向排列。支付截止时隐藏详情页的模拟支付链接，提示刷新，订单状态以服务端为准。
 
 - **功能**：订单头（订单号、状态、金额、创建时间、过期时间）；订单项列表（类型、名称、状态、数量、单价、小计）；价格解释；取消订单；核销码展示（若已签发）。
 - **接口**：`GET /orders/{orderId}`、`POST /orders/{orderId}/cancel`（`Idempotency-Key`）。
@@ -189,6 +193,8 @@
 - **取消**：`CancelOrderModal` 二次确认 → 成功后刷新；`replayed=true` 提示“该订单此前已取消”。
 
 ### A-01 登录 `/login` / A-02 注册 `/register`
+
+- 登录与注册互切时仅携带经 sanitizeReturnTo 校验的站内回跳路径。运营人员入口沿用相同表单和原有角色校验。
 
 - **功能**：邮箱 + 密码；注册含显示名与可选电话；错误统一提示。
 - **接口**：`POST /auth/login`、`POST /auth/register`；成功后 `GET /users/me` 校验并写入会话。

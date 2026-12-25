@@ -13,28 +13,6 @@ button, input, textarea, select { font: inherit; }
 .status-page { min-height: 100vh; }
 .status-page { display: grid; place-items: center; padding: var(--space-6); }
 .route-loading { display: grid; min-height: 100vh; place-items: center; color: var(--color-text-secondary); background: var(--color-snow-100); }
-.auth-page {
-  display: grid;
-  grid-template-columns: minmax(320px, 0.9fr) minmax(420px, 1.1fr);
-  min-height: 100vh;
-  padding: clamp(24px, 5vw, 72px);
-  background: linear-gradient(135deg, #dcebef 0%, #f4f7f8 58%);
-}
-.auth-intro { display: flex; min-height: 640px; padding: clamp(32px, 6vw, 80px); justify-content: space-between; flex-direction: column; color: #f8fafb; border-radius: 24px 0 0 24px; background: radial-gradient(circle at 78% 20%, rgba(244, 210, 185, 0.35), transparent 13rem), linear-gradient(155deg, #1f4e5f, #17313b 68%); }
-.auth-brand { display: inline-flex; align-items: center; gap: 12px; color: #f8fafb; font-weight: 700; letter-spacing: 0.03em; }
-.auth-brand .brand-mark { color: var(--color-alpine-900); background: #f8fafb; }
-.auth-eyebrow { color: #f4d2b9 !important; font-size: 12px; font-weight: 700; letter-spacing: 0.18em; }
-.auth-intro h1.ant-typography { max-width: 520px; margin: 16px 0 20px; color: #f8fafb; font-family: var(--font-display); font-size: clamp(42px, 6vw, 72px); font-weight: 500; line-height: 1.04; }
-.auth-intro p.ant-typography { max-width: 480px; color: rgba(248, 250, 251, 0.75); font-size: 17px; line-height: 1.8; }
-.auth-note { color: rgba(248, 250, 251, 0.62) !important; }
-.auth-card { display: grid; align-content: center; border-radius: 0 24px 24px 0; box-shadow: 0 30px 80px rgba(23, 49, 59, 0.12); }
-.auth-card .ant-card-body { width: min(460px, 100%); margin: auto; padding: clamp(36px, 6vw, 72px); }
-.auth-card h2.ant-typography { margin-bottom: 8px; color: var(--color-alpine-900); font-family: var(--font-display); font-size: 36px; font-weight: 500; }
-.auth-card .ant-form { margin-top: var(--space-6); }
-.auth-card .ant-input-affix-wrapper { min-height: 44px; }
-.auth-alert { margin: var(--space-6) 0 0; }
-.auth-switch { display: flex; justify-content: center; margin-top: var(--space-6); color: var(--color-text-secondary); }
-.auth-page-admin { background: radial-gradient(circle at 85% 15%, rgba(111, 168, 184, 0.28), transparent 28rem), #edf3f5; }
 .booking-search { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: var(--space-3); max-width: 1180px; margin-top: var(--space-8); padding: var(--space-4); border: 1px solid rgba(217, 226, 230, 0.9); border-radius: var(--radius-customer); background: rgba(255, 255, 255, 0.94); box-shadow: var(--shadow-card); }
 .booking-search-compact { grid-template-columns: repeat(4, minmax(120px, 1fr)) auto; }
 .booking-search .ant-form-item { margin: 0; }
@@ -45,20 +23,7 @@ button, input, textarea, select { font: inherit; }
 .verification-code { display: grid; gap: var(--space-2); }
 .verification-code code { display: block; padding: var(--space-4); overflow-wrap: anywhere; border: 1px dashed var(--color-ice-500); border-radius: var(--radius-admin); background: var(--color-snow-100); font-size: 16px; }
 .verification-code span { color: var(--color-text-secondary); font-size: 12px; }
-.orders-page { min-height: 100vh; }
-.orders-hero { padding: clamp(52px, 8vw, 96px) clamp(24px, 7vw, 104px) 40px; background: radial-gradient(circle at 84% 16%, rgba(244, 210, 185, .45), transparent 20rem), linear-gradient(145deg, #dcebef, #f8fafb 66%); }
-.orders-hero > h1.ant-typography { max-width: 780px; margin: 16px 0 20px; font-family: var(--font-display); font-size: clamp(44px, 7vw, 72px); font-weight: 500; line-height: 1.04; }
-.orders-hero > p.ant-typography { max-width: 700px; color: var(--color-text-secondary); font-size: 17px; line-height: 1.8; }
-.orders-content { width: min(1120px, calc(100% - 48px)); margin: 0 auto; padding: var(--space-8) 0 var(--space-16); }
-.orders-toolbar { display: grid; grid-template-columns: minmax(220px, 1fr) 180px auto; align-items: center; gap: var(--space-4); margin-bottom: var(--space-8); }
-.order-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); margin-bottom: var(--space-8); }
-.order-card { border: 1px solid var(--color-border); transition: box-shadow .2s ease-out; }
-.order-card:hover { box-shadow: var(--shadow-card); }
-.order-card-head, .order-card-foot, .order-item-head, .order-item-price, .order-detail-nav, .order-detail-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
-.order-card-head h3.ant-typography { margin: 4px 0 0; font-family: var(--font-display); font-size: 26px; }
-.order-card-meta { display: grid; gap: var(--space-1); margin: var(--space-5) 0; color: var(--color-text-secondary); font-size: 13px; }
-.order-card-foot { padding-top: var(--space-4); border-top: 1px solid var(--color-border); }
-.order-card-foot .price-display { font-size: 22px; }
+.order-item-head, .order-item-price, .order-detail-nav, .order-detail-heading { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
 .order-detail-page { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(320px, .7fr); gap: clamp(28px, 5vw, 64px); width: min(1180px, calc(100% - 48px)); margin: 0 auto; padding: clamp(40px, 7vw, 80px) 0; }
 .order-detail-nav { margin-bottom: var(--space-8); }
 .order-detail-heading { align-items: flex-start; }
@@ -104,20 +69,9 @@ button, input, textarea, select { font: inherit; }
 .admin-header h4.ant-typography { margin: 2px 0 0; }
 .admin-content { padding: 28px; background: #f4f7f8; }
 @media (max-width: 760px) {
-  .auth-page { display: block; padding: 0; background: var(--color-snow-50); }
-  .auth-intro { min-height: 280px; padding: 28px 24px; border-radius: 0; }
-  .auth-intro h1.ant-typography { margin-top: 40px; font-size: 42px; }
-  .auth-note { display: none; }
-  .auth-card { border-radius: 0; box-shadow: none; }
-  .auth-card .ant-card-body { padding: 36px 24px 48px; }
   .booking-search, .booking-search-compact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .booking-search-action { grid-column: span 2; }
-  .orders-hero { padding: 44px 16px 28px; }
-  .orders-hero > h1.ant-typography { font-size: 42px; }
-  .orders-content { width: calc(100% - 32px); }
-  .orders-toolbar, .order-list, .order-detail-page { grid-template-columns: 1fr; }
-  .orders-toolbar { align-items: stretch; }
-  .order-card-head h3.ant-typography { font-size: 20px; overflow-wrap: anywhere; }
+  .order-detail-page { grid-template-columns: 1fr; }
   .order-detail-page { width: calc(100% - 32px); }
   .order-detail-heading { flex-direction: column; }
   .order-summary-panel { position: static; }
