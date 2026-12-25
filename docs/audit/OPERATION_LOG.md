@@ -1473,3 +1473,7 @@ booking/application/BookingApplicationService  (@Transactional)
 
 ## OP-20261225-WINTER | 2026-12-25 14:42–14:46 +08:00
 负责人同意延续 A 方案至冬季。fetch 后 feature/alpine-home@ef487bd 与上游 0/0，基于 develop 多同组首页及住宿两次提交。复用已有摄影及接口，改 WinterPage、前端时间与预估辅助函数、样式和测试。未改数据库和依赖。仅同步同名分支，排除 scripts/demo 本地资料。
+
+## OP-20261225-CHECKOUT | 2026-12-25 15:34–15:39 +08:00
+负责人同意继续购物车、结算与模拟支付。feature/alpine-home@b4e4bea fetch 后与同名分支 0/0，基于 develop 多三次同组 UI 提交。调整顾客端两页及样式、时间边界测试，沿用既有接口和幂等规则。仅同步同名功能分支，不纳入 scripts/demo 本地资料。
+- 17:13 +08:00 恢复。首次暂存因自动审批额度用尽未执行。负责人要求继续后重新 fetch，确认原 HEAD 与远端分歧 0/0，重新核验提交范围。

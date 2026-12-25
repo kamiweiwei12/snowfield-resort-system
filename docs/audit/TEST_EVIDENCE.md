@@ -1819,3 +1819,9 @@
 - frontend 下 npm.cmd test 36/36，两轮 npm.cmd run lint、npm.cmd run build 均 PASS exit 0。新增北京时间跨年、租期和含押金小计测试。已有 OverviewPage 538.03 kB 构建警告。
 - node + Playwright，Chrome 运行 dist，隔离拦截 API，最终 exit 0。三页在 320、375、768、1024、1440px 检查文档宽度及控件右边界。示例营地 6 选 2027-12-20，滑雪票 360 × 2 预估 720。售罄禁用、改选营地 7 触发冲突、刷新断网重试到空态、恢复后切换缆车保留日期、加入缆车、租期倒置拦截、两件装备含押金预估 (120 + 300) × 2 = 840、归还由 17 时改至 18 时同型号替换后购物车仍三项、过期禁用、进入 checkout 页面通过。验的是演示响应与前端状态。
 - git diff --check exit 0，仅换行提示。真实接口、下单、支付、数据库、后端回归、JMeter、真机和人工验收 NOT RUN，本轮范围为前端。
+
+## TE-20261225-CHECKOUT | Windows +08:00 · 2026-12-25 15:34–15:39 · feature/alpine-home 基于 b4e4bea
+- frontend 运行 npm.cmd test 首轮 36/36，补截止时刻边界后 37/37。两轮 npm.cmd run lint、npm.cmd run build PASS exit 0。已有 OverviewPage 538.03 kB 警告。
+- node + Playwright 驱动 Chrome 加载 dist，全部 API 本地拦截，两轮 PASS exit 0。空行程、混合结算、待支付、成功态在 320/375/768/1024/1440 检查文档宽度。访客直达带 returnTo 的登录页面，模拟账号装备无库存禁提交、移除、价格变化确认、联系电话必填。最终样例 880 住宿 + 360 票 + 2 × (120 租金 + 300 押金) = 2080。模拟 POST orders 返回 409 PRICE_CHANGED 后确认使用新键，断网重试同键；模拟支付失败后切换成功请求，断网同结果重试同键，核销码组件显示；短倒计时到期后按钮消失。
+- git diff --check exit 0，仅换行提示。真实登录、数据库、真实接口下单及模拟支付、JMeter、真机和负责人验收 NOT RUN。无实际交易。
+- 17:13 +08:00 恢复后再执行 frontend 下 npm.cmd test 37/37、npm.cmd run lint、npm.cmd run build 均 PASS exit 0，保留相同包体警告。浏览器证据沿用上轮。
