@@ -1,0 +1,35 @@
+.field-guide { color: var(--color-alpine-900); background: #f8f8f3; }
+.field-guide header {
+  padding: clamp(40px, 6vw, 90px) max(6vw, (100vw - 1120px)/2);
+  background: linear-gradient(90deg, #102831d9, #10283133), url('/alpine/forest.jpg') center 55% / cover;
+  color: white;
+}
+.member-guide header { background-image: linear-gradient(90deg, #102831d9, #10283133), url('/alpine/lake.jpg'); }
+.field-guide header span { font-size: 12px; font-weight: 600; letter-spacing: .18em; }
+.field-guide h1 { margin: 14px 0 0; font: 500 clamp(32px, 4vw, 56px)/1.2 var(--font-display); }
+.guide-sections {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 8vw;
+  width: min(88%, 1120px);
+  margin: auto;
+  padding: clamp(36px, 5vw, 72px) 0 88px;
+  overflow-wrap: anywhere;
+  font-size: 16px;
+}
+.guide-sections h2 { margin: 0 0 18px; font: 500 30px/1.4 var(--font-display); }
+.guide-sections p { line-height: 1.9; color: #41575e; }
+.guide-sections nav { display: grid; justify-items: start; }
+.guide-sections a { display: inline-flex; align-items: center; min-height: 46px; gap: 14px; color: #1f4e5f; font-weight: 600; }
+.guide-sections a:hover { text-decoration: underline; }
+.guide-sections summary { cursor: pointer; padding: 16px 0; font-weight: 600; }
+.guide-sections details, .guide-sections dl div { border-top: 1px solid #cbd6d4; }
+.guide-sections details p { margin: 0 0 20px; }
+.guide-sections dl { margin: 0; }
+.guide-sections dl div { display: grid; grid-template-columns: 5em 1fr; gap: 16px; padding: 18px 0; }
+.guide-sections dt { color: #51646b; }
+.guide-sections dd { margin: 0; }
+@media (max-width: 760px) {
+  .guide-sections { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+  .field-guide header { box-shadow: inset 0 0 0 100vh #10283144; }
+}

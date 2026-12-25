@@ -129,3 +129,13 @@
   .verification-desk { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .admin-content .page-state { padding: 8px; }
 }
+.capacity-controls, .capacity-controls label, .capacity-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.capacity-controls a { padding: 12px 0; color: #1f4e5f; }
+.capacity-controls a[aria-current] { border-bottom: 2px solid currentColor; font-weight: 600; }
+.capacity-controls input { width: 160px; min-height: 44px; }
+.capacity-row { justify-content: space-between; padding: 18px 0; border-bottom: 1px solid var(--color-border); overflow-wrap: anywhere; line-height: 1.8; }
+.capacity-row strong { font-size: 16px; color: var(--color-alpine-900); }
+.capacity-row + .ant-pagination { margin-top: 20px; }
+@media (max-width: 520px) {
+  .capacity-controls, .capacity-controls label, .capacity-row { gap: 8px; }
+}

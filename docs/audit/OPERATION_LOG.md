@@ -1483,3 +1483,6 @@ booking/application/BookingApplicationService  (@Transactional)
 
 ## OP-20261225-OPS | 2026-12-25 19:11–19:18 +08:00
 负责人批准继续运营后台。feature/alpine-home@542ab28 fetch 后同名分支 0/0、相对 develop 0/5，gh 未列出本分支 PR。调整后台布局、报表、订单、住宿、库存及核销。参考 ea95717 的核销表单、请求和类型，核对当前分支契约后复用，未合并履约分支或引入其后端改动。后续集成须核对重叠路由及类型。排除 scripts/demo，仅同步同名功能分支。
+
+## OP-20261225-SITE | 2026-12-25 20:36–20:42 +08:00
+负责人同意全站审查。feature/alpine-home@574ce1b fetch 后同名远端 0/0、相对 develop 0/6，gh 未列出同分支 PR。仅改前端与文档，去除内部占位说明，复用已冻结查询和原权限。未启动后端、执行迁移或操作业务数据。仅同步同名功能分支，排除 scripts/demo。

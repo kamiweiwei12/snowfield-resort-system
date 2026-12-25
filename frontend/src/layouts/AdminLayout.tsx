@@ -12,7 +12,7 @@ import {
 } from '@ant-design/icons'
 import { Button, Drawer, Layout } from 'antd'
 import { useState, useSyncExternalStore } from 'react'
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { authStore } from '../state/authStore'
 
 import { Brand } from './SiteLayout'
@@ -25,7 +25,7 @@ const adminItems = [
   { key: '/admin/orders', icon: <ShoppingOutlined />, label: '订单管理' },
   { key: '/admin/resources', icon: <AppstoreOutlined />, label: '住宿资源' },
   { key: '/admin/price-rules', icon: <DollarOutlined />, label: '价格管理' },
-  { key: '/admin/ski-sessions', icon: <CalendarOutlined />, label: '冬季容量', planned: true },
+  { key: '/admin/ski-sessions', icon: <CalendarOutlined />, label: '冬季余量' },
   { key: '/admin/equipment/models', icon: <ToolOutlined />, label: '装备库存' },
   { key: '/admin/verify', icon: <SafetyCertificateOutlined />, label: '核销工作台' },
   { key: '/admin/statistics', icon: <BarChartOutlined />, label: '统计分析' },
@@ -33,9 +33,10 @@ const adminItems = [
 
 export function AdminLayout() {
   const [open, setOpen] = useState(false)
+  const { pathname } = useLocation()
   const navigation = <nav className="ops-nav" aria-label="运营导航">
-    {adminItems.map(item => <NavLink key={item.key} to={item.key} end={item.key === '/admin'} onClick={() => setOpen(false)}>
-      {item.icon}{item.label}{item.planned && <small>待开放</small>}
+    {adminItems.map(item => <NavLink key={item.key} to={item.key === '/admin/ski-sessions' && pathname === '/admin/lift-slots' ? pathname : item.key} end={item.key === '/admin'} onClick={() => setOpen(false)}>
+      {item.icon}{item.label}
     </NavLink>)}
   </nav>
   const navigate = useNavigate()

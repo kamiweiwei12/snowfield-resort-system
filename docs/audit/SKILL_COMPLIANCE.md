@@ -890,3 +890,6 @@ project-governance、git-pr、test-evidence 见 OP/TE-20261225-ACCOUNT。ui-ux-p
 
 ## SC-20261225-OPS
 project-governance、git-pr、test-evidence 见 OP/TE-20261225-OPS。ui-ux-pro-max 用于数据布局、响应式与键盘检查。contract-change 不适用，前端类型映射已冻结的 VerificationRequest/Response，未改变契约。无独立审查。
+
+## SC-20261225-SITE
+project-governance、git-pr、test-evidence 见 OP/TE-20261225-SITE。ui-ux-pro-max 用于全站适配、键盘焦点与视觉抽查。contract-change 不适用，未改变字段、接口、权限或数据库。无独立审查。

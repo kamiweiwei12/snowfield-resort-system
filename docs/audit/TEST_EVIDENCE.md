@@ -1835,3 +1835,9 @@
 - frontend 三轮 npm.cmd test 37/37、npm.cmd run lint、npm.cmd run build 均 PASS exit 0。OverviewPage 最终 538.93 kB，有大于 500 kB 提示。
 - node + Playwright Chrome 加载 dist，所有接口拦截，最终 PASS exit 0。概览、订单、住宿资源、库存、核销在 320/375/768/1024/1440 宽度下页面未横向溢出。验证访客转登录、普通用户禁止访问、Tab 焦点、抽屉跳转、订单号查询空态与重置、断网重试、库存时间反序校验与成功、核销必填及断网同键重试成功后清空和票证编号反馈。
 - git diff --check PASS exit 0，仅换行提示。真实服务、数据库、真实核销及资源写入、JMeter、真机和人工验收 NOT RUN。本轮未启动后端，未进行完整无障碍审计。
+
+## TE-20261225-SITE | 2026-12-25 20:36–20:42 +08:00 Windows · feature/alpine-home 基于 574ce1b
+- frontend 下 npm.cmd test 37/37、npm.cmd run lint、npm.cmd run build 三轮 PASS exit 0。首次 lint 提示组件与路由混合导出，拆出 PageFrame 后消除。最终 OverviewPage 538.94 kB 保留构建体积警告。
+- node + Playwright / Chrome 加载 dist，API 全部拦截。首次脚本使用隐式浏览上下文创建额外页失败 exit 1，改为显式上下文后两轮全路由 PASS exit 0。29 路由含兜底页，各 320/375/768/1152/1440 宽。检查 main、标题、文档宽度、嵌套链接按钮、页面异常。抽查帮助、个人资料、余量和 404 截图。含空态和示例数据，不代表所有业务状态。
+- 流程 PASS exit 0。首页锚点、页脚进入帮助回顶和 main 焦点、Enter 展开问题、资料缺电话、滑雪切换缆车、空结果、断网重试、清日期移除结果、资产页转库存及 404 返回。
+- git diff --check PASS exit 0。沙箱服务查询受限，外部只读复核 PostgreSQL 18 Running，curl.exe GET 127.0.0.1:8080/api/v1/campgrounds 连接失败 exit 7。真实联调、数据库、后端测试、JMeter、真机及人工验收 NOT RUN。完整对比度与读屏测试 UNVERIFIED。

@@ -2,6 +2,12 @@ import { apiRequest } from './client'
 import { matchOffer, type Offer, type WinterItem, type WinterKind } from '../app/winter'
 import type { EquipmentModelResponse, LiftSlotResponse, PageResponse, SkiSessionResponse } from '../types/api'
 
+export function availableSessions(kind: 'ski' | 'lift', campgroundId: string, from: string, to: string, page: number) {
+  return apiRequest<PageResponse<SkiSessionResponse | LiftSlotResponse>>({
+    url: kind === 'ski' ? '/ski/sessions' : '/lifts/slots', params: { campgroundId, from, to, page, size: 12 },
+  })
+}
+
 export async function offers(kind: WinterKind, campgroundId: string, from: string, to: string, page = 0) {
   const params = { campgroundId, from, to }
   if (kind === 'equipment') {
@@ -12,9 +18,7 @@ export async function offers(kind: WinterKind, campgroundId: string, from: strin
     }))
     return { rows, pages: 1 }
   }
-  const result = await apiRequest<PageResponse<SkiSessionResponse | LiftSlotResponse>>({
-    url: kind === 'ski' ? '/ski/sessions' : '/lifts/slots', params: { ...params, page, size: 12 },
-  })
+  const result = await availableSessions(kind, campgroundId, from, to, page)
   const rows: Offer[] = result.content.map(s => ({
     kind, campgroundId, id: s.id, name: 'liftName' in s ? s.liftName : s.productName,
     category: 'liftName' in s ? '缆车' : s.productKind === 'SKI_LESSON' ? '滑雪课程' : '滑雪票',

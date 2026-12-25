@@ -1,59 +1,58 @@
+import { PageFrame } from './PageFrame'
 import { createBrowserRouter } from 'react-router-dom'
 import { RequireAdmin, RequireAuth } from './guards'
-import { StockPage, VerificationPage, WinterPage, OverviewPage, AdminLayout, AdminOrdersPage, AdminResourcesPage, AdminCalendarPage, AdminPricePage, AdminLoginPage, CheckoutPage, ForbiddenPage, FoundationPage, LoginPage, MyOrdersPage, NotFoundPage, OrderDetailPage, PaymentPage, RegisterPage, RoutePlaceholderPage, SiteLayout, StayDetailPage, StayListPage } from './lazyComponents'
+import { StockPage, VerificationPage, WinterPage, OverviewPage, AdminLayout, AdminOrdersPage, AdminResourcesPage, AdminCalendarPage, AdminPricePage, AdminLoginPage, CheckoutPage, ForbiddenPage, FoundationPage, LoginPage, MyOrdersPage, NotFoundPage, OrderDetailPage, PaymentPage, RegisterPage, GuidePage, ProfilePage, CapacityPage, AssetNoticePage, SiteLayout, StayDetailPage, StayListPage } from './lazyComponents'
 
-function routePage(eyebrow: string, title: string, description: string, nextTask: string, admin = false) {
-  return <RoutePlaceholderPage {...{ eyebrow, title, description, nextTask, admin }} />
-}
-
-export const appRouter = createBrowserRouter([
+const routes = [
   {
     element: <SiteLayout />,
     children: [
-      { path: '/', element: <FoundationPage /> },
-      { path: '/stay', element: <StayListPage /> },
-      { path: '/stay/:resourceUnitId', element: <StayDetailPage /> },
-      { path: '/ski', element: <WinterPage kind="ski" /> },
-      { path: '/ski/lifts', element: <WinterPage kind="lift" /> },
-      { path: '/ski/rental', element: <WinterPage kind="equipment" /> },
-      { path: '/checkout', element: <CheckoutPage /> },
-      { path: '/about', element: routePage('C-11 · ABOUT', '关于 Snowfield Resort', '课程项目说明、模拟支付边界与服务信息将在静态内容任务中补齐。', 'UI-03') },
+      { path: '/', handle: '雪野营地', element: <FoundationPage /> },
+      { path: '/stay', handle: '夏季营地', element: <StayListPage /> },
+      { path: '/stay/:resourceUnitId', handle: '住宿详情', element: <StayDetailPage /> },
+      { path: '/ski', handle: '滑雪票与课程', element: <WinterPage kind="ski" /> },
+      { path: '/ski/lifts', handle: '缆车预约', element: <WinterPage kind="lift" /> },
+      { path: '/ski/rental', handle: '装备租赁', element: <WinterPage kind="equipment" /> },
+      { path: '/checkout', handle: '确认行程', element: <CheckoutPage /> },
+      { path: '/about', handle: '关于雪野营地', element: <GuidePage /> },
       {
         element: <RequireAuth />,
         children: [
-          { path: '/orders/:orderId/pay', element: <PaymentPage /> },
-          { path: '/me/orders', element: <MyOrdersPage /> },
-          { path: '/me/orders/:orderId', element: <OrderDetailPage /> },
-          { path: '/me/profile', element: routePage('A-03 · PROFILE', '个人资料', '个人资料页将在身份功能稳定后实现。', 'UI-01') },
+          { path: '/orders/:orderId/pay', handle: '模拟支付', element: <PaymentPage /> },
+          { path: '/me/orders', handle: '我的订单', element: <MyOrdersPage /> },
+          { path: '/me/orders/:orderId', handle: '订单详情', element: <OrderDetailPage /> },
+          { path: '/me/profile', handle: '个人资料', element: <ProfilePage /> },
         ],
       },
     ],
   },
-  { path: '/login', element: <LoginPage /> },
-  { path: '/register', element: <RegisterPage /> },
-  { path: '/admin/login', element: <AdminLoginPage /> },
-  { path: '/admin/forbidden', element: <ForbiddenPage /> },
+  { path: '/login', handle: '登录', element: <LoginPage /> },
+  { path: '/register', handle: '注册', element: <RegisterPage /> },
+  { path: '/admin/login', handle: '运营登录', element: <AdminLoginPage /> },
+  { path: '/admin/forbidden', handle: '无管理权限', element: <ForbiddenPage /> },
   {
     element: <RequireAdmin />,
     children: [
       {
         element: <AdminLayout />,
         children: [
-          { path: '/admin', element: <OverviewPage /> },
-          { path: '/admin/orders', element: <AdminOrdersPage /> },
-          { path: '/admin/orders/:orderId', element: <OrderDetailPage admin /> },
-          { path: '/admin/resources', element: <AdminResourcesPage /> },
-          { path: '/admin/resources/:resourceUnitId/calendar', element: <AdminCalendarPage /> },
-          { path: '/admin/price-rules', element: <AdminPricePage /> },
-          { path: '/admin/ski-sessions', element: routePage('B-08 · SKI CAPACITY', '滑雪场次容量', '只建立管理入口，不提供任意目标状态提交。', 'F-04 待裁定', true) },
-          { path: '/admin/lift-slots', element: routePage('B-09 · LIFT CAPACITY', '缆车时段容量', '容量修改接口待契约补足。', 'F-04 待裁定', true) },
-          { path: '/admin/equipment/models', element: <StockPage /> },
-          { path: '/admin/equipment/assets', element: routePage('B-11 · ASSETS', '装备资产与维修', '写操作必须使用已实现状态机，不制作缺少查询契约的假列表。', 'F-06 待裁定', true) },
-          { path: '/admin/verify', element: <VerificationPage /> },
-          { path: '/admin/statistics', element: <OverviewPage /> },
+          { path: '/admin', handle: '运营概览', element: <OverviewPage /> },
+          { path: '/admin/orders', handle: '订单管理', element: <AdminOrdersPage /> },
+          { path: '/admin/orders/:orderId', handle: '订单管理详情', element: <OrderDetailPage admin /> },
+          { path: '/admin/resources', handle: '住宿资源', element: <AdminResourcesPage /> },
+          { path: '/admin/resources/:resourceUnitId/calendar', handle: '房态日历', element: <AdminCalendarPage /> },
+          { path: '/admin/price-rules', handle: '价格管理', element: <AdminPricePage /> },
+          { path: '/admin/ski-sessions', handle: '滑雪余量', element: <CapacityPage kind="ski" /> },
+          { path: '/admin/lift-slots', handle: '缆车余量', element: <CapacityPage kind="lift" /> },
+          { path: '/admin/equipment/models', handle: '装备库存', element: <StockPage /> },
+          { path: '/admin/equipment/assets', handle: '装备资产与维修', element: <AssetNoticePage /> },
+          { path: '/admin/verify', handle: '核销工作台', element: <VerificationPage /> },
+          { path: '/admin/statistics', handle: '统计分析', element: <OverviewPage /> },
         ],
       },
     ],
   },
-  { path: '*', element: <NotFoundPage /> },
-])
+  { path: '*', handle: '页面不存在', element: <NotFoundPage /> },
+]
+
+export const appRouter = createBrowserRouter([{ element: <PageFrame />, children: routes }])

@@ -1,15 +1,13 @@
-import { Button, Result } from 'antd'
 import { Link } from 'react-router-dom'
 
 export function ForbiddenPage() {
-  return (
-    <main className="status-page">
-      <Result
-        status="403"
-        title="无管理权限"
-        subTitle="当前账号不是管理员，无法进入运营管理端。服务端仍会独立执行权限校验。"
-        extra={<Link to="/"><Button type="primary">返回用户端</Button></Link>}
-      />
-    </main>
-  )
+  return <main className="status-page">
+    <section>
+      <span>SNOWFIELD / 403</span>
+      <h1>无管理权限</h1>
+      <p>当前账户无法进入运营后台。请使用管理员账户登录，或返回雪野营地。</p>
+      <Link to="/">返回用户端</Link>
+      <Link to="/admin/login">运营登录</Link>
+    </section>
+  </main>
 }
