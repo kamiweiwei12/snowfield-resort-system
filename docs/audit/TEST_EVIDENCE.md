@@ -1841,3 +1841,10 @@
 - node + Playwright / Chrome 加载 dist，API 全部拦截。首次脚本使用隐式浏览上下文创建额外页失败 exit 1，改为显式上下文后两轮全路由 PASS exit 0。29 路由含兜底页，各 320/375/768/1152/1440 宽。检查 main、标题、文档宽度、嵌套链接按钮、页面异常。抽查帮助、个人资料、余量和 404 截图。含空态和示例数据，不代表所有业务状态。
 - 流程 PASS exit 0。首页锚点、页脚进入帮助回顶和 main 焦点、Enter 展开问题、资料缺电话、滑雪切换缆车、空结果、断网重试、清日期移除结果、资产页转库存及 404 返回。
 - git diff --check PASS exit 0。沙箱服务查询受限，外部只读复核 PostgreSQL 18 Running，curl.exe GET 127.0.0.1:8080/api/v1/campgrounds 连接失败 exit 7。真实联调、数据库、后端测试、JMeter、真机及人工验收 NOT RUN。完整对比度与读屏测试 UNVERIFIED。
+
+## TE-20261225-DB11 | 2026-12-25 22:00–22:16 +08:00 Windows · feature/alpine-home 基于 3904afc
+- PASS exit 0。PostgreSQL 16 pg_dump -Fc、Get-FileHash SHA256、隔离容器 pg_restore --exit-on-error -O -x。备份 SHA256 D0448A6E26D5961B42EE85432CB38B9D177A450FBAE41C395EDF8A0914BE0F9F，原库与恢复库各 41 表、10 条迁移、2 营地、1 订单。Java 21 临时副本 mvn -o -B -Dmaven.test.skip=true package 成功。
+- PASS exit 0。java -jar 先连恢复库 1812 后连原测试库 5533，两次均校验 11 条、只应用 V11。psql -X -v ON_ERROR_STOP=1 事务插入均成功。最终 11 条成功迁移、7 个视图全部可查询、全库 16 个住宿单元、1 笔原订单。默认 snowfield 公共表数仍为 0。
+- PASS exit 0。Node fetch 访问隔离副本 18080。注册顾客与测试人员，仅在副本分配测试 ADMIN 角色并重新登录，顾客查后台被拒。12 月 26 日木屋报价 1280，票 188、缆车 90、两套装备含押金 300，总计 1858 元。下单重放同订单，模拟失败后成功签发两码，重放不再签发，详情确认、列表可见。整单取消退款、重放，住宿/装备/票/缆车从 15/8/20/30 降至 14/6/19/29 后恢复，统计实收减少 1858。另一笔 338 元订单在短时场次开始后核销、同键重放成功，新键拒绝重复，取件与归还成功，当日 skiUsed=1。临时租赁 ID 由副本只读 SQL 获取，非后台取还页面验收。
+- 原测试库 8080 前端联调。首轮 Playwright 代理覆盖请求头，报价 400 导致超时 exit 1。保留原请求头后 node + Chrome 加载 frontend/dist、转发真实 API PASS exit 0。1440/375 各查 2026-12-26 营地 1，15 处住宿、首项详情报价、票 20、课程 6、缆车 30、装备 8，26 请求均 200。原库未创建测试订单。
+- git diff --check exit 0。完整 JUnit、并发压测、定时任务、全流程浏览器支付与人工验收 NOT RUN，本轮限定本机迁移及联调。

@@ -1486,3 +1486,8 @@ booking/application/BookingApplicationService  (@Transactional)
 
 ## OP-20261225-SITE | 2026-12-25 20:36–20:42 +08:00
 负责人同意全站审查。feature/alpine-home@574ce1b fetch 后同名远端 0/0、相对 develop 0/6，gh 未列出同分支 PR。仅改前端与文档，去除内部占位说明，复用已冻结查询和原权限。未启动后端、执行迁移或操作业务数据。仅同步同名功能分支，排除 scripts/demo。
+
+## OP-20261225-DB11 | 2026-12-25 22:00–22:16 +08:00
+负责人明确授权备份、V11、演示数据和业务闭环。feature/alpine-home@3904afc fetch 后 0/0，无同分支 PR。本机 snowfield-db:5533 的 snowfield_test 备份到用户 LocalAppData 下 Snowfield/Backups/20261225-2200，恢复至临时隔离容器。使用同提交临时编译副本去掉 EnableScheduling，禁 SQL 初始化，Flyway 正常校验。先在恢复副本演练，再升级目标。Docker 中途停止，重新启动后核对备份、端口、V10、1 笔订单及无其他连接，才迁移。没有执行 demo-seed.sql 的删除段。默认库未改。
+- 演示目录采用单事务，限定 snowfield_test、V11、营地 1/main 且此前无住宿类型和装备。按 demo-seed.sql 住宿目录定义追加 5 种类型、10 种模式关联、15 单元、105 条开放规则。新增双板套装 BULK 8 套，按次租金 100、押金 50 元。2026-12-26 至 2027-01-24 每日各加滑雪日票、课程、缆车一个时段。未修改既有订单、账号或价格规则。
+- 关闭临时后端，临时恢复容器已退出并移除，目标容器健康。回退时先单独恢复备份校对，覆盖原库需另行授权。仅提交审计文档，不上传数据库、日志、凭据或本地演示文件。

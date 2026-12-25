@@ -893,3 +893,6 @@ project-governance、git-pr、test-evidence 见 OP/TE-20261225-OPS。ui-ux-pro-m
 
 ## SC-20261225-SITE
 project-governance、git-pr、test-evidence 见 OP/TE-20261225-SITE。ui-ux-pro-max 用于全站适配、键盘焦点与视觉抽查。contract-change 不适用，未改变字段、接口、权限或数据库。无独立审查。
+
+## SC-20261225-DB11
+project-governance、git-pr、test-evidence 见 OP/TE-20261225-DB11。contract-change 不适用，执行已有 V11，不改契约或迁移。未做 UI 设计修改。无独立 Review。
