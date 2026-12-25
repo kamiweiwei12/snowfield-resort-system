@@ -1,16 +1,17 @@
-import { CheckCircleOutlined, ShoppingOutlined, TeamOutlined } from '@ant-design/icons'
-import { Alert, Button, Card, Descriptions, Divider, Space, Tag, Typography } from 'antd'
-import { useEffect, useMemo, useState } from 'react'
+import { ArrowLeftOutlined, ShoppingOutlined, TeamOutlined } from '@ant-design/icons'
+import { Alert, Button } from 'antd'
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { getQuote } from '../api/booking'
 import { getResource } from '../api/catalog'
-import { buildLodgingSelection, staySearchFromParams, staySearchParams, type StaySearchValues } from '../app/staySearch'
+import { buildLodgingSelection, lodgingPhoto, stayDetailParams, staySearchFromParams, type StaySearchValues } from '../app/staySearch'
 import { BookingSearch } from '../components/booking/BookingSearch'
 import { PriceDisplay } from '../components/booking/PriceDisplay'
 import { ErrorAlert } from '../components/feedback/ErrorAlert'
 import { PageSkeleton } from '../components/feedback/PageSkeleton'
 import { cartStore } from '../state/cartStore'
 import type { QuoteRequest, QuoteResponse, ResourceResponse } from '../types/api'
+import '../styles/stays.css'
 
 const emptySelections: Omit<QuoteRequest, 'lodgingSelections'> = { packageSelections: [], skiSelections: [], liftSelections: [], equipmentSelections: [] }
 
@@ -27,18 +28,27 @@ export function StayDetailPage() {
   const [campConflict, setCampConflict] = useState(false)
   const navigate = useNavigate()
 
+
+  const [edited, setEdited] = useState(false)
+  const page = Number(searchParams.get('page')) || 0
+
+  useLayoutEffect(() => { window.scrollTo(0, 0) }, [resourceUnitId])
+
   useEffect(() => {
     let active = true
     async function load() {
       setLoading(true)
+      setEdited(false)
+      setCampConflict(false)
       setError(null)
+      setQuote(null)
       try {
+        const resourceData = await getResource(resourceUnitId)
+        if (!active) return
+        setResource(resourceData)
         const selection = buildLodgingSelection(resourceUnitId, search)
-        const [resourceData, quoteData] = await Promise.all([
-          getResource(resourceUnitId),
-          getQuote({ lodgingSelections: [selection], ...emptySelections }),
-        ])
-        if (active) { setResource(resourceData); setQuote(quoteData) }
+        const price = await getQuote({ lodgingSelections: [selection], ...emptySelections })
+        if (active) setQuote(price)
       } catch (caught) {
         if (active) setError(caught)
       } finally {
@@ -47,43 +57,61 @@ export function StayDetailPage() {
     }
     void load()
     return () => { active = false }
-  }, [queryKey, resourceUnitId, retry, search])
+  }, [resourceUnitId, retry, search])
 
   function updateSearch(values: StaySearchValues) {
+    if (!resource) return
+    const next = stayDetailParams({ ...search, ...values }, resource.campgroundId, 0)
     setLoading(true)
-    setSearchParams(staySearchParams(values))
+    if (next.toString() === queryKey) setRetry(value => value + 1)
+    else setSearchParams(next)
   }
 
   function addToCart() {
-    if (!resource || !quote?.items[0]) return
+    if (edited || loading || !resource || !quote?.items[0]) return
     if (!cartStore.addLodging({ resource, quote: quote.items[0] })) return setCampConflict(true)
     navigate('/checkout')
   }
 
+  const back = <Link className="stay-back" to={`/stay?${resource ? stayDetailParams(search, resource.campgroundId, page) : queryKey}`}>
+    <ArrowLeftOutlined /> 返回住宿列表
+  </Link>
+  const failure = <ErrorAlert error={error} onRetry={() => { setLoading(true); setRetry(value => value + 1) }} />
   if (loading) return <main className="route-page"><PageSkeleton /></main>
-  if (error) return <main className="route-page"><ErrorAlert error={error} onRetry={() => { setLoading(true); setRetry((value) => value + 1) }} /></main>
-  if (!resource || !quote) return null
+  if (!resource || resource.id !== resourceUnitId) return <main className="route-page">{back}{failure}</main>
 
   return (
     <main className="stay-detail-page">
-      <section className="stay-detail-art">
-        <Link to={`/stay?${staySearchParams(search)}`}>← 返回可用资源</Link>
-        <div className={`detail-mountain resource-art-${resource.kind.toLowerCase()}`}><span>分类示意图 · 非实拍</span></div>
-      </section>
-      <section className="stay-detail-content">
-        <Typography.Text className="route-eyebrow">{resource.resourceTypeName} · {resource.code}</Typography.Text>
-        <Typography.Title>{resource.name}</Typography.Title>
-        <Space wrap><Tag icon={<TeamOutlined />}>最多 {resource.capacity} 人</Tag><Tag color="success" icon={<CheckCircleOutlined />}>服务端报价可用</Tag></Space>
-        <Typography.Paragraph className="route-description">真实库存会在创建订单时重新确认；查询与报价不建立占用。</Typography.Paragraph>
-        <BookingSearch key={queryKey} compact values={search} onSubmit={updateSearch} />
-        <Divider />
-        {campConflict && <Alert type="warning" title="一张订单只能选择同一营地" description={<Link to="/checkout">查看现有行程</Link>} />}
-        <div className="quote-heading"><div><Typography.Text type="secondary">本次住宿报价</Typography.Text><Typography.Title level={2}><PriceDisplay value={quote.totalAmount} /></Typography.Title></div><Button type="primary" size="large" icon={<ShoppingOutlined />} onClick={addToCart}>加入订单</Button></div>
-        <Alert showIcon type="info" title="价格由服务端逐日计算" description="订单提交时会再次计算；如价格变化，将在写入前提示确认。" />
-        <Card className="price-breakdown" title="逐日价格说明">
-          <Descriptions column={1} items={quote.items[0]?.dailyPrices.map((day) => ({ key: day.serviceDate, label: day.serviceDate, children: <><PriceDisplay value={day.amount} /><Typography.Text type="secondary"> · {day.explanation}</Typography.Text></> }))} />
-        </Card>
-      </section>
+      {back}
+      <div className="stay-split">
+        <div className="stay-photo">
+          <img src={lodgingPhoto(resource.kind)} alt="" />
+          <span>风光示意 · 非房型实拍</span>
+        </div>
+        <section className="stay-offer">
+          <span className="stay-label">{resource.resourceTypeName} · {resource.code}</span>
+          <h1>{resource.name}</h1>
+          <p><TeamOutlined /> 最多 {resource.capacity} 人　·　{resource.stayModes.map(mode => mode === 'OVERNIGHT' ? '过夜' : '日间').join(' / ')}</p>
+          <BookingSearch key={queryKey} compact values={search} onSubmit={updateSearch}
+            onEdit={() => { setEdited(true); setCampConflict(false) }} />
+          {edited ? <p role="status">条件已修改，请更新报价后再加入行程。</p>
+            : error || !quote?.items[0] ? failure : <>
+              <div className="stay-total">
+                <div>本次住宿合计<PriceDisplay value={quote.totalAmount} /></div>
+                <Button type="primary" size="large" icon={<ShoppingOutlined />} onClick={addToCart}>加入行程</Button>
+              </div>
+              <p>加入行程不会锁定房源。下单前会再次核对价格和余量。</p>
+              {campConflict && <Alert type="warning" title="一张订单只能选择同一营地" description={<Link to="/checkout">查看现有行程</Link>} />}
+              <details className="stay-breakdown" open>
+                <summary>逐日价格明细</summary>
+                {quote.items[0].dailyPrices.map(day => <div key={day.serviceDate}>
+                  <div><time>{day.serviceDate}</time><p>{day.explanation}</p></div>
+                  <PriceDisplay value={day.amount} />
+                </div>)}
+              </details>
+            </>}
+        </section>
+      </div>
     </main>
   )
 }

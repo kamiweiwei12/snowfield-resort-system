@@ -8,9 +8,10 @@ const resourceKinds = [
   ['HOMESTAY_ROOM', '民宿房间'], ['CABIN', '山地木屋'],
 ] as const
 
-export function BookingSearch({ values, onSubmit, compact = false, home = false, campgrounds = [] }: {
+export function BookingSearch({ values, onSubmit, onEdit, compact = false, home = false, campgrounds = [] }: {
   values: StaySearchValues
   onSubmit: (values: StaySearchValues) => void
+  onEdit?: () => void
   compact?: boolean
   home?: boolean
   campgrounds?: CampgroundResponse[]
@@ -29,7 +30,7 @@ export function BookingSearch({ values, onSubmit, compact = false, home = false,
   }
 
   return (
-    <Form className={`booking-search ${compact ? 'booking-search-compact' : ''}`} form={form} layout="vertical" initialValues={values} onFinish={submit} requiredMark={false}>
+    <Form className={`booking-search ${compact ? 'booking-search-compact' : ''}`} form={form} layout="vertical" initialValues={values} onValuesChange={onEdit} onFinish={submit} requiredMark={false}>
       {!compact && campgrounds.length > (home ? 1 : 0) && (
         <Form.Item name="campgroundId" label="营地" rules={[{ required: true, message: '请选择营地' }]}>
           <Select options={campgrounds.map((campground) => ({ value: campground.id, label: campground.name }))} />
@@ -54,8 +55,8 @@ export function BookingSearch({ values, onSubmit, compact = false, home = false,
           <Select allowClear placeholder="全部类型" options={resourceKinds.map(([value, label]) => ({ value, label }))} />
         </Form.Item>
       )}
-      <Form.Item className="booking-search-action" label={home ? undefined : ' '}>
-        <Button block type="primary" htmlType="submit">{home ? <>查询住宿 <ArrowRightOutlined /></> : '查询可用资源'}</Button>
+      <Form.Item className="booking-search-action" label={compact || home ? undefined : ' '}>
+        <Button block type="primary" htmlType="submit">{home ? <>查询住宿 <ArrowRightOutlined /></> : compact ? '更新报价' : '查询住宿'}</Button>
       </Form.Item>
     </Form>
   )

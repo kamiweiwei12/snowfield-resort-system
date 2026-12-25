@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { buildLodgingSelection, defaultStaySearch, normalizeStaySearch, staySearchFromParams, staySearchParams } from './staySearch.ts'
+import { buildLodgingSelection, defaultStaySearch, lodgingPhoto, normalizeStaySearch, stayDetailParams, staySearchFromParams, staySearchParams } from './staySearch.ts'
 
 test('home day pass ignores a cleared departure and preserves the chosen campground', () => {
   const search = normalizeStaySearch({ ...defaultStaySearch(), campgroundId: '7', stayMode: 'DAY_PASS', departureDate: '' })
@@ -42,4 +42,18 @@ test('default search starts tomorrow in Shanghai', () => {
   assert.deepEqual(defaultStaySearch(new Date('2026-12-01T16:30:00Z')), {
     arrivalDate: '2026-12-03', departureDate: '2026-12-04', stayMode: 'OVERNIGHT', guestCount: 2,
   })
+})
+
+test('detail link keeps the selected filters, actual campground and return page', () => {
+  const search = { ...defaultStaySearch(), campgroundId: '6', resourceKind: 'CABIN' as const }
+  const params = stayDetailParams(search, '7', 2)
+  assert.deepEqual(staySearchFromParams(params), { ...search, campgroundId: '7' })
+  assert.equal(params.get('page'), '2')
+  assert.equal(stayDetailParams(search, '7', 0).has('page'), false)
+})
+
+test('every lodging category has a local landscape illustration', () => {
+  for (const kind of ['CABIN', 'HOMESTAY_ROOM', 'GRASS_SITE', 'PLATFORM_SITE', 'RV_SITE'] as const) {
+    assert.match(lodgingPhoto(kind), /^\/alpine\/[a-z]+\.jpg$/)
+  }
 })

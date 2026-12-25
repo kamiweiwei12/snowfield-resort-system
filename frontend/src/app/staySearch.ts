@@ -81,3 +81,19 @@ export function staySearchParams(values: StaySearchValues) {
   if (values.resourceKind) params.set('resourceKind', values.resourceKind)
   return params
 }
+
+export function lodgingPhoto(kind: ResourceKind) {
+  switch (kind) {
+    case 'CABIN': return '/alpine/lake.jpg'
+    case 'HOMESTAY_ROOM': return '/alpine/lodge.jpg'
+    case 'GRASS_SITE': return '/alpine/camp.jpg'
+    case 'PLATFORM_SITE': return '/alpine/forest.jpg'
+    case 'RV_SITE': return '/alpine/valley.jpg'
+  }
+}
+
+export function stayDetailParams(search: StaySearchValues, campgroundId: string, page: number) {
+  const params = staySearchParams({ ...search, campgroundId })
+  if (page > 0) params.set('page', String(page))
+  return params
+}

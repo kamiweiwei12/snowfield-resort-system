@@ -1467,3 +1467,6 @@ booking/application/BookingApplicationService  (@Transactional)
 
 ## OP-20261225-HOME | 2026-12-25 +08:00
 负责人选择 A 并要求继续。11:41 直连 fetch，原功能分支与上游 0/0，切换 develop 并 pull --ff-only，创建 feature/alpine-home（8c0f23a），仅复制四张已选原型摄影。13:41 恢复时 fetch 后仍为 0/0。修改 C-01、共享导航和住宿表单，未改 API、数据库或依赖。仅暂存首页相关文件，不纳入 scripts/demo 未跟踪内容。按同名任务分支同步，未合并。
+
+## OP-20261225-STAY | 2026-12-25 14:33–14:38 +08:00
+负责人指示继续 A 的住宿列表和详情优化。feature/alpine-home@fdb82c5 与上游 0/0，基于 develop 多首页一提交，继续同一前端工作单元。复用既有 API、报价、购物车和 checkout。未改数据库、公共契约或依赖，不包含 scripts/demo 本地资料。仅向同名分支同步。

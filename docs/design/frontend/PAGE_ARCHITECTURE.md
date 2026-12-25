@@ -93,6 +93,8 @@
 
 ### C-02 夏季住宿列表 `/stay`
 
+2026-12-25 A 方案实现说明。搜索与详情沿用 arrivalDate / departureDate，调用 API 时转换为业务时刻。结果展示基础价，进入详情时携带实际营地、类型和页码。摄影仅作风光示意，新增 Unsplash [森林](https://images.unsplash.com/photo-1473448912268-2022ce9509d8)、[山居](https://images.unsplash.com/photo-1551524164-687a55dd1126)、[山谷](https://images.unsplash.com/photo-1464822759023-fed622ff2c3b)。
+
 - **功能**：以查询参数驱动的住宿搜索；类型/模式/人数筛选；可用资源卡片网格；分页。
 - **依赖数据**：`GET /availability/resources`（`PageResponse<AvailabilityResourceResponse>`）、`GET /resource-types`（筛选选项）、`POST /quotes`（选中后报价，可选）。
 - **接口**：`GET /availability/resources?campgroundId&stayMode&startAt&endAt&guestCount&resourceKind&page&size`。
@@ -104,6 +106,8 @@
 - **备注**：`resourceKind` 只有一组固定枚举（`GRASS_SITE/PLATFORM_SITE/RV_SITE/HOMESTAY_ROOM/CABIN`），筛选器直接映射，不做“帐篷/房车”等新分类。
 
 ### C-03 住宿资源详情 `/stay/:resourceUnitId`
+
+2026-12-25 实现说明。沿用当前加入行程后前往 /checkout 的路径。编辑条件即隐藏旧报价和加入入口，点击更新报价后才可继续。原条件重查保持返回页，变更条件后回列表从第一页开始。以下为原规划。
 
 - **功能**：资源信息（名称、类型、容量、支持模式、基础价）；日期/人数调整后实时重新报价；逐日价格解释；加入购物车。
 - **依赖数据**：`GET /resources/:id`（`ResourceResponse`）、`POST /quotes`（`QuoteResponse`）。

@@ -1809,3 +1809,8 @@
 - node + Playwright 驱动 Chrome 使用 dist 和拦截的本地 API。单营地 320/375/768/1024/1152/1440、多营地 375/768/1152/1440 无页面横向溢出。山景前后切换、手机菜单 Esc、单营地 6 与第二营地 7 跳转、768 住宿列表、断网重试到空列表和冬季入口 PASS，独立首轮 exit 0。扩展测试首轮 FAIL exit 1，模拟 /users/me 误返分页数据导致超时。按 UserResponse 修正测试响应后，过夜同日拦截、清空离店转日间同日跳转、管理员长名及移动订单入口 PASS exit 0。非真实登录或授权验证。
 - 复测步骤：打开 /，切换山景，选择第二营地并提交，核对 /stay 查询参数。返回后清空离店日期，改日间并提交，核对 arrivalDate 与 departureDate 相同。375px 展开菜单按 Esc，重新展开访问订单。真实数据库、后端回归、JMeter、真机和负责人验收 NOT RUN，本次仅前端。
 - git diff --check exit 0，只有换行转换提示。
+
+## TE-20261225-STAY | Windows +08:00 · 2026-12-25 14:33–14:38 · feature/alpine-home 基于 fdb82c5
+- frontend 下 npm.cmd test 首轮 31/31，新增链接参数、五种资源图片路径回归后 33/33，npm.cmd run lint、npm.cmd run build 两轮 PASS exit 0。OverviewPage 538.03 kB 警告保留。
+- node + Playwright，Chrome 加载 dist，拦截 API 使用示例营地 6、7 和模拟报价。首页选择 7 → /stay 保留 7 → 同条件重查、空结果再查 → 进入木屋详情 → 原条件更新报价 → 人数改为 3 后旧加入按钮消失 → 模拟报价断网并重试 → 加入行程，确认 /checkout 渲染及本地购物车营地 7、人数 3。320/375/768/1024/1440 两页测 scrollWidth 与控件右界，回归新增跨页 scrollY=0 断言。首轮流程 PASS，两次合并生成预览图在业务断言后因拦截 file URL 和过早解除路由分别 FAIL exit 1。拆开复跑流程 PASS exit 0，预览读取 4 张图 PASS exit 0。
+- git diff --check exit 0，仅换行提示。数据库、真实接口、真实下单、后端回归、JMeter、人工验收 NOT RUN，范围限顾客端展示和交互。
