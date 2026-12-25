@@ -1491,3 +1491,6 @@ booking/application/BookingApplicationService  (@Transactional)
 负责人明确授权备份、V11、演示数据和业务闭环。feature/alpine-home@3904afc fetch 后 0/0，无同分支 PR。本机 snowfield-db:5533 的 snowfield_test 备份到用户 LocalAppData 下 Snowfield/Backups/20261225-2200，恢复至临时隔离容器。使用同提交临时编译副本去掉 EnableScheduling，禁 SQL 初始化，Flyway 正常校验。先在恢复副本演练，再升级目标。Docker 中途停止，重新启动后核对备份、端口、V10、1 笔订单及无其他连接，才迁移。没有执行 demo-seed.sql 的删除段。默认库未改。
 - 演示目录采用单事务，限定 snowfield_test、V11、营地 1/main 且此前无住宿类型和装备。按 demo-seed.sql 住宿目录定义追加 5 种类型、10 种模式关联、15 单元、105 条开放规则。新增双板套装 BULK 8 套，按次租金 100、押金 50 元。2026-12-26 至 2027-01-24 每日各加滑雪日票、课程、缆车一个时段。未修改既有订单、账号或价格规则。
 - 关闭临时后端，临时恢复容器已退出并移除，目标容器健康。回退时先单独恢复备份校对，覆盖原库需另行授权。仅提交审计文档，不上传数据库、日志、凭据或本地演示文件。
+
+## OP-20261225-LIVE | 2026-12-25 22:24–22:26 +08:00
+负责人同意启动完整前后端并浏览器验收。feature/alpine-home@c882d42 fetch 后同名分支 0/0，无对应 PR。从 5533 snowfield_test 经 pg_dump 流式恢复至临时 PostgreSQL 16，启用完整后端及 Vite，仅回环地址，保留运行供体验。原库不写入。无代码变更，截图与临时账号不入库。

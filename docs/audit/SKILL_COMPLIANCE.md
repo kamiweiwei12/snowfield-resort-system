@@ -896,3 +896,6 @@ project-governance、git-pr、test-evidence 见 OP/TE-20261225-SITE。ui-ux-pro-
 
 ## SC-20261225-DB11
 project-governance、git-pr、test-evidence 见 OP/TE-20261225-DB11。contract-change 不适用，执行已有 V11，不改契约或迁移。未做 UI 设计修改。无独立 Review。
+
+## SC-20261225-LIVE
+project-governance、git-pr、test-evidence 见 OP/TE-20261225-LIVE。ui-ux-pro-max 用于响应式复核。contract-change 不适用，未改契约。无独立审查。
