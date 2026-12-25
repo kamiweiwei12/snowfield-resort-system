@@ -24,6 +24,10 @@ export function defaultStaySearch(now = new Date()): StaySearchValues {
   return { arrivalDate, departureDate: addDays(arrivalDate, 1), stayMode: 'OVERNIGHT', guestCount: 2 }
 }
 
+export function normalizeStaySearch(values: StaySearchValues): StaySearchValues {
+  return values.stayMode === 'DAY_PASS' ? { ...values, departureDate: values.arrivalDate } : values
+}
+
 export function buildLodgingSelection(resourceUnitId: string, values: StaySearchValues): LodgingSelection {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(values.arrivalDate) || !/^\d{4}-\d{2}-\d{2}$/.test(values.departureDate)) {
     throw new Error('请选择有效日期')

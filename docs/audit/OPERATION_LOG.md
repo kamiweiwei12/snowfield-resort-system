@@ -1464,3 +1464,6 @@ booking/application/BookingApplicationService  (@Transactional)
 
 ## OP-20261224-06 | 冬季验收
 负责人确认验收及检查通过后合入 develop。fetch 后领先 1 落后 0，工作树干净，远端仅 #26。冬季任务改用 UI-05，避免与原设计 UI-04 重号。
+
+## OP-20261225-HOME | 2026-12-25 +08:00
+负责人选择 A 并要求继续。11:41 直连 fetch，原功能分支与上游 0/0，切换 develop 并 pull --ff-only，创建 feature/alpine-home（8c0f23a），仅复制四张已选原型摄影。13:41 恢复时 fetch 后仍为 0/0。修改 C-01、共享导航和住宿表单，未改 API、数据库或依赖。仅暂存首页相关文件，不纳入 scripts/demo 未跟踪内容。按同名任务分支同步，未合并。

@@ -872,3 +872,6 @@ project-governance、git-pr 见 OP-20261224-05，test-evidence 见 TE-20261224-0
 
 ## SC-20261224-06
 project-governance、git-pr、test-evidence 见 OP/TE-20261224-06。验收记录不涉及契约变更，contract-change 随下一单元 D-033 执行。
+
+## SC-20261225-HOME
+project-governance、git-pr、test-evidence 见 OP/TE-20261225-HOME。ui-ux-pro-max 用于首页原型、触控焦点及断点检查，按已选 A 与 Alpine Clarity 实施。contract-change 不适用，复用现有路由、DTO 和接口，未改公共契约。未独立 Review。

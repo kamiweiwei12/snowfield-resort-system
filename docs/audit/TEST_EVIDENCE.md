@@ -1803,3 +1803,9 @@
 
 ## TE-20261224-06 | D-032 验收
 2026-12-24 15:24 +08:00，feature/winter-checkout@0de13e5。负责人回复「通过，下一步」，按整体通过登记，未提供分项截图，不推断逐项结果。自动化见 TE-20261224-05。git diff --check origin/develop...HEAD exit 0，无输出。本次仅记录，自动化 NOT RUN。
+
+## TE-20261225-HOME | Windows +08:00 · 2026-12-25 13:41–13:46 · feature/alpine-home 基于 8c0f23a
+- frontend 执行 npm.cmd test 首轮 30/30，补日间回归后 31/31。npm.cmd run lint、npm.cmd run build 两轮 PASS，exit 0。已有 OverviewPage 包较大警告（538.03 kB）。
+- node + Playwright 驱动 Chrome 使用 dist 和拦截的本地 API。单营地 320/375/768/1024/1152/1440、多营地 375/768/1152/1440 无页面横向溢出。山景前后切换、手机菜单 Esc、单营地 6 与第二营地 7 跳转、768 住宿列表、断网重试到空列表和冬季入口 PASS，独立首轮 exit 0。扩展测试首轮 FAIL exit 1，模拟 /users/me 误返分页数据导致超时。按 UserResponse 修正测试响应后，过夜同日拦截、清空离店转日间同日跳转、管理员长名及移动订单入口 PASS exit 0。非真实登录或授权验证。
+- 复测步骤：打开 /，切换山景，选择第二营地并提交，核对 /stay 查询参数。返回后清空离店日期，改日间并提交，核对 arrivalDate 与 departureDate 相同。375px 展开菜单按 Esc，重新展开访问订单。真实数据库、后端回归、JMeter、真机和负责人验收 NOT RUN，本次仅前端。
+- git diff --check exit 0，只有换行转换提示。

@@ -1,61 +1,66 @@
-import { ShoppingCartOutlined, UserOutlined } from '@ant-design/icons'
-import { Badge, Button, Layout, Menu, Space, Typography } from 'antd'
-import { useSyncExternalStore } from 'react'
-import { Link, Outlet, useLocation } from 'react-router-dom'
+import { MenuOutlined, ShoppingCartOutlined, UserOutlined } from '@ant-design/icons'
+import { Badge, Drawer, Layout } from 'antd'
+import { useState, useSyncExternalStore } from 'react'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { authStore } from '../state/authStore'
 import { cartStore } from '../state/cartStore'
+import '../styles/site.css'
 
-const { Header, Content, Footer } = Layout
-
-function currentSection(pathname: string) {
-  if (pathname.startsWith('/stay')) return '/stay'
-  if (pathname.startsWith('/ski')) return '/ski'
-  if (pathname.startsWith('/me') || pathname.startsWith('/orders')) return '/me/orders'
-  return pathname === '/' ? '/' : ''
+function Brand() {
+  return <Link className="snow-brand" to="/" aria-label="Snowfield Resort 首页">
+    <svg aria-hidden="true" viewBox="0 0 52 40" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
+      <path d="M2 30 19 8l8 11L36 5l14 25H2zm11 0 8-10 8 10m-9 0L36 5m-7 12 5 4 5-3 6 12M5 35h42" />
+      <circle cx="7" cy="10" r="3" />
+    </svg>
+    <span>SNOWFIELD<small>雪野营地</small></span>
+  </Link>
 }
 
 export function SiteLayout() {
-  const location = useLocation()
-  const selected = currentSection(location.pathname)
-  const auth = useSyncExternalStore(authStore.subscribe, authStore.getSnapshot, authStore.getSnapshot)
+  const { pathname } = useLocation()
+  const [open, setOpen] = useState(false)
+  const { user } = useSyncExternalStore(authStore.subscribe, authStore.getSnapshot, authStore.getSnapshot)
   const cart = useSyncExternalStore(cartStore.subscribe, cartStore.getSnapshot, cartStore.getSnapshot)
+  const count = cart.lodgingItems.length + cart.winterItems.length
+  const links = <>
+    <NavLink to="/stay">夏季营地</NavLink>
+    <NavLink to="/ski">冬季滑雪</NavLink>
+    {pathname === '/' ? <a href="#experiences">山野体验</a> : <Link to="/">首页</Link>}
+    <NavLink to="/me/orders">我的订单</NavLink>
+    {user?.roles.includes('ADMIN') && <Link to="/admin">管理端</Link>}
+  </>
+  const logout = user && <button type="button" onClick={() => authStore.logout()}>退出</button>
 
   return (
     <Layout className="site-shell">
-      <Header className="site-header">
-        <Link className="brand-link" to="/" aria-label="Snowfield Resort 首页">
-          <span className="brand-mark" aria-hidden="true">S</span>
-          <span>Snowfield Resort</span>
-        </Link>
-        <Menu
-          mode="horizontal"
-          selectedKeys={selected ? [selected] : []}
-          items={[
-            { key: '/', label: <Link to="/">首页</Link> },
-            { key: '/stay', label: <Link to="/stay">夏季营地</Link> },
-            { key: '/ski', label: <Link to="/ski">冬季滑雪</Link> },
-            { key: '/me/orders', label: <Link to="/me/orders">我的订单</Link> },
-          ]}
-        />
-        <Space>
-          <Link to="/checkout"><Badge size="small" count={cart.lodgingItems.length + cart.winterItems.length}><Button type="text" aria-label="订单确认" icon={<ShoppingCartOutlined />} /></Badge></Link>
-          {auth.user ? (
-            <>
-              {auth.user.roles.includes('ADMIN') && <Link to="/admin"><Button type="text">管理端</Button></Link>}
-              <Link to="/me/profile"><Button icon={<UserOutlined />}>{auth.user.displayName}</Button></Link>
-              <Button type="text" onClick={() => authStore.logout()}>退出</Button>
-            </>
-          ) : <Link to="/login"><Button icon={<UserOutlined />}>登录</Button></Link>}
-        </Space>
-      </Header>
-      <Content className="site-content"><Outlet /></Content>
-      <Footer className="site-footer">
-        <Space orientation="vertical" size={4}>
-          <Typography.Text strong>Snowfield Resort 雪野营地</Typography.Text>
-          <Typography.Text type="secondary">季节性山地度假预订与运营平台 · 模拟支付</Typography.Text>
-        </Space>
+      <header className={pathname === '/' ? 'snow-header over-lake' : 'snow-header'}>
+        <Brand />
+        <nav aria-label="主导航">{links}</nav>
+        <div className="snow-account">
+          <Link to="/checkout" aria-label={`确认行程，购物车 ${count} 项`}>
+            <Badge size="small" count={count}><ShoppingCartOutlined /></Badge>
+          </Link>
+          <Link to={user ? '/me/profile' : '/login'} aria-label={user ? '个人资料' : '登录'}>
+            <UserOutlined /><span className="account-name">{user?.displayName ?? '登录'}</span>
+          </Link>
+          {logout}
+          <button type="button" className="snow-menu" aria-label="打开菜单" aria-expanded={open} onClick={() => setOpen(true)}><MenuOutlined /></button>
+        </div>
+      </header>
+      <Drawer title="探索雪野" open={open} onClose={() => setOpen(false)} size="min(340px, 92vw)">
+        <nav className="snow-drawer" aria-label="移动导航" onClick={() => setOpen(false)}>
+          {links}
+          <Link to="/ski/lifts">缆车预约</Link>
+          <Link to="/ski/rental">装备租赁</Link>
+          {logout}
+        </nav>
+      </Drawer>
+      <div className="site-content"><Outlet /></div>
+      <footer className="snow-footer">
+        <Brand />
+        <span>Snowfield Resort · 课程项目 · 模拟支付</span>
         <Link to="/about">关于项目</Link>
-      </Footer>
+      </footer>
     </Layout>
   )
 }

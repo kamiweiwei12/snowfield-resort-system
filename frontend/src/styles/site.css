@@ -1,0 +1,69 @@
+.snow-header, .snow-footer, .snow-header nav, .snow-account, .snow-brand {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.snow-header, .snow-footer {
+  justify-content: space-between;
+  padding: 0 max(6vw, (100vw - 1440px) / 2);
+}
+.snow-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  min-height: 72px;
+  background: var(--color-snow-50);
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-alpine-900);
+}
+.snow-header.over-lake {
+  position: absolute;
+  inset: 0 0 auto;
+  min-height: 88px;
+  color: white;
+  background: transparent;
+  border-color: #ffffff52;
+}
+.snow-header a, .snow-footer a, .snow-account .ant-badge { color: inherit; }
+.snow-header nav a, .snow-account a, .snow-header button, .snow-drawer > *, .snow-footer a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.snow-header nav a.active, .snow-header a:hover, .snow-footer a:hover, .snow-header button:hover {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+.snow-header button, .snow-drawer button, .alpine-slider button {
+  color: inherit;
+  cursor: pointer;
+  background: transparent;
+  padding: 0;
+  border: none;
+}
+.snow-brand { gap: 10px; font: 600 19px Georgia, serif; letter-spacing: .12em; text-align: center; }
+.snow-brand svg { width: 48px; }
+.snow-brand small { display: block; margin-top: 4px; font: 12px SimSun, serif; letter-spacing: .42em; }
+.snow-account { gap: 14px; }
+.snow-account a, .snow-account button { min-width: 44px; justify-content: center; gap: 8px; }
+.snow-account .anticon { font-size: 20px; }
+.account-name { max-width: 8em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.snow-account .snow-menu { display: none; }
+.snow-drawer > * { width: 100%; border-bottom: 1px solid var(--color-border); min-height: 52px; }
+.snow-footer { padding-block: 32px; color: white; background: var(--color-alpine-900); }
+.snow-header :focus-visible, .alpine-home :focus-visible, .snow-footer :focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+@media (max-width: 1150px) {
+  .snow-header nav, .snow-account .account-name, .snow-account button:not(.snow-menu) { display: none; }
+  .snow-account .snow-menu { display: flex; }
+  .snow-account { gap: 0; }
+}
+@media (max-width: 760px) {
+  .snow-header, .snow-header.over-lake { min-height: 68px; padding-inline: 4vw; gap: 0; }
+  .snow-brand { font-size: 14px; gap: 6px; }
+  .snow-brand svg { width: 32px; }
+  .snow-brand small { font-size: 10px; }
+  .snow-footer { flex-direction: column; align-items: flex-start; gap: 12px; }
+}

@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { buildLodgingSelection, defaultStaySearch, staySearchFromParams, staySearchParams } from './staySearch.ts'
+import { buildLodgingSelection, defaultStaySearch, normalizeStaySearch, staySearchFromParams, staySearchParams } from './staySearch.ts'
+
+test('home day pass ignores a cleared departure and preserves the chosen campground', () => {
+  const search = normalizeStaySearch({ ...defaultStaySearch(), campgroundId: '7', stayMode: 'DAY_PASS', departureDate: '' })
+  const result = staySearchFromParams(staySearchParams(search))
+  assert.equal(result.campgroundId, '7')
+  assert.equal(result.departureDate, result.arrivalDate)
+  assert.equal(buildLodgingSelection('9', result).endAt, result.arrivalDate + 'T18:00:00+08:00')
+})
 
 test('overnight search uses the frozen Shanghai check-in and check-out times', () => {
   assert.deepEqual(buildLodgingSelection('9', {

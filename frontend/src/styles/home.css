@@ -1,0 +1,97 @@
+.alpine-home {
+  --edge: max(6vw, (100vw - 1440px) / 2);
+  background: #f8f8f3;
+  color: var(--color-alpine-900);
+}
+.alpine-home h1, .alpine-home h2, .alpine-home h3, .alpine-home p { margin: 0; color: inherit; }
+.alpine-home a { color: inherit; display: inline-flex; gap: 14px; align-items: center; min-height: 44px; }
+.alpine-home a:hover { text-decoration: underline; text-underline-offset: 5px; }
+.alpine-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  isolation: isolate;
+  min-height: clamp(600px, 48vw, 840px);
+  padding: 120px var(--edge);
+  color: white;
+  background: var(--color-alpine-900);
+}
+.alpine-hero > img, .alpine-hero::before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+.alpine-hero::before {
+  content: '';
+  background: linear-gradient(90deg, #041e30ac, transparent 85%), linear-gradient(#091f32ac, transparent 48%, #05212b66);
+  z-index: -1;
+}
+.alpine-kicker { display: flex; align-items: center; gap: 14px; text-transform: uppercase; font: 600 11px Arial, sans-serif; letter-spacing: .22em; }
+.alpine-kicker::before { content: ''; width: 38px; border-top: 1px solid; }
+.alpine-hero h1 { margin: 24px 0 20px; font: 400 clamp(52px, 5.3vw, 88px)/1.22 var(--font-display); letter-spacing: .055em; }
+.alpine-hero p { font-size: 16px; letter-spacing: .13em; }
+.alpine-seasons { display: flex; gap: 32px; margin-top: 30px; font-size: 16px; }
+.alpine-seasons a { border-bottom: 1px solid #ffffffb3; }
+.alpine-slider { position: absolute; right: var(--edge); bottom: 102px; display: flex; gap: 12px; align-items: center; }
+.alpine-slider > span { margin-right: 8px; font: italic 19px Georgia, serif; }
+.alpine-slider button { width: 46px; height: 46px; border-radius: 50%; border: 1px solid; background: #10283245; font-size: 19px; }
+.alpine-slider button:hover { background: var(--color-alpine-700); }
+.home-search {
+  margin: -54px var(--edge) 0;
+  position: relative;
+  padding: 24px 2vw;
+  background: white;
+  box-shadow: var(--shadow-card);
+  border-radius: 6px;
+  min-height: 108px;
+}
+.home-search .page-state { padding: 0; }
+.home-search .booking-search {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  box-shadow: none;
+  max-width: none;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  align-items: start;
+}
+.home-search .booking-search:has(> :nth-child(6)) { grid-template-columns: repeat(5, minmax(0, 1fr)) auto; }
+.home-search .ant-form-item { min-width: 0; }
+.home-search .ant-form-item:not(:first-child, .booking-search-action) { padding-left: 1.3vw; border-left: 1px solid var(--color-border); }
+.home-search .ant-form-item-label label { color: var(--color-text-secondary); font-size: 13px; gap: 8px; }
+.home-search .booking-search-action { align-self: start; }
+.home-search .booking-search-action button { min-height: 60px; font-size: 16px; letter-spacing: .08em; gap: 18px; border-radius: 4px; }
+.alpine-guide { padding: clamp(44px, 5vw, 84px) var(--edge); }
+.alpine-guide .alpine-kicker { color: #90512c; }
+.alpine-guide h2 { font: 400 clamp(28px, 2.7vw, 50px) var(--font-display); margin: 12px 0 26px; }
+.guide-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2vw; margin-bottom: 20px; }
+.guide-grid a { display: block; }
+.guide-grid img { width: 100%; aspect-ratio: 1.48; object-fit: cover; border-radius: 4px; }
+.guide-grid h3 { margin: 14px 0 6px; display: flex; align-items: center; justify-content: space-between; font-size: 20px; }
+.guide-grid p { color: var(--color-text-secondary); }
+.alpine-service { margin: 0; padding: 24px var(--edge); border-top: 1px solid var(--color-border); display: flex; justify-content: space-around; gap: 14px; flex-wrap: wrap; list-style: none; }
+@media (max-width: 1150px) {
+  .home-search .booking-search, .home-search .booking-search:has(> :nth-child(6)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-search .booking-search-action, .home-search .booking-search:has(> :nth-child(6)) > :first-child { grid-column: 1 / -1; }
+  .home-search .ant-form-item:not(:first-child, .booking-search-action) { padding: 0; border: 0; }
+  .home-search .booking-search-action button { min-height: 48px; }
+}
+@media (max-width: 760px) {
+  .alpine-home { --edge: 5vw; }
+  .alpine-hero { min-height: 535px; align-items: start; padding-block: 145px 135px; }
+  .alpine-hero > img { object-position: 57% center; }
+  .alpine-hero h1 { font-size: min(10.5vw, 52px); margin: 20px 0 16px; }
+  .alpine-hero p { font-size: 14px; letter-spacing: .03em; }
+  .alpine-seasons { gap: 22px; margin-top: 22px; font-size: 15px; }
+  .alpine-slider { bottom: 66px; }
+  .home-search { margin-top: -42px; padding: 18px 4vw; }
+  .home-search .ant-input { padding-inline: 4px; }
+  .guide-grid { grid-template-columns: 1fr; gap: 28px; }
+  .alpine-service { justify-content: flex-start; }
+}
+@media (max-width: 355px) {
+  .home-search .booking-search, .home-search .booking-search:has(> :nth-child(6)) { grid-template-columns: minmax(0, 1fr); }
+}

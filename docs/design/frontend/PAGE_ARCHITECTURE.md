@@ -80,6 +80,10 @@
 
 ### C-01 首页 `/`
 
+2026-12-25 负责人选定 A 湖畔全景。以下保留原规划。当前实现读取营地，单营地自动携带 ID，多营地可选。复用 staySearchParams 将 arrivalDate、departureDate、guestCount、stayMode、campgroundId 交给 /stay，由列表组装 API 时刻。首页展示住宿、滑雪与缆车入口，另列装备租赁，不展示未查询的价格或库存。风光手动切换，窄屏导航使用抽屉。
+
+摄影为 Unsplash 设计示意，非营地实拍。frontend/public/alpine 中的 [lake](https://images.unsplash.com/photo-1470770841072-f978cf4d019e)、[peak](https://images.unsplash.com/photo-1486911278844-a81c5267e227)、[camp](https://images.unsplash.com/photo-1510312305653-8ed496efae75)、[ski](https://images.unsplash.com/photo-1551698618-1dfe5d97d256) 来自已选原型。
+
 - **功能**：品牌主视觉；季节入口（夏季住宿 / 冬季滑雪）；住宿搜索框；三个业务推荐位（住宿类型、票种、装备）；服务承诺条。
 - **依赖数据**：`GET /campgrounds`（营地名/时区/币种）、`GET /resource-types?campgroundId`（类型与起价）。
 - **接口**：`GET /campgrounds`、`GET /resource-types`。**无**推荐算法接口，推荐位只用资源类型的静态排序，不做“个性化”。
