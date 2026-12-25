@@ -1809,3 +1809,8 @@
 - 两轮 cmd.exe 重定向 scripts/demo/admin-fulfillment.sql 至 docker exec -i psql -X，UTF8，BEGIN/DO/COMMIT，exit 0。临时容器均停止并自动删除。原 5533 未写入。
 - frontend 下 npm.cmd test 33/33，npm.cmd run lint 和 npm.cmd run build PASS，各 exit 0。既有 OverviewPage 按需包 537.99 kB 警告。node --input-type=module 使用 Vite ssrLoadModule、MemoryRouter、renderToStaticMarkup 核对 5 页初始渲染，Axios 测试适配器核对 6 种 POST 路径、幂等键及报损嵌套体，exit 0。未接浏览器，§7.4 人工验收及 JMeter NOT RUN。
 - git diff --check、git diff --cached --check 均无差异错误，exit 0。
+
+## TE-20261225-01 | 2026-12-25 11:23–11:26 +08:00 | Windows feature/admin-fulfillment eee6972
+- 默认网络下 gh DNS、Git 代理连接、npm 离线缓存及沙箱 skills/list 首次检查失败，单项退出码未全部留存。授权联网 gh api user 确认负责人。直连 git -c http.proxy= fetch origin 和功能分支 push -u PASS，GitHub 回读 SHA 与本地一致，git rev-list --left-right --count @{u}...HEAD 输出 0/0，exit 0。
+- npm 官方源 uipro-cli@2.2.3 生成用户技能。Codex skills/list 在仓库和独立临时目录均返回 enabled/user。Python 3.12 search.py --stack react 返回 3 项，--design-system 输出 Portfolio，exit 0。自然语言触发率 UNVERIFIED。
+- npm.cmd --prefix frontend test 33/33 PASS，git diff --check HEAD^ HEAD 与 git diff --check 无输出，均 exit 0。仅工具和同步，业务后端、数据库、浏览器、性能 NOT RUN，原功能测试见 TE-20261224-07。

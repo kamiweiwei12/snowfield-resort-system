@@ -875,3 +875,6 @@ project-governance、git-pr、test-evidence 见 OP/TE-20261224-06。验收记录
 
 ## SC-20261224-07
 project-governance 与 git-pr 见 OP-20261224-07，test-evidence 见 TE-20261224-07。contract-change 按 D-033 先批准再开发，同步 API_CONTRACT、CONTRACT_FREEZE、design/BUSINESS_FLOWS、TEAM_TASK_BOARD、Springdoc 控制器、类型及测试。DATABASE_CONTRACT、design/DATABASE_DESIGN 无表或关系变动，ENUMS 无新状态，REQUIREMENTS 已覆盖履约。无独立 Review。
+
+## SC-20261225-01
+project-governance、git-pr、test-evidence 见 OP/TE-20261225-01。skill-installer 核对目录，使用上游模板安装，ui-ux-pro-max 验证检索，plugin-management 核对接入途径，沿用已登录 gh。contract-change 不适用，无契约变化。任务板验收状态不变。
