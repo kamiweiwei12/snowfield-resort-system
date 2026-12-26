@@ -923,3 +923,6 @@ project-governance、git-pr 见 OP-20261226-D037，test-evidence 见 TE-20261226
 
 ## SC-20261226-D037-E2E
 project-governance、git-pr 见 OP-20261226-D037-E2E。test-evidence 见同编号 TE，UI/UX Pro Max 依现有 Alpine 规范核对移动结算与改价确认。contract-change 不适用，未改变接口、数据库、枚举或流程。无独立审查。
+
+## SC-20261226-A38-FIX
+project-governance 与 git-pr 见 OP-20261226-A38-FIX，test-evidence 见同编号 TE。contract-change 复查 48a5aba、4f69cce 的取消条件及核销流程。八项核对：DATABASE_CONTRACT、API_CONTRACT、BUSINESS_FLOWS、REQUIREMENTS、TEAM_TASK_BOARD 补充互斥和验收；ENUMS 无新值或状态转换，DATABASE_DESIGN 无实体或关系变化，CONTRACT_FREEZE 维持 v1.0-rc，三者无需修改。第 6 条涉及 A38-02，状态聚合待负责人选择。无 UI 改动，ui-ux-pro-max 不适用。未作独立 Review。

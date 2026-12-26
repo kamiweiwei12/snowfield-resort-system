@@ -171,10 +171,7 @@ class VerificationWebIT {
         String orderId = createWinterOrder("verify-void");
         String plain = JSON.readTree(pay(orderId, "void-pay", "SUCCESS", token(ownerId, "CUSTOMER"))
                 .getBody()).get("data").get("verificationCodes").get(0).get("tokenCode").asText();
-        ResponseEntity<String> cancelled = client().post().uri("/api/v1/orders/{id}/cancel", orderId)
-                .header("Authorization", "Bearer " + token(ownerId, "CUSTOMER"))
-                .header("Idempotency-Key", "void-cancel")
-                .retrieve().toEntity(String.class);
+        ResponseEntity<String> cancelled = cancel(orderId, "void-cancel");
         assertThat(cancelled.getStatusCode()).isEqualTo(HttpStatus.OK);
 
         assertError(() -> verify(plain, null, "void-verify", token(adminId, "ADMIN")),
@@ -219,6 +216,87 @@ class VerificationWebIT {
         assertThat(ok.get()).isEqualTo(1);
         assertThat(conflict.get()).isEqualTo(1);
         assertThat(scalar("SELECT count(*) FROM verification_event WHERE result='ACCEPTED'")).isEqualTo(1);
+    }
+
+    private ResponseEntity<String> cancel(String orderId, String key) {
+        return client().post().uri("/api/v1/orders/{id}/cancel", orderId)
+                .header("Authorization", "Bearer " + token(ownerId, "CUSTOMER"))
+                .header("Idempotency-Key", key)
+                .retrieve().toEntity(String.class);
+    }
+
+    @Test
+    void firstAndLastAdmissionsBothPreventWholeOrderRefund() throws Exception {
+        String id = createWinterOrder("admissions");
+        JsonNode codes = JSON.readTree(pay(id, "paid", "SUCCESS", token(ownerId, "CUSTOMER"))
+                .getBody()).at("/data/verificationCodes");
+        makeTokensCurrentlyValid();
+        assertThat(codes).hasSize(3);
+        for (int i = 0; i < codes.size(); i++) {
+            verify(codes.get(i).get("tokenCode").asText(), null, "use-" + i, token(adminId, "ADMIN"));
+            int n = i + 1;
+            assertError(() -> cancel(id, "cancel-" + n), HttpStatus.BAD_REQUEST, "INVALID_STATE_TRANSITION");
+            assertThat(scalar("SELECT count(*) FROM verification_token WHERE status='USED'")).isEqualTo(n);
+            assertThat(scalar("SELECT count(*) FROM verification_token WHERE status='UNUSED'")).isEqualTo(3 - n);
+            assertThat(textScalar("SELECT status FROM payment")).isEqualTo("SUCCEEDED");
+            assertThat(scalar("SELECT reserved_quantity FROM ski_session")).isEqualTo(2);
+            assertThat(scalar("SELECT reserved_quantity FROM lift_slot")).isOne();
+            assertThat(scalar("SELECT count(*) FROM order_status_history WHERE to_status='CANCELLED'")).isZero();
+        }
+    }
+
+    @Test
+    void rejectedAdmissionDoesNotPreventRefund() throws Exception {
+        String id = createWinterOrder("not-yet-valid");
+        String code = JSON.readTree(pay(id, "paid", "SUCCESS", token(ownerId, "CUSTOMER"))
+                .getBody()).at("/data/verificationCodes/0/tokenCode").asText();
+        assertError(() -> verify(code, null, "too-early", token(adminId, "ADMIN")),
+                HttpStatus.CONFLICT, "VERIFICATION_CODE_EXPIRED");
+        assertThat(cancel(id, "still-refundable").getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(textScalar("SELECT status FROM payment")).isEqualTo("REFUNDED");
+        assertThat(scalar("SELECT count(*) FROM verification_token WHERE status='VOID'")).isEqualTo(3);
+    }
+
+    @Test
+    void cancelAndVerifyHaveOnlyOneWinner() throws Exception {
+        String id = createWinterOrder("race");
+        String code = JSON.readTree(pay(id, "paid", "SUCCESS", token(ownerId, "CUSTOMER"))
+                .getBody()).at("/data/verificationCodes/0/tokenCode").asText();
+        makeTokensCurrentlyValid();
+        var gate = new java.util.concurrent.CyclicBarrier(2);
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            var admission = pool.submit(() -> {
+                gate.await(10, TimeUnit.SECONDS);
+                try {
+                    verify(code, null, "admit", token(adminId, "ADMIN"));
+                    return true;
+                } catch (HttpClientErrorException e) {
+                    assertThat(e.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+                    assertThat(JSON.readTree(e.getResponseBodyAsString()).at("/error/code").asText())
+                            .isEqualTo("VERIFICATION_CODE_VOID");
+                    return false;
+                }
+            });
+            var refund = pool.submit(() -> {
+                gate.await(10, TimeUnit.SECONDS);
+                try {
+                    cancel(id, "cancel");
+                    return true;
+                } catch (HttpClientErrorException e) {
+                    assertThat(e.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+                    assertThat(JSON.readTree(e.getResponseBodyAsString()).at("/error/code").asText())
+                            .isEqualTo("INVALID_STATE_TRANSITION");
+                    return false;
+                }
+            });
+            boolean used = admission.get(20, TimeUnit.SECONDS);
+            assertThat(refund.get(20, TimeUnit.SECONDS)).isNotEqualTo(used);
+            assertThat(textScalar("SELECT status FROM payment")).isEqualTo(used ? "SUCCEEDED" : "REFUNDED");
+            assertThat(scalar("SELECT count(*) FROM verification_token WHERE status='USED'")).isEqualTo(used ? 1 : 0);
+            assertThat(scalar("SELECT count(*) FROM verification_token WHERE status='VOID'")).isEqualTo(used ? 0 : 3);
+            assertThat(scalar("SELECT reserved_quantity FROM ski_session")).isEqualTo(used ? 2 : 0);
+            assertThat(scalar("SELECT reserved_quantity FROM lift_slot")).isEqualTo(used ? 1 : 0);
+        }
     }
 
     private String createWinterOrder(String key) throws Exception {

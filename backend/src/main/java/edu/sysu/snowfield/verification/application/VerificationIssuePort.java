@@ -13,6 +13,9 @@ public interface VerificationIssuePort {
      */
     List<IssuedCode> issueForOrder(long orderId);
 
+    /** 调用方已锁定主订单。任一票码已使用即不可整单退款。 */
+    boolean hasUsedToken(long orderId);
+
     /** 取消或退款：把订单内 UNUSED 令牌置为 VOID。 */
     void voidForOrder(long orderId);
 

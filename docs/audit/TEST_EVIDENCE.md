@@ -1906,3 +1906,10 @@
 - 14:06–14:08 PASS 在工作树父目录以 Node + Playwright Chrome 双会话操作真实接口，两组脚本各退出 0。仅验收库注册测试账号并为测试运营配置 ADMIN。管理端 1440 宽，混合结算至退款 375 宽。副本一订单 3，18% 套餐 1515.36，加连住 831.60、日票 507.60。下单后改 12% 并下架，仍 SUCCEEDED|2854.56，取消后 CANCELLED|2854.56|REFUNDED|2854.56，6 条明细 CANCELLED，5 码 VOID，公开套餐减至 2。订单 4 下单前改价须确认，首次模拟支付失败仍 PENDING_PAYMENT，重试后取消，FAILED|1626.24 和 REFUNDED|1626.24。docker exec psql 只读复查退出 0，另 2 码 VOID，住宿占用分别 RELEASED 2 和 1，场次 5–8 的 reserved_quantity 均回到源库的 0。
 - 14:09–14:10 补录手册 §10 计数。混购脚本拼接缺换行，Node 解析失败退出 1，未执行应用操作。修正分隔后复测 PASS 退出 0。副本二混购订单 4，410 个浏览器响应（含静态资源），4xx、5xx、Console error、warning、JS 异常均 0。改价订单 3 PASS 退出 0，204 个响应，5xx、warning、JS 异常均 0。唯一 Console error 为 POST /api/v1/orders 的 409 PRICE_CHANGED（1 次），页面阻止提交，订单计数未增加，顾客确认 1626.24 后成功下单。预期拒绝。
 - 两个临时容器已停止并自动移除，原演示库保持 10% 上架。git diff --check 退出 0。NOT RUN 本轮无业务代码变更，未重跑全套构建、并发与性能压测。UNVERIFIED 负责人独立验收。
+
+## TE-20261226-A38-FIX | 2026-12-26 +08:00 | Windows | feature/verification-refund@6b763b0
+目标：已成功核销的订单不得退款，失败核销不误伤退款，取消与核销不能同时成功。使用独立工作树 backend，Java 21，专用 PostgreSQL 16 snowfield_test，均读取 Maven 进程退出码。
+- 22:21:11–22:22:10 初版 .\mvnw.cmd -o -Pdb "-Dtest=VerificationWebIT,VerificationApplicationIT,OrderWebIT" test，35 项，0 失败、错误、跳过，退出 0。随后将已用码查询移至 verification 端口，增加提前核销失败和真实住滑套餐测试。
+- 22:23:46–22:24:50 PASS 临时副本 race38，独立 Docker 空库，.\mvnw.cmd -o -Pdb "-Dtest=VerificationWebIT#cancelAndVerifyHaveOnlyOneWinner,OrderWebIT#oneRedeemedPackageTicketBlocksCustomerAndAdminRefunds" test，13/13 退出 0。临时重复 12 次，两线程并发均为 admissionWon=false。住滑套餐加缆车核销 1 票后，顾客及管理员取消均拒绝，1422 元支付、1 间住宿、2 张票、1 个缆车名额保留。
+- 22:25:34–22:26:53 PASS 临时副本 ordered38，独立 Docker 空库，.\mvnw.cmd -o -Pdb "-Dtest=VerificationWebIT,OrderWebIT" test，26/26 退出 0。另一个事务先锁令牌，启动核销待其阻塞，启动取消待两个数据库会话均阻塞后放锁，输出 admissionWon=true。两个临时容器均已停止并自动移除，探针不入库。
+- 22:22:29–22:28:19 PASS .\mvnw.cmd -o -Pdb verify，专用 snowfield-d036-tests，Tests run: 285, Failures: 0, Errors: 0, Skipped: 0，BUILD SUCCESS，退出 0。全量编译后才加入的住滑套餐测试以上述两次定向结果为准，测试数不相加。git diff --check 退出 0，无空白错误。NOT RUN 浏览器、前端构建、长稳态（后端互斥修复）；UNVERIFIED 人工验收。

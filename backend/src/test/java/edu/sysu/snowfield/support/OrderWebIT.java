@@ -435,6 +435,38 @@ class OrderWebIT {
         assertThat(scalar("SELECT reserved_quantity FROM ski_session")).isZero();
     }
 
+    @Test
+    void oneRedeemedPackageTicketBlocksCustomerAndAdminRefunds() throws Exception {
+        var body = packageBody();
+        body.put("contact", requestBody(List.of()).get("contact"));
+        body.put("expectedTotal", "1422.00");
+        String customer = token(ownerId, "CUSTOMER");
+        String admin = token(adminId, "ADMIN");
+        String id = JSON.readTree(create(customer, "package-create", body).getBody()).at("/data/id").asText();
+        String payment = client().post().uri("/api/v1/orders/" + id + "/payments/simulate")
+                .header("Authorization", "Bearer " + customer).header("Idempotency-Key", "package-pay")
+                .contentType(MediaType.APPLICATION_JSON).body(Map.of("desiredOutcome", "SUCCESS"))
+                .retrieve().body(String.class);
+        execute("UPDATE verification_token SET valid_from=now()-interval '1 minute', valid_until=now()+interval '1 hour'");
+        String skiItem = textScalar("SELECT order_item_id::text FROM order_item WHERE item_type='SKI_TICKET'");
+        for (JsonNode code : JSON.readTree(payment).at("/data/verificationCodes")) {
+            if (!skiItem.equals(code.get("orderItemId").asText())) continue;
+            client().post().uri("/api/v1/verifications")
+                    .header("Authorization", "Bearer " + admin).header("Idempotency-Key", "package-admit")
+                    .contentType(MediaType.APPLICATION_JSON).body(Map.of("tokenCode", code.get("tokenCode").asText()))
+                    .retrieve().toBodilessEntity();
+            break;
+        }
+        assertThat(scalar("SELECT count(*) FROM verification_token WHERE status='USED'")).isOne();
+        assertError(() -> cancel(id, customer, "customer-refund"), HttpStatus.BAD_REQUEST, "INVALID_STATE_TRANSITION");
+        assertError(() -> cancel(id, admin, "admin-refund"), HttpStatus.BAD_REQUEST, "INVALID_STATE_TRANSITION");
+        assertThat(scalar("SELECT count(*) FROM payment WHERE status='SUCCEEDED' AND amount=1422")).isOne();
+        assertThat(scalar("SELECT count(*) FROM lodging_reservation WHERE occupancy_status='CONFIRMED'")).isOne();
+        assertThat(scalar("SELECT reserved_quantity FROM ski_session")).isEqualTo(2);
+        assertThat(scalar("SELECT reserved_quantity FROM lift_slot")).isOne();
+        assertThat(scalar("SELECT count(*) FROM verification_token WHERE status='UNUSED'")).isEqualTo(2);
+    }
+
     private Map<String, Object> packageBody() throws SQLException {
         execute("""
                 INSERT INTO package_offer(campground_id,code,name,pricing_mode,pricing_value,valid_from,valid_to,stay_nights)

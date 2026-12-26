@@ -371,3 +371,6 @@ POST /quotes 仍仅支持住宿。冬季结算通过目录重读时段与余量�
 ### D-037 管理住滑套餐（ADMIN）
 - GET /api/v1/admin/packages?campgroundId=1&page=0&size=20，标准分页，size 1–100。按 id 升序含停用和过期行，限 stay_nights 非空的 DISCOUNT_RATE。content 每项含字符串 id、campgroundId、code、name、pricingValue，整数 stayNights，日期 validFrom、validTo，布尔 enabled，带偏移时刻 updatedAt。
 - PUT /api/v1/admin/packages/{id} 必填 campgroundId、pricingValue（减免比例字符串 0.00–1.00，0.10 表示省 10%）、validFrom、validTo（含首尾，覆盖至少 stayNights 天）、enabled、updatedAt（原样回传）。成功返回 {id}，重新列表获取版本。参数无效 400 VALIDATION_FAILED，营地或套餐不匹配 404 RESOURCE_NOT_FOUND，版本过期 409 PRICE_CHANGED，需刷新重编。沿用统一 401/403。
+
+### A38-01 · 整单取消边界
+POST /api/v1/orders/{id}/cancel 沿用既有权限。任一票码已成功使用即属于已开始履约，顾客或管理员取消均返回 HTTP 400 INVALID_STATE_TRANSITION，保留原支付和全部占用。取消成功后首次尝试核销已作废码仍返回 HTTP 409 VERIFICATION_CODE_VOID。无新字段或错误码。

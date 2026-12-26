@@ -44,6 +44,11 @@ public class VerificationApplicationService implements VerificationIssuePort {
     }
 
     @Override
+    public boolean hasUsedToken(long orderId) {
+        return writePort.hasUsedToken(orderId);
+    }
+
+    @Override
     @Transactional
     public void voidForOrder(long orderId) {
         writePort.voidUnusedForOrder(orderId);

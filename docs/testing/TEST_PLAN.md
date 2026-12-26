@@ -49,3 +49,10 @@
 ## 证据目录
 
 未来真实结果放入 `docs/testing/results/<date>/`：测试命令、环境版本、JMeter计划、原始报告、SQL计划和结论。不得手工修改原始结果。
+
+### A38-01 核销和取消互斥（PostgreSQL）
+在专用 snowfield_test 运行 backend 下的 .\mvnw.cmd -o -Pdb "-Dtest=VerificationWebIT,OrderWebIT" test。测试会重建夹具，不得指向演示库或业务库。
+- 两张滑雪票和一张缆车票，每核销一张尝试整单取消，均须返回 INVALID_STATE_TRANSITION，核验支付、占用和剩余票码。
+- 住滑套餐加缆车，任一雪票已使用时，顾客和管理员均不得取消，住宿仍确认。
+- 取消先成功则令牌 VOID，再核销应被拒绝。仅提前核销失败时，原订单仍可正常取消退款。
+- 并发放行核销和取消，只能一方成功。分别检查支付状态、已使用及作废数量、雪票和缆车余量。

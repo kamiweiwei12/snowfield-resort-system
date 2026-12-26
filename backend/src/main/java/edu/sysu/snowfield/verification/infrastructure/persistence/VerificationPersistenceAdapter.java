@@ -20,6 +20,7 @@ public class VerificationPersistenceAdapter implements VerificationWritePort {
 
     @Override
     public Optional<VerificationToken> findTokenByHashForUpdate(String tokenHash) {
+        if (mapper.lockOrderForToken(tokenHash) == null) return Optional.empty();
         VerificationMapper.VerificationTokenRow row = mapper.findTokenByHashForUpdate(tokenHash);
         return row == null ? Optional.empty()
                 : Optional.of(new VerificationToken(row.tokenId(), row.orderItemId(), row.status(),
@@ -58,6 +59,11 @@ public class VerificationPersistenceAdapter implements VerificationWritePort {
     @Override
     public long insertToken(NewVerificationToken token) {
         return mapper.insertToken(token);
+    }
+
+    @Override
+    public boolean hasUsedToken(long orderId) {
+        return mapper.hasUsedToken(orderId);
     }
 
     @Override

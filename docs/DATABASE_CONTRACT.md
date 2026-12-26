@@ -266,3 +266,6 @@ package_offer.stay_nights integer NULL CHECK (stay_nights > 0)。旧行保持 NU
 
 ### D-036 · 计价快照
 无需迁移。单选连住的 price_snapshot_line.amount 为分摊后的逐晚成交价，原规则不变。连续日票保留原单价，成交小计为原单价乘数量减该行优惠。price_explanation 保存原价或单价依据、分摊说明和优惠来源。套餐优胜优惠仅在 order_package 扣一次，明细保留折前金额。
+
+### A38-01 · 核销事务锁顺序补充
+核销与整单取消均按 customer_order 在前、verification_token 在后的顺序加锁。核销等待主单行锁后另发语句读取令牌状态。取消以 USED 令牌作为已履约依据之一，不能仅凭订单明细仍为 CONFIRMED 放行。无结构变更。
