@@ -1,7 +1,7 @@
 import { PageFrame } from './PageFrame'
 import { createBrowserRouter } from 'react-router-dom'
 import { RequireAdmin, RequireAuth } from './guards'
-import { StockPage, VerificationPage, WinterPage, OverviewPage, AdminLayout, AdminOrdersPage, AdminResourcesPage, AdminCalendarPage, AdminPricePage, AdminLoginPage, CheckoutPage, ForbiddenPage, FoundationPage, LoginPage, MyOrdersPage, NotFoundPage, OrderDetailPage, PaymentPage, RegisterPage, GuidePage, ProfilePage, CapacityPage, AssetNoticePage, SiteLayout, StayDetailPage, StayListPage } from './lazyComponents'
+import { PackagesPage, StockPage, VerificationPage, WinterPage, OverviewPage, AdminLayout, AdminOrdersPage, AdminResourcesPage, AdminCalendarPage, AdminPricePage, AdminLoginPage, CheckoutPage, ForbiddenPage, FoundationPage, LoginPage, MyOrdersPage, NotFoundPage, OrderDetailPage, PaymentPage, RegisterPage, GuidePage, ProfilePage, CapacityPage, AssetNoticePage, SiteLayout, StayDetailPage, StayListPage } from './lazyComponents'
 
 const routes = [
   {
@@ -10,6 +10,7 @@ const routes = [
       { path: '/', handle: '雪野营地', element: <FoundationPage /> },
       { path: '/stay', handle: '夏季营地', element: <StayListPage /> },
       { path: '/stay/:resourceUnitId', handle: '住宿详情', element: <StayDetailPage /> },
+      { path: '/packages', handle: '双人住滑套餐', element: <PackagesPage /> },
       { path: '/ski', handle: '滑雪票与课程', element: <WinterPage kind="ski" /> },
       { path: '/ski/lifts', handle: '缆车预约', element: <WinterPage kind="lift" /> },
       { path: '/ski/rental', handle: '装备租赁', element: <WinterPage kind="equipment" /> },

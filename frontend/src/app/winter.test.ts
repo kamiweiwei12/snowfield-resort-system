@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { estimatedTotal, matchOffer, offerSubtotal, winterWindow, replaceItem, winterSelections, type WinterItem } from './winter.ts'
+import { originalPriceChanged, savingsSummary, estimatedTotal, matchOffer, offerSubtotal, winterWindow, replaceItem, winterSelections, type WinterItem } from './winter.ts'
 
 const item: WinterItem = {
   id: '1', name: '雪板', category: '装备', campgroundId: '2', kind: 'equipment', quantity: 2,
@@ -61,4 +61,17 @@ test('offer preview includes deposit per unit and suppresses invalid quantities'
   assert.equal(offerSubtotal(item, 2), '300.00')
   assert.equal(offerSubtotal({ ...item, kind: 'lift', deposit: '0.00' }, 2), '200.00')
   for (const q of [null, 0, -1, 1.1, 3]) assert.equal(offerSubtotal(item, q), null)
+})
+
+test('a server discount alone does not trigger the stale price warning', () => {
+  const pass = { ...item, kind: 'ski' as const, price: '188.00', deposit: '0.00' }
+  assert.equal(originalPriceChanged(pass, '357.20', '18.80'), false)
+  assert.equal(originalPriceChanged(pass, '357.21', '18.80'), true)
+})
+
+test('checkout reconciles the server total and each saving exactly once', () => {
+  const quote = { currency: 'CNY' as const, totalAmount: '1000.01', items: [], packages: [],
+    winterItems: [{ itemType: 'SKI_TICKET', targetId: '1', name: '日票', quantity: 2, subtotal: '1000.01', multiDayDiscount: '12.99' }] }
+  assert.deepEqual(savingsSummary(quote), { original: '1013.00', saved: '12.99' })
+  assert.equal(savingsSummary({ ...quote, winterItems: [] }), null)
 })

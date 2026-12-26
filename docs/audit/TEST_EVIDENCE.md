@@ -1859,3 +1859,38 @@
 - PASS 预览库 psql 和 POST /api/v1/quotes 实测房源 2，12/26 周末 322、12/28 平日 280、12/31 特殊 504、1/1–3 节日 448，周末无重复加价。
 - PASS Node + Chrome 1440/375 宽，列表 322，日历键盘选节日、总价焦点、翻页旺季、无横向溢出。1/8–11 合计 924，顺延一天 994。99 人空态。拦截请求模拟批量失败、单晚占用和重试通过。最终脚本退出 0。
 - PASS git diff --check 退出 0，无空白错误，含换行提示。NOT RUN 后端全量、迁移、支付回归，服务端及结构未改。UNVERIFIED 人工验收。
+
+## TE-20261225-D035A | 2026-12-25 +08:00 | feature/stay-ski-packages@8c0f23a
+计划在独立工作树用 PowerShell 校验候选文档相对链接和四组算例，执行 git diff --check。仅验证文档与示例，不验证交易。
+
+- 22:50 PASS docker exec -i snowfield-preview-c882d42-2224 psql -X -v ON_ERROR_STOP=1 -U postgres -d snowfield_test，BEGIN READ ONLY 查询 package_offer 数量和 main 房型、票课、装备价格，COMMIT，退出 0。目录 0，木屋 1280、日票 188、课程 388、租金 100、押金 50。
+- 22:51:55–22:51:56 PASS PowerShell 用 Test-Path 核对 5 个链接，用 decimal 重算（住宿总价 + 2 × 单人票课 + 套数 × 100）×（100 − 优惠百分数）/100 + 套数 × 50。输出 1490.4、2765.6、2085.28、1663.2。git diff --check 退出 0，仅换行提示。
+- NOT RUN API、迁移、并发、支付、性能、浏览器交互。候选设计无可运行变更。实际可售与人工验收 UNVERIFIED。
+
+## TE-20261225-D035B | 2026-12-25 +08:00 | feature/stay-ski-packages@b6cbf27
+计划在独立工作树 backend 用 Java 21、mvnw.cmd verify 及独立 PostgreSQL 检查 V1–12、混购及回滚，frontend 用 npm.cmd test、run lint、run build 验证，另查浏览器与 git diff --check。
+
+- 23:03:29–23:03:36 FAIL backend .\mvnw.cmd -o verify 退出 1。QuoteRequest 嵌套类型的校验注解位置和 OrderWriteAdapter 字段名错误。修复后 23:04:24–23:04:44 PASS 同命令 24/24，退出 0。
+- 23:05:35–23:10:02 PASS backend .\mvnw.cmd -o -Pdb verify 在独立 postgres:16-alpine 空库 snowfield_test 成功执行 12 个迁移。Tests run: 263, Failures: 0, Errors: 0, Skipped: 0，退出 0。包括混购、变价、停用后幂等重放、取消、晚数和舍入。新增两项测试后 23:10:09–23:10:52 PASS .\mvnw.cmd -o -Pdb "-Dtest=OrderWebIT,PackageDiscountTest" test 14/14，退出 0（与全量重叠）。包含库存不足、押金和并发抢同一房间后只留一套占用。
+- 23:07:43–23:07:47、23:10:06–23:10:09 PASS frontend npm.cmd test、npm.cmd run lint、npm.cmd run build 各退出 0（记录 npm 退出码），30/30。OverviewPage 538.03 kB 提示仍在。
+- 23:06–23:11 独立容器 pg_dump | pg_restore（检查恢复端退出 0），Java 启动升级 V12，psql 执行 stay-ski-packages.sql 退出 0。Node + Playwright Chrome PASS localhost:5185/packages，2026-12-28 三款实价 1490.40、2765.60、2085.28，课程结算一致。键盘选项和 1440/1024/768/375 宽度无横向溢出，退出 0。第二轮使用浏览器请求体发起隔离 API 订单，三笔均模拟支付、整单取消并返回 refunded=true，周末 1663.20、空态正确。该轮末尾 FAIL 单次拦截未定位重试按钮，退出 1。改为持续拦截目录请求并按按钮角色定位后 PASS 加载、网络失败、恢复重试、重复加购拦截，退出 0。
+- 23:12 PASS PowerShell Test-Path 检查方案、需求、任务板的 7 个相对文档链接。git diff --check 无空白错误，退出 0。NOT RUN 性能压测、套餐专用最后两张票和最后两件装备并发、全浏览器支付点击流程。UNVERIFIED 人工验收及跨分支集成。
+
+## TE-20261226-D036A | 2026-12-26 +08:00 | feature/stay-ski-packages@7edd985
+计划在独立工作树 backend 运行 Java 21 的 .\mvnw.cmd -o test，核对各档连续天数、断档、跨年、逐日差价、尾差分摊和套餐择优。另查 git diff --check。
+
+- 08:20:55–08:21:09 PASS backend .\mvnw.cmd -o test，退出 0。Tests run: 36, Failures: 0, Errors: 0, Skipped: 0，其中 MultiDayDiscountTest 12 项。08:21 git diff --check 退出 0，无空白错误。设计稿指向 STAY_SKI_PACKAGES.md 的相对链接用 Test-Path 确认。
+- NOT RUN 真实 PostgreSQL、迁移、交易、并发、性能、前端和浏览器验证。该单元只提供纯计算，尚未修改实际报价。实付效果 UNVERIFIED。
+
+## TE-20261226-D036B | 2026-12-26 +08:00 | feature/stay-ski-packages@d71ff77
+计划在独立工作树运行 backend .\mvnw.cmd -o -Pdb verify，frontend npm.cmd test、run lint、run build，浏览器与 git diff --check。PostgreSQL 16 仅专用测试容器。
+
+- 12:33:03–12:37:36 PASS backend .\mvnw.cmd -o -Pdb verify，退出 0。Java 21，专用 PostgreSQL 16 空库成功迁移 V1–V12。Tests run: 279, Failures: 0, Errors: 0, Skipped: 0。覆盖原价规则、两晚快照、票量 2/1/2、套餐择优、事务与并发。12:37:46–12:37:55 追加 TicketDiscountTest 后 .\mvnw.cmd -o "-Dtest=TicketDiscountTest,MultiDayDiscountTest" test 14/14 PASS，退出 0，其中 12 项重复。覆盖北京时间、同日多场、不同产品与 2000 份分组。
+- 12:34:47–12:34:54、12:36:24–12:36:27 PASS frontend npm.cmd test（31/31，补充汇总测试后 32/32）、npm.cmd run lint、npm.cmd run build，均取 npm 退出码 0。保留大于 500 kB 构建提示。
+- 12:34–12:38 PASS 预览 5186/8096。pg_dump | pg_restore 恢复端成功，副本升级并执行 alpine-prices.sql 和 stay-ski-packages.sql。Node + Playwright Chrome 退出 0，1440/375 像素宽度无横向溢出。房源 2 于 2027-01-08 至 11 日 924→831.60 元，12/28–30 三张滑雪日票 564→507.60 元，结算共省 148.80 元。移除中间日后仅省 92.40 元。使用页面报价请求在隔离副本调用真实订单和模拟支付、取消接口，1339.20 元成交并整单退款。两晚套餐保留更优的 2765.60 元。断网重试及空行程通过。未打印凭据。NOT RUN 性能压测、全程浏览器付款点击。UNVERIFIED 人工验收与 Alpine 合并后联调。
+- 12:37 git diff --check 退出 0，无空白错误。
+
+## TE-20261226-AB | 2026-12-26 +08:00 | Windows | feature/alpine-booking | 6b4c1c5 + 86a8374
+- 12:47:59–12:48:02 PASS frontend npm.cmd test 41/41（含跨年单晚），npm.cmd run lint、npm.cmd run build 均退出 0。保留大于 500 kB 分包提示。
+- 12:46–12:48 PASS Node + Playwright Chrome，5187/8097 连接隔离演示库，退出 0。房源 2，2027-01-08 起单晚 280/322/322，三晚 831.60。加 12/28–30 三张日票应付 1339.20，省 148.80。2026-12-30 起七晚 2688→2150.40，跨年夜单晚 504，元旦 448。整段 1 次加单晚 7 次。Enter 改到店日保留三晚并聚焦 stay-total，断网后重试成功。首页与移动导航打开套餐，双人住滑 1848→1663.20，加入和移除回到空行程。1440/375 无页面横向溢出。
+- PASS git diff --exit-code feature/stay-ski-packages -- backend，git diff HEAD --check、git diff --check 均退出 0，无输出。后端与 TE-20261226-D036B 相同。本轮 NOT RUN 后端全套、付款退款、性能压测及完整权限回归，UNVERIFIED 人工验收。

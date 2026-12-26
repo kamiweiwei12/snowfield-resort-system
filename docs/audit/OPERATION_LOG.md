@@ -1497,3 +1497,27 @@ booking/application/BookingApplicationService  (@Transactional)
 
 ## OP-20261225-D034 | 2026-12-25 22:40–22:44 +08:00
 负责人同意分期实施。fetch 后 feature/alpine-home@9a2f255 与同名上游 0/0，origin/develop 独有 0，本分支独有 9，延续现有住宿页面。记录 D-034 后实施前端及演示脚本。仅临时副本 snowfield_test 通过 psql 设置会话 snowfield.preview = on 后执行 scripts/demo/alpine-prices.sql。首次匹配不到旧示例代码，事务退出，核实 main 后成功。未写原库。仅提交本单元，排除 D033 临时文件，不合并。
+
+## OP-20261225-D035A | 2026-12-25 22:48 +08:00 | DESIGN / DOC
+负责人同意继续 D-035。fetch 后 Alpine 6b4c1c5 与上游 0/0，develop 独有 0，Alpine 独有 10。仅有无关 D033 演示文件未跟踪。gh 显示 kamiweiwei12，开放 PR 仅 #26，套餐 Issue 搜索无结果，未见 Alpine CI 记录。保留原预览，在独立工作树从 develop 拉取 ff-only 后创建 feature/stay-ski-packages@8c0f23a。先提交候选设计，原库、旧迁移及已冻结行为不变。
+
+## OP-20261225-D035B | 22:58 +08:00
+FEAT/DB。feature/stay-ski-packages@b6cbf27 工作树干净，fetch 同名上游 0/0，develop 0/1，当前开放 PR #26 无关。按批准的 A 实施 V12、报价、订单与界面。仅隔离 PostgreSQL，不改原库或原预览。
+
+### OP-20261225-D035B | 23:13 +08:00
+已按 D-035 接入报价、统一订单与顾客端。隔离测试容器 snowfield-d035-tests 与预览容器 snowfield-d035-preview 分开，临时预览仅绑定回环 5185/8095。未改原预览、原库或旧迁移。见 TE-20261225-D035B。只同步同名任务分支，不合并。回退先停用套餐入口和目录，保留历史可读能力。
+
+## OP-20261226-D036A | 08:19 +08:00
+D-035 后负责人回复「继续」。feature/stay-ski-packages@7edd985 干净，fetch 后上游 0/0，develop 0/2，开放 PR 仅 #26，多日 Issue 和该分支 CI 查询无结果。延续同一价格与套餐工作，先实现独立阶梯计算与测试，不动数据库或交易入口。商品范围与公共契约单独确认。
+
+### OP-20261226-D036A | 08:22 +08:00
+新增 MultiDayDiscount、边界单测和候选设计。未接入线上或演示报价。检查限定文件与敏感信息，仅同步现有套餐分支，不合并。回退可独立撤销本单元。
+
+## OP-20261226-D036B | 12:29 +08:00
+feature/stay-ski-packages@d71ff77 干净，fetch 上游 0/0，develop 0/3。gh 登录 kamiweiwei12，开放 PR 仅 #26，无多日 Issue 或本分支 CI 结果。延续同一分支。Docker Desktop 未运行，启动后创建独立测试与预览容器。原库只读。
+
+### OP-20261226-D036B | 12:38 +08:00
+复用 booking 下单计价流程实现只读报价，按服务日分摊优惠，沿用 V12。独立测试库 snowfield-d036-tests 与 snowfield-d036-preview 分离。仅本机预览使用 5186/8096。见 TE-20261226-D036B。回退须保持已成交订单的说明可读。仅同步同名任务分支，不合并。
+
+## OP-20261226-AB | 2026-12-26 12:41–12:49 +08:00
+负责人同意继续整合并检查 D-037。核对恢复状态、任务板、开发日志、设计与契约。直连 fetch，两个源分支均与上游 0/0，原工作区演示文件未动。独立工作树 develop 快进检查 8c0f23a，新建 feature/alpine-booking，快进到 6b4c1c5，合入 86a8374，保留双方日志并整合前端。仅连接 D036 演示副本，关闭 Flyway。核对完整差异、敏感信息和测试后仅同步任务分支。不操作 PR、主线、保护或协作者。

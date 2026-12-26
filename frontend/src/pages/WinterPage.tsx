@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useState, useSyncExternalStore
 import { Link } from 'react-router-dom'
 import { getCampgrounds } from '../api/catalog'
 import { offers } from '../api/winter'
+import { addDays } from '../app/staySearch'
 import { formatOrderDate } from '../app/orderRules'
 import { useAdminData } from '../app/useAdminData'
 import { itemKey, offerSubtotal, winterWindow, type Offer, type WinterKind } from '../app/winter'
@@ -44,8 +45,9 @@ export function WinterPage({ kind }: { kind: WinterKind }) {
         <nav aria-label="冬季项目">
           {Object.entries(tabs).map(([key, tab]) =>
             <Link key={key} to={tab.path} aria-current={kind === key ? 'page' : undefined}>{tab.title}</Link>)}
+          <Link to={`/packages?campgroundId=${selected ?? ''}&arrivalDate=${date}`}>双人住滑套餐</Link>
           <Link className="winter-cart" to="/checkout">
-            <ShoppingOutlined /> 查看行程（{cart.lodgingItems.length + cart.winterItems.length}）<ArrowRightOutlined />
+            <ShoppingOutlined /> 查看行程（{cart.lodgingItems.length + cart.winterItems.length + cart.packages.length}）<ArrowRightOutlined />
           </Link>
         </nav>
         <div className={rental ? 'winter-fields rental-fields' : 'winter-fields'}>
@@ -60,6 +62,9 @@ export function WinterPage({ kind }: { kind: WinterKind }) {
             <label>归还日期<Input type="date" value={until} min={date} onChange={e => setUntil(e.target.value)} /></label>
             <label>归还时间<Input type="time" value={end} onChange={e => setEnd(e.target.value)} /></label>
           </>}
+          {kind === 'ski' && <p>同款日票按连续购买份数优惠，课程除外。连续 2 天九五折，3–4 天九折，5–6 天八五折，7 天起八折。
+            {' '}<Button disabled={!range} onClick={() => setDate(addDays(date, 1))}>选下一天</Button>
+          </p>}
           <p><ClockCircleOutlined /> 北京时间 · {rental
             ? '按件、按次计费。押金随整单收取，不单独退还。每个型号只能选择一个租期。'
             : '显示当天开始的场次，滑雪票和缆车需分别预约。'}</p>
@@ -110,7 +115,7 @@ function Choice({ offer, now, refreshTime }: { offer: Offer; now: number; refres
     if (!quantity || !subtotal) return
     if (Date.parse(offer.startAt) <= Date.now()) return refreshTime()
     const added = cartStore.addWinter({ ...offer, quantity })
-    setNotice(added ? '行程已更新' : '请选择同一营地')
+    setNotice(added ? '行程已更新' : '请核对营地，或检查套餐中是否已有该场次或装备')
   }
 
   return <article className="winter-choice">

@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } fr
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { createOrder, getQuote } from '../api/booking'
 import { refreshItem } from '../api/winter'
-import { estimatedTotal, itemKey, winterSelections, type WinterItem } from '../app/winter'
+import { savingsSummary, originalPriceChanged, estimatedTotal, itemKey, winterSelections, type WinterItem } from '../app/winter'
 import { formatOrderDate } from '../app/orderRules'
 import { AppError } from '../api/client'
 import { PriceDisplay } from '../components/booking/PriceDisplay'
@@ -22,7 +22,7 @@ const emptySelections: Omit<QuoteRequest, 'lodgingSelections'> = { packageSelect
 interface Review {
   cart: CartState
   lodging?: QuoteResponse
-  winter: (WinterItem | null)[]
+  winter: ((WinterItem & { subtotal?: string; saving?: string }) | null)[]
   winterTotal?: string
   total?: string
   changed: boolean
@@ -36,6 +36,24 @@ function lodgingSelections(cart: CartState) {
 }
 
 async function reviewCart(cart: CartState): Promise<Review> {
+  if (cart.packages.length || cart.winterItems.some(item => item.kind === 'ski')) {
+    const refreshed = await Promise.all(cart.winterItems.map(refreshItem))
+    if (refreshed.some(item => !item)) return { cart, winter: refreshed, changed: false }
+    const lodging = await getQuote({
+      lodgingSelections: lodgingSelections(cart), ...winterSelections(cart.winterItems),
+      packageSelections: cart.packages.map(item => item.selection),
+    })
+    const winter = cart.winterItems.map(item => {
+      const current = lodging.winterItems.find(line => line.packageIndex == null && line.targetId === item.id &&
+        (item.kind === 'ski' ? line.itemType.startsWith('SKI_') : line.itemType === (item.kind === 'lift' ? 'LIFT_SLOT' : 'EQUIPMENT_RENTAL')))
+      if (!current) throw new Error('请重新选择冬季项目')
+      return { ...item, subtotal: current.subtotal, saving: current.multiDayDiscount }
+    })
+    const changed = cart.packages.some((item, i) => lodging.packages[i]?.payableAmount !== item.quote.payableAmount)
+      || winter.some(item => originalPriceChanged(item, item.subtotal, item.saving))
+      || cart.lodgingItems.some(({ quote }) => lodging.items.find(i => i.resourceUnitId === quote.resourceUnitId)?.subtotal !== quote.subtotal)
+    return { cart, lodging, winter, total: lodging.totalAmount, changed }
+  }
   const [lodging, winter] = await Promise.all([
     cart.lodgingItems.length ? getQuote({ lodgingSelections: lodgingSelections(cart), ...emptySelections }) : undefined,
     Promise.all(cart.winterItems.map(refreshItem)),
@@ -54,10 +72,12 @@ export function CheckoutPage() {
   const auth = useSyncExternalStore(authStore.subscribe, authStore.getSnapshot, authStore.getSnapshot)
   const [review, setReview] = useState<Review>()
   const quote = review?.cart === cart ? review : undefined
+  const savings = quote?.lodging && quote.total ? savingsSummary({ ...quote.lodging, totalAmount: quote.total }) : null
+  const serverTotal = !!cart.packages.length || cart.winterItems.some(item => item.kind === 'ski')
   const [accepted, setAccepted] = useState<Review>()
   const [priceChanged, setPriceChanged] = useState(false)
   const needsConfirmation = (priceChanged || quote?.changed) && accepted !== quote
-  const empty = !cart.lodgingItems.length && !cart.winterItems.length
+  const empty = !cart.packages.length && !cart.lodgingItems.length && !cart.winterItems.length
   const [loading, setLoading] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<unknown>(null)
@@ -102,7 +122,7 @@ export function CheckoutPage() {
         contact: { name: values.name.trim(), phone: values.phone.trim() },
         ...(values.remark?.trim() ? { remark: values.remark.trim() } : {}),
         lodgingSelections: lodgingSelections(cart),
-        packageSelections: [],
+        packageSelections: cart.packages.map(item => item.selection),
         ...winterSelections(cart.winterItems),
       }, attempt.current.key)
       attempt.current = null
@@ -124,6 +144,7 @@ export function CheckoutPage() {
 
   const browse = <nav aria-label="继续探索" className="trip-browse">
     <Link to="/stay">选择住宿 <ArrowRightOutlined /></Link>
+    <Link to="/packages">双人住滑套餐 <ArrowRightOutlined /></Link>
     <Link to="/ski">选择冬季项目 <ArrowRightOutlined /></Link>
   </nav>
 
@@ -147,11 +168,25 @@ export function CheckoutPage() {
         <section>
           <div className="trip-heading">
             <h2>行程清单</h2>
-            <span>共 {cart.lodgingItems.length + cart.winterItems.length} 项</span>
+            <span>共 {cart.lodgingItems.length + cart.winterItems.length + cart.packages.length} 项</span>
           </div>
           {loading && <PageSkeleton />}
           {error ? <ErrorAlert error={error} onRetry={quote ? undefined : () => setRetry(value => value + 1)} /> : null}
           {!loading && <>
+            {cart.packages.map((item, i) => {
+              const summary = quote?.lodging?.packages[i] ?? item.quote
+              return <article key={i} className="trip-item">
+                <img src="/alpine/peak.jpg" alt="" />
+                <div><small>双人住滑套餐</small><h3>{summary.name}</h3>
+                  <p>{item.description}</p>
+                  <p>{summary.discountSource === 'MULTI_DAY' ? '已选更省的多日优惠 · ' : ''}原价 ¥{summary.subtotalBeforeDiscount} · 已省 ¥{summary.discountAmount} · 含押金 ¥{summary.depositAmount}</p>
+                </div>
+                <div className="trip-cost">
+                  <PriceDisplay value={summary.payableAmount} />
+                  <Button type="text" disabled={submitting} onClick={() => cartStore.removePackage(i)}>移除套餐</Button>
+                </div>
+              </article>
+            })}
             {cart.lodgingItems.map(({ resource, quote: item }) => {
               const updated = quote?.lodging?.items.find(row => row.resourceUnitId === resource.id)
               return <article className="trip-item" key={resource.id}>
@@ -161,6 +196,7 @@ export function CheckoutPage() {
                   <h3>{resource.name}</h3>
                   <p>{formatOrderDate(item.startAt)} — {formatOrderDate(item.endAt)}</p>
                   <p>{item.guestCount} 人</p>
+                  {updated && Number(updated.multiDayDiscount) > 0 && <p>连住已省 ¥{updated.multiDayDiscount}</p>}
                 </div>
                 <div className="trip-cost">
                   {updated && updated.subtotal !== item.subtotal && <del>原价 ¥{item.subtotal}</del>}
@@ -172,7 +208,7 @@ export function CheckoutPage() {
             {cart.winterItems.map((item, index) => {
               const current = quote?.winter[index]
               const original = estimatedTotal('0.00', [item])
-              const subtotal = current && estimatedTotal('0.00', [current])
+              const subtotal = current?.subtotal ?? (current && estimatedTotal('0.00', [current]))
               const photo = { ski: 'ski', lift: 'peak', equipment: 'valley' }[item.kind]
               return <article className="trip-item" key={itemKey(item)}>
                 <img src={`/alpine/${photo}.jpg`} alt="" />
@@ -181,7 +217,8 @@ export function CheckoutPage() {
                   <h3>{item.name}</h3>
                   <p>{formatOrderDate(item.startAt)} — {formatOrderDate(item.endAt)}</p>
                   {current === null && <Alert type="warning" title="已开始、时段有变或余量不足，请移除后重新选择。" />}
-                  {current && <p>单价 ¥{current.price}{item.kind === 'equipment' && ' · 每件押金 ¥' + current.deposit}</p>}
+                  {current?.saving && Number(current.saving) > 0 && <p>连续滑雪 · 本场已省 ¥{current.saving}</p>}
+                  {current && !current.subtotal && <p>单价 ¥{current.price}{item.kind === 'equipment' && ' · 每件押金 ¥' + current.deposit}</p>}
                 </div>
                 <div className="trip-cost">
                   {subtotal && original !== subtotal && <del>原价 ¥{original}</del>}
@@ -207,13 +244,16 @@ export function CheckoutPage() {
               </Form.Item>
               <Form.Item name="remark" label="备注（选填）" rules={[{ max: 500 }]}><Input.TextArea rows={2} /></Form.Item>
             </>}
-            {quote?.lodging && <div className="trip-line"><span>住宿</span><PriceDisplay value={quote.lodging.totalAmount} /></div>}
+            {!serverTotal && quote?.lodging && <div className="trip-line"><span>住宿</span><PriceDisplay value={quote.lodging.totalAmount} /></div>}
             {quote?.winterTotal && quote.winter.length > 0 && <div className="trip-line">
               <span>冬季项目{cart.winterItems.some(item => item.kind === 'equipment') && '（含押金）'}</span>
               <PriceDisplay value={quote.winterTotal} />
             </div>}
+            {savings && <div className="checkout-savings" role="status">
+              <span>优惠前 ¥{savings.original}</span><strong>共省 ¥{savings.saved}</strong>
+            </div>}
             <div className="trip-line trip-total">
-              <span>{cart.winterItems.length ? '预估总额' : '住宿合计'}</span>
+              <span>{serverTotal ? '应付合计' : cart.winterItems.length ? '预估总额' : '住宿合计'}</span>
               {quote?.total ? <PriceDisplay value={quote.total} /> : '—'}
             </div>
             {auth.user && needsConfirmation && quote?.total && <Alert type="warning" title="价格已变化，请核对最新金额"

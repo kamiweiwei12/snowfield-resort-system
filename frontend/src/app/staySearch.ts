@@ -105,3 +105,9 @@ export function stayDetailParams(search: StaySearchValues, campgroundId: string,
   if (page > 0) params.set('page', String(page))
   return params
 }
+
+export function calendarNight(resourceId: string, search: StaySearchValues, arrivalDate: string) {
+  return buildLodgingSelection(resourceId, {
+    ...search, stayMode: 'OVERNIGHT', arrivalDate, departureDate: addDays(arrivalDate, 1),
+  })
+}

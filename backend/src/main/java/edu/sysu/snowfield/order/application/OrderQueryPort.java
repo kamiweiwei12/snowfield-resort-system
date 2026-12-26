@@ -33,7 +33,13 @@ public interface OrderQueryPort {
                        OffsetDateTime updatedAt) {
     }
 
-    record OrderItem(long orderItemId,
+    record PurchasedPackage(String id, String packageOfferId, String code, String name,
+                            String pricingMode, String pricingValue, String discountAmount,
+                            String subtotalBeforeDiscount) {}
+
+    List<PurchasedPackage> findPackages(long orderId);
+
+    record OrderItem(long orderItemId, Long orderPackageId,
                      String itemType,
                      String itemName,
                      String status,

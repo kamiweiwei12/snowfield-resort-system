@@ -60,3 +60,9 @@ EXPIRED         -> (terminal)
 - `OccupancyStatus` 转换：`HELD -> CONFIRMED | RELEASED`，`CONFIRMED -> IN_USE | RELEASED`，`IN_USE -> RELEASED`；`RELEASED` 为终态。
 - `VerificationResult` 是 `verification_event.result` 的取值域。同一 `token_id` 至多存在一条 `ACCEPTED` 事件，由部分唯一索引 `UNIQUE(token_id) WHERE result='ACCEPTED'` 在数据库层强制；`REJECTED` 事件不受该约束，可多次记录用于审计。
 - `VerificationStatus` 转换：`UNUSED → USED | VOID`，`USED` 与 `VOID` 为终态。支付成功签发为 `UNUSED`；成功核销改 `USED`；订单取消/退款把 `UNUSED` 改 `VOID`。`PENDING_PAYMENT` 过期订单不签发令牌。没有新增枚举值；V9 的 `failure_code` 是事件列，不是枚举。
+
+### D-035 · 套餐计价
+沿用 V4 pricing_mode 的 FIXED_TOTAL、DISCOUNT_AMOUNT、DISCOUNT_RATE。双人住滑首批只开放 DISCOUNT_RATE，0.10 表示减 10%。复用 LODGING、SKI_TICKET、SKI_LESSON、EQUIPMENT_RENTAL 以及现有支付与订单状态。
+
+### D-036 · discountSource
+优惠来源 PACKAGE 表示套餐，MULTI_DAY 表示连续日优惠。仅用在报价和成交说明中，不增加数据库状态。无优惠的单选和历史订单可省略。

@@ -117,3 +117,16 @@ main[tabindex="-1"]:focus { outline: none; }
 .report-table :is(th, td) { padding: 12px 4px; text-align: right; border-bottom: 1px solid #dbe4e8; }
 .report-table th:first-child { text-align: left; }
 .report-overview summary { cursor: pointer; color: #13564e; }
+
+.checkout-savings {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 12px 14px;
+  color: #164f49;
+  background: #eaf4ef;
+  border-radius: 8px;
+  font-variant-numeric: tabular-nums;
+}

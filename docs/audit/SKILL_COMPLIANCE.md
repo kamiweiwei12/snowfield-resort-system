@@ -902,3 +902,18 @@ project-governance、git-pr、test-evidence 见 OP/TE-20261225-LIVE。ui-ux-pro-
 
 ## SC-20261225-D034
 project-governance、git-pr、test-evidence 见 OP/TE-20261225-D034。contract-change 评估见 D-034，现有契约足够。ui-ux-pro-max 用于 React 日期交互、焦点和响应式视觉复核。无独立审查。
+
+## SC-20261225-D035A
+project-governance、git-pr 见 OP-20261225-D035A；contract-change 对照 2882736、70b581d 和候选稿八项消费者，按第 6 条待确认后实施。test-evidence 见 TE-20261225-D035A。已查 UI/UX Pro Max 无障碍清单，本轮未改界面。未进行独立审查。
+
+## SC-20261225-D035B
+project-governance、git-pr 见 OP-20261225-D035B。contract-change 按 D-035 批准 A 同步八项消费者，保留 v1.0-rc。UI/UX Pro Max 使用 Alpine Clarity 现有规范，运行 design-system 与 React 数据获取检索并检查四档布局、焦点及异常状态。test-evidence 见 TE-20261225-D035B。无独立 Review。
+
+## SC-20261226-D036A
+project-governance 与 git-pr 见 OP-20261226-D036A。contract-change 第 6 条要求选择未决时暂停受影响实现，候选方案与八项消费者见 D-036 设计稿。test-evidence 见 TE-20261226-D036A。ui-ux-pro-max 本单元无需执行，界面和交互未改。无独立审查。
+
+## SC-20261226-D036B
+project-governance 与 git-pr 见 OP-20261226-D036B。contract-change 依据 d71ff77 后确认同步八项消费者，v1.0-rc 不升级。UI/UX Pro Max 沿用 Alpine Clarity，设计检索与 React 检索（后者无结果），核对桌面和手机布局。test-evidence 见 TE-20261226-D036B。无独立审查。
+
+## SC-20261226-AB
+project-governance、git-pr 见 OP-20261226-AB。contract-change 核对既有日期价、套餐及多日报价契约，无新增字段或迁移，D-037 依第 6 条等待范围确认。UI/UX Pro Max 按 Alpine Clarity、React 键盘焦点检索和实机浏览器截图核对。test-evidence 见 TE-20261226-AB。无独立审查。

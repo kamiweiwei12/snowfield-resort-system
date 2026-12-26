@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { shiftStay, buildLodgingSelection, defaultStaySearch, lodgingPhoto, normalizeStaySearch, stayDetailParams, staySearchFromParams, staySearchParams } from './staySearch.ts'
+import { calendarNight, shiftStay, buildLodgingSelection, defaultStaySearch, lodgingPhoto, normalizeStaySearch, stayDetailParams, staySearchFromParams, staySearchParams } from './staySearch.ts'
 
 test('home day pass ignores a cleared departure and preserves the chosen campground', () => {
   const search = normalizeStaySearch({ ...defaultStaySearch(), campgroundId: '7', stayMode: 'DAY_PASS', departureDate: '' })
@@ -65,4 +65,12 @@ test('calendar moves both boundaries across years and keeps day passes on one da
   assert.equal(next.departureDate, '2027-01-04')
   assert.deepEqual(shiftStay(next, -2), stay)
   assert.equal(shiftStay({ ...stay, stayMode: 'DAY_PASS' }, 2).departureDate, next.arrivalDate)
+})
+
+test('calendar prices one night independently of the selected seven-night stay', () => {
+  const stay = { ...defaultStaySearch(), arrivalDate: '2026-12-28', departureDate: '2027-01-04' }
+  const night = calendarNight('9', stay, '2026-12-31')
+  assert.equal(night.startAt, '2026-12-31T15:00:00+08:00')
+  assert.equal(night.endAt, '2027-01-01T11:00:00+08:00')
+  assert.equal(stay.departureDate, '2027-01-04')
 })

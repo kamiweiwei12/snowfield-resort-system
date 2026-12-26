@@ -17,7 +17,7 @@ const views = [
 const guides = [
   ['camp', '/stay', '山野住宿', '从日间小憩到帐篷过夜'],
   ['ski', '/ski', '滑雪票与课程', '挑选滑雪场次，预约课程'],
-  ['peak', '/ski/lifts', '雪山缆车', '选择上山时段，俯瞰雪峰'],
+  ['peak', '/packages', '双人住滑套餐', '住进山间木屋，搭配日票或双人课程'],
 ]
 
 function HomeSearch() {
@@ -71,7 +71,7 @@ export function FoundationPage() {
     <section className="home-search" aria-label="快速查询住宿"><HomeSearch /></section>
     <section id="experiences" className="alpine-guide">
       <div className="alpine-kicker">Field guide</div>
-      <h2>在山里过一天</h2>
+      <h2>在山里度过假期</h2>
       <div className="guide-grid">
         {guides.map(([image, path, title, detail]) => <Link key={path} to={path}>
           <img src={`/alpine/${image}.jpg`} alt="" loading="lazy" />
@@ -79,6 +79,7 @@ export function FoundationPage() {
           <p>{detail}</p>
         </Link>)}
       </div>
+      <Link to="/ski/lifts">预约雪山缆车 <ArrowRightOutlined /></Link>
       <Link to="/ski/rental">查看装备租赁 <ArrowRightOutlined /></Link>
     </section>
     <ul className="alpine-service">

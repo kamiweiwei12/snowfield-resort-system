@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { getQuote } from '../../api/booking'
 import { AppError } from '../../api/client'
 import { formatCny } from '../../app/money'
-import { addDays, buildLodgingSelection, shiftStay, type StaySearchValues } from '../../app/staySearch'
+import { addDays, calendarNight, shiftStay, type StaySearchValues } from '../../app/staySearch'
 import type { DailyPriceResponse } from '../../types/api'
 
 interface Props {
@@ -21,25 +21,30 @@ export function StayCalendar({ resourceId, search, onSelect }: Props) {
 
   useEffect(() => {
     let active = true
-    async function readWeek(arrivalDate: string, length: number): Promise<DailyPriceResponse[]> {
+    async function readNight(arrivalDate: string): Promise<DailyPriceResponse[]> {
       if (!active) return []
-      const stay = { ...search, arrivalDate, departureDate: addDays(arrivalDate, length) }
       try {
         const quote = await getQuote({
-          lodgingSelections: [buildLodgingSelection(resourceId, stay)],
+          lodgingSelections: [calendarNight(resourceId, search, arrivalDate)],
           skiSelections: [], liftSelections: [], equipmentSelections: [], packageSelections: [],
         })
         return quote.items[0].dailyPrices
       } catch (error) {
-        // A blocked night invalidates the entire range. Split only on availability errors.
         if (!(error instanceof AppError) || !['RESOURCE_NOT_OPEN', 'BOOKING_CONFLICT'].includes(error.code)) throw error
-        if (length === 1) return []
-        const half = Math.floor(length / 2)
-        const left = await readWeek(arrivalDate, half)
-        return left.concat(await readWeek(addDays(arrivalDate, half), length - half))
+        return []
       }
     }
-    void readWeek(start, 7).then(days => {
+    // A multi-night quote would include the length-of-stay discount in each daily price.
+    async function readWeek() {
+      const days: DailyPriceResponse[] = []
+      for (let i = 0; i < 7 && active; i += 3) {
+        const batch = Array.from({ length: Math.min(3, 7 - i) }, (_, j) => readNight(addDays(start, i + j)))
+        days.push(...(await Promise.all(batch)).flat())
+      }
+      return days
+    }
+    // Skip a render discarded before the first batch starts.
+    void Promise.resolve().then(readWeek).then(days => {
       if (active) setPrices(days)
     }).catch(() => { if (active) setFailed(true) })
     return () => { active = false }
@@ -58,7 +63,7 @@ export function StayCalendar({ resourceId, search, onSelect }: Props) {
       <strong aria-live="polite">{start} 起</strong>
       <Button onClick={() => move(7)}>后七天</Button>
     </header>
-    <p>每晚参考价 · 选择新的到店日，保留原住宿晚数并重新报价。</p>
+    <p>单晚价（不含连住优惠） · 选择新的到店日，保留原住宿晚数并重新报价。</p>
     {failed ? <p role="alert">比价暂不可用 <Button onClick={() => move(0)}>重试</Button></p>
       : !prices ? <p role="status">正在查询每晚价格…</p>
         : <div className="stay-days">

@@ -7,6 +7,8 @@ import java.util.Optional;
 /** 装备占用与履约端口：由 booking 编排层在订单事务内调用。 */
 public interface RentalReservationPort {
 
+    Optional<EquipmentModel> findModel(long modelId);
+
     /** 锁定并读取型号快照（营地、价格、押金、追踪模式、状态）。 */
     Optional<EquipmentModel> lockModel(long modelId);
 

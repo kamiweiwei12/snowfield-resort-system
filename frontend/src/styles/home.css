@@ -68,6 +68,7 @@
 .alpine-guide .alpine-kicker { color: #90512c; }
 .alpine-guide h2 { font: 400 clamp(28px, 2.7vw, 50px) var(--font-display); margin: 12px 0 26px; }
 .guide-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2vw; margin-bottom: 20px; }
+.alpine-guide > a + a { margin-inline-start: 24px; }
 .guide-grid a { display: block; }
 .guide-grid img { width: 100%; aspect-ratio: 1.48; object-fit: cover; border-radius: 4px; }
 .guide-grid h3 { margin: 14px 0 6px; display: flex; align-items: center; justify-content: space-between; font-size: 20px; }

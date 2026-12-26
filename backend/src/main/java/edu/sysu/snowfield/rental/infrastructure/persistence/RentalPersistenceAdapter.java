@@ -23,6 +23,11 @@ public class RentalPersistenceAdapter implements RentalReservationPort, RentalFu
     // ---- RentalReservationPort ----
 
     @Override
+    public Optional<EquipmentModel> findModel(long modelId) {
+        return Optional.ofNullable(mapper.findModel(modelId));
+    }
+
+    @Override
     public Optional<EquipmentModel> lockModel(long modelId) {
         return Optional.ofNullable(mapper.lockModel(modelId));
     }

@@ -21,10 +21,11 @@ export function SiteLayout() {
   const [open, setOpen] = useState(false)
   const { user } = useSyncExternalStore(authStore.subscribe, authStore.getSnapshot, authStore.getSnapshot)
   const cart = useSyncExternalStore(cartStore.subscribe, cartStore.getSnapshot, cartStore.getSnapshot)
-  const count = cart.lodgingItems.length + cart.winterItems.length
+  const count = cart.lodgingItems.length + cart.winterItems.length + cart.packages.length
   const links = <>
     <NavLink to="/stay">夏季营地</NavLink>
     <NavLink to="/ski">冬季滑雪</NavLink>
+    <NavLink to="/packages">住滑套餐</NavLink>
     {pathname === '/' ? <a href="#experiences">山野体验</a> : <Link to="/">首页</Link>}
     <NavLink to="/me/orders">我的订单</NavLink>
     {user?.roles.includes('ADMIN') && <Link to="/admin">管理端</Link>}
