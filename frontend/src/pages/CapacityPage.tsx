@@ -1,6 +1,6 @@
 import { Button, Card, Empty, Input, Pagination } from 'antd'
 import { useCallback, useState } from 'react'
-import { Link, NavLink } from 'react-router-dom'
+import { NavLink } from 'react-router-dom'
 import { availableSessions } from '../api/winter'
 import { formatOrderDate } from '../app/orderRules'
 import { useAdminData } from '../app/useAdminData'
@@ -40,14 +40,4 @@ function Sessions({ kind, campground, from, to }: { kind: Kind; campground: stri
       showSizeChanger={false} onChange={value => setPage(value - 1)} />}
     {page > 0 && !data?.content.length && <Button onClick={() => setPage(0)}>返回第一页</Button>}
   </>
-}
-
-export function AssetNoticePage() {
-  return <main>
-    <div className="management-heading"><h1>装备资产与维修</h1></div>
-    <Card title="资产管理暂未开放">
-      <p>当前版本可按租赁时段查询装备型号、可租数量、租金与押金。单件资产、取还和维修登记暂不可用。</p>
-      <Link to="/admin/equipment/models">查询装备库存</Link>
-    </Card>
-  </main>
 }

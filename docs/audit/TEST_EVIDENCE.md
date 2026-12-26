@@ -1920,3 +1920,11 @@
 - 22:39 临时打包参数未加引号，PowerShell 拆分参数失败，退出 1。引用 "-Dmaven.test.skip=true" 后离线 package 成功。原演示库只读导出至 snowfield-usage38，恢复退出 0，导出进程未单独取码。临时 8098 禁用迁移，5188 复用 6b763b0 前端构建，git diff --quiet 6b763b0 -- frontend 退出 0。
 - PASS 22:40 Node + Playwright Chrome 退出 0。仅在副本创建运营及顾客账号，模拟支付两张同项日票，调整测试票码有效期模拟到场。两次管理端核销后，375px 顾客刷新分别显示使用中/使用中、已完成/已履约。列表当页筛选命中，取消入口消失，无横向溢出。库内主单历史依次 CONFIRMED、IN_USE、COMPLETED。22:42 临时服务及副本已停止。
 - PASS git diff --check 退出 0，仅换行提示。NOT RUN 独立管理台取件 UI、压测、历史回填及全站键盘与视觉回归。UNVERIFIED 负责人验收。
+
+## TE-20261226-D033UI | 2026-12-26 +08:00 | Windows | feature/verification-refund@a6945e2
+- 目标为 D-033 管理查询权限、混单取还、维修及窄屏交互。22:47:13–22:51:38 PASS，backend Java 21，专用 PostgreSQL 16，.\mvnw.cmd -o -Pdb verify，291 项，失败、错误、跳过均 0，退出 0。覆盖三个查询的顾客 403、分页过滤及不存在时段的拒绝与重放。
+- 22:49–22:52 独立前端副本复用本地依赖，窄屏调整前后均通过。22:53:57–22:54:04 工作树 frontend Node 24，npm.cmd run test、npm.cmd run lint、npm.cmd run build 各退出 0，45 项通过，无跳过。OverviewPage 538.96 kB 构建警告。
+- 临时副本离线打包，8098 禁迁移，5188 Vite preview。演示库 pg_dump 只读导出至 snowfield-desk38，pg_restore 退出 0，导出未单取码。仅副本注册顾客与运营、授予测试 ADMIN、调整测试票码及租期模拟到场。单件样例取自 ea95717 的 scripts/demo/admin-fulfillment.sql，psql COMMIT。
+- 22:50–22:51 Node + Playwright Chrome 首次严格匹配取件文字超时，退出 1。首次修改脚本拼接错误退出 1。兼容按钮字间空格后原单取件归还通过，退出 0。375px 初版操作在表格右侧，改窄屏单列。
+- 22:52–22:53 三组复测分别退出 0。双会话购日票与双板、模拟支付、核销、错单空态、提前拦截、按期取件 IN_USE、正常归还 COMPLETED、顾客访问租赁页跳禁止页。取件按钮可聚焦。1440、1024、768、375 页面宽度均匹配，实看 1440、375 截图。另购练习板，手机宽度取件、报损 80.00、完成维修。拦截一次资产请求验证加载与重试，负费用及倒置时段被拦截，有效维修登记并完成。临时服务与数据库已停止。
+- git diff --check 退出 0，无空白错误。NOT RUN 全站键盘与对比度复审、全部 §7.4 手工排列、性能压测。UNVERIFIED 负责人独立验收。

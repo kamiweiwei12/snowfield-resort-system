@@ -1,7 +1,6 @@
 import { lazy } from 'react'
 
 export const VerificationPage = lazy(() => import('../pages/VerificationPage').then(module => ({ default: module.VerificationPage })))
-export const StockPage = lazy(() => import('../pages/StockPage').then(module => ({ default: module.StockPage })))
 export const AdminResourcesPage = lazy(() => import('../pages/AdminResourcesPage').then(module => ({ default: module.AdminResourcesPage })))
 export const AdminCalendarPage = lazy(() => import('../pages/AdminCalendarPage').then(module => ({ default: module.AdminCalendarPage })))
 export const AdminPricePage = lazy(() => import('../pages/AdminPricePage').then(module => ({ default: module.AdminPricePage })))
@@ -22,7 +21,7 @@ export const PaymentPage = lazy(() => import('../pages/PaymentPage').then((modul
 export const GuidePage = lazy(() => import('../pages/GuidePage').then(module => ({ default: module.GuidePage })))
 export const ProfilePage = lazy(() => import('../pages/GuidePage').then(module => ({ default: module.ProfilePage })))
 export const CapacityPage = lazy(() => import('../pages/CapacityPage').then(module => ({ default: module.CapacityPage })))
-export const AssetNoticePage = lazy(() => import('../pages/CapacityPage').then(module => ({ default: module.AssetNoticePage })))
+export const EquipmentDeskPage = lazy(() => import('../pages/EquipmentDeskPage').then(module => ({ default: module.EquipmentDeskPage })))
 export const RegisterPage = lazy(() => import('../pages/AuthPage').then((module) => ({ default: module.RegisterPage })))
 export const StayDetailPage = lazy(() => import('../pages/StayDetailPage').then((module) => ({ default: module.StayDetailPage })))
 export const StayListPage = lazy(() => import('../pages/StayListPage').then((module) => ({ default: module.StayListPage })))

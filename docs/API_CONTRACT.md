@@ -377,3 +377,15 @@ POST /api/v1/orders/{id}/cancel 沿用既有权限。任一票码已成功使用
 
 ### A38-02 · 订单履约进度
 沿用现有核销、取还和订单详情 DTO。订单详情和列表返回最新主单状态，详情按明细展示进度。D-028 的取件条件更新为主单 CONFIRMED 或 IN_USE，装备明细仍须为 CONFIRMED，租赁须为 RESERVED 且已到取件时间。核销与取还不改变成交金额或原退款限制。
+
+## D-033 管理端装备查询
+
+仅 ADMIN。GET 路径相对 /api/v1/admin/equipment。沿用 ApiResponse<PageResponse<T>>，content、page、size、totalElements、totalPages。page 默认 0 且非负，size 默认 20，范围 1～100。筛选参数可省略，传入时按完整值精确匹配，最多 64 字符。全站按对应主键降序，空结果 200，参数错误 400，未认证 401，权限不足 403。
+
+| 路径 | 筛选 | 行字段 |
+|---|---|---|
+| /rentals | orderNo | id、orderId、orderNo、modelName、trackingMode、quantity、status、orderStatus、itemStatus、startAt、endAt、assetLabels |
+| /assets | assetCode | id、assetCode、modelName、status |
+| /maintenance | assetCode | id、assetCode、modelName、status、startAt、endAt、description、cost |
+
+id 分别为租赁、资产、维修 ID，所有 ID 用十进制字符串。status 分别沿用租赁、资产、维修状态。起止时刻含偏移，quantity 为整数，assetLabels 是按编码升序以顿号连接的展示文本，无分配时为空。description 和十进制字符串 cost 可空。无联系方式、票码或用户凭据。写操作沿用原路径。核销拒绝时若请求的时段不存在，事件时段外键留空，保留请求指纹与失败码。

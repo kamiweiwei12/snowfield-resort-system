@@ -929,3 +929,6 @@ project-governance 与 git-pr 见 OP-20261226-A38-FIX，test-evidence 见同编�
 
 ## SC-20261226-A3802 | 2026-12-26 | 负责人授权 Codex
 project-governance 核查恢复状态、任务板、开发日志及分支。contract-change 按负责人答复记录 A38-02，更新 API_CONTRACT、DATABASE_CONTRACT、ENUMS、BUSINESS_FLOWS、REQUIREMENTS、TEAM_TASK_BOARD。关系不变，DATABASE_DESIGN 无需调整，CONTRACT_FREEZE 维持 v1.0-rc。无新 DTO 或迁移。git-pr 限同名任务分支，test-evidence 见 TE-20261226-A3802。ui-ux-pro-max 的 React 键盘状态检索无匹配，依现有规范复核顾客页面，前端未改。无独立审查。
+
+## SC-20261226-D033UI | 2026-12-26
+project-governance 检查工作树、任务板、日志和协作。git-pr 限同名分支。contract-change 采用已批准 D-033 与 A38-02，更新 API_CONTRACT、BUSINESS_FLOWS、CONTRACT_FREEZE、REQUIREMENTS、TEAM_TASK_BOARD。无新表、关系或枚举，DATABASE_CONTRACT、DATABASE_DESIGN、ENUMS 无需变化。保留 v1.0-rc。ui-ux-pro-max 检索运营台设计，沿用 React、Ant Design 和既有运营导航。test-evidence 见 TE-20261226-D033UI。无独立审查。

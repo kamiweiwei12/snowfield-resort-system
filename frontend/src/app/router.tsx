@@ -1,7 +1,7 @@
 import { PageFrame } from './PageFrame'
 import { createBrowserRouter } from 'react-router-dom'
 import { RequireAdmin, RequireAuth } from './guards'
-import { PackagesPage, StockPage, VerificationPage, WinterPage, OverviewPage, AdminLayout, AdminOrdersPage, AdminResourcesPage, AdminCalendarPage, AdminPricePage, AdminLoginPage, CheckoutPage, ForbiddenPage, FoundationPage, LoginPage, MyOrdersPage, NotFoundPage, OrderDetailPage, PaymentPage, RegisterPage, GuidePage, ProfilePage, CapacityPage, AssetNoticePage, SiteLayout, StayDetailPage, StayListPage } from './lazyComponents'
+import { PackagesPage, VerificationPage, WinterPage, OverviewPage, AdminLayout, AdminOrdersPage, AdminResourcesPage, AdminCalendarPage, AdminPricePage, AdminLoginPage, CheckoutPage, ForbiddenPage, FoundationPage, LoginPage, MyOrdersPage, NotFoundPage, OrderDetailPage, PaymentPage, RegisterPage, GuidePage, ProfilePage, CapacityPage, EquipmentDeskPage, SiteLayout, StayDetailPage, StayListPage } from './lazyComponents'
 
 const routes = [
   {
@@ -45,8 +45,10 @@ const routes = [
           { path: '/admin/price-rules', handle: '价格管理', element: <AdminPricePage /> },
           { path: '/admin/ski-sessions', handle: '滑雪余量', element: <CapacityPage kind="ski" /> },
           { path: '/admin/lift-slots', handle: '缆车余量', element: <CapacityPage kind="lift" /> },
-          { path: '/admin/equipment/models', handle: '装备库存', element: <StockPage /> },
-          { path: '/admin/equipment/assets', handle: '装备资产与维修', element: <AssetNoticePage /> },
+          { path: '/admin/equipment/rentals', handle: '租赁取还', element: <EquipmentDeskPage view="rentals" /> },
+          { path: '/admin/equipment/assets', handle: '单件资产', element: <EquipmentDeskPage view="assets" /> },
+          { path: '/admin/equipment/maintenance', handle: '维修记录', element: <EquipmentDeskPage view="maintenance" /> },
+          { path: '/admin/equipment/models', handle: '装备库存', element: <EquipmentDeskPage view="models" /> },
           { path: '/admin/verify', handle: '核销工作台', element: <VerificationPage /> },
           { path: '/admin/statistics', handle: '统计分析', element: <OverviewPage /> },
         ],

@@ -139,3 +139,5 @@
 @media (max-width: 520px) {
   .capacity-controls, .capacity-controls label, .capacity-row { gap: 8px; }
 }
+.desk-record { display: grid; gap: 8px; overflow-wrap: anywhere; }
+.desk-record .ant-btn { min-height: 44px; }

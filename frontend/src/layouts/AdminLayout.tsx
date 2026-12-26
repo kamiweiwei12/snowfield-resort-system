@@ -26,7 +26,7 @@ const adminItems = [
   { key: '/admin/resources', icon: <AppstoreOutlined />, label: '住宿资源' },
   { key: '/admin/price-rules', icon: <DollarOutlined />, label: '价格管理' },
   { key: '/admin/ski-sessions', icon: <CalendarOutlined />, label: '冬季余量' },
-  { key: '/admin/equipment/models', icon: <ToolOutlined />, label: '装备库存' },
+  { key: '/admin/equipment/rentals', icon: <ToolOutlined />, label: '装备管理' },
   { key: '/admin/verify', icon: <SafetyCertificateOutlined />, label: '核销工作台' },
   { key: '/admin/statistics', icon: <BarChartOutlined />, label: '统计分析' },
 ]
@@ -35,7 +35,8 @@ export function AdminLayout() {
   const [open, setOpen] = useState(false)
   const { pathname } = useLocation()
   const navigation = <nav className="ops-nav" aria-label="运营导航">
-    {adminItems.map(item => <NavLink key={item.key} to={item.key === '/admin/ski-sessions' && pathname === '/admin/lift-slots' ? pathname : item.key} end={item.key === '/admin'} onClick={() => setOpen(false)}>
+    {adminItems.map(item => <NavLink key={item.key} to={(item.key === '/admin/ski-sessions' && pathname === '/admin/lift-slots') ||
+      (item.key === '/admin/equipment/rentals' && pathname.startsWith('/admin/equipment/')) ? pathname : item.key} end={item.key === '/admin'} onClick={() => setOpen(false)}>
       {item.icon}{item.label}
     </NavLink>)}
   </nav>
