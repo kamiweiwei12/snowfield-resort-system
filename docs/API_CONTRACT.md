@@ -367,3 +367,7 @@ POST /quotes 仍仅支持住宿。冬季结算通过目录重读时段与余量�
 - POST /quotes 保留必传 lodgingSelections（允许 []），五类选择至少一项。无套餐也支持冬季选择。与 /orders 共用日期与库存校验、金额计算。金额为 CNY 两位小数字符串。
 - items 与 winterItems 新增 multiDayDiscount。单选 subtotal 与住宿 dailyPrices.amount 为优惠后金额，折前为 subtotal 加 multiDayDiscount。套餐内两类行保持原价，multiDayDiscount 为 0.00，packages[].discountSource 为 PACKAGE 或 MULTI_DAY，discountAmount 只扣一次。
 - 成交项 priceExplanation 内记录 discountSource 及 multiDayDiscount（单选）或 packageDiscount（套餐分摊），历史数据允许缺省。日票 unitPrice 为原单价，同一场次的部分份数可优惠，subtotal 以实际成交为准。
+
+### D-037 管理住滑套餐（ADMIN）
+- GET /api/v1/admin/packages?campgroundId=1&page=0&size=20，标准分页，size 1–100。按 id 升序含停用和过期行，限 stay_nights 非空的 DISCOUNT_RATE。content 每项含字符串 id、campgroundId、code、name、pricingValue，整数 stayNights，日期 validFrom、validTo，布尔 enabled，带偏移时刻 updatedAt。
+- PUT /api/v1/admin/packages/{id} 必填 campgroundId、pricingValue（减免比例字符串 0.00–1.00，0.10 表示省 10%）、validFrom、validTo（含首尾，覆盖至少 stayNights 天）、enabled、updatedAt（原样回传）。成功返回 {id}，重新列表获取版本。参数无效 400 VALIDATION_FAILED，营地或套餐不匹配 404 RESOURCE_NOT_FOUND，版本过期 409 PRICE_CHANGED，需刷新重编。沿用统一 401/403。

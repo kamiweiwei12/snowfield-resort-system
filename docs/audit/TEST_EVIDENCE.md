@@ -1894,3 +1894,9 @@
 - 12:47:59–12:48:02 PASS frontend npm.cmd test 41/41（含跨年单晚），npm.cmd run lint、npm.cmd run build 均退出 0。保留大于 500 kB 分包提示。
 - 12:46–12:48 PASS Node + Playwright Chrome，5187/8097 连接隔离演示库，退出 0。房源 2，2027-01-08 起单晚 280/322/322，三晚 831.60。加 12/28–30 三张日票应付 1339.20，省 148.80。2026-12-30 起七晚 2688→2150.40，跨年夜单晚 504，元旦 448。整段 1 次加单晚 7 次。Enter 改到店日保留三晚并聚焦 stay-total，断网后重试成功。首页与移动导航打开套餐，双人住滑 1848→1663.20，加入和移除回到空行程。1440/375 无页面横向溢出。
 - PASS git diff --exit-code feature/stay-ski-packages -- backend，git diff HEAD --check、git diff --check 均退出 0，无输出。后端与 TE-20261226-D036B 相同。本轮 NOT RUN 后端全套、付款退款、性能压测及完整权限回归，UNVERIFIED 人工验收。
+
+## TE-20261226-D037 | 2026-12-26 +08:00 | Windows | feature/alpine-booking@393e97d
+- 12:53:50–12:57:13 PASS backend .\mvnw.cmd -o -Pdb verify，退出 0，专用 snowfield-d036-tests PostgreSQL。282 项，失败、错误、跳过均为 0。OrderWebIT 新增 packageAdministrationChecksScopeVersionAndHistory，HTTP 覆盖 403、营地隔离、无效比例及日期、过期版本、套餐调价后 1422→1274、旧价下单冲突、下架、历史减免 296 和取消释放。全套含原有支付、退款及并发。
+- 12:57:30–12:57:33 PASS frontend npm.cmd test 41/41，npm.cmd run lint、npm.cmd run build 退出 0。仍有大于 500 kB 提示。
+- 12:55–12:57 Node + Playwright Chrome。首次选择器超时退出 1，改用可见按钮后复测 PASS 退出 0。隔离模拟响应覆盖网络失败、重试、空表、日期不足、版本冲突刷新、下架保存、18% 转 0.18 及原版时间回传。1440/375 页面无横向溢出，375 截图复核。
+- 12:58 本机预览，受限 PowerShell 请求连接失败，Node 直连 5187 复核 PASS，匿名管理请求 401，公开接口 200 返回 3 项。git diff --check 退出 0，仅换行提示。NOT RUN 真实管理员浏览器写入、性能压测。UNVERIFIED 负责人验收。

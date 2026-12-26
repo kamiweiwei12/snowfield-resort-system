@@ -380,6 +380,61 @@ class OrderWebIT {
         assertThat(create(customer, "new-price", body).getBody()).contains("1600.00");
     }
 
+    private void editPackage(String token, Map<String, Object> input) {
+        client().put().uri(ADMIN + "packages/1").header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON).body(input).retrieve().toBodilessEntity();
+    }
+
+    @Test
+    void packageAdministrationChecksScopeVersionAndHistory() throws Exception {
+        var body = packageBody();
+        String admin = token(adminId, "ADMIN"), customer = token(ownerId, "CUSTOMER");
+        String path = ADMIN + "packages?campgroundId=1";
+        assertError(() -> get(path, customer), HttpStatus.FORBIDDEN, "ACCESS_DENIED");
+        var row = JSON.readTree(get(path, admin).getBody()).at("/data/content/0");
+        assertThat(row.get("pricingValue").asText()).isEqualTo("0.10");
+        var input = new java.util.HashMap<String, Object>();
+        input.put("campgroundId", "1");
+        input.put("pricingValue", "0.20");
+        input.put("enabled", true);
+        input.put("validFrom", "2027-12-20");
+        input.put("validTo", "2027-12-21");
+        input.put("updatedAt", row.get("updatedAt").asText());
+        assertError(() -> editPackage(customer, input), HttpStatus.FORBIDDEN, "ACCESS_DENIED");
+        input.put("campgroundId", "2");
+        assertError(() -> editPackage(admin, input), HttpStatus.NOT_FOUND, "RESOURCE_NOT_FOUND");
+        input.put("campgroundId", "1");
+        input.put("pricingValue", "1.01");
+        assertError(() -> editPackage(admin, input), HttpStatus.BAD_REQUEST, "VALIDATION_FAILED");
+        input.put("pricingValue", "0.20");
+        input.put("validTo", "2027-12-19");
+        assertError(() -> editPackage(admin, input), HttpStatus.BAD_REQUEST, "VALIDATION_FAILED");
+        input.put("validTo", "2027-12-21");
+        editPackage(admin, input);
+        assertError(() -> editPackage(admin, input), HttpStatus.CONFLICT, "PRICE_CHANGED");
+        var quote = client().post().uri("/api/v1/quotes").contentType(MediaType.APPLICATION_JSON)
+                .body(body).retrieve().body(String.class);
+        assertThat(JSON.readTree(quote).at("/data/totalAmount").asText()).isEqualTo("1274.00");
+        body.put("contact", requestBody(List.of()).get("contact"));
+        body.put("expectedTotal", "1422.00");
+        assertError(() -> create(customer, "before-edit", body), HttpStatus.CONFLICT, "PRICE_CHANGED");
+        body.put("expectedTotal", "1274.00");
+        var order = JSON.readTree(create(customer, "after-edit", body).getBody()).get("data");
+        input.put("updatedAt", JSON.readTree(get(path, admin).getBody()).at("/data/content/0/updatedAt").asText());
+        input.put("enabled", false);
+        input.put("pricingValue", "0.15");
+        editPackage(admin, input);
+        assertThat(JSON.readTree(get(path, admin).getBody()).at("/data/content/0/enabled").asBoolean()).isFalse();
+        var publicList = client().get().uri("/api/v1/packages?campgroundId=1&arrivalDate=2027-12-20")
+                .retrieve().body(String.class);
+        assertThat(JSON.readTree(publicList).at("/data/content")).isEmpty();
+        String id = order.get("id").asText();
+        assertThat(JSON.readTree(get("/api/v1/orders/" + id, customer).getBody())
+                .at("/data/packages/0/discountAmount").asText()).isEqualTo("296.00");
+        cancel(id, customer, "cancel-after-edit");
+        assertThat(scalar("SELECT reserved_quantity FROM ski_session")).isZero();
+    }
+
     private Map<String, Object> packageBody() throws SQLException {
         execute("""
                 INSERT INTO package_offer(campground_id,code,name,pricing_mode,pricing_value,valid_from,valid_to,stay_nights)

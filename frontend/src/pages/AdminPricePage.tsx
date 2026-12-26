@@ -1,9 +1,10 @@
-import { Alert, Button, Card, Form, Input, InputNumber, Modal, Select, Switch, Table, Tag } from 'antd'
+import { Alert, Button, Card, Form, Input, InputNumber, Modal, Select, Switch, Tabs, Table, Tag } from 'antd'
 import { useCallback, useState } from 'react'
 import { listPrices, resourceTypes, savePrice } from '../api/admin'
 import { ErrorAlert } from '../components/feedback/ErrorAlert'
 import type { PriceRule, PriceRuleInput, ResourceTypeResponse } from '../types/api'
 import { useAdminData } from '../app/useAdminData'
+import { AdminPackages } from './AdminPackages'
 import { CampgroundPanel } from './AdminData'
 
 const kinds = { WEEKEND: '周末', SEASON: '季节', HOLIDAY: '节假日', SPECIAL_DATE: '指定日期', MANUAL_OVERRIDE: '手动调整' }
@@ -14,7 +15,10 @@ const weekdayOptions = Array.from('一二三四五六日', (label, i) => ({ labe
 const required = [{ required: true, message: '请填写此项' }]
 
 export function AdminPricePage() {
-  return <CampgroundPanel title="价格规则">{id => <Prices camp={id} />}</CampgroundPanel>
+  return <CampgroundPanel title="价格规则">{id => <Tabs items={[
+    { key: 'lodging', label: '住宿日期价', children: <Prices camp={id} /> },
+    { key: 'packages', label: '住滑套餐', children: <AdminPackages camp={id} /> },
+  ]} />}</CampgroundPanel>
 }
 
 function Prices({ camp }: { camp: string }) {

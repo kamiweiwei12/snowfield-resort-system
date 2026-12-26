@@ -917,3 +917,6 @@ project-governance 与 git-pr 见 OP-20261226-D036B。contract-change 依据 d71
 
 ## SC-20261226-AB
 project-governance、git-pr 见 OP-20261226-AB。contract-change 核对既有日期价、套餐及多日报价契约，无新增字段或迁移，D-037 依第 6 条等待范围确认。UI/UX Pro Max 按 Alpine Clarity、React 键盘焦点检索和实机浏览器截图核对。test-evidence 见 TE-20261226-AB。无独立审查。
+
+## SC-20261226-D037
+project-governance、git-pr 见 OP-20261226-D037，test-evidence 见 TE-20261226-D037。UI/UX Pro Max 对照 Alpine Clarity 和 React 表单检索，验证窄屏。contract-change 根据 393e97d 后确认实施。八项核对：API_CONTRACT、BUSINESS_FLOWS、CONTRACT_FREEZE、REQUIREMENTS、TEAM_TASK_BOARD 已同步。DATABASE_CONTRACT 与 DATABASE_DESIGN 复用既有列、主外键和关系，无需修改。ENUMS 复用 DISCOUNT_RATE、PRICE_CHANGED 和既有错误码，无需修改。无独立 Review。

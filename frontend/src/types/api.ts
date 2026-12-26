@@ -127,6 +127,13 @@ export interface PackageOffer {
   components: PackagePart[]
 }
 
+export interface AdminPackage extends Omit<PackageOffer, 'pricingMode' | 'components' | 'description'> {
+  enabled: boolean
+  updatedAt: string
+}
+
+export type PackageUpdate = Omit<AdminPackage, 'id' | 'code' | 'name' | 'stayNights'>
+
 export interface PackageSelection {
   packageOfferId: string
   components: (Partial<LodgingSelection> & {
