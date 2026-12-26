@@ -1819,3 +1819,9 @@
 - 23:07:43–23:07:47、23:10:06–23:10:09 PASS frontend npm.cmd test、npm.cmd run lint、npm.cmd run build 各退出 0（记录 npm 退出码），30/30。OverviewPage 538.03 kB 提示仍在。
 - 23:06–23:11 独立容器 pg_dump | pg_restore（检查恢复端退出 0），Java 启动升级 V12，psql 执行 stay-ski-packages.sql 退出 0。Node + Playwright Chrome PASS localhost:5185/packages，2026-12-28 三款实价 1490.40、2765.60、2085.28，课程结算一致。键盘选项和 1440/1024/768/375 宽度无横向溢出，退出 0。第二轮使用浏览器请求体发起隔离 API 订单，三笔均模拟支付、整单取消并返回 refunded=true，周末 1663.20、空态正确。该轮末尾 FAIL 单次拦截未定位重试按钮，退出 1。改为持续拦截目录请求并按按钮角色定位后 PASS 加载、网络失败、恢复重试、重复加购拦截，退出 0。
 - 23:12 PASS PowerShell Test-Path 检查方案、需求、任务板的 7 个相对文档链接。git diff --check 无空白错误，退出 0。NOT RUN 性能压测、套餐专用最后两张票和最后两件装备并发、全浏览器支付点击流程。UNVERIFIED 人工验收及跨分支集成。
+
+## TE-20261226-D036A | 2026-12-26 +08:00 | feature/stay-ski-packages@7edd985
+计划在独立工作树 backend 运行 Java 21 的 .\mvnw.cmd -o test，核对各档连续天数、断档、跨年、逐日差价、尾差分摊和套餐择优。另查 git diff --check。
+
+- 08:20:55–08:21:09 PASS backend .\mvnw.cmd -o test，退出 0。Tests run: 36, Failures: 0, Errors: 0, Skipped: 0，其中 MultiDayDiscountTest 12 项。08:21 git diff --check 退出 0，无空白错误。设计稿指向 STAY_SKI_PACKAGES.md 的相对链接用 Test-Path 确认。
+- NOT RUN 真实 PostgreSQL、迁移、交易、并发、性能、前端和浏览器验证。该单元只提供纯计算，尚未修改实际报价。实付效果 UNVERIFIED。

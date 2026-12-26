@@ -878,3 +878,6 @@ project-governance、git-pr 见 OP-20261225-D035A；contract-change 对照 28827
 
 ## SC-20261225-D035B
 project-governance、git-pr 见 OP-20261225-D035B。contract-change 按 D-035 批准 A 同步八项消费者，保留 v1.0-rc。UI/UX Pro Max 使用 Alpine Clarity 现有规范，运行 design-system 与 React 数据获取检索并检查四档布局、焦点及异常状态。test-evidence 见 TE-20261225-D035B。无独立 Review。
+
+## SC-20261226-D036A
+project-governance 与 git-pr 见 OP-20261226-D036A。contract-change 第 6 条要求选择未决时暂停受影响实现，候选方案与八项消费者见 D-036 设计稿。test-evidence 见 TE-20261226-D036A。ui-ux-pro-max 本单元无需执行，界面和交互未改。无独立审查。

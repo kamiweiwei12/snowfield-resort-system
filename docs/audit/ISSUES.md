@@ -127,3 +127,6 @@ API_CONTRACT 已声明组合选择，运行时 DiscoveryController、OrderContro
 
 ### D-035-A | IN_REVIEW | 2026-12-25
 已按方案 A 接入实际接口与交易。见 TE-20261225-D035B。待集成与负责人验收。开发或演示环境仅在隔离的 snowfield_test 迁移到 V12 且 main 目录满足脚本要求时，在同一 psql 会话先 SET snowfield.preview = on 再执行 scripts/demo/stay-ski-packages.sql。脚本只新增，重复编码回滚。
+
+### D-036-A | 2026-12-26 | P1 OPEN | 负责人
+D-035 仍按住宿与套餐计价，单独冬季选择未接 /quotes。多日优惠需先确认连住与日票范围，特别是同日多份与人数变化。候选规则和金额验收见[设计稿](../design/MULTI_DAY_PRICING.md)。
