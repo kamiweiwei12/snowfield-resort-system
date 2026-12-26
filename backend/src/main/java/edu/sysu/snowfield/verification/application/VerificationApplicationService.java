@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import edu.sysu.snowfield.common.web.BusinessException;
 import edu.sysu.snowfield.common.web.ErrorCode;
+import edu.sysu.snowfield.order.application.OrderFulfillmentService;
 import edu.sysu.snowfield.verification.domain.VerificationCodeGenerator;
 
 /** 核销用例：签发、作废与核销事务均在此编排，Controller 不持有事务边界。 */
@@ -19,7 +20,10 @@ public class VerificationApplicationService implements VerificationIssuePort {
 
     private final VerificationWritePort writePort;
 
-    public VerificationApplicationService(VerificationWritePort writePort) {
+    private final OrderFulfillmentService orders;
+
+    public VerificationApplicationService(VerificationWritePort writePort, OrderFulfillmentService orders) {
+        this.orders = orders;
         this.writePort = writePort;
     }
 
@@ -111,6 +115,7 @@ public class VerificationApplicationService implements VerificationIssuePort {
         if (changed != 1) {
             throw new BusinessException(ErrorCode.ALREADY_VERIFIED);
         }
+        orders.admit(token.orderItemId(), writePort.usedCount(token.orderItemId()), command.operatorId());
         OffsetDateTime verifiedAt = OffsetDateTime.now();
         long eventId = writePort.insertEvent(new VerificationWritePort.NewVerificationEvent(
                 token.tokenId(), command.liftSlotId(), "ACCEPTED",

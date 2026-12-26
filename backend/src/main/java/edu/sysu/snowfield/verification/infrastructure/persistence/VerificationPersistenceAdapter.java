@@ -62,6 +62,11 @@ public class VerificationPersistenceAdapter implements VerificationWritePort {
     }
 
     @Override
+    public long usedCount(long itemId) {
+        return mapper.usedCount(itemId);
+    }
+
+    @Override
     public boolean hasUsedToken(long orderId) {
         return mapper.hasUsedToken(orderId);
     }

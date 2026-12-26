@@ -36,10 +36,6 @@ public interface RentalFulfillmentPort {
     /** 同步租赁下所有 rental_asset 的状态。 */
     int updateRentalAssetStatus(long rentalId, String status);
 
-    /** 同步订单项履约状态并追加状态历史。 */
-    int transitionOrderItem(long orderItemId, String expectedStatus, String targetStatus,
-                            long operatorId, String reason);
-
     /** 创建维修记录并返回 maintenanceId。 */
     long createMaintenance(long assetId, OffsetDateTime from, OffsetDateTime to,
                            String description, java.math.BigDecimal cost);

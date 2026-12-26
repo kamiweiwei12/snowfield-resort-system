@@ -117,6 +117,7 @@ public class RentalPersistenceAdapter implements RentalReservationPort, RentalFu
 
     @Override
     public Optional<Rental> findRentalForUpdate(long rentalId) {
+        if (mapper.lockOrderForRental(rentalId) == null) return Optional.empty();
         return toRental(mapper.findRentalForUpdate(rentalId));
     }
 
@@ -144,15 +145,6 @@ public class RentalPersistenceAdapter implements RentalReservationPort, RentalFu
     @Override
     public int updateRentalAssetStatus(long rentalId, String status) {
         return mapper.updateRentalAssetStatus(rentalId, status);
-    }
-
-    @Override
-    public int transitionOrderItem(long orderItemId, String expectedStatus, String targetStatus,
-                                   long operatorId, String reason) {
-        if (mapper.insertOrderItemTransition(orderItemId, expectedStatus, targetStatus, operatorId, reason) != 1) {
-            return 0;
-        }
-        return mapper.updateOrderItemStatus(orderItemId, expectedStatus, targetStatus);
     }
 
     @Override

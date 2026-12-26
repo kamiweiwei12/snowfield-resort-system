@@ -137,6 +137,8 @@ class VerificationWebIT {
         assertThat(JSON.readTree(replay.getBody()).get("data").get("verificationEventId").asText())
                 .isEqualTo(data.get("verificationEventId").asText());
         assertThat(scalar("SELECT count(*) FROM verification_event")).isEqualTo(1);
+        assertThat(scalar("SELECT count(*) FROM order_status_history WHERE to_status='IN_USE'")).isOne();
+        assertThat(scalar("SELECT count(*) FROM order_item_status_history WHERE reason='TICKET_VERIFIED'")).isOne();
     }
 
     @Test
@@ -235,6 +237,15 @@ class VerificationWebIT {
         for (int i = 0; i < codes.size(); i++) {
             verify(codes.get(i).get("tokenCode").asText(), null, "use-" + i, token(adminId, "ADMIN"));
             int n = i + 1;
+            assertThat(textScalar("SELECT status FROM customer_order")).isEqualTo(n == 3 ? "COMPLETED" : "IN_USE");
+            assertThat(scalar("""
+                    SELECT count(*) FROM order_item i WHERE status <> CASE
+                        WHEN (SELECT count(*) FROM verification_token t
+                              WHERE t.order_item_id=i.order_item_id AND t.status='USED') = i.quantity THEN 'FULFILLED'
+                        WHEN EXISTS (SELECT 1 FROM verification_token t
+                              WHERE t.order_item_id=i.order_item_id AND t.status='USED') THEN 'IN_USE'
+                        ELSE 'CONFIRMED' END
+                    """)).isZero();
             assertError(() -> cancel(id, "cancel-" + n), HttpStatus.BAD_REQUEST, "INVALID_STATE_TRANSITION");
             assertThat(scalar("SELECT count(*) FROM verification_token WHERE status='USED'")).isEqualTo(n);
             assertThat(scalar("SELECT count(*) FROM verification_token WHERE status='UNUSED'")).isEqualTo(3 - n);
@@ -252,6 +263,7 @@ class VerificationWebIT {
                 .getBody()).at("/data/verificationCodes/0/tokenCode").asText();
         assertError(() -> verify(code, null, "too-early", token(adminId, "ADMIN")),
                 HttpStatus.CONFLICT, "VERIFICATION_CODE_EXPIRED");
+        assertThat(textScalar("SELECT status FROM customer_order")).isEqualTo("CONFIRMED");
         assertThat(cancel(id, "still-refundable").getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(textScalar("SELECT status FROM payment")).isEqualTo("REFUNDED");
         assertThat(scalar("SELECT count(*) FROM verification_token WHERE status='VOID'")).isEqualTo(3);

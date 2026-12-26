@@ -467,6 +467,52 @@ class OrderWebIT {
         assertThat(scalar("SELECT count(*) FROM verification_token WHERE status='UNUSED'")).isEqualTo(2);
     }
 
+    @Test
+    void redeemedTicketStillAllowsPickupAndLastReturnCompletesMixedOrder() throws Exception {
+        execute("""
+                INSERT INTO equipment_model(campground_id,code,name,tracking_mode,rental_price,deposit_amount)
+                SELECT campground_id,'BOARD','Board','BULK',100,50 FROM campground;
+                INSERT INTO equipment_stock(model_id,total_quantity,maintenance_quantity)
+                SELECT model_id,8,0 FROM equipment_model
+                """);
+        String customer = token(ownerId, "CUSTOMER");
+        String admin = token(adminId, "ADMIN");
+        var body = new java.util.LinkedHashMap<>(requestBody(List.of(
+                Map.of("skiSessionId", Long.toString(skiSessionId), "quantity", 1))));
+        body.put("lodgingSelections", List.of());
+        body.put("equipmentSelections", List.of(Map.of("equipmentModelId", textScalar("SELECT model_id FROM equipment_model"),
+                "quantity", 1, "startAt", "2027-12-20T09:00:00+08:00", "endAt", "2027-12-20T17:00:00+08:00")));
+        body.put("expectedTotal", "250.00");
+        String id = JSON.readTree(create(customer, "mixed-use", body).getBody()).at("/data/id").asText();
+        String payment = client().post().uri("/api/v1/orders/" + id + "/payments/simulate")
+                .header("Authorization", "Bearer " + customer).header("Idempotency-Key", "mixed-pay")
+                .contentType(MediaType.APPLICATION_JSON).body(Map.of("desiredOutcome", "SUCCESS"))
+                .retrieve().body(String.class);
+        execute("""
+                UPDATE verification_token SET valid_from=now()-interval '1 minute', valid_until=now()+interval '1 hour';
+                UPDATE equipment_rental SET rental_period=tstzrange(now()-interval '1 hour',now()+interval '1 hour','[)')
+                """);
+        String code = JSON.readTree(payment).at("/data/verificationCodes/0/tokenCode").asText();
+        client().post().uri("/api/v1/verifications").header("Authorization", "Bearer " + admin)
+                .header("Idempotency-Key", "admit").contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of("tokenCode", code)).retrieve().toBodilessEntity();
+        String path = "/api/v1/orders/" + id;
+        assertThat(JSON.readTree(get(path, customer).getBody()).at("/data/status").asText()).isEqualTo("IN_USE");
+        assertThat(textScalar("SELECT status FROM order_item WHERE item_type='SKI_TICKET'")).isEqualTo("FULFILLED");
+        String rental = ADMIN + "equipment/rentals/" + scalar("SELECT rental_id FROM equipment_rental");
+        for (String action : List.of("pickup", "return")) {
+            client().post().uri(rental + "/" + action).header("Authorization", "Bearer " + admin)
+                    .header("Idempotency-Key", action).contentType(MediaType.APPLICATION_JSON)
+                    .body("{}").retrieve().toBodilessEntity();
+            assertThat(JSON.readTree(get(path, admin).getBody()).at("/data/status").asText())
+                    .isEqualTo(action.equals("pickup") ? "IN_USE" : "COMPLETED");
+        }
+        assertThat(scalar("SELECT count(*) FROM order_status_history WHERE to_status='IN_USE'")).isOne();
+        assertThat(scalar("SELECT count(*) FROM order_status_history WHERE to_status='COMPLETED'")).isOne();
+        assertThat(scalar("SELECT count(*) FROM order_item WHERE status='FULFILLED'")).isEqualTo(2);
+        assertThat(textScalar("SELECT status FROM payment")).isEqualTo("SUCCEEDED");
+    }
+
     private Map<String, Object> packageBody() throws SQLException {
         execute("""
                 INSERT INTO package_offer(campground_id,code,name,pricing_mode,pricing_value,valid_from,valid_to,stay_nights)

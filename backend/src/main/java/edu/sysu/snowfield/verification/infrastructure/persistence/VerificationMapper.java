@@ -92,6 +92,9 @@ public interface VerificationMapper {
             """)
     boolean hasUsedToken(@Param("orderId") long orderId);
 
+    @Select("SELECT count(*) FROM verification_token WHERE order_item_id = #{itemId} AND status = 'USED'")
+    long usedCount(@Param("itemId") long itemId);
+
     @Select("SELECT count(*) FROM verification_token WHERE order_item_id = #{orderItemId}")
     long countTokensForItem(@Param("orderItemId") long orderItemId);
 

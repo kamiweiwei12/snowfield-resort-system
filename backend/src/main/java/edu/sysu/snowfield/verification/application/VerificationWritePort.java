@@ -31,6 +31,8 @@ public interface VerificationWritePort {
     /** 把订单中 UNUSED 令牌置为 VOID。 */
     int voidUnusedForOrder(long orderId);
 
+    long usedCount(long itemId);
+
     boolean hasUsedToken(long orderId);
 
     record VerificationToken(long tokenId, long orderItemId, String status,

@@ -269,3 +269,6 @@ package_offer.stay_nights integer NULL CHECK (stay_nights > 0)。旧行保持 NU
 
 ### A38-01 · 核销事务锁顺序补充
 核销与整单取消均按 customer_order 在前、verification_token 在后的顺序加锁。核销等待主单行锁后另发语句读取令牌状态。取消以 USED 令牌作为已履约依据之一，不能仅凭订单明细仍为 CONFIRMED 放行。无结构变更。
+
+### A38-02 · 取代 D-028 取件主单限制
+主单 CONFIRMED 或 IN_USE 均允许其尚为 CONFIRMED 的装备明细按原规则取件。履约先锁 customer_order，再锁票码或租赁行。票务明细按已使用票码数与购买数量计算。状态实际变化才写历史，主单每次转换递增 version。复用既有表和约束。

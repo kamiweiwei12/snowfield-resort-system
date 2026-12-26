@@ -926,3 +926,6 @@ project-governance、git-pr 见 OP-20261226-D037-E2E。test-evidence 见同编�
 
 ## SC-20261226-A38-FIX
 project-governance 与 git-pr 见 OP-20261226-A38-FIX，test-evidence 见同编号 TE。contract-change 复查 48a5aba、4f69cce 的取消条件及核销流程。八项核对：DATABASE_CONTRACT、API_CONTRACT、BUSINESS_FLOWS、REQUIREMENTS、TEAM_TASK_BOARD 补充互斥和验收；ENUMS 无新值或状态转换，DATABASE_DESIGN 无实体或关系变化，CONTRACT_FREEZE 维持 v1.0-rc，三者无需修改。第 6 条涉及 A38-02，状态聚合待负责人选择。无 UI 改动，ui-ux-pro-max 不适用。未作独立 Review。
+
+## SC-20261226-A3802 | 2026-12-26 | 负责人授权 Codex
+project-governance 核查恢复状态、任务板、开发日志及分支。contract-change 按负责人答复记录 A38-02，更新 API_CONTRACT、DATABASE_CONTRACT、ENUMS、BUSINESS_FLOWS、REQUIREMENTS、TEAM_TASK_BOARD。关系不变，DATABASE_DESIGN 无需调整，CONTRACT_FREEZE 维持 v1.0-rc。无新 DTO 或迁移。git-pr 限同名任务分支，test-evidence 见 TE-20261226-A3802。ui-ux-pro-max 的 React 键盘状态检索无匹配，依现有规范复核顾客页面，前端未改。无独立审查。

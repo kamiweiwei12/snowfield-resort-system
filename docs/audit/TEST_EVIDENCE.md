@@ -1913,3 +1913,10 @@
 - 22:23:46–22:24:50 PASS 临时副本 race38，独立 Docker 空库，.\mvnw.cmd -o -Pdb "-Dtest=VerificationWebIT#cancelAndVerifyHaveOnlyOneWinner,OrderWebIT#oneRedeemedPackageTicketBlocksCustomerAndAdminRefunds" test，13/13 退出 0。临时重复 12 次，两线程并发均为 admissionWon=false。住滑套餐加缆车核销 1 票后，顾客及管理员取消均拒绝，1422 元支付、1 间住宿、2 张票、1 个缆车名额保留。
 - 22:25:34–22:26:53 PASS 临时副本 ordered38，独立 Docker 空库，.\mvnw.cmd -o -Pdb "-Dtest=VerificationWebIT,OrderWebIT" test，26/26 退出 0。另一个事务先锁令牌，启动核销待其阻塞，启动取消待两个数据库会话均阻塞后放锁，输出 admissionWon=true。两个临时容器均已停止并自动移除，探针不入库。
 - 22:22:29–22:28:19 PASS .\mvnw.cmd -o -Pdb verify，专用 snowfield-d036-tests，Tests run: 285, Failures: 0, Errors: 0, Skipped: 0，BUILD SUCCESS，退出 0。全量编译后才加入的住滑套餐测试以上述两次定向结果为准，测试数不相加。git diff --check 退出 0，无空白错误。NOT RUN 浏览器、前端构建、长稳态（后端互斥修复）；UNVERIFIED 人工验收。
+
+## TE-20261226-A3802 | 2026-12-26 +08:00 | feature/verification-refund 基线 a5837b9
+- PASS Windows Java 21、PostgreSQL 16 专用测试库，22:37–22:42 backend 执行 .\mvnw.cmd -o -Pdb verify，287 项，失败、错误、跳过均 0，退出 0。该轮启动后补充了测试，未改生产代码。
+- PASS 22:38–22:40 独立副本 progress38 与临时空库执行 .\mvnw.cmd -o -Pdb "-Dtest=VerificationApplicationIT,VerificationWebIT,OrderWebIT,RentalWebIT" test，62 项，失败、错误、跳过均 0，退出 0。含并发双码、单票双转换、回放、混单取还及失败回滚，与全量有重叠。首次比较路径多写 backend，改为 progress38/src 后 15 个 Java 文件 SHA256 全部一致。
+- 22:39 临时打包参数未加引号，PowerShell 拆分参数失败，退出 1。引用 "-Dmaven.test.skip=true" 后离线 package 成功。原演示库只读导出至 snowfield-usage38，恢复退出 0，导出进程未单独取码。临时 8098 禁用迁移，5188 复用 6b763b0 前端构建，git diff --quiet 6b763b0 -- frontend 退出 0。
+- PASS 22:40 Node + Playwright Chrome 退出 0。仅在副本创建运营及顾客账号，模拟支付两张同项日票，调整测试票码有效期模拟到场。两次管理端核销后，375px 顾客刷新分别显示使用中/使用中、已完成/已履约。列表当页筛选命中，取消入口消失，无横向溢出。库内主单历史依次 CONFIRMED、IN_USE、COMPLETED。22:42 临时服务及副本已停止。
+- PASS git diff --check 退出 0，仅换行提示。NOT RUN 独立管理台取件 UI、压测、历史回填及全站键盘与视觉回归。UNVERIFIED 负责人验收。

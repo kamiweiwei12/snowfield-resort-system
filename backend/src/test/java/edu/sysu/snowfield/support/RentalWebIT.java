@@ -253,6 +253,7 @@ class RentalWebIT {
         assertThat(scalar("SELECT count(*) FROM inventory_movement WHERE movement_type IN ('RETURN','MAINTENANCE_IN')"))
                 .isEqualTo(2);
         assertThat(textScalar("SELECT status FROM order_item")).isEqualTo("FULFILLED");
+        assertThat(textScalar("SELECT status FROM customer_order")).isEqualTo("COMPLETED");
 
         long maintenanceId = scalar("SELECT maintenance_id FROM equipment_maintenance");
         ResponseEntity<String> completed = client().post()
@@ -358,7 +359,7 @@ class RentalWebIT {
         assertError(() -> post("/api/v1/orders/" + orderId + "/cancel",
                 token(customerId, "CUSTOMER"), "cancel-started", "{}"),
                 HttpStatus.BAD_REQUEST, "INVALID_STATE_TRANSITION");
-        assertThat(textScalar("SELECT status FROM customer_order")).isEqualTo("CONFIRMED");
+        assertThat(textScalar("SELECT status FROM customer_order")).isEqualTo("IN_USE");
         assertThat(textScalar("SELECT status FROM order_item")).isEqualTo("IN_USE");
         assertThat(textScalar("SELECT status FROM equipment_rental")).isEqualTo("PICKED_UP");
     }
@@ -386,6 +387,8 @@ class RentalWebIT {
                 HttpStatus.CONFLICT, "INVENTORY_INSUFFICIENT");
         assertThat(textScalar("SELECT status FROM equipment_rental WHERE rental_id=" + firstRental))
                 .isEqualTo("PICKED_UP");
+        assertThat(textScalar("SELECT status FROM customer_order WHERE order_id=" + firstOrder)).isEqualTo("IN_USE");
+        assertThat(scalar("SELECT count(*) FROM order_status_history WHERE to_status='COMPLETED' AND order_id=" + firstOrder)).isZero();
         assertThat(textScalar("SELECT status FROM order_item WHERE order_id=" + firstOrder))
                 .isEqualTo("IN_USE");
         assertThat(scalar("SELECT count(*) FROM equipment_maintenance")).isZero();

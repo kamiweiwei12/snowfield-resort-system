@@ -66,3 +66,6 @@ EXPIRED         -> (terminal)
 
 ### D-036 · discountSource
 优惠来源 PACKAGE 表示套餐，MULTI_DAY 表示连续日优惠。仅用在报价和成交说明中，不增加数据库状态。无优惠的单选和历史订单可省略。
+
+### A38-02 · 履约聚合（更新 §订单状态转换）
+首张票核销或首次取件即 CONFIRMED → IN_USE。混单已有履约且仍有未完成项时，主单保持 IN_USE，包括已履约项与已确认项并存的情况。全部非取消项均 FULFILLED 才转 COMPLETED。单份票一次核销完成时主单在同一事务记录上述两步。票务明细按购买份数汇总 USED，部分使用为 IN_USE，全部为 FULFILLED。

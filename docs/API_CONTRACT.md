@@ -374,3 +374,6 @@ POST /quotes 仍仅支持住宿。冬季结算通过目录重读时段与余量�
 
 ### A38-01 · 整单取消边界
 POST /api/v1/orders/{id}/cancel 沿用既有权限。任一票码已成功使用即属于已开始履约，顾客或管理员取消均返回 HTTP 400 INVALID_STATE_TRANSITION，保留原支付和全部占用。取消成功后首次尝试核销已作废码仍返回 HTTP 409 VERIFICATION_CODE_VOID。无新字段或错误码。
+
+### A38-02 · 订单履约进度
+沿用现有核销、取还和订单详情 DTO。订单详情和列表返回最新主单状态，详情按明细展示进度。D-028 的取件条件更新为主单 CONFIRMED 或 IN_USE，装备明细仍须为 CONFIRMED，租赁须为 RESERVED 且已到取件时间。核销与取还不改变成交金额或原退款限制。

@@ -128,6 +128,14 @@ public interface RentalMapper {
     int recordMovement(@Param("m") edu.sysu.snowfield.rental.application.RentalReservationPort.NewMovement movement);
 
     @Select("""
+            SELECT o.order_id FROM customer_order o
+            JOIN order_item i USING (order_id)
+            JOIN equipment_rental r USING (order_item_id)
+            WHERE r.rental_id = #{id} FOR UPDATE OF o
+            """)
+    Long lockOrderForRental(@Param("id") long id);
+
+    @Select("""
             SELECT er.rental_id, er.order_item_id, er.model_id, em.name AS model_name, em.tracking_mode,
                    lower(er.rental_period) AS start_at, upper(er.rental_period) AS end_at,
                    er.quantity, er.status, er.picked_up_at, er.overdue_at, er.returned_at,
@@ -178,24 +186,6 @@ public interface RentalMapper {
 
     @Update("UPDATE equipment_rental_asset SET status = #{status} WHERE rental_id = #{id}")
     int updateRentalAssetStatus(@Param("id") long id, @Param("status") String status);
-
-    @Insert("""
-            INSERT INTO order_item_status_history
-              (order_item_id, from_status, to_status, changed_by, reason)
-            SELECT order_item_id, status, #{target}, #{operatorId}, #{reason}
-            FROM order_item
-            WHERE order_item_id = #{itemId} AND status = #{expected}
-            """)
-    int insertOrderItemTransition(@Param("itemId") long itemId, @Param("expected") String expected,
-                                  @Param("target") String target, @Param("operatorId") long operatorId,
-                                  @Param("reason") String reason);
-
-    @Update("""
-            UPDATE order_item SET status = #{target}
-            WHERE order_item_id = #{itemId} AND status = #{expected}
-            """)
-    int updateOrderItemStatus(@Param("itemId") long itemId, @Param("expected") String expected,
-                              @Param("target") String target);
 
     @Insert("""
             INSERT INTO equipment_maintenance (asset_id, period, status, description, cost)
