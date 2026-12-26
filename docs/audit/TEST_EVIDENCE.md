@@ -1900,3 +1900,9 @@
 - 12:57:30–12:57:33 PASS frontend npm.cmd test 41/41，npm.cmd run lint、npm.cmd run build 退出 0。仍有大于 500 kB 提示。
 - 12:55–12:57 Node + Playwright Chrome。首次选择器超时退出 1，改用可见按钮后复测 PASS 退出 0。隔离模拟响应覆盖网络失败、重试、空表、日期不足、版本冲突刷新、下架保存、18% 转 0.18 及原版时间回传。1440/375 页面无横向溢出，375 截图复核。
 - 12:58 本机预览，受限 PowerShell 请求连接失败，Node 直连 5187 复核 PASS，匿名管理请求 401，公开接口 200 返回 3 项。git diff --check 退出 0，仅换行提示。NOT RUN 真实管理员浏览器写入、性能压测。UNVERIFIED 负责人验收。
+
+## TE-20261226-D037-E2E | 2026-12-26 14:04–14:10 +08:00 | Windows | feature/alpine-booking@3b2517e
+目标为管理调价到退款的真实浏览器联调。整合工作树前后端沿用 TE-20261226-D037 构建。用 docker run --rm 和 pg_dump -Fc | pg_restore --exit-on-error 复制演示库两次（管道记录恢复端退出 0，源端未单独取码）。java -jar 8098 关闭迁移。14:05 初试 vite dev 因 command-lock 未启动，后台退出码未采集。改用 vite preview 5188，公开套餐查询返回 3 项。测试步骤见[验收手册](../testing/MANUAL_ACCEPTANCE_GUIDE.md) D-037。
+- 14:06–14:08 PASS 在工作树父目录以 Node + Playwright Chrome 双会话操作真实接口，两组脚本各退出 0。仅验收库注册测试账号并为测试运营配置 ADMIN。管理端 1440 宽，混合结算至退款 375 宽。副本一订单 3，18% 套餐 1515.36，加连住 831.60、日票 507.60。下单后改 12% 并下架，仍 SUCCEEDED|2854.56，取消后 CANCELLED|2854.56|REFUNDED|2854.56，6 条明细 CANCELLED，5 码 VOID，公开套餐减至 2。订单 4 下单前改价须确认，首次模拟支付失败仍 PENDING_PAYMENT，重试后取消，FAILED|1626.24 和 REFUNDED|1626.24。docker exec psql 只读复查退出 0，另 2 码 VOID，住宿占用分别 RELEASED 2 和 1，场次 5–8 的 reserved_quantity 均回到源库的 0。
+- 14:09–14:10 补录手册 §10 计数。混购脚本拼接缺换行，Node 解析失败退出 1，未执行应用操作。修正分隔后复测 PASS 退出 0。副本二混购订单 4，410 个浏览器响应（含静态资源），4xx、5xx、Console error、warning、JS 异常均 0。改价订单 3 PASS 退出 0，204 个响应，5xx、warning、JS 异常均 0。唯一 Console error 为 POST /api/v1/orders 的 409 PRICE_CHANGED（1 次），页面阻止提交，订单计数未增加，顾客确认 1626.24 后成功下单。预期拒绝。
+- 两个临时容器已停止并自动移除，原演示库保持 10% 上架。git diff --check 退出 0。NOT RUN 本轮无业务代码变更，未重跑全套构建、并发与性能压测。UNVERIFIED 负责人独立验收。
