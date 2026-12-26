@@ -15,6 +15,7 @@ import edu.sysu.snowfield.pricing.application.OfferPort;
 import edu.sysu.snowfield.pricing.application.OfferPort.Component;
 import edu.sysu.snowfield.pricing.application.OfferPort.Offer;
 import edu.sysu.snowfield.pricing.domain.PackageDiscount;
+import edu.sysu.snowfield.pricing.domain.MultiDayDiscount;
 import edu.sysu.snowfield.winter.application.WinterReservationPort.SkiSession;
 
 /** Request-local association between a selected resource and its immutable catalogue requirements. */
@@ -33,10 +34,11 @@ final class PackagePlan {
     }
     record Key(String type, long id) {}
     record Line(int index, Component component, Choice choice) {}
-    record Summary(Offer offer, BigDecimal subtotal, BigDecimal deposit, PackageDiscount discount) {}
+    record Summary(Offer offer, BigDecimal subtotal, BigDecimal deposit, PackageDiscount discount, String source) {}
 
     private final Map<Key, Line> lines = new HashMap<>();
     private final List<Entry> entries = new ArrayList<>();
+    private final Map<Line, MultiDayDiscount> stays = new HashMap<>();
     private final Map<Line, BigDecimal> amounts = new HashMap<>();
     private final Map<Integer, BigDecimal> deposits = new HashMap<>();
     private final Map<Line, BigDecimal> allocations = new HashMap<>();
@@ -89,12 +91,13 @@ final class PackagePlan {
     }
     BigDecimal allocation(String type, long id) { return allocations.get(find(type, id)); }
 
-    void room(long id, long camp, long resourceType, BigDecimal amount) {
+    void room(long id, long camp, long resourceType, BigDecimal amount, MultiDayDiscount stay) {
         Line line = find("LODGING", id);
         if (line == null) return;
         require(entries.get(line.index()).offer().campgroundId() == camp
                 && line.component().resourceTypeId() == resourceType);
         amounts.put(line, amount);
+        stays.put(line, stay);
     }
 
     void ski(SkiSession session, BigDecimal amount) {
@@ -127,9 +130,18 @@ final class PackagePlan {
             var offer = entries.get(i).offer();
             var bases = group.stream().map(amounts::get).toList();
             var discount = PackageDiscount.calculate(bases, offer.pricingValue());
+            // D-035 allows exactly one room and one activity session per package.
+            Line room = group.stream().filter(stays::containsKey).findFirst().orElseThrow();
+            var stay = stays.get(room);
+            String source = "PACKAGE";
+            if (stay.bestSaving(discount.amount()).compareTo(discount.amount()) > 0) {
+                source = "MULTI_DAY";
+                discount = new PackageDiscount(stay.amount(), group.stream()
+                        .map(line -> line.equals(room) ? stay.amount() : BigDecimal.ZERO.setScale(2)).toList());
+            }
             for (int j = 0; j < group.size(); j++) allocations.put(group.get(j), discount.shares().get(j));
             var deposit = deposits.getOrDefault(i, BigDecimal.ZERO.setScale(2));
-            result.add(new Summary(offer, bases.stream().reduce(deposit, BigDecimal::add), deposit, discount));
+            result.add(new Summary(offer, bases.stream().reduce(deposit, BigDecimal::add), deposit, discount, source));
         }
         return result;
     }

@@ -80,7 +80,7 @@ QuoteItemResponse
   resourceUnitId:string, resourceName:string, stayMode:StayMode,
   startAt:datetime, endAt:datetime, guestCount:int,
   unitPrice:string, subtotal:string,
-  dailyPrices:{serviceDate,amount,ruleId?,explanation}[], packageIndex?:int
+  dailyPrices:{serviceDate,amount,ruleId?,explanation}[], packageIndex?:int, multiDayDiscount:string
 
 CreateOrderRequest
   expectedTotal:string, contact:{name,phone}, remark?:string,
@@ -359,6 +359,11 @@ POST /quotes 仍仅支持住宿。冬季结算通过目录重读时段与余量�
 ## D-035 · 双人住滑套餐（v1.0-rc）
 
 - 公共 GET /api/v1/packages 必传 campgroundId 和 arrivalDate。page 默认 0，size 默认 20、最大 100。分页 content 为 {id,campgroundId,code,name,description?,stayNights,pricingMode,pricingValue,validFrom,validTo,components}。组件含 id、itemType、quantity 和 resourceTypeId / skiProductId / equipmentModelId 之一。日期按北京时间，ID 和金额均为字符串。仅展示覆盖住宿日期的启用比例套餐，目录不保证资源余量。
-- POST /quotes 传 lodgingSelections（可为 []）和非空 packageSelections 时允许同时带冬季单选。无套餐时仍只报价住宿。POST /orders 使用同一选择结构。每单最多 20 个套餐，每个包含一间双人过夜住宿、同场两张票或两份课程、可选同型号两套装备。各组件只传对应字段，租期严格等于活动区间。单选不得重复套餐已占的房间、场次或型号。
+- POST /quotes 传 lodgingSelections（可为 []）和非空 packageSelections 时允许同时带冬季单选。D-036 起无套餐也可报价冬季单选。POST /orders 使用同一选择结构。每单最多 20 个套餐，每个包含一间双人过夜住宿、同场两张票或两份课程、可选同型号两套装备。各组件只传对应字段，租期严格等于活动区间。单选不得重复套餐已占的房间、场次或型号。
 - QuoteResponse 的 items 为住宿行。winterItems 为 {itemType,targetId,name,quantity,subtotal,packageIndex?}[]。两类行中 packageIndex 为请求数组零基索引，单选为空。packages 按请求顺序返回 {packageOfferId,name,subtotalBeforeDiscount,depositAmount,discountAmount,payableAmount}[]。总额已减优惠。OrderResponse.packages 为 {id,packageOfferId,code,name,pricingMode,pricingValue,discountAmount,subtotalBeforeDiscount}[]，items.orderPackageId 可关联，priceExplanation.packageDiscount 为分摊金额。
 - 字段互斥或格式错误 400 VALIDATION_FAILED，停售、组件或日期要求不符 422 PACKAGE_NOT_AVAILABLE，库存和占用冲突沿用 409。409 PRICE_CHANGED 的 details.newTotal 提供最新金额，客户端重调 /quotes 确认。旧端无套餐调用保留。
+
+## D-036 · 连住与连续日票
+- POST /quotes 保留必传 lodgingSelections（允许 []），五类选择至少一项。无套餐也支持冬季选择。与 /orders 共用日期与库存校验、金额计算。金额为 CNY 两位小数字符串。
+- items 与 winterItems 新增 multiDayDiscount。单选 subtotal 与住宿 dailyPrices.amount 为优惠后金额，折前为 subtotal 加 multiDayDiscount。套餐内两类行保持原价，multiDayDiscount 为 0.00，packages[].discountSource 为 PACKAGE 或 MULTI_DAY，discountAmount 只扣一次。
+- 成交项 priceExplanation 内记录 discountSource 及 multiDayDiscount（单选）或 packageDiscount（套餐分摊），历史数据允许缺省。日票 unitPrice 为原单价，同一场次的部分份数可优惠，subtotal 以实际成交为准。

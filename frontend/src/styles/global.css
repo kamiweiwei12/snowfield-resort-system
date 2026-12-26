@@ -293,3 +293,20 @@ button, input, textarea, select { font: inherit; }
 .winter-page h1.ant-typography { margin: 0; }
 .winter-list { display: grid; gap: 16px; margin: 16px 0; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
 .winter-list .ant-card { border-top: 3px solid #317875; }
+
+.checkout-savings {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 12px 14px;
+  color: #164f49;
+  background: #eaf4ef;
+  border-radius: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.checkout-page .checkout-item { padding: 16px; background: #fff; border-radius: 12px; }
+.checkout-page .checkout-item p { margin: 6px 0; color: #245854; }
+.checkout-page .checkout-item .ant-typography-secondary { color: #496168; }
+.checkout-page .checkout-total { padding: 12px 0; flex-wrap: wrap; gap: 8px; }

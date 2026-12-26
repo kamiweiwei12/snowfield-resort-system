@@ -134,7 +134,7 @@ function Options({ rooms, sessions, offer, preferred, stay }: {
         {quote.items[0].dailyPrices.map(d => <div key={d.serviceDate}>{d.serviceDate} · {d.explanation}<PriceDisplay value={d.amount} /></div>)}
         {quote.winterItems.map(w => <div key={w.itemType}>{w.name} × {w.quantity}<PriceDisplay value={w.subtotal} /></div>)}
         <div>原价（含押金 ¥{summary.depositAmount}）<PriceDisplay value={summary.subtotalBeforeDiscount} /></div>
-        <div>套餐优惠 · 押金不参与折扣<PriceDisplay prefix="−" value={summary.discountAmount} /></div>
+        <div>{summary.discountSource === 'MULTI_DAY' ? '多日优惠更省' : '套餐优惠'} · 押金不参与折扣<PriceDisplay prefix="−" value={summary.discountAmount} /></div>
         <div><strong>双人合计 <PriceDisplay value={quote.totalAmount} /></strong>
           <Button type="primary" size="large" onClick={() => {
             if (cartStore.addPackage({ campgroundId: offer.campgroundId, selection, quote: summary, description })) navigate('/checkout')

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { estimatedTotal, matchOffer, replaceItem, winterSelections, type WinterItem } from './winter.ts'
+import { savingsSummary, originalPriceChanged, estimatedTotal, matchOffer, replaceItem, winterSelections, type WinterItem } from './winter.ts'
 
 const item: WinterItem = {
   id: '1', name: '雪板', category: '装备', campgroundId: '2', kind: 'equipment', quantity: 2,
@@ -42,4 +42,17 @@ test('revalidation rejects expired, rescheduled, missing, wrong camp or insuffic
     assert.equal(matchOffer(item, [{ ...item, ...change }], 0), null)
   }
   assert.equal(matchOffer(item, [{ ...item, price: '80.00', startAt: '2027-12-20T01:00:00Z' }], 0)?.price, '80.00')
+})
+
+test('a server discount alone does not trigger the stale price warning', () => {
+  const pass = { ...item, kind: 'ski' as const, price: '188.00', deposit: '0.00' }
+  assert.equal(originalPriceChanged(pass, '357.20', '18.80'), false)
+  assert.equal(originalPriceChanged(pass, '357.21', '18.80'), true)
+})
+
+test('checkout reconciles the server total and each saving exactly once', () => {
+  const quote = { currency: 'CNY' as const, totalAmount: '1000.01', items: [], packages: [],
+    winterItems: [{ itemType: 'SKI_TICKET', targetId: '1', name: '日票', quantity: 2, subtotal: '1000.01', multiDayDiscount: '12.99' }] }
+  assert.deepEqual(savingsSummary(quote), { original: '1013.00', saved: '12.99' })
+  assert.equal(savingsSummary({ ...quote, winterItems: [] }), null)
 })

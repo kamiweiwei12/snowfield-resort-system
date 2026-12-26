@@ -495,6 +495,45 @@ class OrderWebIT {
         assertThat(scalar("SELECT reserved_quantity FROM ski_session")).isEqualTo(2);
     }
 
+    @Test
+    void consecutiveTicketsOnlyDiscountContinuousUnits() throws Exception {
+        execute("""
+                INSERT INTO ski_session(ski_product_id,start_at,end_at,capacity)
+                SELECT ski_product_id,start_at + n * interval '1 day',end_at + n * interval '1 day',10
+                FROM ski_session CROSS JOIN generate_series(1,2) AS n ORDER BY n
+                """);
+        var body = new java.util.HashMap<String,Object>();
+        body.put("lodgingSelections",List.of());
+        body.put("skiSelections",List.of(Map.of("skiSessionId","3","quantity",2),
+                Map.of("skiSessionId","1","quantity",2),Map.of("skiSessionId","2","quantity",1)));
+        var quote = client().post().uri("/api/v1/quotes").contentType(MediaType.APPLICATION_JSON)
+                .body(body).retrieve().body(String.class);
+        assertThat(JSON.readTree(quote).at("/data/totalAmount").asText()).isEqualTo("470.00");
+        body.put("contact",requestBody(List.of()).get("contact"));
+        body.put("expectedTotal","470.00");
+        var order = JSON.readTree(create(token(ownerId,"CUSTOMER"),"tickets",body).getBody()).get("data");
+        assertThat(order.at("/totalAmount").asText()).isEqualTo("470.00");
+        assertThat(order.at("/items/0/priceExplanation/multiDayDiscount").asText()).isEqualTo("10.00");
+        assertThat(scalar("SELECT sum(reserved_quantity) FROM ski_session")).isEqualTo(5);
+    }
+
+    @Test
+    void packageUsesBetterSavingOnce() throws Exception {
+        var body = packageBody();
+        execute("UPDATE package_offer SET stay_nights=2,pricing_value=0.01");
+        var pack = JSON.valueToTree(body).at("/packageSelections/0");
+        ((tools.jackson.databind.node.ObjectNode) pack.at("/components/0")).put("endAt","2027-12-22T11:00:00+08:00");
+        body.put("packageSelections",List.of(pack));
+        var quote = client().post().uri("/api/v1/quotes").contentType(MediaType.APPLICATION_JSON)
+                .body(body).retrieve().body(String.class);
+        assertThat(JSON.readTree(quote).at("/data/packages/0/discountSource").asText()).isEqualTo("MULTI_DAY");
+        body.put("contact",requestBody(List.of()).get("contact"));
+        body.put("expectedTotal","2722.00");
+        var order = JSON.readTree(create(token(ownerId,"CUSTOMER"),"better",body).getBody()).get("data");
+        assertThat(order.at("/packages/0/discountAmount").asText()).isEqualTo("128.00");
+        assertThat(order.at("/items/0/priceExplanation/packageDiscount").asText()).isEqualTo("128.00");
+    }
+
     private String publish(String admin, String rule) {
         return client().post().uri(ADMIN + "price-rules").header("Authorization", "Bearer " + admin)
                 .contentType(MediaType.APPLICATION_JSON).body(rule).retrieve().body(String.class);

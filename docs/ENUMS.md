@@ -63,3 +63,6 @@ EXPIRED         -> (terminal)
 
 ### D-035 · 套餐计价
 沿用 V4 pricing_mode 的 FIXED_TOTAL、DISCOUNT_AMOUNT、DISCOUNT_RATE。双人住滑首批只开放 DISCOUNT_RATE，0.10 表示减 10%。复用 LODGING、SKI_TICKET、SKI_LESSON、EQUIPMENT_RENTAL 以及现有支付与订单状态。
+
+### D-036 · discountSource
+优惠来源 PACKAGE 表示套餐，MULTI_DAY 表示连续日优惠。仅用在报价和成交说明中，不增加数据库状态。无优惠的单选和历史订单可省略。

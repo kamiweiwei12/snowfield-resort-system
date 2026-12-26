@@ -9,6 +9,8 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import edu.sysu.snowfield.pricing.domain.MultiDayDiscount;
+import edu.sysu.snowfield.pricing.domain.TicketDiscount;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -230,7 +232,11 @@ public class BookingApplicationService {
     }
 
     @Transactional(readOnly = true)
-    public MixedQuote quotePackages(CreateLodgingOrderCommand request) {
+    public MixedQuote quote(CreateLodgingOrderCommand request) {
+        if (request.lodgings().isEmpty() && request.packages().isEmpty() && request.skis().isEmpty()
+                && request.lifts().isEmpty() && request.equipments().isEmpty()) {
+            throw new BusinessException(ErrorCode.VALIDATION_FAILED, "请至少选择一个项目");
+        }
         return price(request.expanded(), false).quote();
     }
 
@@ -293,12 +299,18 @@ public class BookingApplicationService {
             if (!locking && lodgingReservation.hasActiveOverlap(line.resourceUnitId(), line.startAt(), line.endAt())) {
                 throw new BusinessException(ErrorCode.BOOKING_CONFLICT);
             }
-            plan.room(line.resourceUnitId(), resource.campgroundId(), resource.resourceTypeId(), priced.subtotal());
+            var stay = MultiDayDiscount.calculate(priced.pendingSnapshots().stream()
+                    .map(day -> new MultiDayDiscount.Charge(day.serviceDate(), day.amount())).toList());
+            plan.room(line.resourceUnitId(), resource.campgroundId(), resource.resourceTypeId(), priced.subtotal(), stay);
+            if (plan.index("LODGING", line.resourceUnitId()) == null && stay.amount().signum() > 0) {
+                priced = priced.discounted(stay);
+            }
             pricedLines.add(priced);
             total = total.add(priced.subtotal());
         }
 
         // 固定锁顺序：住宿校验完成后，滑雪场次 ID 升序，再按缆车时段 ID 升序。
+        List<TicketDiscount.Session> tickets = new ArrayList<>();
         List<WinterPricedLine> winterLines = new ArrayList<>();
         Set<Long> skiIds = new HashSet<>();
         for (var line : command.skis().stream()
@@ -317,12 +329,29 @@ public class BookingApplicationService {
             BigDecimal subtotal = session.basePrice().multiply(BigDecimal.valueOf(line.quantity()))
                     .setScale(2, RoundingMode.HALF_UP);
             plan.ski(session, subtotal);
+            if ("SKI_TICKET".equals(session.productKind()) && plan.index("SKI_TICKET", session.id()) == null) {
+                tickets.add(new TicketDiscount.Session(session.id(), session.productId(), session.startAt(),
+                        line.quantity(), session.basePrice()));
+            }
             winterLines.add(new WinterPricedLine(session.productKind(), session.productName(), line.quantity(),
                     session.basePrice(), subtotal, toJson(List.of("ski_product.base_price")),
                     session.id(), true));
             total = total.add(subtotal);
         }
 
+        var shares = TicketDiscount.calculate(tickets);
+        for (int i = 0; i < winterLines.size(); i++) {
+            var ticket = winterLines.get(i);
+            var parts = shares.get(ticket.resourceId());
+            if (parts == null) continue;
+            BigDecimal saving = parts.stream().map(TicketDiscount.Share::saving).reduce(BigDecimal.ZERO, BigDecimal::add);
+            total = total.subtract(saving);
+            var notes = parts.stream().map(p -> p.date() + " · " + p.quantity() + " 张连续 " + p.days()
+                    + " 天，优惠 ¥" + p.saving().toPlainString()).toList();
+            winterLines.set(i, new WinterPricedLine(ticket.itemType(), ticket.itemName(), ticket.quantity(),
+                    ticket.unitPrice(), ticket.subtotal().subtract(saving),
+                    discountedJson(ticket.explanationJson(), saving, notes), ticket.resourceId(), true));
+        }
         Set<Long> liftIds = new HashSet<>();
         for (var line : command.lifts().stream()
                 .sorted(java.util.Comparator.comparingLong(CreateLodgingOrderCommand.LiftLine::liftSlotId))
@@ -403,11 +432,11 @@ public class BookingApplicationService {
     }
 
     public record PackageQuote(String packageOfferId, String name, String subtotalBeforeDiscount,
-                               String depositAmount, String discountAmount, String payableAmount) {}
+                               String depositAmount, String discountAmount, String payableAmount, String discountSource) {}
     public record WinterQuote(String itemType, String targetId, String name, int quantity,
-                              String subtotal, Integer packageIndex) {}
+                              String subtotal, Integer packageIndex, String multiDayDiscount) {}
     public record RoomQuote(CreateLodgingOrderCommand.LodgingLine selection, String name, String subtotal,
-                            List<OrderWritePort.SnapshotLine> days, Integer packageIndex) {}
+                            List<OrderWritePort.SnapshotLine> days, Integer packageIndex, String multiDayDiscount) {}
     public record MixedQuote(String totalAmount, List<RoomQuote> items, List<WinterQuote> winterItems,
                              List<PackageQuote> packages) {}
 
@@ -419,6 +448,7 @@ public class BookingApplicationService {
             Integer index = plan.index(type, key);
             if (index != null) {
                 var json = (tools.jackson.databind.node.ObjectNode) JSON.readTree(explanation);
+                json.put("discountSource", summaries.get(index).source());
                 json.put("packageDiscount", plan.allocation(type, key).toPlainString());
                 explanation = json.toString();
             }
@@ -429,17 +459,18 @@ public class BookingApplicationService {
         MixedQuote quote() {
             List<WinterQuote> items = new ArrayList<>();
             for (var w : winter) items.add(new WinterQuote(w.itemType(), Long.toString(w.resourceId()), w.itemName(),
-                    w.quantity(), w.subtotal().toPlainString(), plan.index(w.itemType(), w.resourceId())));
+                    w.quantity(), w.subtotal().toPlainString(), plan.index(w.itemType(), w.resourceId()),
+                    w.unitPrice().multiply(BigDecimal.valueOf(w.quantity())).subtract(w.subtotal()).toPlainString()));
             for (var g : gear) {
                 long id = g.line().equipmentModelId();
                 items.add(new WinterQuote("EQUIPMENT_RENTAL", Long.toString(id), g.itemName(), g.line().quantity(),
-                        g.subtotal().toPlainString(), plan.index("EQUIPMENT_RENTAL", id)));
+                        g.subtotal().toPlainString(), plan.index("EQUIPMENT_RENTAL", id), "0.00"));
             }
             return new MixedQuote(total.toPlainString(), rooms.stream().map(r -> new RoomQuote(r.line(), r.itemName(),
-                    r.subtotal().toPlainString(), r.pendingSnapshots(), plan.index("LODGING", r.line().resourceUnitId())))
+                    r.subtotal().toPlainString(), r.pendingSnapshots(), plan.index("LODGING", r.line().resourceUnitId()), r.saving().toPlainString()))
                     .toList(), items, summaries.stream().map(s -> new PackageQuote(Long.toString(s.offer().id()),
                     s.offer().name(), s.subtotal().toPlainString(), s.deposit().toPlainString(),
-                    s.discount().amount().toPlainString(), s.subtotal().subtract(s.discount().amount()).toPlainString()))
+                    s.discount().amount().toPlainString(), s.subtotal().subtract(s.discount().amount()).toPlainString(), s.source()))
                     .toList());
         }
     }
@@ -533,7 +564,7 @@ public class BookingApplicationService {
         String explanationJson = toJson(explanations);
 
         return new PricedLine(line, resource, resource.name(),
-                subtotal, subtotal, explanationJson, snapshots);
+                subtotal, subtotal, explanationJson, snapshots, BigDecimal.ZERO.setScale(2));
     }
 
     private String currentTotal(long orderId) {
@@ -550,6 +581,15 @@ public class BookingApplicationService {
     }
 
     /** 计价中间结果。 */
+    private static String discountedJson(String original, BigDecimal saving, List<String> notes) {
+        var json = (tools.jackson.databind.node.ObjectNode) JSON.readTree(original);
+        json.put("discountSource", "MULTI_DAY");
+        json.put("multiDayDiscount", saving.toPlainString());
+        var explanation = (tools.jackson.databind.node.ArrayNode) json.get("explanation");
+        notes.forEach(explanation::add);
+        return json.toString();
+    }
+
     private record PricedLine(
             CreateLodgingOrderCommand.LodgingLine line,
             ResourceSnapshot resource,
@@ -557,7 +597,23 @@ public class BookingApplicationService {
             BigDecimal unitPrice,
             BigDecimal subtotal,
             String explanationJson,
-            List<OrderWritePort.SnapshotLine> pendingSnapshots) {
+            List<OrderWritePort.SnapshotLine> pendingSnapshots, BigDecimal saving) {
+        PricedLine discounted(MultiDayDiscount stay) {
+            var net = subtotal.subtract(stay.amount());
+            List<OrderWritePort.SnapshotLine> days = new ArrayList<>();
+            List<String> notes = new ArrayList<>();
+            for (int i = 0; i < pendingSnapshots.size(); i++) {
+                var s = pendingSnapshots.get(i);
+                var day = stay.days().get(i);
+                days.add(new OrderWritePort.SnapshotLine(-1, s.serviceDate(), s.ruleId(), s.ruleNameSnapshot(),
+                        s.operationSnapshot(), s.ruleValueSnapshot(), day.payable()));
+                notes.add(day.charge().date() + " · 连住 " + day.consecutiveDays() + " 晚，原价 ¥"
+                        + day.charge().base().toPlainString() + "，优惠 ¥" + day.saving().toPlainString());
+            }
+            return new PricedLine(line, resource, itemName, net, net,
+                    discountedJson(explanationJson, stay.amount(), notes), days, stay.amount());
+        }
+
 
         List<OrderWritePort.SnapshotLine> snapshotLines(long orderItemId) {
             return pendingSnapshots.stream()

@@ -1479,3 +1479,9 @@ D-035 后负责人回复「继续」。feature/stay-ski-packages@7edd985 干净�
 
 ### OP-20261226-D036A | 08:22 +08:00
 新增 MultiDayDiscount、边界单测和候选设计。未接入线上或演示报价。检查限定文件与敏感信息，仅同步现有套餐分支，不合并。回退可独立撤销本单元。
+
+## OP-20261226-D036B | 12:29 +08:00
+feature/stay-ski-packages@d71ff77 干净，fetch 上游 0/0，develop 0/3。gh 登录 kamiweiwei12，开放 PR 仅 #26，无多日 Issue 或本分支 CI 结果。延续同一分支。Docker Desktop 未运行，启动后创建独立测试与预览容器。原库只读。
+
+### OP-20261226-D036B | 12:38 +08:00
+复用 booking 下单计价流程实现只读报价，按服务日分摊优惠，沿用 V12。独立测试库 snowfield-d036-tests 与 snowfield-d036-preview 分离。仅本机预览使用 5186/8096。见 TE-20261226-D036B。回退须保持已成交订单的说明可读。仅同步同名任务分支，不合并。

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import { Link } from 'react-router-dom'
 import { getCampgrounds } from '../api/catalog'
 import { offers } from '../api/winter'
+import { addDays } from '../app/staySearch'
 import { formatOrderDate } from '../app/orderRules'
 import { useAdminData } from '../app/useAdminData'
 import { itemKey, type Offer, type WinterKind } from '../app/winter'
@@ -53,6 +54,13 @@ export function WinterPage({ kind }: { kind: WinterKind }) {
         </>}
       </Space>
       <p>北京时间 · {rental ? '按件、按次计费，押金计入订单总额。每个型号只能选择一个租期。' : '显示当日开始的场次。滑雪票与缆车需分别预约。'}</p>
+      {kind === 'ski' && <>
+        <p>同款日票连续 2 天九五折，3–4 天九折，5–6 天八五折，7 天起八折。按连续购买的份数计算，课程除外。</p>
+        <Space wrap>
+          <Button disabled={!valid} onClick={() => setDate(addDays(date, 1))}>选下一天</Button>
+          <Link to="/checkout">查看行程与实付金额</Link>
+        </Space>
+      </>}
     </Card>
     {camps.feedback ?? (!camps.data?.length ? <Empty description="暂无开放营地" />
       : !valid ? <Alert type="warning" title="请选择有效日期，归还时间须晚于取件时间。" />

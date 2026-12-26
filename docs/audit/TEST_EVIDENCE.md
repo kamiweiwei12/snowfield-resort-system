@@ -1825,3 +1825,11 @@
 
 - 08:20:55–08:21:09 PASS backend .\mvnw.cmd -o test，退出 0。Tests run: 36, Failures: 0, Errors: 0, Skipped: 0，其中 MultiDayDiscountTest 12 项。08:21 git diff --check 退出 0，无空白错误。设计稿指向 STAY_SKI_PACKAGES.md 的相对链接用 Test-Path 确认。
 - NOT RUN 真实 PostgreSQL、迁移、交易、并发、性能、前端和浏览器验证。该单元只提供纯计算，尚未修改实际报价。实付效果 UNVERIFIED。
+
+## TE-20261226-D036B | 2026-12-26 +08:00 | feature/stay-ski-packages@d71ff77
+计划在独立工作树运行 backend .\mvnw.cmd -o -Pdb verify，frontend npm.cmd test、run lint、run build，浏览器与 git diff --check。PostgreSQL 16 仅专用测试容器。
+
+- 12:33:03–12:37:36 PASS backend .\mvnw.cmd -o -Pdb verify，退出 0。Java 21，专用 PostgreSQL 16 空库成功迁移 V1–V12。Tests run: 279, Failures: 0, Errors: 0, Skipped: 0。覆盖原价规则、两晚快照、票量 2/1/2、套餐择优、事务与并发。12:37:46–12:37:55 追加 TicketDiscountTest 后 .\mvnw.cmd -o "-Dtest=TicketDiscountTest,MultiDayDiscountTest" test 14/14 PASS，退出 0，其中 12 项重复。覆盖北京时间、同日多场、不同产品与 2000 份分组。
+- 12:34:47–12:34:54、12:36:24–12:36:27 PASS frontend npm.cmd test（31/31，补充汇总测试后 32/32）、npm.cmd run lint、npm.cmd run build，均取 npm 退出码 0。保留大于 500 kB 构建提示。
+- 12:34–12:38 PASS 预览 5186/8096。pg_dump | pg_restore 恢复端成功，副本升级并执行 alpine-prices.sql 和 stay-ski-packages.sql。Node + Playwright Chrome 退出 0，1440/375 像素宽度无横向溢出。房源 2 于 2027-01-08 至 11 日 924→831.60 元，12/28–30 三张滑雪日票 564→507.60 元，结算共省 148.80 元。移除中间日后仅省 92.40 元。使用页面报价请求在隔离副本调用真实订单和模拟支付、取消接口，1339.20 元成交并整单退款。两晚套餐保留更优的 2765.60 元。断网重试及空行程通过。未打印凭据。NOT RUN 性能压测、全程浏览器付款点击。UNVERIFIED 人工验收与 Alpine 合并后联调。
+- 12:37 git diff --check 退出 0，无空白错误。

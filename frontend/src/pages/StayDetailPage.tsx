@@ -80,8 +80,11 @@ export function StayDetailPage() {
         <Divider />
         {campConflict && <Alert type="warning" title="请核对营地，或检查套餐中是否已有这间房" description={<Link to="/checkout">查看现有行程</Link>} />}
         <div className="quote-heading"><div><Typography.Text type="secondary">本次住宿报价</Typography.Text><Typography.Title level={2}><PriceDisplay value={quote.totalAmount} /></Typography.Title></div><Button type="primary" size="large" icon={<ShoppingOutlined />} onClick={addToCart}>加入订单</Button></div>
-        <Alert showIcon type="info" title="价格由服务端逐日计算" description="订单提交时会再次计算；如价格变化，将在写入前提示确认。" />
-        <Card className="price-breakdown" title="逐日价格说明">
+        {Number(quote.items[0]?.multiDayDiscount) > 0 && <Alert type="success" showIcon
+          title={`连住 ${quote.items[0].dailyPrices.length} 晚 · 已省 ¥${quote.items[0].multiDayDiscount}`} />}
+        {search.stayMode === 'OVERNIGHT' && <p>同一间房连住 2 晚九五折，3–4 晚九折，5–6 晚八五折，7 晚起八折。</p>}
+        <p>下单时会再次核对价格和余量。</p>
+        <Card className="price-breakdown" title="逐日应付金额">
           <Descriptions column={1} items={quote.items[0]?.dailyPrices.map((day) => ({ key: day.serviceDate, label: day.serviceDate, children: <><PriceDisplay value={day.amount} /><Typography.Text type="secondary"> · {day.explanation}</Typography.Text></> }))} />
         </Card>
       </section>

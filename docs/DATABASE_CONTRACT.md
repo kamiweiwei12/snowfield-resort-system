@@ -263,3 +263,6 @@ reporting 只读 v_report_sales（创建和支付分行）、v_report_sessions�
 
 ### D-035 · V12
 package_offer.stay_nights integer NULL CHECK (stay_nights > 0)。旧行保持 NULL，不进入住滑目录。组件 quantity 仍为房间、票或装备数。order_package.subtotal_before_discount 包含押金，discount_amount 排除押金后计算。order_item.order_package_id 关联成交实例，price_explanation.packageDiscount 记录分摊（字符串元）。订单总额仅扣减一次套餐优惠。
+
+### D-036 · 计价快照
+无需迁移。单选连住的 price_snapshot_line.amount 为分摊后的逐晚成交价，原规则不变。连续日票保留原单价，成交小计为原单价乘数量减该行优惠。price_explanation 保存原价或单价依据、分摊说明和优惠来源。套餐优胜优惠仅在 order_package 扣一次，明细保留折前金额。

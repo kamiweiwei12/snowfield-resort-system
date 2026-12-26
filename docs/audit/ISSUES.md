@@ -130,3 +130,6 @@ API_CONTRACT 已声明组合选择，运行时 DiscoveryController、OrderContro
 
 ### D-036-A | 2026-12-26 | P1 OPEN | 负责人
 D-035 仍按住宿与套餐计价，单独冬季选择未接 /quotes。多日优惠需先确认连住与日票范围，特别是同日多份与人数变化。候选规则和金额验收见[设计稿](../design/MULTI_DAY_PRICING.md)。
+
+### D-036-A | IN_REVIEW | 2026-12-26
+负责人批准 A。独立分支验证见 TE-20261226-D036B。待集成时注意 Alpine 七日比价应显示单晚原价，不能直接取整周连住折后价。

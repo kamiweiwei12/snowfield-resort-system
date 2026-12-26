@@ -145,6 +145,7 @@ export interface PackageQuote {
   depositAmount: string
   discountAmount: string
   payableAmount: string
+  discountSource: 'PACKAGE' | 'MULTI_DAY'
 }
 
 export interface QuoteRequest {
@@ -167,6 +168,7 @@ export interface QuoteItemResponse extends LodgingSelection {
   unitPrice: string
   subtotal: string
   packageIndex?: number
+  multiDayDiscount: string
   dailyPrices: DailyPriceResponse[]
 }
 
@@ -175,7 +177,7 @@ export interface QuoteResponse {
   totalAmount: string
   items: QuoteItemResponse[]
   packages: PackageQuote[]
-  winterItems: { itemType: string; targetId: string; name: string; quantity: number; subtotal: string; packageIndex?: number }[]
+  winterItems: { itemType: string; targetId: string; name: string; quantity: number; subtotal: string; multiDayDiscount: string; packageIndex?: number }[]
 }
 
 interface SessionResponse {
@@ -321,7 +323,7 @@ export interface OrderItemResponse {
 export interface OrderResponse extends OrderSummaryResponse {
   contact: { name: string; phone: string }
   remark?: string
-  packages: (Omit<PackageQuote, 'depositAmount' | 'payableAmount'> & { id: string; code: string; pricingMode: string; pricingValue: string })[]
+  packages: (Omit<PackageQuote, 'depositAmount' | 'payableAmount' | 'discountSource'> & { id: string; code: string; pricingMode: string; pricingValue: string })[]
   items: OrderItemResponse[]
 }
 

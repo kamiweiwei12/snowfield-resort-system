@@ -105,7 +105,7 @@ function OrderDetail({ admin, orderId, back }: { admin: boolean; orderId: string
                 {item.lodging ? <Typography.Text type="secondary">{item.lodging.guestCount} 人 · {getStatusDefinition(item.lodging.stayMode).label}</Typography.Text> : null}
                 {item.equipment && <ul className="price-explanation">{equipmentFacts(item.equipment).map(line => <li key={line}>{line}</li>)}</ul>}
                 {explanations.length ? <ul className="price-explanation">{explanations.map((line) => <li key={line}>{line}</li>)}</ul> : null}
-                <div className="order-item-price"><Typography.Text type="secondary">{item.quantity} × ¥{item.unitPrice}</Typography.Text><PriceDisplay value={item.subtotal} /></div>
+                <div className="order-item-price"><Typography.Text type="secondary">{item.itemType === 'SKI_TICKET' && item.priceExplanation != null && typeof item.priceExplanation === 'object' && 'multiDayDiscount' in item.priceExplanation ? '折前 ' : ''}{item.quantity} × ¥{item.unitPrice}</Typography.Text><PriceDisplay value={item.subtotal} /></div>
               </article>
             )
           })}
