@@ -17,13 +17,13 @@ public class OrderQueryAdapter implements OrderQueryPort {
     }
 
     @Override
-    public long countFiltered(String orderNo, String status) {
-        return mapper.countFiltered(orderNo, status);
+    public long countFiltered(String orderNo, String status, String stayFilter) {
+        return mapper.countFiltered(orderNo, status, stayFilter);
     }
 
     @Override
-    public List<OrderHeader> findFiltered(String orderNo, String status, int limit, long offset) {
-        return mapper.findFiltered(orderNo, status, limit, offset).stream().map(OrderQueryAdapter::header).toList();
+    public List<OrderHeader> findFiltered(String orderNo, String status, String stayFilter, int limit, long offset) {
+        return mapper.findFiltered(orderNo, status, stayFilter, limit, offset).stream().map(OrderQueryAdapter::header).toList();
     }
 
     @Override

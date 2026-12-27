@@ -15,16 +15,27 @@ public interface OrderQueryMapper {
             FROM customer_order
             WHERE (CAST(#{orderNo} AS text) IS NULL OR order_no=#{orderNo})
               AND (CAST(#{status} AS text) IS NULL OR status=#{status})
+              AND (CAST(#{stayFilter} AS text) IS NULL OR EXISTS (
+                  SELECT 1 FROM order_item i JOIN lodging_reservation r USING (order_item_id)
+                  WHERE i.order_id = customer_order.order_id AND (
+                      (#{stayFilter} = 'ARRIVALS' AND r.occupancy_status = 'CONFIRMED'
+                       AND (lower(r.stay_period) AT TIME ZONE 'Asia/Shanghai')::date
+                           = (now() AT TIME ZONE 'Asia/Shanghai')::date)
+                      OR (r.occupancy_status = 'IN_USE' AND (#{stayFilter} = 'IN_HOUSE'
+                          OR (#{stayFilter} = 'DEPARTURES' AND (upper(r.stay_period) AT TIME ZONE 'Asia/Shanghai')::date
+                              = (now() AT TIME ZONE 'Asia/Shanghai')::date)))
+                  )
+              ))
             """;
 
     @Select("SELECT count(*) " + FILTER)
-    long countFiltered(@Param("orderNo") String orderNo, @Param("status") String status);
+    long countFiltered(@Param("orderNo") String orderNo, @Param("status") String status, @Param("stayFilter") String stayFilter);
 
     @Select("""
             SELECT order_id, order_no, user_id, status, currency, total_amount,
                    contact_name, contact_phone, remark, expires_at, created_at, updated_at
             """ + FILTER + " ORDER BY created_at DESC, order_id DESC LIMIT #{limit} OFFSET #{offset}")
-    List<OrderHeaderRow> findFiltered(@Param("orderNo") String orderNo, @Param("status") String status,
+    List<OrderHeaderRow> findFiltered(@Param("orderNo") String orderNo, @Param("status") String status, @Param("stayFilter") String stayFilter,
                                       @Param("limit") int limit, @Param("offset") long offset);
 
     @Select("SELECT count(*) FROM customer_order WHERE user_id = #{userId}")

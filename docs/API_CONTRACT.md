@@ -389,3 +389,7 @@ POST /api/v1/orders/{id}/cancel 沿用既有权限。任一票码已成功使用
 | /maintenance | assetCode | id、assetCode、modelName、status、startAt、endAt、description、cost |
 
 id 分别为租赁、资产、维修 ID，所有 ID 用十进制字符串。status 分别沿用租赁、资产、维修状态。起止时刻含偏移，quantity 为整数，assetLabels 是按编码升序以顿号连接的展示文本，无分配时为空。description 和十进制字符串 cost 可空。无联系方式、票码或用户凭据。写操作沿用原路径。核销拒绝时若请求的时段不存在，事件时段外键留空，保留请求指纹与失败码。
+
+### D-038 · 住宿前台
+仅 ADMIN。GET /api/v1/admin/orders 可选 stayFilter=ARRIVALS（北京时间今日开始且已确认待入住）、IN_HOUSE（在住，含逾期）、DEPARTURES（在住且今日结束）。含日间，按主单去重，与原条件相交后分页。未指定保持原行为。
+POST /api/v1/admin/lodging/items/{itemId}/check-in 和 /check-out（同前缀），正整数住宿订单项 ID，无请求体。200 data 为 {itemId,occupancyStatus}，ID 为字符串。业务唯一键为订单项和动作，重复成功操作返回当前占用状态，无重复历史。不存在或非住宿 404 RESOURCE_NOT_FOUND，未授权 401/403，非法状态或房间仍在住 400 INVALID_STATE_TRANSITION，入住时间不符 400 INVALID_TIME_RANGE。

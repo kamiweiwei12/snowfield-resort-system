@@ -7,7 +7,7 @@ import { formatOrderDate, validOrderId } from '../app/orderRules'
 import { useAdminData } from '../app/useAdminData'
 import { ManagementHeading } from './AdminData'
 
-const labels = { HELD: '待支付', CONFIRMED: '已确认', IN_USE: '使用中', OPEN: '待维修', IN_PROGRESS: '维修中' }
+const labels = { HELD: '待支付', CONFIRMED: '已预订', IN_USE: '在住 / 在场', OPEN: '待维修', IN_PROGRESS: '维修中' }
 const colors = { HELD: 'gold', CONFIRMED: 'blue', IN_USE: 'green', OPEN: 'red', IN_PROGRESS: 'red' }
 
 export function AdminCalendarPage() {

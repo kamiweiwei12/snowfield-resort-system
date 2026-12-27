@@ -141,3 +141,19 @@
 }
 .desk-record { display: grid; gap: 8px; overflow-wrap: anywhere; }
 .desk-record .ant-btn { min-height: 44px; }
+.admin-content .stay-queues { display: flex; flex-wrap: wrap; margin-bottom: 20px; }
+.stay-queues .ant-radio-button-wrapper { min-height: 44px; line-height: 42px; text-align: center; }
+.admin-content .order-detail-heading h1.ant-typography {
+  font: 600 clamp(21px, 2.4vw, 32px)/1.3 var(--font-body, sans-serif);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.admin-content .order-detail-page .ant-typography-secondary { color: #52646a; }
+.stay-desk { margin-top: 16px; display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+.stay-desk .ant-btn { min-height: 44px; }
+@media (max-width: 600px) {
+  .stay-queues .ant-radio-button-wrapper { flex: 1 1 50%; border: 1px solid var(--color-border); border-radius: 0; }
+  .admin-content .order-item-card { padding: 16px; }
+  .admin-content .order-item-head, .admin-content .order-detail-heading { flex-wrap: wrap; }
+}
+@media print { .stay-desk { display: none; } }

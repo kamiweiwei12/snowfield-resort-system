@@ -7,9 +7,9 @@ import java.util.Optional;
 /** 订单只读模型端口。 */
 public interface OrderQueryPort {
 
-    long countFiltered(String orderNo, String status);
+    long countFiltered(String orderNo, String status, String stayFilter);
 
-    List<OrderHeader> findFiltered(String orderNo, String status, int limit, long offset);
+    List<OrderHeader> findFiltered(String orderNo, String status, String stayFilter, int limit, long offset);
 
     long countByUser(long userId);
 

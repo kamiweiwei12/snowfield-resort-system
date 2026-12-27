@@ -1,8 +1,8 @@
 import { apiRequest } from './client'
-import type { AdminPackage, PackageUpdate, AdminUnit, CalendarInterval, OrderStatus, OrderSummaryResponse, PageResponse, PriceRule, PriceRuleInput, ResourceTypeResponse } from '../types/api'
+import type { StayFilter, StayAction, StayResult, AdminPackage, PackageUpdate, AdminUnit, CalendarInterval, OrderStatus, OrderSummaryResponse, PageResponse, PriceRule, PriceRuleInput, ResourceTypeResponse } from '../types/api'
 
-export function searchOrders(page: number, orderNo?: string, status?: OrderStatus) {
-  return apiRequest<PageResponse<OrderSummaryResponse>>({ url: '/admin/orders', params: { page, orderNo, status } })
+export function searchOrders(page: number, orderNo?: string, status?: OrderStatus, stayFilter?: StayFilter) {
+  return apiRequest<PageResponse<OrderSummaryResponse>>({ url: '/admin/orders', params: { page, orderNo, status, stayFilter } })
 }
 
 export function listUnits(campgroundId: string, page: number) {
@@ -35,4 +35,8 @@ export function listPackages(campgroundId: string, page: number) {
 
 export function updatePackage(id: string, data: PackageUpdate) {
   return apiRequest<{ id: string }>({ method: 'PUT', url: `/admin/packages/${id}`, data })
+}
+
+export function handleStay(itemId: string, action: StayAction) {
+  return apiRequest<StayResult>({ method: 'POST', url: `/admin/lodging/items/${itemId}/${action}` })
 }

@@ -23,6 +23,13 @@ public class OrderFulfillmentService {
                 operatorId, "TICKET_VERIFIED");
     }
 
+    public void lodging(long itemId, boolean arrival, long operatorId) {
+        var progress = orders.progress(itemId);
+        require(progress != null && (arrival ? "CONFIRMED" : "IN_USE").equals(progress.itemStatus()));
+        advance(itemId, progress, arrival ? "IN_USE" : "FULFILLED", operatorId,
+                arrival ? "LODGING_CHECK_IN" : "LODGING_CHECK_OUT");
+    }
+
     public void pickup(long itemId, long operatorId) {
         var progress = orders.progress(itemId);
         require(progress != null && "CONFIRMED".equals(progress.itemStatus()));

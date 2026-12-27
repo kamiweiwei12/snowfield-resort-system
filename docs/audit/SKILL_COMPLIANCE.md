@@ -932,3 +932,6 @@ project-governance 核查恢复状态、任务板、开发日志及分支。cont
 
 ## SC-20261226-D033UI | 2026-12-26
 project-governance 检查工作树、任务板、日志和协作。git-pr 限同名分支。contract-change 采用已批准 D-033 与 A38-02，更新 API_CONTRACT、BUSINESS_FLOWS、CONTRACT_FREEZE、REQUIREMENTS、TEAM_TASK_BOARD。无新表、关系或枚举，DATABASE_CONTRACT、DATABASE_DESIGN、ENUMS 无需变化。保留 v1.0-rc。ui-ux-pro-max 检索运营台设计，沿用 React、Ant Design 和既有运营导航。test-evidence 见 TE-20261226-D033UI。无独立审查。
+
+## SC-20261227-D038 | 2026-12-27
+project-governance 复核分支、任务板、开发日志、协作。contract-change 依据负责人确认方案 B，更新 API_CONTRACT、DATABASE_CONTRACT、ENUMS、BUSINESS_FLOWS、CONTRACT_FREEZE、REQUIREMENTS、TEAM_TASK_BOARD。DATABASE_DESIGN 无需修改，表关系未变，保留 v1.0-rc。ui-ux-pro-max 检索酒店运营场景，按既有 React 管理界面及前一轮酒店操作调研实施，不采用营销页布局。git-pr 只同步同名任务分支。test-evidence 见 TE-20261227-D038。无独立审查。

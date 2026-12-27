@@ -434,3 +434,10 @@ export interface MaintenanceRequest extends DamageRequest {
   startAt: string
   endAt: string
 }
+
+export type StayFilter = 'ARRIVALS' | 'IN_HOUSE' | 'DEPARTURES'
+export type StayAction = 'check-in' | 'check-out'
+export interface StayResult {
+  itemId: string
+  occupancyStatus: 'IN_USE' | 'RELEASED'
+}

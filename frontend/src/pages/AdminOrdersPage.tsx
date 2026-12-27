@@ -1,10 +1,10 @@
 import { SearchOutlined } from '@ant-design/icons'
-import { Button, Card, Form, Input, Select, Table, Typography } from 'antd'
+import { Button, Card, Form, Input, Radio, Select, Table, Typography } from 'antd'
 import { useCallback, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { searchOrders } from '../api/admin'
 import { OrderStatusTag } from '../components/order/OrderStatusTag'
-import type { OrderStatus, OrderSummaryResponse } from '../types/api'
+import type { StayFilter, OrderStatus, OrderSummaryResponse } from '../types/api'
 import { useAdminData } from '../app/useAdminData'
 import { formatOrderDate, validOrderId } from '../app/orderRules'
 
@@ -12,8 +12,9 @@ export function AdminOrdersPage() {
   const [form] = Form.useForm()
   const navigate = useNavigate()
   const [filter, setFilter] = useState<{ orderNo?: string; status?: OrderStatus }>({})
+  const [stay, setStay] = useState<StayFilter | 'ALL'>('ALL')
   const [page, setPage] = useState(0)
-  const { data, feedback, reload } = useAdminData(useCallback(() => searchOrders(page, filter.orderNo, filter.status), [filter, page]))
+  const { data, feedback, reload } = useAdminData(useCallback(() => searchOrders(page, filter.orderNo, filter.status, stay === 'ALL' ? undefined : stay), [filter, page, stay]))
   const statuses: OrderStatus[] = ['PENDING_PAYMENT', 'CONFIRMED', 'IN_USE', 'COMPLETED', 'CANCELLED', 'EXPIRED']
   return (
     <main className="route-page route-page-admin">
@@ -22,6 +23,13 @@ export function AdminOrdersPage() {
         <Button onClick={reload}>刷新订单</Button>
       </div>
       <Card className="route-card">
+        <Radio.Group className="stay-queues" aria-label="住宿筛选" value={stay}
+          onChange={event => { setStay(event.target.value); setPage(0) }}>
+          <Radio.Button value="ALL">全部订单</Radio.Button>
+          <Radio.Button value="ARRIVALS">今日待入住</Radio.Button>
+          <Radio.Button value="IN_HOUSE">当前在住</Radio.Button>
+          <Radio.Button value="DEPARTURES">今日待退房</Radio.Button>
+        </Radio.Group>
         <Form form={form} layout="inline" className="admin-filters" onFinish={values => {
           setFilter({ orderNo: values.orderNo?.trim() || undefined, status: values.status })
           setPage(0)
@@ -32,7 +40,7 @@ export function AdminOrdersPage() {
               options={statuses.map(status => ({ value: status, label: <OrderStatusTag status={status} /> }))} />
           </Form.Item>
           <Button type="primary" htmlType="submit" icon={<SearchOutlined />}>查询</Button>
-          <Button onClick={() => { form.resetFields(); setFilter({}); setPage(0) }}>重置</Button>
+          <Button onClick={() => { form.resetFields(); setFilter({}); setStay('ALL'); setPage(0) }}>重置</Button>
         </Form>
         {!!data?.content.length && <p className="ops-scroll-tip">左右滑动查看金额、时间和操作</p>}
         {feedback ?? <Table<OrderSummaryResponse> rowKey="id" scroll={{ x: 720 }} dataSource={data?.content}
@@ -43,7 +51,7 @@ export function AdminOrdersPage() {
             { title: '状态', render: (_, row) => <OrderStatusTag status={row.status} /> },
             { title: '金额', align: 'right', render: (_, row) => '¥' + row.totalAmount },
             { title: '下单时间', render: (_, row) => formatOrderDate(row.createdAt) },
-            { title: '操作', render: (_, row) => <Link to={`/admin/orders/${row.id}`}>查看详情</Link> },
+            { title: '操作', render: (_, row) => <Link to={`/admin/orders/${row.id}`}>{stay === 'ALL' ? '查看详情' : '查看并办理'}</Link> },
           ]} />}
       </Card>
       <details className="ops-lookup"><summary>按订单 ID 查询</summary>

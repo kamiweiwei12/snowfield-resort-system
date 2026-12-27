@@ -343,6 +343,112 @@ class OrderWebIT {
         }
     }
 
+    private String desk(long item, String action, String actor) {
+        return client().post().uri(ADMIN + "lodging/items/" + item + "/" + action)
+                .header("Authorization", "Bearer " + actor).retrieve().body(String.class);
+    }
+
+    private void payStay(String id, String customer) {
+        client().post().uri("/api/v1/orders/" + id + "/payments/simulate")
+                .header("Authorization", "Bearer " + customer).header("Idempotency-Key", "stay-pay-" + id)
+                .contentType(MediaType.APPLICATION_JSON).body(Map.of("desiredOutcome", "SUCCESS"))
+                .retrieve().toBodilessEntity();
+    }
+
+    @Test
+    void stayDeskChecksPaymentPeriodRoleFiltersAndConcurrentReplay() throws Exception {
+        String admin = token(adminId, "ADMIN"), customer = token(ownerId, "CUSTOMER");
+        String id = JSON.readTree(create(customer, "stay", requestBody(List.of())).getBody()).at("/data/id").asText();
+        long item = scalar("SELECT order_item_id FROM lodging_reservation");
+        assertError(() -> desk(item, "check-in", customer), HttpStatus.FORBIDDEN, "ACCESS_DENIED");
+        assertError(() -> desk(item, "check-in", admin), HttpStatus.BAD_REQUEST, "INVALID_STATE_TRANSITION");
+        payStay(id, customer);
+        assertError(() -> desk(item, "check-in", admin), HttpStatus.BAD_REQUEST, "INVALID_TIME_RANGE");
+        assertError(() -> desk(item, "check-out", admin), HttpStatus.BAD_REQUEST, "INVALID_STATE_TRANSITION");
+        String filters = ADMIN + "orders?stayFilter=";
+        assertError(() -> get(filters + "INVALID", admin), HttpStatus.BAD_REQUEST, "VALIDATION_FAILED");
+        execute("""
+                UPDATE lodging_reservation SET stay_period = tstzrange(
+                    date_trunc('day',now(),'Asia/Shanghai'),
+                    date_trunc('day',now(),'Asia/Shanghai') + interval '1 day' - interval '1 microsecond')
+                """);
+        assertThat(JSON.readTree(get(filters + "ARRIVALS", admin).getBody()).at("/data/totalElements").asInt()).isOne();
+        try (var executor = java.util.concurrent.Executors.newFixedThreadPool(2)) {
+            var start = new java.util.concurrent.CyclicBarrier(2);
+            java.util.concurrent.Callable<String> arrive = () -> {
+                start.await(5, java.util.concurrent.TimeUnit.SECONDS);
+                return desk(item, "check-in", admin);
+            };
+            var first = executor.submit(arrive);
+            var second = executor.submit(arrive);
+            assertThat(first.get()).contains("IN_USE");
+            assertThat(second.get()).contains("IN_USE");
+        }
+        assertThat(scalar("SELECT count(*) FROM lodging_reservation_status_history WHERE to_status='IN_USE'")).isOne();
+        assertThat(JSON.readTree(get(filters + "ARRIVALS", admin).getBody()).at("/data/totalElements").asInt()).isZero();
+        for (String filter : List.of("IN_HOUSE", "DEPARTURES")) {
+            assertThat(JSON.readTree(get(filters + filter, admin).getBody()).at("/data/totalElements").asInt()).isOne();
+            assertThat(JSON.readTree(get(filters + filter + "&page=1", admin).getBody()).at("/data/content")).isEmpty();
+        }
+        assertError(() -> cancel(id, customer, "deny-refund"), HttpStatus.BAD_REQUEST, "INVALID_STATE_TRANSITION");
+        assertThat(desk(item, "check-out", admin)).contains("RELEASED");
+        assertThat(desk(item, "check-out", admin)).contains("RELEASED");
+        assertThat(scalar("SELECT count(*) FROM lodging_reservation_status_history WHERE to_status='RELEASED'")).isOne();
+        assertThat(textScalar("SELECT status FROM customer_order")).isEqualTo("COMPLETED");
+        assertThat(textScalar("SELECT status FROM order_item")).isEqualTo("FULFILLED");
+        assertThat(textScalar("SELECT status FROM payment")).isEqualTo("SUCCEEDED");
+    }
+
+    @Test
+    void stayDeskRollsBackOnInconsistentOrderAndAllowsLateDeparture() throws Exception {
+        String admin = token(adminId, "ADMIN"), customer = token(ownerId, "CUSTOMER");
+        String id = JSON.readTree(create(customer, "late", requestBody(List.of())).getBody()).at("/data/id").asText();
+        payStay(id, customer);
+        long item = scalar("SELECT order_item_id FROM lodging_reservation");
+        execute("UPDATE lodging_reservation SET stay_period=tstzrange(now()-interval '1 hour',now()+interval '1 day')");
+        execute("UPDATE customer_order SET status='COMPLETED'");
+        assertError(() -> desk(item, "check-in", admin), HttpStatus.BAD_REQUEST, "INVALID_STATE_TRANSITION");
+        assertThat(textScalar("SELECT occupancy_status FROM lodging_reservation")).isEqualTo("CONFIRMED");
+        assertThat(scalar("SELECT count(*) FROM lodging_reservation_status_history WHERE to_status='IN_USE'")).isZero();
+        execute("UPDATE customer_order SET status='CONFIRMED'");
+        desk(item, "check-in", admin);
+        execute("UPDATE lodging_reservation SET stay_period=tstzrange(now()-interval '2 days',now()-interval '1 hour')");
+        assertThat(desk(item, "check-out", admin)).contains("RELEASED");
+    }
+
+    @Test
+    void twoRoomsStayIndependentAndFiltersCountTheOrderOnce() throws Exception {
+        String admin = token(adminId, "ADMIN"), customer = token(ownerId, "CUSTOMER");
+        execute("""
+                INSERT INTO resource_unit (resource_type_id, code, name, capacity)
+                SELECT resource_type_id, 'ORDER-B', '第二间', capacity FROM resource_unit WHERE code='ORDER-A'
+                """);
+        long unit = scalar("SELECT resource_unit_id FROM resource_unit WHERE code='ORDER-B'");
+        execute("""
+                INSERT INTO resource_open_rule(resource_unit_id,valid_from,valid_to,weekday,open_time,close_time)
+                SELECT %d,valid_from,valid_to,weekday,open_time,close_time FROM resource_open_rule
+                """.formatted(unit));
+        var body = new java.util.HashMap<>(requestBody(List.of()));
+        var original = ((List<?>) body.get("lodgingSelections")).getFirst();
+        body.put("lodgingSelections", List.of(original, Map.of("resourceUnitId", Long.toString(unit),
+                "stayMode", "OVERNIGHT", "startAt", "2027-12-20T15:00:00+08:00",
+                "endAt", "2027-12-21T12:00:00+08:00", "guestCount", 2)));
+        body.put("expectedTotal", "2560.00");
+        String id = JSON.readTree(create(customer, "rooms", body).getBody()).at("/data/id").asText();
+        payStay(id, customer);
+        execute("UPDATE lodging_reservation SET stay_period=tstzrange(now()-interval '1 hour',now()+interval '1 hour')");
+        long one = scalar("SELECT min(order_item_id) FROM lodging_reservation");
+        long two = scalar("SELECT max(order_item_id) FROM lodging_reservation");
+        desk(one, "check-in", admin);
+        desk(two, "check-in", admin);
+        assertThat(JSON.readTree(get(ADMIN + "orders?stayFilter=IN_HOUSE", admin).getBody())
+                .at("/data/totalElements").asInt()).isOne();
+        desk(one, "check-out", admin);
+        assertThat(textScalar("SELECT status FROM customer_order")).isEqualTo("IN_USE");
+        desk(two, "check-out", admin);
+        assertThat(textScalar("SELECT status FROM customer_order")).isEqualTo("COMPLETED");
+    }
+
     private void changeStatus(String admin, String status) {
         client().patch().uri(ADMIN + "resources/" + resourceUnitId + "/status")
                 .header("Authorization", "Bearer " + admin).contentType(MediaType.APPLICATION_JSON)
@@ -465,6 +571,11 @@ class OrderWebIT {
         assertThat(scalar("SELECT reserved_quantity FROM ski_session")).isEqualTo(2);
         assertThat(scalar("SELECT reserved_quantity FROM lift_slot")).isOne();
         assertThat(scalar("SELECT count(*) FROM verification_token WHERE status='UNUSED'")).isEqualTo(2);
+        long room = scalar("SELECT order_item_id FROM lodging_reservation");
+        execute("UPDATE lodging_reservation SET stay_period=tstzrange(now()-interval '1 hour',now()+interval '1 day')");
+        assertThat(desk(room, "check-in", admin)).contains("IN_USE");
+        assertThat(desk(room, "check-out", admin)).contains("RELEASED");
+        assertThat(textScalar("SELECT status FROM customer_order")).isEqualTo("IN_USE");
     }
 
     @Test

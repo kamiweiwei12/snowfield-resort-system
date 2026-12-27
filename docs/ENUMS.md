@@ -69,3 +69,6 @@ EXPIRED         -> (terminal)
 
 ### A38-02 · 履约聚合（更新 §订单状态转换）
 首张票核销或首次取件即 CONFIRMED → IN_USE。混单已有履约且仍有未完成项时，主单保持 IN_USE，包括已履约项与已确认项并存的情况。全部非取消项均 FULFILLED 才转 COMPLETED。单份票一次核销完成时主单在同一事务记录上述两步。票务明细按购买份数汇总 USED，部分使用为 IN_USE，全部为 FULFILLED。
+
+### D-038
+住宿入住时占用和明细 CONFIRMED → IN_USE。退房时占用 IN_USE → RELEASED，明细 IN_USE → FULFILLED。主单复用 A38-02，取消释放不代表退房。
