@@ -1,6 +1,7 @@
 import { Alert, Button, Form, Grid, Input, Modal, Space, Table, Tag } from 'antd'
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { AppError } from '../api/client'
 import { assets, perform, rentals, repairs, type Action } from '../api/fulfillment'
 import { StockPage } from './StockPage'
 import { pickupBlock, repairWindow, returnActions } from '../app/fulfillmentRules'
@@ -106,7 +107,7 @@ function Desk({ view }: { view: Exclude<View, 'models'> }) {
             {'assetCode' in row && <p>{row.description} {row.cost && ' · ¥' + row.cost}</p>}</> },
         { title: '操作', render: (_, row) => controls(row) },
       ]} />}
-    {action && <ActionDialog action={action} close={() => setAction(undefined)} done={() => {
+    {action && <ActionDialog action={action} now={now} close={() => setAction(undefined)} done={() => {
       setNotice(action.row.modelName + ' #' + action.row.id + ' · ' + labels[action.type] + '成功')
       setAction(undefined)
       reload()
@@ -122,14 +123,16 @@ function PeriodFields() {
   </>
 }
 
-function ActionDialog({ action, close, done }: { action: Action; close: () => void; done: () => void }) {
+function ActionDialog({ action, now, close, done }: { action: Action; now: number; close: () => void; done: () => void }) {
   const [form] = Form.useForm<Period & DamageRequest>()
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<unknown>()
   const { row, type } = action
+  const blocked = action.type === 'pickup' ? pickupBlock(action.row, now) : ''
+  const shortage = type === 'pickup' && error instanceof AppError && error.code === 'INVENTORY_INSUFFICIENT'
   const detail = type === 'maintenance' || type === 'damage'
   async function submit(values: Period & DamageRequest) {
-    if (pending) return
+    if (pending || shortage || (action.type === 'pickup' && pickupBlock(action.row, Date.now()))) return
     const period = type === 'maintenance' ? repairWindow(values.start, values.end) : undefined
     if (period === null) return form.setFields([{ name: 'end', errors: ['结束时间须晚于开始时间'] }])
     setPending(true)
@@ -143,7 +146,7 @@ function ActionDialog({ action, close, done }: { action: Action; close: () => vo
     }
   }
   return <Modal open title={'确认' + labels[type]} okText={labels[type]} cancelText="取消" confirmLoading={pending}
-    okButtonProps={{ danger: type === 'damage' }} onOk={form.submit} onCancel={() => { if (!pending) close() }}>
+    okButtonProps={{ danger: type === 'damage', disabled: !!blocked || shortage }} onOk={form.submit} onCancel={() => { if (!pending) close() }}>
     <p>{row.modelName} · #{row.id} · {'assetCode' in row ? row.assetCode : row.orderNo + ' · ' + row.quantity + ' 件 ' + (row.assetLabels ?? '')}</p>
     {type === 'damage' && <Alert type="warning" showIcon title="本次归还的全部资产将分别登记 7 天维修，费用按每件记录。" />}
     <Form form={form} layout="vertical" onFinish={submit} disabled={pending}>
@@ -157,6 +160,9 @@ function ActionDialog({ action, close, done }: { action: Action; close: () => vo
         </Form.Item>
       </>}
     </Form>
-    {error ? <><ErrorAlert error={error} /><p>如网络中断，请关闭弹窗并重新查询状态后再操作。</p></> : null}
+    {blocked && <Alert type="warning" showIcon title={blocked} />}
+    {shortage ? <Alert type="warning" showIcon title="可发装备不足，预订已保留"
+      description="请核对未归还的装备和维修记录。待装备可用后，在租期内重新查询并取件。" />
+      : error ? <><ErrorAlert error={error} /><p>如网络中断，请关闭弹窗并重新查询状态后再操作。</p></> : null}
   </Modal>
 }

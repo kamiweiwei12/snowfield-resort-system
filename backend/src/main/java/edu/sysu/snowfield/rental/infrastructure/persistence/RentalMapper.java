@@ -52,6 +52,31 @@ public interface RentalMapper {
             """)
     int bulkTotalMinusMaintenance(@Param("modelId") long modelId);
 
+    @Select("SELECT clock_timestamp()")
+    OffsetDateTime databaseTime();
+
+    // A39: a booking period can end before the physical equipment comes back.
+    @Select("""
+            SELECT COALESCE(sum(quantity), 0) FROM equipment_rental
+            WHERE model_id = #{modelId} AND status IN ('PICKED_UP', 'OVERDUE')
+            """)
+    long outstandingQuantity(@Param("modelId") long modelId);
+
+    @Select("""
+            SELECT count(*)
+            FROM equipment_rental_asset own JOIN equipment_asset a USING (asset_id)
+            WHERE own.rental_id = #{rentalId} AND own.status = 'RESERVED'
+              AND a.model_id = #{modelId} AND a.status NOT IN ('RETIRED', 'RENTED')
+              AND NOT EXISTS (
+                  SELECT 1 FROM equipment_rental_asset other
+                  WHERE other.asset_id = own.asset_id AND other.status IN ('PICKED_UP', 'OVERDUE'))
+              AND NOT EXISTS (
+                  SELECT 1 FROM equipment_maintenance m
+                  WHERE m.asset_id = own.asset_id AND m.status IN ('OPEN', 'IN_PROGRESS')
+                    AND (m.period && own.rental_period OR lower(m.period) <= clock_timestamp()))
+            """)
+    int issuableAssets(@Param("rentalId") long rentalId, @Param("modelId") long modelId);
+
     @Select("SELECT stock_id FROM equipment_stock WHERE model_id = #{modelId} FOR UPDATE")
     Long lockStock(@Param("modelId") long modelId);
 
@@ -178,6 +203,7 @@ public interface RentalMapper {
             SET status = #{status}, picked_up_at = #{pickedUpAt},
                 returned_at = #{returnedAt}, overdue_at = #{overdueAt}, updated_at = now()
             WHERE rental_id = #{id}
+              AND (#{status} <> 'PICKED_UP' OR (status = 'RESERVED' AND rental_period @> statement_timestamp()))
             """)
     int updateRental(@Param("id") long id, @Param("status") String status,
                      @Param("pickedUpAt") OffsetDateTime pickedUpAt,

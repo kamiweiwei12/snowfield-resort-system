@@ -45,10 +45,16 @@ public class RentalFulfillmentService {
             throw new BusinessException(ErrorCode.INVALID_STATE_TRANSITION,
                     "只有 RESERVED 租赁可以取件，当前：" + rental.status());
         }
-        OffsetDateTime now = OffsetDateTime.now();
-        if (rental.startAt() != null && now.isBefore(rental.startAt())) {
-            throw new BusinessException(ErrorCode.INVALID_STATE_TRANSITION,
-                    "租赁尚未开始，不能取件；开始时间：" + rental.startAt());
+        // Use a separate read after the model lock so a waiting pickup sees the previous commit.
+        fulfillment.lockModel(rental.modelId())
+                .orElseThrow(() -> new BusinessException(ErrorCode.RESOURCE_NOT_FOUND));
+        boolean available = fulfillment.canIssue(rental);
+        OffsetDateTime now = fulfillment.databaseTime();
+        if (now.isBefore(rental.startAt()) || !now.isBefore(rental.endAt())) {
+            throw new BusinessException(ErrorCode.INVALID_STATE_TRANSITION, "当前不在取件时段内");
+        }
+        if (!available) {
+            throw new BusinessException(ErrorCode.INVENTORY_INSUFFICIENT, "可发装备不足，请核对未归还装备和维修记录");
         }
         if (fulfillment.updateRental(rentalId, "PICKED_UP", now, null, null) != 1) {
             throw new BusinessException(ErrorCode.INVALID_STATE_TRANSITION);
@@ -68,7 +74,7 @@ public class RentalFulfillmentService {
             throw new BusinessException(ErrorCode.INVALID_STATE_TRANSITION,
                     "只有已取件或逾期租赁可以归还，当前：" + rental.status());
         }
-        OffsetDateTime now = OffsetDateTime.now();
+        OffsetDateTime now = fulfillment.databaseTime();
         if (fulfillment.updateRental(rentalId, "RETURNED", rental.pickedUpAt(), now, rental.overdueAt()) != 1) {
             throw new BusinessException(ErrorCode.INVALID_STATE_TRANSITION);
         }
@@ -166,17 +172,19 @@ public class RentalFulfillmentService {
     @Transactional
     public int scanOverdue() {
         List<Long> due = fulfillment.lockDuePickups(DEFAULT_BATCH_SIZE);
+        if (due.isEmpty()) return 0;
+        OffsetDateTime now = fulfillment.databaseTime();
         int changed = 0;
         for (long rentalId : due) {
             Rental rental = fulfillment.findRentalForUpdate(rentalId).orElse(null);
             if (rental == null || !"PICKED_UP".equals(rental.status())) {
                 continue;
             }
-            if (rental.endAt() == null || rental.endAt().isAfter(OffsetDateTime.now())) {
+            if (rental.endAt() == null || rental.endAt().isAfter(now)) {
                 continue;
             }
             if (fulfillment.updateRental(rentalId, "OVERDUE", rental.pickedUpAt(),
-                    null, rental.overdueAt() == null ? OffsetDateTime.now() : rental.overdueAt()) == 1) {
+                    null, rental.overdueAt() == null ? now : rental.overdueAt()) == 1) {
                 fulfillment.updateRentalAssetStatus(rentalId, "OVERDUE");
                 changed++;
             }

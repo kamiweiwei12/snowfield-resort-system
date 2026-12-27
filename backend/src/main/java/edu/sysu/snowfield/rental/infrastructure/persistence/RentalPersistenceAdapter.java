@@ -33,6 +33,22 @@ public class RentalPersistenceAdapter implements RentalReservationPort, RentalFu
     }
 
     @Override
+    public OffsetDateTime databaseTime() {
+        return mapper.databaseTime();
+    }
+
+    @Override
+    public boolean canIssue(Rental rental) {
+        if ("BULK".equals(rental.trackingMode())) {
+            mapper.lockStock(rental.modelId());
+            return mapper.bulkTotalMinusMaintenance(rental.modelId())
+                    - mapper.outstandingQuantity(rental.modelId()) >= rental.quantity();
+        }
+        return "ASSET".equals(rental.trackingMode())
+                && mapper.issuableAssets(rental.rentalId(), rental.modelId()) == rental.quantity();
+    }
+
+    @Override
     public int overlappingReserved(long modelId, OffsetDateTime from, OffsetDateTime to) {
         return mapper.overlappingReserved(modelId, from, to);
     }

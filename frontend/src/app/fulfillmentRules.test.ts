@@ -17,6 +17,14 @@ test('pickup checks payment, item confirmation and time boundary', () => {
   assert.equal(pickupBlock(rental, start), '')
 })
 
+test('pickup closes exactly at the end, but overdue equipment can still come back', () => {
+  const end = Date.parse(rental.endAt)
+  assert.equal(pickupBlock(rental, end - 1), '')
+  assert.equal(pickupBlock(rental, end), '租期已结束，无法取件')
+  assert.ok(pickupBlock({ ...rental, orderStatus: 'IN_USE' }, end + 1))
+  assert.deepEqual(returnActions({ ...rental, status: 'OVERDUE' }), ['return', 'damage'])
+})
+
 test('a used ticket leaves only confirmed, due rentals eligible for pickup', () => {
   const mixed: DeskRental = { ...rental, orderStatus: 'IN_USE' }
   const start = Date.parse(mixed.startAt)

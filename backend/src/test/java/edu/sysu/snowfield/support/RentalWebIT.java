@@ -561,10 +561,100 @@ class RentalWebIT {
 
     /** 模拟顾客到店：把租期窗口平移到“刚过去到现在”，使取件满足 picked_up_at >= lower(rental_period)。 */
     private void arriveNow(long rentalId) throws SQLException {
-        execute("UPDATE equipment_rental SET rental_period = tstzrange(now() - interval '2 hour',"
-                + " now() - interval '1 minute', '[)') WHERE rental_id=" + rentalId);
-        execute("UPDATE equipment_rental_asset SET rental_period = tstzrange(now() - interval '2 hour',"
-                + " now() - interval '1 minute', '[)') WHERE rental_id=" + rentalId);
+        moveWindow(rentalId, "now() - interval '2 hours'", "now() + interval '1 hour'");
+    }
+
+    private void moveWindow(long rentalId, String start, String end) throws SQLException {
+        for (String table : List.of("equipment_rental", "equipment_rental_asset")) {
+            execute("UPDATE " + table + " SET rental_period=tstzrange(" + start + "," + end
+                    + ",'[)') WHERE rental_id=" + rentalId);
+        }
+    }
+
+    private long paidRental(String key, long model, int quantity, String total) throws Exception {
+        String order = createOrder(key, Map.of("equipmentModelId", Long.toString(model), "quantity", quantity), total);
+        payOrder(order, "pay-" + key);
+        return scalar("SELECT max(rental_id) FROM equipment_rental");
+    }
+
+    private ResponseEntity<String> issue(long id) {
+        return post("/api/v1/admin/equipment/rentals/" + id + "/pickup",
+                token(adminId, "ADMIN"), "issue-" + id, "{}");
+    }
+
+    @Test
+    void expiredReservationCannotBeIssued() throws Exception {
+        long id = paidRental("expired", assetModelId, 1, "300.00");
+        moveWindow(id, "now()-interval '2 hours'", "now()");
+        assertError(() -> issue(id), HttpStatus.BAD_REQUEST, "INVALID_STATE_TRANSITION");
+        assertThat(textScalar("SELECT status FROM equipment_rental")).isEqualTo("RESERVED");
+        assertThat(scalar("SELECT count(*) FROM inventory_movement WHERE movement_type='PICK_UP'")).isZero();
+    }
+
+    @Test
+    void sameAssetMustComeBackBeforeNextIssue() throws Exception {
+        checkAdjacentPickups(assetModelId, 1, "300.00");
+    }
+
+    @Test
+    void bulkMustComeBackBeforeNextIssue() throws Exception {
+        checkAdjacentPickups(bulkModelId, 4, "600.00");
+    }
+
+    private void checkAdjacentPickups(long model, int quantity, String total) throws Exception {
+        long first = paidRental("first", model, quantity, total);
+        from = to;
+        to = from.plusDays(1);
+        long next = paidRental("next", model, quantity, total);
+        if (model == assetModelId) {
+            assertThat(scalar("SELECT count(DISTINCT asset_id) FROM equipment_rental_asset")).isOne();
+        }
+        arriveNow(first);
+        assertThat(issue(first).getStatusCode()).isEqualTo(HttpStatus.OK);
+        moveWindow(first, "now()-interval '2 hours'", "now()-interval '1 minute'");
+        moveWindow(next, "now()-interval '30 seconds'", "now()+interval '1 hour'");
+        long movements = scalar("SELECT count(*) FROM inventory_movement");
+        assertError(() -> issue(next), HttpStatus.CONFLICT, "INVENTORY_INSUFFICIENT");
+        assertThat(fulfillmentService.scanOverdue()).isOne();
+        assertError(() -> issue(next), HttpStatus.CONFLICT, "INVENTORY_INSUFFICIENT");
+        assertThat(scalar("SELECT count(*) FROM inventory_movement")).isEqualTo(movements);
+        assertThat(textScalar("SELECT status FROM equipment_rental WHERE rental_id=" + next)).isEqualTo("RESERVED");
+        assertThat(scalar("SELECT count(*) FROM customer_order WHERE status='CONFIRMED'")).isOne();
+        post("/api/v1/admin/equipment/rentals/" + first + "/return", token(adminId, "ADMIN"), "back", "{}");
+        assertThat(issue(next).getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(scalar("SELECT count(*) FROM equipment_rental WHERE status='PICKED_UP'")).isOne();
+    }
+
+    @Test
+    void concurrentPickupsShareOnlyRemainingPhysicalStock() throws Exception {
+        long old = paidRental("old", bulkModelId, 2, "300.00");
+        from = to;
+        to = from.plusDays(1);
+        long a = paidRental("a", bulkModelId, 2, "300.00");
+        long b = paidRental("b", bulkModelId, 2, "300.00");
+        arriveNow(old);
+        issue(old);
+        moveWindow(old, "now()-interval '2 days'", "now()-interval '1 day'");
+        arriveNow(a);
+        arriveNow(b);
+        CountDownLatch start = new CountDownLatch(1);
+        try (ExecutorService pool = Executors.newFixedThreadPool(2)) {
+            List<Future<Integer>> outcomes = new ArrayList<>();
+            for (long id : List.of(a, b)) {
+                outcomes.add(pool.submit(() -> {
+                    start.await();
+                    try {
+                        return issue(id).getStatusCode().value();
+                    } catch (HttpClientErrorException e) {
+                        return e.getStatusCode().value();
+                    }
+                }));
+            }
+            start.countDown();
+            assertThat(List.of(outcomes.get(0).get(30, TimeUnit.SECONDS), outcomes.get(1).get(30, TimeUnit.SECONDS)))
+                    .containsExactlyInAnyOrder(200, 409);
+        }
+        assertThat(scalar("SELECT sum(quantity) FROM equipment_rental WHERE status='PICKED_UP'")).isEqualTo(4);
     }
 
     private String createOrder(String key, Map<String, Object> equipmentSelection) throws Exception {

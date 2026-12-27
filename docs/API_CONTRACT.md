@@ -393,3 +393,6 @@ id 分别为租赁、资产、维修 ID，所有 ID 用十进制字符串。stat
 ### D-038 · 住宿前台
 仅 ADMIN。GET /api/v1/admin/orders 可选 stayFilter=ARRIVALS（北京时间今日开始且已确认待入住）、IN_HOUSE（在住，含逾期）、DEPARTURES（在住且今日结束）。含日间，按主单去重，与原条件相交后分页。未指定保持原行为。
 POST /api/v1/admin/lodging/items/{itemId}/check-in 和 /check-out（同前缀），正整数住宿订单项 ID，无请求体。200 data 为 {itemId,occupancyStatus}，ID 为字符串。业务唯一键为订单项和动作，重复成功操作返回当前占用状态，无重复历史。不存在或非住宿 404 RESOURCE_NOT_FOUND，未授权 401/403，非法状态或房间仍在住 400 INVALID_STATE_TRANSITION，入住时间不符 400 INVALID_TIME_RANGE。
+
+### A39-P1 · 更新 D-033 取件规则
+ADMIN 取件仅在 [startAt,endAt) 内允许，提前或到期返回 400 INVALID_STATE_TRANSITION。批量可发数量不足或绑定实物无法发放返回 409 INVENTORY_INSUFFICIENT，保留原预订。归还无截止限制，接口、幂等头与 DTO 不变。

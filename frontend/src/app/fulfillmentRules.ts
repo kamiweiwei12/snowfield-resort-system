@@ -4,6 +4,7 @@ export function pickupBlock(row: DeskRental, now: number) {
   if (row.status !== 'RESERVED') return '当前状态不可取件'
   if (row.orderStatus !== 'CONFIRMED' && row.orderStatus !== 'IN_USE') return '订单当前不可取件'
   if (row.itemStatus !== 'CONFIRMED') return '装备明细尚未确认'
+  if (now >= Date.parse(row.endAt)) return '租期已结束，无法取件'
   if (Date.parse(row.startAt) > now) return '未到取件时间'
   return ''
 }
