@@ -191,6 +191,40 @@ class VerificationApplicationIT extends AbstractPostgresIntegrationTest {
     }
 
     @Test
+    void twoDifferentAdmissionsSerializeAndCompleteExactlyOnce() throws Exception {
+        var codes = verificationService.issueForOrder(orderId);
+        var gate = new java.util.concurrent.CyclicBarrier(2);
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            var results = codes.stream().map(code -> pool.submit(() -> {
+                gate.await(10, TimeUnit.SECONDS);
+                return verificationService.verify(new VerificationCommand(
+                        code.tokenCode(), null, "ticket-" + code.tokenId(), userId));
+            })).toList();
+            for (var result : results) assertThat(result.get(15, TimeUnit.SECONDS).accepted()).isTrue();
+        }
+        assertThat(textScalar("SELECT status FROM customer_order WHERE order_id=" + orderId)).isEqualTo("COMPLETED");
+        assertThat(textScalar("SELECT status FROM order_item WHERE order_item_id=" + skiItemId)).isEqualTo("FULFILLED");
+        assertThat(textScalar("SELECT string_agg(to_status, ',' ORDER BY history_id) FROM order_status_history "
+                + "WHERE order_id=" + orderId)).isEqualTo("IN_USE,COMPLETED");
+        assertThat(textScalar("SELECT string_agg(to_status, ',' ORDER BY history_id) FROM order_item_status_history "
+                + "WHERE order_item_id=" + skiItemId)).isEqualTo("IN_USE,FULFILLED");
+    }
+
+    @Test
+    void onePassCompletesOrderWithoutSkippingOrderHistory() throws SQLException {
+        long liftOrder = scalar("SELECT order_id FROM order_item WHERE order_item_id=" + liftItemId);
+        execute("INSERT INTO lift_booking(order_item_id,lift_slot_id,quantity) SELECT "
+                + liftItemId + ",lift_slot_id,1 FROM lift_slot");
+        IssuedCode pass = verificationService.issueForOrder(liftOrder).get(0);
+        var command = new VerificationCommand(pass.tokenCode(), null, "single", userId);
+        assertThat(verificationService.verify(command).accepted()).isTrue();
+        assertThat(verificationService.verify(command).replayed()).isTrue();
+        assertThat(textScalar("SELECT status FROM customer_order WHERE order_id=" + liftOrder)).isEqualTo("COMPLETED");
+        assertThat(textScalar("SELECT string_agg(to_status, ',' ORDER BY history_id) FROM order_status_history "
+                + "WHERE order_id=" + liftOrder)).isEqualTo("IN_USE,COMPLETED");
+    }
+
+    @Test
     void concurrentVerificationAcceptsExactlyOnce() throws Exception {
         IssuedCode code = verificationService.issueForOrder(orderId).get(0);
         int threads = 2;

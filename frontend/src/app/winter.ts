@@ -1,4 +1,4 @@
-import type { CreateOrderRequest } from '../types/api'
+import type { CreateOrderRequest, QuoteResponse } from '../types/api'
 
 export type WinterKind = 'ski' | 'lift' | 'equipment'
 export interface Offer {
@@ -50,4 +50,31 @@ export function matchOffer(item: WinterItem, offers: Offer[], now: number) {
   if (!offer || !Number.isSafeInteger(item.quantity) || item.quantity < 1 || item.quantity > offer.available
     || Date.parse(offer.startAt) <= now) return null
   return { ...offer, quantity: item.quantity }
+}
+
+export function winterWindow(date: string, rental?: { start: string; until: string; end: string }) {
+  const from = date + 'T' + (rental ? rental.start : '00:00') + ':00+08:00'
+  const start = Date.parse(from)
+  if (!Number.isFinite(start)) return null
+  const to = rental ? rental.until + 'T' + rental.end + ':00+08:00' : new Date(start + 86400000).toISOString()
+  return Date.parse(to) > start ? { from, to } : null
+}
+
+export function offerSubtotal(offer: Offer, quantity: number | null) {
+  if (!quantity || !Number.isSafeInteger(quantity) || quantity < 1 || quantity > offer.available) return null
+  return estimatedTotal('0.00', [{ ...offer, quantity }])
+}
+
+export function originalPriceChanged(item: WinterItem, subtotal: string, saving: string) {
+  return cents(estimatedTotal('0.00', [item])) !== cents(subtotal) + cents(saving)
+}
+
+export function savingsSummary(quote: QuoteResponse) {
+  const saved = [
+    ...quote.items.map(item => item.multiDayDiscount),
+    ...quote.winterItems.map(item => item.multiDayDiscount),
+    ...quote.packages.map(pack => pack.discountAmount),
+  ].reduce((sum, amount) => sum + cents(amount), 0n)
+  const money = (value: bigint) => (value / 100n) + '.' + String(value % 100n).padStart(2, '0')
+  return saved > 0n ? { saved: money(saved), original: money(cents(quote.totalAmount) + saved) } : null
 }

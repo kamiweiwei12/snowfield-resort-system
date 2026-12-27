@@ -23,7 +23,17 @@ public record CreateLodgingOrderCommand(
         List<SkiLine> skis,
         List<LiftLine> lifts,
         List<EquipmentLine> equipments,
-        String expectedTotal) {
+        String expectedTotal, List<Bundle> packages) {
+
+    public record Bundle(long offerId, List<Choice> choices) {}
+    public record Choice(long componentId, String type, long targetId, int quantity,
+                         OffsetDateTime start, OffsetDateTime end, Integer guests) {}
+
+    public CreateLodgingOrderCommand(long userId, String key, Contact contact, String remark,
+                                     List<LodgingLine> lodgings, List<SkiLine> skis, List<LiftLine> lifts,
+                                     List<EquipmentLine> equipments, String expectedTotal) {
+        this(userId, key, contact, remark, lodgings, skis, lifts, equipments, expectedTotal, List.of());
+    }
 
     public CreateLodgingOrderCommand {
         if (contact != null) {
@@ -47,6 +57,25 @@ public record CreateLodgingOrderCommand(
                                      List<LodgingLine> lodgings, List<SkiLine> skis, List<LiftLine> lifts,
                                      String expectedTotal) {
         this(userId, idempotencyKey, contact, remark, lodgings, skis, lifts, List.of(), expectedTotal);
+    }
+
+    CreateLodgingOrderCommand expanded() {
+        if (packages.isEmpty()) return this;
+        var rooms = new ArrayList<>(lodgings);
+        var tickets = new ArrayList<>(skis);
+        var gear = new ArrayList<>(equipments);
+        for (Bundle bundle : packages) {
+            for (Choice c : bundle.choices()) {
+                switch (c.type()) {
+                    case "LODGING" -> rooms.add(new LodgingLine(c.targetId(), "OVERNIGHT", c.start(), c.end(), c.guests()));
+                    case "SKI_TICKET", "SKI_LESSON" -> tickets.add(new SkiLine(c.targetId(), c.quantity()));
+                    case "EQUIPMENT_RENTAL" -> gear.add(new EquipmentLine(c.targetId(), c.start(), c.end(), c.quantity()));
+                    default -> PackagePlan.require(false);
+                }
+            }
+        }
+        return new CreateLodgingOrderCommand(userId, idempotencyKey, contact, remark, rooms, tickets, lifts,
+                gear, expectedTotal, packages);
     }
 
     public record Contact(String name, String phone) {
@@ -97,6 +126,11 @@ public record CreateLodgingOrderCommand(
         lines.sort(String::compareTo);
         // 住宿-only请求沿用D-010已发布格式，保证部署前订单仍可按同键重放。
         raw.append(String.join(",", lines));
+        if (!packages.isEmpty()) {
+            raw.append("|packages-v1|");
+            packages.stream().map(bundle -> bundle.offerId() + ":" + bundle.choices().stream()
+                    .map(Choice::toString).sorted().toList()).sorted().forEach(raw::append);
+        }
         if (skis.isEmpty() && lifts.isEmpty()) {
             return sha256Hex(raw.toString());
         }

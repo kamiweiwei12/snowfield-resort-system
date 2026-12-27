@@ -125,10 +125,10 @@ class DiscoveryWebIT {
     }
 
     @Test
-    void unsupportedQuoteSelectionsFailBeforeAnyWrite() {
+    void unknownSkiSessionFailsBeforeAnyWrite() {
         assertError(() -> post("/api/v1/quotes", quoteBody(availableUnitId,
                         List.of(Map.of("skiSessionId", "1", "quantity", 1)))),
-                HttpStatus.UNPROCESSABLE_CONTENT, "PACKAGE_NOT_AVAILABLE");
+                HttpStatus.NOT_FOUND, "RESOURCE_NOT_FOUND");
     }
 
     private ResponseEntity<String> availability(String resourceKind) {

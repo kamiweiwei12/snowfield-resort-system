@@ -343,6 +343,112 @@ class OrderWebIT {
         }
     }
 
+    private String desk(long item, String action, String actor) {
+        return client().post().uri(ADMIN + "lodging/items/" + item + "/" + action)
+                .header("Authorization", "Bearer " + actor).retrieve().body(String.class);
+    }
+
+    private void payStay(String id, String customer) {
+        client().post().uri("/api/v1/orders/" + id + "/payments/simulate")
+                .header("Authorization", "Bearer " + customer).header("Idempotency-Key", "stay-pay-" + id)
+                .contentType(MediaType.APPLICATION_JSON).body(Map.of("desiredOutcome", "SUCCESS"))
+                .retrieve().toBodilessEntity();
+    }
+
+    @Test
+    void stayDeskChecksPaymentPeriodRoleFiltersAndConcurrentReplay() throws Exception {
+        String admin = token(adminId, "ADMIN"), customer = token(ownerId, "CUSTOMER");
+        String id = JSON.readTree(create(customer, "stay", requestBody(List.of())).getBody()).at("/data/id").asText();
+        long item = scalar("SELECT order_item_id FROM lodging_reservation");
+        assertError(() -> desk(item, "check-in", customer), HttpStatus.FORBIDDEN, "ACCESS_DENIED");
+        assertError(() -> desk(item, "check-in", admin), HttpStatus.BAD_REQUEST, "INVALID_STATE_TRANSITION");
+        payStay(id, customer);
+        assertError(() -> desk(item, "check-in", admin), HttpStatus.BAD_REQUEST, "INVALID_TIME_RANGE");
+        assertError(() -> desk(item, "check-out", admin), HttpStatus.BAD_REQUEST, "INVALID_STATE_TRANSITION");
+        String filters = ADMIN + "orders?stayFilter=";
+        assertError(() -> get(filters + "INVALID", admin), HttpStatus.BAD_REQUEST, "VALIDATION_FAILED");
+        execute("""
+                UPDATE lodging_reservation SET stay_period = tstzrange(
+                    date_trunc('day',now(),'Asia/Shanghai'),
+                    date_trunc('day',now(),'Asia/Shanghai') + interval '1 day' - interval '1 microsecond')
+                """);
+        assertThat(JSON.readTree(get(filters + "ARRIVALS", admin).getBody()).at("/data/totalElements").asInt()).isOne();
+        try (var executor = java.util.concurrent.Executors.newFixedThreadPool(2)) {
+            var start = new java.util.concurrent.CyclicBarrier(2);
+            java.util.concurrent.Callable<String> arrive = () -> {
+                start.await(5, java.util.concurrent.TimeUnit.SECONDS);
+                return desk(item, "check-in", admin);
+            };
+            var first = executor.submit(arrive);
+            var second = executor.submit(arrive);
+            assertThat(first.get()).contains("IN_USE");
+            assertThat(second.get()).contains("IN_USE");
+        }
+        assertThat(scalar("SELECT count(*) FROM lodging_reservation_status_history WHERE to_status='IN_USE'")).isOne();
+        assertThat(JSON.readTree(get(filters + "ARRIVALS", admin).getBody()).at("/data/totalElements").asInt()).isZero();
+        for (String filter : List.of("IN_HOUSE", "DEPARTURES")) {
+            assertThat(JSON.readTree(get(filters + filter, admin).getBody()).at("/data/totalElements").asInt()).isOne();
+            assertThat(JSON.readTree(get(filters + filter + "&page=1", admin).getBody()).at("/data/content")).isEmpty();
+        }
+        assertError(() -> cancel(id, customer, "deny-refund"), HttpStatus.BAD_REQUEST, "INVALID_STATE_TRANSITION");
+        assertThat(desk(item, "check-out", admin)).contains("RELEASED");
+        assertThat(desk(item, "check-out", admin)).contains("RELEASED");
+        assertThat(scalar("SELECT count(*) FROM lodging_reservation_status_history WHERE to_status='RELEASED'")).isOne();
+        assertThat(textScalar("SELECT status FROM customer_order")).isEqualTo("COMPLETED");
+        assertThat(textScalar("SELECT status FROM order_item")).isEqualTo("FULFILLED");
+        assertThat(textScalar("SELECT status FROM payment")).isEqualTo("SUCCEEDED");
+    }
+
+    @Test
+    void stayDeskRollsBackOnInconsistentOrderAndAllowsLateDeparture() throws Exception {
+        String admin = token(adminId, "ADMIN"), customer = token(ownerId, "CUSTOMER");
+        String id = JSON.readTree(create(customer, "late", requestBody(List.of())).getBody()).at("/data/id").asText();
+        payStay(id, customer);
+        long item = scalar("SELECT order_item_id FROM lodging_reservation");
+        execute("UPDATE lodging_reservation SET stay_period=tstzrange(now()-interval '1 hour',now()+interval '1 day')");
+        execute("UPDATE customer_order SET status='COMPLETED'");
+        assertError(() -> desk(item, "check-in", admin), HttpStatus.BAD_REQUEST, "INVALID_STATE_TRANSITION");
+        assertThat(textScalar("SELECT occupancy_status FROM lodging_reservation")).isEqualTo("CONFIRMED");
+        assertThat(scalar("SELECT count(*) FROM lodging_reservation_status_history WHERE to_status='IN_USE'")).isZero();
+        execute("UPDATE customer_order SET status='CONFIRMED'");
+        desk(item, "check-in", admin);
+        execute("UPDATE lodging_reservation SET stay_period=tstzrange(now()-interval '2 days',now()-interval '1 hour')");
+        assertThat(desk(item, "check-out", admin)).contains("RELEASED");
+    }
+
+    @Test
+    void twoRoomsStayIndependentAndFiltersCountTheOrderOnce() throws Exception {
+        String admin = token(adminId, "ADMIN"), customer = token(ownerId, "CUSTOMER");
+        execute("""
+                INSERT INTO resource_unit (resource_type_id, code, name, capacity)
+                SELECT resource_type_id, 'ORDER-B', '第二间', capacity FROM resource_unit WHERE code='ORDER-A'
+                """);
+        long unit = scalar("SELECT resource_unit_id FROM resource_unit WHERE code='ORDER-B'");
+        execute("""
+                INSERT INTO resource_open_rule(resource_unit_id,valid_from,valid_to,weekday,open_time,close_time)
+                SELECT %d,valid_from,valid_to,weekday,open_time,close_time FROM resource_open_rule
+                """.formatted(unit));
+        var body = new java.util.HashMap<>(requestBody(List.of()));
+        var original = ((List<?>) body.get("lodgingSelections")).getFirst();
+        body.put("lodgingSelections", List.of(original, Map.of("resourceUnitId", Long.toString(unit),
+                "stayMode", "OVERNIGHT", "startAt", "2027-12-20T15:00:00+08:00",
+                "endAt", "2027-12-21T12:00:00+08:00", "guestCount", 2)));
+        body.put("expectedTotal", "2560.00");
+        String id = JSON.readTree(create(customer, "rooms", body).getBody()).at("/data/id").asText();
+        payStay(id, customer);
+        execute("UPDATE lodging_reservation SET stay_period=tstzrange(now()-interval '1 hour',now()+interval '1 hour')");
+        long one = scalar("SELECT min(order_item_id) FROM lodging_reservation");
+        long two = scalar("SELECT max(order_item_id) FROM lodging_reservation");
+        desk(one, "check-in", admin);
+        desk(two, "check-in", admin);
+        assertThat(JSON.readTree(get(ADMIN + "orders?stayFilter=IN_HOUSE", admin).getBody())
+                .at("/data/totalElements").asInt()).isOne();
+        desk(one, "check-out", admin);
+        assertThat(textScalar("SELECT status FROM customer_order")).isEqualTo("IN_USE");
+        desk(two, "check-out", admin);
+        assertThat(textScalar("SELECT status FROM customer_order")).isEqualTo("COMPLETED");
+    }
+
     private void changeStatus(String admin, String status) {
         client().patch().uri(ADMIN + "resources/" + resourceUnitId + "/status")
                 .header("Authorization", "Bearer " + admin).contentType(MediaType.APPLICATION_JSON)
@@ -378,6 +484,298 @@ class OrderWebIT {
         var body = new java.util.LinkedHashMap<>(requestBody(List.of()));
         body.put("expectedTotal", "1600.00");
         assertThat(create(customer, "new-price", body).getBody()).contains("1600.00");
+    }
+
+    private void editPackage(String token, Map<String, Object> input) {
+        client().put().uri(ADMIN + "packages/1").header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON).body(input).retrieve().toBodilessEntity();
+    }
+
+    @Test
+    void packageAdministrationChecksScopeVersionAndHistory() throws Exception {
+        var body = packageBody();
+        String admin = token(adminId, "ADMIN"), customer = token(ownerId, "CUSTOMER");
+        String path = ADMIN + "packages?campgroundId=1";
+        assertError(() -> get(path, customer), HttpStatus.FORBIDDEN, "ACCESS_DENIED");
+        var row = JSON.readTree(get(path, admin).getBody()).at("/data/content/0");
+        assertThat(row.get("pricingValue").asText()).isEqualTo("0.10");
+        var input = new java.util.HashMap<String, Object>();
+        input.put("campgroundId", "1");
+        input.put("pricingValue", "0.20");
+        input.put("enabled", true);
+        input.put("validFrom", "2027-12-20");
+        input.put("validTo", "2027-12-21");
+        input.put("updatedAt", row.get("updatedAt").asText());
+        assertError(() -> editPackage(customer, input), HttpStatus.FORBIDDEN, "ACCESS_DENIED");
+        input.put("campgroundId", "2");
+        assertError(() -> editPackage(admin, input), HttpStatus.NOT_FOUND, "RESOURCE_NOT_FOUND");
+        input.put("campgroundId", "1");
+        input.put("pricingValue", "1.01");
+        assertError(() -> editPackage(admin, input), HttpStatus.BAD_REQUEST, "VALIDATION_FAILED");
+        input.put("pricingValue", "0.20");
+        input.put("validTo", "2027-12-19");
+        assertError(() -> editPackage(admin, input), HttpStatus.BAD_REQUEST, "VALIDATION_FAILED");
+        input.put("validTo", "2027-12-21");
+        editPackage(admin, input);
+        assertError(() -> editPackage(admin, input), HttpStatus.CONFLICT, "PRICE_CHANGED");
+        var quote = client().post().uri("/api/v1/quotes").contentType(MediaType.APPLICATION_JSON)
+                .body(body).retrieve().body(String.class);
+        assertThat(JSON.readTree(quote).at("/data/totalAmount").asText()).isEqualTo("1274.00");
+        body.put("contact", requestBody(List.of()).get("contact"));
+        body.put("expectedTotal", "1422.00");
+        assertError(() -> create(customer, "before-edit", body), HttpStatus.CONFLICT, "PRICE_CHANGED");
+        body.put("expectedTotal", "1274.00");
+        var order = JSON.readTree(create(customer, "after-edit", body).getBody()).get("data");
+        input.put("updatedAt", JSON.readTree(get(path, admin).getBody()).at("/data/content/0/updatedAt").asText());
+        input.put("enabled", false);
+        input.put("pricingValue", "0.15");
+        editPackage(admin, input);
+        assertThat(JSON.readTree(get(path, admin).getBody()).at("/data/content/0/enabled").asBoolean()).isFalse();
+        var publicList = client().get().uri("/api/v1/packages?campgroundId=1&arrivalDate=2027-12-20")
+                .retrieve().body(String.class);
+        assertThat(JSON.readTree(publicList).at("/data/content")).isEmpty();
+        String id = order.get("id").asText();
+        assertThat(JSON.readTree(get("/api/v1/orders/" + id, customer).getBody())
+                .at("/data/packages/0/discountAmount").asText()).isEqualTo("296.00");
+        cancel(id, customer, "cancel-after-edit");
+        assertThat(scalar("SELECT reserved_quantity FROM ski_session")).isZero();
+    }
+
+    @Test
+    void oneRedeemedPackageTicketBlocksCustomerAndAdminRefunds() throws Exception {
+        var body = packageBody();
+        body.put("contact", requestBody(List.of()).get("contact"));
+        body.put("expectedTotal", "1422.00");
+        String customer = token(ownerId, "CUSTOMER");
+        String admin = token(adminId, "ADMIN");
+        String id = JSON.readTree(create(customer, "package-create", body).getBody()).at("/data/id").asText();
+        String payment = client().post().uri("/api/v1/orders/" + id + "/payments/simulate")
+                .header("Authorization", "Bearer " + customer).header("Idempotency-Key", "package-pay")
+                .contentType(MediaType.APPLICATION_JSON).body(Map.of("desiredOutcome", "SUCCESS"))
+                .retrieve().body(String.class);
+        execute("UPDATE verification_token SET valid_from=now()-interval '1 minute', valid_until=now()+interval '1 hour'");
+        String skiItem = textScalar("SELECT order_item_id::text FROM order_item WHERE item_type='SKI_TICKET'");
+        for (JsonNode code : JSON.readTree(payment).at("/data/verificationCodes")) {
+            if (!skiItem.equals(code.get("orderItemId").asText())) continue;
+            client().post().uri("/api/v1/verifications")
+                    .header("Authorization", "Bearer " + admin).header("Idempotency-Key", "package-admit")
+                    .contentType(MediaType.APPLICATION_JSON).body(Map.of("tokenCode", code.get("tokenCode").asText()))
+                    .retrieve().toBodilessEntity();
+            break;
+        }
+        assertThat(scalar("SELECT count(*) FROM verification_token WHERE status='USED'")).isOne();
+        assertError(() -> cancel(id, customer, "customer-refund"), HttpStatus.BAD_REQUEST, "INVALID_STATE_TRANSITION");
+        assertError(() -> cancel(id, admin, "admin-refund"), HttpStatus.BAD_REQUEST, "INVALID_STATE_TRANSITION");
+        assertThat(scalar("SELECT count(*) FROM payment WHERE status='SUCCEEDED' AND amount=1422")).isOne();
+        assertThat(scalar("SELECT count(*) FROM lodging_reservation WHERE occupancy_status='CONFIRMED'")).isOne();
+        assertThat(scalar("SELECT reserved_quantity FROM ski_session")).isEqualTo(2);
+        assertThat(scalar("SELECT reserved_quantity FROM lift_slot")).isOne();
+        assertThat(scalar("SELECT count(*) FROM verification_token WHERE status='UNUSED'")).isEqualTo(2);
+        long room = scalar("SELECT order_item_id FROM lodging_reservation");
+        execute("UPDATE lodging_reservation SET stay_period=tstzrange(now()-interval '1 hour',now()+interval '1 day')");
+        assertThat(desk(room, "check-in", admin)).contains("IN_USE");
+        assertThat(desk(room, "check-out", admin)).contains("RELEASED");
+        assertThat(textScalar("SELECT status FROM customer_order")).isEqualTo("IN_USE");
+    }
+
+    @Test
+    void redeemedTicketStillAllowsPickupAndLastReturnCompletesMixedOrder() throws Exception {
+        execute("""
+                INSERT INTO equipment_model(campground_id,code,name,tracking_mode,rental_price,deposit_amount)
+                SELECT campground_id,'BOARD','Board','BULK',100,50 FROM campground;
+                INSERT INTO equipment_stock(model_id,total_quantity,maintenance_quantity)
+                SELECT model_id,8,0 FROM equipment_model
+                """);
+        String customer = token(ownerId, "CUSTOMER");
+        String admin = token(adminId, "ADMIN");
+        var body = new java.util.LinkedHashMap<>(requestBody(List.of(
+                Map.of("skiSessionId", Long.toString(skiSessionId), "quantity", 1))));
+        body.put("lodgingSelections", List.of());
+        body.put("equipmentSelections", List.of(Map.of("equipmentModelId", textScalar("SELECT model_id FROM equipment_model"),
+                "quantity", 1, "startAt", "2027-12-20T09:00:00+08:00", "endAt", "2027-12-20T17:00:00+08:00")));
+        body.put("expectedTotal", "250.00");
+        String id = JSON.readTree(create(customer, "mixed-use", body).getBody()).at("/data/id").asText();
+        String payment = client().post().uri("/api/v1/orders/" + id + "/payments/simulate")
+                .header("Authorization", "Bearer " + customer).header("Idempotency-Key", "mixed-pay")
+                .contentType(MediaType.APPLICATION_JSON).body(Map.of("desiredOutcome", "SUCCESS"))
+                .retrieve().body(String.class);
+        execute("""
+                UPDATE verification_token SET valid_from=now()-interval '1 minute', valid_until=now()+interval '1 hour';
+                UPDATE equipment_rental SET rental_period=tstzrange(now()-interval '1 hour',now()+interval '1 hour','[)')
+                """);
+        String code = JSON.readTree(payment).at("/data/verificationCodes/0/tokenCode").asText();
+        client().post().uri("/api/v1/verifications").header("Authorization", "Bearer " + admin)
+                .header("Idempotency-Key", "admit").contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of("tokenCode", code)).retrieve().toBodilessEntity();
+        String path = "/api/v1/orders/" + id;
+        assertThat(JSON.readTree(get(path, customer).getBody()).at("/data/status").asText()).isEqualTo("IN_USE");
+        assertThat(textScalar("SELECT status FROM order_item WHERE item_type='SKI_TICKET'")).isEqualTo("FULFILLED");
+        String rental = ADMIN + "equipment/rentals/" + scalar("SELECT rental_id FROM equipment_rental");
+        for (String action : List.of("pickup", "return")) {
+            client().post().uri(rental + "/" + action).header("Authorization", "Bearer " + admin)
+                    .header("Idempotency-Key", action).contentType(MediaType.APPLICATION_JSON)
+                    .body("{}").retrieve().toBodilessEntity();
+            assertThat(JSON.readTree(get(path, admin).getBody()).at("/data/status").asText())
+                    .isEqualTo(action.equals("pickup") ? "IN_USE" : "COMPLETED");
+        }
+        assertThat(scalar("SELECT count(*) FROM order_status_history WHERE to_status='IN_USE'")).isOne();
+        assertThat(scalar("SELECT count(*) FROM order_status_history WHERE to_status='COMPLETED'")).isOne();
+        assertThat(scalar("SELECT count(*) FROM order_item WHERE status='FULFILLED'")).isEqualTo(2);
+        assertThat(textScalar("SELECT status FROM payment")).isEqualTo("SUCCEEDED");
+    }
+
+    private Map<String, Object> packageBody() throws SQLException {
+        execute("""
+                INSERT INTO package_offer(campground_id,code,name,pricing_mode,pricing_value,valid_from,valid_to,stay_nights)
+                VALUES (1,'SKI','双人住滑','DISCOUNT_RATE',0.10,'2027-12-20','2027-12-21',1);
+                INSERT INTO package_component(package_offer_id,item_type,quantity,resource_type_id,ski_product_id)
+                VALUES (1,'LODGING',1,1,NULL),(1,'SKI_TICKET',2,NULL,1)
+                """);
+        var room = Map.of("packageComponentId","1","itemType","LODGING","quantity",1,
+                "resourceUnitId",Long.toString(resourceUnitId),"stayMode","OVERNIGHT","guestCount",2,
+                "startAt","2027-12-20T15:00:00+08:00","endAt","2027-12-21T11:00:00+08:00");
+        var ski = Map.of("packageComponentId","2","itemType","SKI_TICKET","quantity",2,
+                "skiSessionId", Long.toString(skiSessionId));
+        Map<String,Object> body = new java.util.HashMap<>();
+        body.put("lodgingSelections", List.of());
+        body.put("packageSelections", List.of(Map.of("packageOfferId","1","components",List.of(room,ski))));
+        body.put("liftSelections",List.of(Map.of("liftSlotId",Long.toString(liftSlotId),"quantity",1)));
+        return body;
+    }
+
+    @Test
+    void mixedPackageRepricesAndPreservesHistory() throws Exception {
+        var body = packageBody();
+        String owner = token(ownerId,"CUSTOMER");
+        var catalog = client().get().uri("/api/v1/packages?campgroundId=1&arrivalDate=2027-12-20")
+                .retrieve().body(String.class);
+        assertThat(JSON.readTree(catalog).at("/data/content/0/components")).hasSize(2);
+        var quote = client().post().uri("/api/v1/quotes").contentType(MediaType.APPLICATION_JSON)
+                .body(body).retrieve().body(String.class);
+        assertThat(JSON.readTree(quote).at("/data/totalAmount").asText()).isEqualTo("1422.00");
+        assertThat(scalar("SELECT reserved_quantity FROM ski_session")).isZero();
+        body.put("contact", requestBody(List.of()).get("contact"));
+        body.put("expectedTotal","1.00");
+        assertError(() -> create(owner,"stale",body), HttpStatus.CONFLICT,"PRICE_CHANGED");
+        assertThat(scalar("SELECT count(*) FROM customer_order")).isZero();
+        body.put("expectedTotal","1422.00");
+        var order = JSON.readTree(create(owner,"mixed",body).getBody()).get("data");
+        assertThat(order.at("/packages/0/discountAmount").asText()).isEqualTo("148.00");
+        assertThat(order.at("/items/0/priceExplanation/packageDiscount").asText()).isEqualTo("128.00");
+        assertThat(scalar("SELECT count(*) FROM order_item WHERE order_package_id IS NOT NULL")).isEqualTo(2);
+        execute("UPDATE package_offer SET enabled=false,name='changed'");
+        assertThat(create(owner,"mixed",body).getBody()).contains("双人住滑");
+        assertError(() -> create(owner,"disabled",body), HttpStatus.UNPROCESSABLE_CONTENT,"PACKAGE_NOT_AVAILABLE");
+        cancel(order.get("id").asText(),owner,"cancel-package");
+        assertThat(scalar("SELECT reserved_quantity FROM ski_session")).isZero();
+        assertThat(scalar("SELECT reserved_quantity FROM lift_slot")).isZero();
+    }
+
+    @Test
+    void wrongDurationCannotClaimPackage() throws Exception {
+        var body = packageBody();
+        execute("UPDATE package_offer SET stay_nights=2");
+        body.put("contact",requestBody(List.of()).get("contact"));
+        body.put("expectedTotal","1422.00");
+        assertError(() -> create(token(ownerId,"CUSTOMER"),"wrong",body),
+                HttpStatus.UNPROCESSABLE_CONTENT,"PACKAGE_NOT_AVAILABLE");
+        assertThat(scalar("SELECT count(*) FROM order_package")).isZero();
+        assertThatThrownBy(() -> execute("UPDATE package_offer SET stay_nights=0")).isInstanceOf(SQLException.class);
+    }
+
+    @Test
+    void equipmentDepositStaysFullAndInsufficientStockRollsBack() throws Exception {
+        var body = packageBody();
+        execute("""
+                INSERT INTO equipment_model(campground_id,code,name,tracking_mode,rental_price,deposit_amount)
+                VALUES(1,'DUO','雪具','BULK',100,50);
+                INSERT INTO equipment_stock(model_id,total_quantity) VALUES(1,1);
+                INSERT INTO package_component(package_offer_id,item_type,quantity,equipment_model_id)
+                VALUES(1,'EQUIPMENT_RENTAL',2,1)
+                """);
+        var bundle = JSON.valueToTree(body).at("/packageSelections/0");
+        var components = (tools.jackson.databind.node.ArrayNode) bundle.get("components");
+        components.addObject().put("packageComponentId","3").put("itemType","EQUIPMENT_RENTAL")
+                .put("quantity",2).put("equipmentModelId","1")
+                .put("startAt","2027-12-20T08:00:00+08:00").put("endAt","2027-12-20T17:00:00+08:00");
+        body.put("packageSelections",List.of(bundle));
+        body.put("expectedTotal","1702.00");
+        body.put("contact",requestBody(List.of()).get("contact"));
+        String owner = token(ownerId,"CUSTOMER");
+        assertError(() -> create(owner,"no-stock",body),HttpStatus.CONFLICT,"INVENTORY_INSUFFICIENT");
+        assertThat(scalar("SELECT count(*) FROM customer_order")).isZero();
+        execute("UPDATE equipment_stock SET total_quantity=2");
+        var order = JSON.readTree(create(owner,"with-gear",body).getBody()).get("data");
+        assertThat(order.at("/packages/0/discountAmount").asText()).isEqualTo("168.00");
+        assertThat(order.at("/totalAmount").asText()).isEqualTo("1702.00");
+        cancel(order.get("id").asText(),owner,"release-gear");
+        assertThat(scalar("SELECT count(*) FROM equipment_rental WHERE status='RESERVED'")).isZero();
+    }
+
+    @Test
+    void concurrentPackageAttemptsLeaveOnlyOneSetOfHolds() throws Exception {
+        var body = packageBody();
+        body.put("expectedTotal","1422.00");
+        body.put("contact",requestBody(List.of()).get("contact"));
+        String owner = token(ownerId,"CUSTOMER");
+        var gate = new java.util.concurrent.CyclicBarrier(2);
+        try (var pool = java.util.concurrent.Executors.newFixedThreadPool(2)) {
+            java.util.concurrent.Callable<Integer> buy = () -> {
+                gate.await(10, java.util.concurrent.TimeUnit.SECONDS);
+                try {
+                    return create(owner,java.util.UUID.randomUUID().toString(),body).getStatusCode().value();
+                } catch (HttpClientErrorException ex) {
+                    assertThat(ex.getResponseBodyAsString()).contains("BOOKING_CONFLICT");
+                    return ex.getStatusCode().value();
+                }
+            };
+            var left = pool.submit(buy);
+            var right = pool.submit(buy);
+            assertThat(List.of(left.get(), right.get())).containsExactlyInAnyOrder(201,409);
+        }
+        assertThat(scalar("SELECT count(*) FROM customer_order")).isEqualTo(1);
+        assertThat(scalar("SELECT count(*) FROM order_package")).isEqualTo(1);
+        assertThat(scalar("SELECT count(*) FROM order_item")).isEqualTo(3);
+        assertThat(scalar("SELECT reserved_quantity FROM ski_session")).isEqualTo(2);
+    }
+
+    @Test
+    void consecutiveTicketsOnlyDiscountContinuousUnits() throws Exception {
+        execute("""
+                INSERT INTO ski_session(ski_product_id,start_at,end_at,capacity)
+                SELECT ski_product_id,start_at + n * interval '1 day',end_at + n * interval '1 day',10
+                FROM ski_session CROSS JOIN generate_series(1,2) AS n ORDER BY n
+                """);
+        var body = new java.util.HashMap<String,Object>();
+        body.put("lodgingSelections",List.of());
+        body.put("skiSelections",List.of(Map.of("skiSessionId","3","quantity",2),
+                Map.of("skiSessionId","1","quantity",2),Map.of("skiSessionId","2","quantity",1)));
+        var quote = client().post().uri("/api/v1/quotes").contentType(MediaType.APPLICATION_JSON)
+                .body(body).retrieve().body(String.class);
+        assertThat(JSON.readTree(quote).at("/data/totalAmount").asText()).isEqualTo("470.00");
+        body.put("contact",requestBody(List.of()).get("contact"));
+        body.put("expectedTotal","470.00");
+        var order = JSON.readTree(create(token(ownerId,"CUSTOMER"),"tickets",body).getBody()).get("data");
+        assertThat(order.at("/totalAmount").asText()).isEqualTo("470.00");
+        assertThat(order.at("/items/0/priceExplanation/multiDayDiscount").asText()).isEqualTo("10.00");
+        assertThat(scalar("SELECT sum(reserved_quantity) FROM ski_session")).isEqualTo(5);
+    }
+
+    @Test
+    void packageUsesBetterSavingOnce() throws Exception {
+        var body = packageBody();
+        execute("UPDATE package_offer SET stay_nights=2,pricing_value=0.01");
+        var pack = JSON.valueToTree(body).at("/packageSelections/0");
+        ((tools.jackson.databind.node.ObjectNode) pack.at("/components/0")).put("endAt","2027-12-22T11:00:00+08:00");
+        body.put("packageSelections",List.of(pack));
+        var quote = client().post().uri("/api/v1/quotes").contentType(MediaType.APPLICATION_JSON)
+                .body(body).retrieve().body(String.class);
+        assertThat(JSON.readTree(quote).at("/data/packages/0/discountSource").asText()).isEqualTo("MULTI_DAY");
+        body.put("contact",requestBody(List.of()).get("contact"));
+        body.put("expectedTotal","2722.00");
+        var order = JSON.readTree(create(token(ownerId,"CUSTOMER"),"better",body).getBody()).get("data");
+        assertThat(order.at("/packages/0/discountAmount").asText()).isEqualTo("128.00");
+        assertThat(order.at("/items/0/priceExplanation/packageDiscount").asText()).isEqualTo("128.00");
     }
 
     private String publish(String admin, String rule) {

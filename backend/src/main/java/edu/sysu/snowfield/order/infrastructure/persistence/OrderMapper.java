@@ -54,7 +54,16 @@ public interface OrderMapper {
     @Options(useGeneratedKeys = true, keyProperty = "orderId", keyColumn = "order_id")
     int insertOrder(NewOrderParams params);
 
+    @Select(value = """
+            INSERT INTO order_package(order_id, package_offer_id, package_code_snapshot, package_name_snapshot,
+                pricing_mode_snapshot, pricing_value_snapshot, discount_amount, subtotal_before_discount)
+            VALUES (#{orderId}, #{offerId}, #{code}, #{name}, #{mode}, #{value}, #{discount}, #{subtotal})
+            RETURNING order_package_id
+            """, affectData = true)
+    long insertPackage(edu.sysu.snowfield.order.application.OrderWritePort.NewPackage snapshot);
+
     class NewItemParams {
+        public Long packageId;
         public Long orderItemId;
         public long orderId;
         public String itemType;
@@ -68,8 +77,8 @@ public interface OrderMapper {
 
     @Insert("""
             INSERT INTO order_item
-                (order_id, item_type, item_name_snapshot, status, quantity, unit_price, subtotal, price_explanation)
-            VALUES (#{orderId}, #{itemType}, #{itemNameSnapshot}, #{status}, #{quantity}, #{unitPrice}, #{subtotal},
+                (order_package_id, order_id, item_type, item_name_snapshot, status, quantity, unit_price, subtotal, price_explanation)
+            VALUES (#{packageId}, #{orderId}, #{itemType}, #{itemNameSnapshot}, #{status}, #{quantity}, #{unitPrice}, #{subtotal},
                     #{priceExplanationJson}::jsonb)
             """)
     @Options(useGeneratedKeys = true, keyProperty = "orderItemId", keyColumn = "order_item_id")

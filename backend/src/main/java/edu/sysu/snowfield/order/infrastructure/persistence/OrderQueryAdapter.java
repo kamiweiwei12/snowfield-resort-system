@@ -17,13 +17,13 @@ public class OrderQueryAdapter implements OrderQueryPort {
     }
 
     @Override
-    public long countFiltered(String orderNo, String status) {
-        return mapper.countFiltered(orderNo, status);
+    public long countFiltered(String orderNo, String status, String stayFilter) {
+        return mapper.countFiltered(orderNo, status, stayFilter);
     }
 
     @Override
-    public List<OrderHeader> findFiltered(String orderNo, String status, int limit, long offset) {
-        return mapper.findFiltered(orderNo, status, limit, offset).stream().map(OrderQueryAdapter::header).toList();
+    public List<OrderHeader> findFiltered(String orderNo, String status, String stayFilter, int limit, long offset) {
+        return mapper.findFiltered(orderNo, status, stayFilter, limit, offset).stream().map(OrderQueryAdapter::header).toList();
     }
 
     @Override
@@ -43,9 +43,14 @@ public class OrderQueryAdapter implements OrderQueryPort {
     }
 
     @Override
+    public List<PurchasedPackage> findPackages(long orderId) {
+        return mapper.packages(orderId);
+    }
+
+    @Override
     public List<OrderItem> findItems(long orderId) {
         return mapper.findItems(orderId).stream()
-                .map(row -> new OrderItem(row.orderItemId(), row.itemType(), row.itemNameSnapshot(), row.status(),
+                .map(row -> new OrderItem(row.orderItemId(), row.orderPackageId(), row.itemType(), row.itemNameSnapshot(), row.status(),
                         row.quantity(), row.unitPrice().toPlainString(), row.subtotal().toPlainString(),
                         row.priceExplanationJson(), row.resourceUnitId(), row.stayMode(), row.startAt(), row.endAt(),
                         row.guestCount(), row.occupancyStatus(), row.skiSessionId(), row.skiStartAt(), row.skiEndAt(),

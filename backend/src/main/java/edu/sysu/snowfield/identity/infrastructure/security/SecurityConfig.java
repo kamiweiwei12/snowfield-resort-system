@@ -80,7 +80,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/v1/campgrounds", "/api/v1/resource-types",
                                 "/api/v1/resources/*", "/api/v1/availability/resources",
                                 "/api/v1/ski/products", "/api/v1/ski/sessions", "/api/v1/lifts/slots",
-                                "/api/v1/equipment/models").permitAll()
+                                "/api/v1/equipment/models", "/api/v1/packages").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/quotes").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/verifications").hasRole("ADMIN")
                         .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")

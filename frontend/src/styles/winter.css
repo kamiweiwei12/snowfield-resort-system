@@ -1,0 +1,111 @@
+.winter-page {
+  --gutter: max(6vw, (100vw - 1440px) / 2);
+  background: #f5f8f9;
+  color: var(--color-alpine-900);
+  min-height: calc(100vh - 72px);
+  overflow-wrap: anywhere;
+}
+.winter-ski { --scene: url('/alpine/ski.jpg') center 27%; }
+.winter-lift { --scene: url('/alpine/peak.jpg') center 40%; }
+.winter-equipment { --scene: url('/alpine/valley.jpg') center 42%; }
+.winter-hero {
+  padding: 68px var(--gutter) 112px;
+  --shade: linear-gradient(90deg, #0c273bdb, #102e4250 55%, #102e4212);
+  background: var(--shade), var(--scene) / cover;
+  color: white;
+}
+.winter-hero > span {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font: 600 11px Arial, sans-serif;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+}
+.winter-hero > span::before { content: ''; width: 34px; border-top: 1px solid; }
+.winter-page :is(h1, h2, h3, p) { margin: 0; color: inherit; }
+.winter-hero h1 { margin: 16px 0; font: 400 clamp(40px, 4.6vw, 72px)/1.2 var(--font-display); letter-spacing: .05em; }
+.winter-hero p { font-size: 16px; }
+.winter-body { padding: 0 var(--gutter) 76px; margin-top: -56px; }
+.winter-panel { padding: 0 28px 24px; margin-bottom: 42px; background: white; border-radius: 6px; box-shadow: var(--shadow-card); }
+.winter-panel nav { display: flex; gap: 32px; border-bottom: 1px solid var(--color-border); }
+.winter-panel nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 62px;
+  color: #425b65;
+  border-bottom: 3px solid transparent;
+  font-size: 16px;
+}
+.winter-panel nav a[aria-current], .winter-panel nav a:hover { border-color: var(--color-ember-500); color: var(--color-alpine-900); }
+.winter-panel nav a[aria-current] { font-weight: 600; }
+.winter-panel .winter-cart { margin-left: auto; gap: 8px; }
+.winter-fields { display: grid; grid-template-columns: 1fr 1fr 1.7fr; align-items: end; gap: 18px; margin-top: 20px; }
+.rental-fields { grid-template-columns: 1.4fr 1.1fr .8fr 1.1fr .8fr; }
+.winter-fields label { display: grid; gap: 6px; min-width: 0; grid-template-columns: minmax(0, 1fr); font-size: 13px; color: #405863; }
+.winter-fields p, .winter-choice p { color: #4d6470; line-height: 1.7; }
+.rental-fields p { grid-column: 1 / -1; }
+.winter-fields:not(.rental-fields) p { align-self: center; padding: 22px 0 0 8px; }
+.winter-page :is(.ant-btn, .ant-input, .ant-select, .ant-input-number) { height: 44px; border-radius: 5px; }
+.winter-page .ant-input-number-input { height: 42px; }
+.winter-heading, .winter-action > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.winter-heading { margin-bottom: 18px; }
+.winter-heading h2 { font: 400 clamp(28px, 3vw, 42px) var(--font-display); }
+.winter-list { margin-bottom: 20px; }
+.winter-choice {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(150px, .8fr) minmax(250px, .65fr);
+  align-items: center;
+  gap: 20px;
+  padding: 24px 0;
+  border-top: 1px solid #cad7dc;
+}
+.winter-choice:last-child { border-bottom: 1px solid #cad7dc; }
+.winter-info > div { color: #904721; font-size: 13px; }
+.winter-info > div span { margin-left: 16px; padding-left: 16px; border-left: 1px solid #bccad1; color: #226552; }
+.winter-info > div .closed { color: #566974; }
+.winter-info h3 { margin: 6px 0; font: 400 clamp(23px, 2vw, 30px)/1.4 var(--font-display); }
+.winter-price > .price-display { font-size: 22px; }
+.winter-price p { margin-top: 4px; }
+.winter-action { text-align: right; }
+.winter-action .ant-btn { flex: 1; }
+.winter-action .ant-input-number { width: 92px; }
+.winter-action p { margin-top: 8px; }
+.winter-action p[role=status] { color: #226552; }
+.winter-action p a { text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 1050px) {
+  .winter-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .winter-fields:not(.rental-fields) p { grid-column: 1 / -1; padding: 0; }
+  .rental-fields { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .rental-fields label:first-child { grid-column: 1 / -1; }
+  .winter-choice { grid-template-columns: minmax(0, 1fr) minmax(0, auto); }
+  .winter-price { text-align: right; }
+  .winter-action { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+  .winter-action > div { width: 240px; }
+  .winter-action p { margin: 0; }
+}
+@media (max-width: 800px) {
+  .winter-page { --gutter: 5vw; }
+  .winter-hero { padding-block: 48px 92px; }
+  .winter-panel { padding: 0 16px 18px; margin-bottom: 30px; }
+  .winter-panel nav { gap: 0; flex-wrap: wrap; justify-content: space-between; }
+  .winter-panel nav a { min-height: 52px; font-size: 14px; }
+  .winter-fields { gap: 14px 10px; margin-top: 14px; }
+  .rental-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .winter-fields .ant-input { padding-inline: 6px; }
+}
+@media (max-width: 620px) {
+  .winter-hero { --shade: linear-gradient(90deg, #082333d6, #15384a54); }
+  .winter-ski { background-position: center, 10% 36%; }
+  .winter-hero p { font-size: 14px; max-width: 19em; }
+  .winter-panel .winter-cart { flex-basis: 100%; justify-content: end; min-height: 44px; }
+  .winter-choice { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .winter-action > div { width: 100%; }
+  .winter-price { text-align: left; }
+  .winter-action { gap: 6px; justify-content: space-between; }
+  .winter-page .ant-input-number { width: 34%; }
+}
+@media (max-width: 360px) {
+  .winter-fields { grid-template-columns: minmax(0, 1fr); }
+  .winter-panel nav a { font-size: 13px; }
+}

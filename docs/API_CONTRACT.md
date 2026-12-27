@@ -74,13 +74,13 @@ ResourceResponse
   currency:"CNY", stayModes:StayMode[]
 
 QuoteResponse
-  currency:"CNY", totalAmount:string, items:QuoteItemResponse[]
+  currency:"CNY", totalAmount:string, items:QuoteItemResponse[], packages:PackageQuote[], winterItems:WinterQuote[]
 
 QuoteItemResponse
   resourceUnitId:string, resourceName:string, stayMode:StayMode,
   startAt:datetime, endAt:datetime, guestCount:int,
   unitPrice:string, subtotal:string,
-  dailyPrices:{serviceDate,amount,ruleId?,explanation}[]
+  dailyPrices:{serviceDate,amount,ruleId?,explanation}[], packageIndex?:int, multiDayDiscount:string
 
 CreateOrderRequest
   expectedTotal:string, contact:{name,phone}, remark?:string,
@@ -99,7 +99,7 @@ OrderSummaryResponse
   totalAmount:string, expiresAt?:datetime, createdAt:datetime, updatedAt:datetime
 
 OrderItemResponse
-  id:string, itemType:OrderItemType, itemName:string, status:OrderItemStatus,
+  id:string, orderPackageId?:string, itemType:OrderItemType, itemName:string, status:OrderItemStatus,
   quantity:int, unitPrice:string, subtotal:string, priceExplanation?:object,
   lodging?:{resourceUnitId,stayMode,startAt,endAt,guestCount,occupancyStatus},
   ski?:{skiSessionId,startAt,endAt}, lift?:{liftSlotId,startAt,endAt},
@@ -147,7 +147,7 @@ PackageComponentSelection
   equipmentModelId?:string
 ```
 
-`LodgingSelection` 每项指定一个不同的具体 `resourceUnitId`、住宿模式、起止时刻和人数，因此一次订单可预订多间房。`PackageComponentSelection` 是按 `itemType` 判别的结构，只允许对应目标字段非空；同一 `packageComponentId` 可出现多行以选择多个具体资源，其数量合计必须等于目录组件要求。`LodgingSelection` **不提供 `quantity` 字段**，每一行固定生成一个数量为1的订单项，房间数量由数组元素个数表达；装备的具体ASSET由服务端分配，客户端只选择型号。套餐和单选数组可同时非空，独立数组只表达套餐之外的单选项。一个订单内全部项目必须属于同一营地。
+`LodgingSelection` 每项指定一个不同的具体 `resourceUnitId`、住宿模式、起止时刻和人数，因此一次订单可预订多间房。`PackageComponentSelection` 是按 `itemType` 判别的结构，只允许对应目标字段非空；通用模型允许组件拆行，D-035 首批限定每个组件一行，由同一场次或型号满足目录数量。`LodgingSelection` **不提供 `quantity` 字段**，每一行固定生成一个数量为1的订单项，房间数量由数组元素个数表达；装备的具体ASSET由服务端分配，客户端只选择型号。套餐和单选数组可同时非空，独立数组只表达套餐之外的单选项。一个订单内全部项目必须属于同一营地。
 
 `OrderItemResponse` 的子对象按 `itemType` 判别，与主字段互斥：住宿项只有 `lodging`，滑雪项只有 `ski`，缆车项只有 `lift`，装备项只有 `equipment`，其余为 `null`。`equipment` 子对象（D-029）直接投影 `equipment_rental` 及其所属 `equipment_model`，不引入新枚举、新表或第二套库存事实：`modelId/modelCode/modelName/trackingMode` 来自型号，`rentalPeriod` 为半开区间 `[startAt,endAt)` 的 `timestamptz`，`rentalStatus` 为 `equipment_rental.status` 的 `RentalStatus` 值（含 `OVERDUE`，由 D-002 定时任务写入），`quantity` 为该租赁行数量，`depositAmount` 为按件押金（`numeric(12,2)` 映射为字符串），`assetCodes` 仅在 `trackingMode='ASSET'` 时按 `asset_code` 升序给出已分配资产，`BULK` 时为空数组；`pickedUpAt/overdueAt/returnedAt` 为空表示尚未发生。该子对象只读，履约动作仍走既有 `/admin/equipment/rentals/{id}/*` 端点。
 
@@ -197,7 +197,7 @@ v1只支持整单模拟支付和整单取消；没有订单项部分支付、部
 
 `POST /orders` 新建成功返回201，创建幂等重放返回200；响应均为完整`OrderResponse`。`GET /orders/me`使用统一`page=0&size=20`分页并返回`OrderSummaryResponse`；`size`范围1~100。详情和取消对非所有者统一返回404，避免泄漏订单存在性；ADMIN可查看和取消任意订单。取消响应为`CancelOrderResponse`。创建与取消的`Idempotency-Key`最多128个Unicode字符。
 
-当前统一订单实现已启用`lodgingSelections`、`skiSelections`、`liftSelections`和`equipmentSelections`，四类可单独或混合创建，且必须属于同一营地；至少一类非空。`packageSelections`仍必须为空，否则在任何订单写入前返回422 `PACKAGE_NOT_AVAILABLE`。后续套餐模块继续按同一冻结DTO启用，不创建平行订单接口。
+D-035 启用五个选择数组，至少一类非空。同营地的套餐与单选可一起提交，套餐实例及响应约束见本文 D-035。
 
 D-023/D-024 固定装备计价：按次 `rental_price × quantity`，押金 `deposit_amount` 计入应付总额，装备项 `unit_price = rental_price + deposit_amount`、`subtotal = unit_price × quantity`，`price_explanation` 分解租金与押金。v1 押金随整单收取与整单退款，归还时不单独退还。D-025 固定 ASSET 具体资产由服务端按下单时可用性分配，客户端只提交型号。BULK 按型号锁定库存、ASSET 按资产排斥；库存或资产不足返回409 `INVENTORY_INSUFFICIENT`。
 
@@ -355,3 +355,44 @@ GET /api/v1/admin/statistics/overview，仅 ADMIN，401/403 沿用统一错误�
 ### D-032 · 冬季目录与混合结算
 GET /api/v1/equipment/models 为公开接口，campgroundId 正整数、from 和 to 为必填带偏移时刻，to > from，否则 400 INVALID_TIME_RANGE（缺参或类型错误按通用校验）。返回 data 为 EquipmentModelResponse 数组，无分页，按型号 ID 排序，仅 ACTIVE 型号，availableQuantity 为查询区间快照，可为零。字段 id、campgroundId、code、name、trackingMode、rentalPrice、depositAmount、currency、availableQuantity、status 沿用现有 DTO。
 POST /quotes 仍仅支持住宿。冬季结算通过目录重读时段与余量，滑雪及缆车按 basePrice，租赁按 rentalPrice 加每件 depositAmount，按数量计入 expectedTotal。POST /orders 是最终计价和库存裁决入口。每种场次、时段、型号 ID 在各自数组中唯一。
+
+## D-035 · 双人住滑套餐（v1.0-rc）
+
+- 公共 GET /api/v1/packages 必传 campgroundId 和 arrivalDate。page 默认 0，size 默认 20、最大 100。分页 content 为 {id,campgroundId,code,name,description?,stayNights,pricingMode,pricingValue,validFrom,validTo,components}。组件含 id、itemType、quantity 和 resourceTypeId / skiProductId / equipmentModelId 之一。日期按北京时间，ID 和金额均为字符串。仅展示覆盖住宿日期的启用比例套餐，目录不保证资源余量。
+- POST /quotes 传 lodgingSelections（可为 []）和非空 packageSelections 时允许同时带冬季单选。D-036 起无套餐也可报价冬季单选。POST /orders 使用同一选择结构。每单最多 20 个套餐，每个包含一间双人过夜住宿、同场两张票或两份课程、可选同型号两套装备。各组件只传对应字段，租期严格等于活动区间。单选不得重复套餐已占的房间、场次或型号。
+- QuoteResponse 的 items 为住宿行。winterItems 为 {itemType,targetId,name,quantity,subtotal,packageIndex?}[]。两类行中 packageIndex 为请求数组零基索引，单选为空。packages 按请求顺序返回 {packageOfferId,name,subtotalBeforeDiscount,depositAmount,discountAmount,payableAmount}[]。总额已减优惠。OrderResponse.packages 为 {id,packageOfferId,code,name,pricingMode,pricingValue,discountAmount,subtotalBeforeDiscount}[]，items.orderPackageId 可关联，priceExplanation.packageDiscount 为分摊金额。
+- 字段互斥或格式错误 400 VALIDATION_FAILED，停售、组件或日期要求不符 422 PACKAGE_NOT_AVAILABLE，库存和占用冲突沿用 409。409 PRICE_CHANGED 的 details.newTotal 提供最新金额，客户端重调 /quotes 确认。旧端无套餐调用保留。
+
+## D-036 · 连住与连续日票
+- POST /quotes 保留必传 lodgingSelections（允许 []），五类选择至少一项。无套餐也支持冬季选择。与 /orders 共用日期与库存校验、金额计算。金额为 CNY 两位小数字符串。
+- items 与 winterItems 新增 multiDayDiscount。单选 subtotal 与住宿 dailyPrices.amount 为优惠后金额，折前为 subtotal 加 multiDayDiscount。套餐内两类行保持原价，multiDayDiscount 为 0.00，packages[].discountSource 为 PACKAGE 或 MULTI_DAY，discountAmount 只扣一次。
+- 成交项 priceExplanation 内记录 discountSource 及 multiDayDiscount（单选）或 packageDiscount（套餐分摊），历史数据允许缺省。日票 unitPrice 为原单价，同一场次的部分份数可优惠，subtotal 以实际成交为准。
+
+### D-037 管理住滑套餐（ADMIN）
+- GET /api/v1/admin/packages?campgroundId=1&page=0&size=20，标准分页，size 1–100。按 id 升序含停用和过期行，限 stay_nights 非空的 DISCOUNT_RATE。content 每项含字符串 id、campgroundId、code、name、pricingValue，整数 stayNights，日期 validFrom、validTo，布尔 enabled，带偏移时刻 updatedAt。
+- PUT /api/v1/admin/packages/{id} 必填 campgroundId、pricingValue（减免比例字符串 0.00–1.00，0.10 表示省 10%）、validFrom、validTo（含首尾，覆盖至少 stayNights 天）、enabled、updatedAt（原样回传）。成功返回 {id}，重新列表获取版本。参数无效 400 VALIDATION_FAILED，营地或套餐不匹配 404 RESOURCE_NOT_FOUND，版本过期 409 PRICE_CHANGED，需刷新重编。沿用统一 401/403。
+
+### A38-01 · 整单取消边界
+POST /api/v1/orders/{id}/cancel 沿用既有权限。任一票码已成功使用即属于已开始履约，顾客或管理员取消均返回 HTTP 400 INVALID_STATE_TRANSITION，保留原支付和全部占用。取消成功后首次尝试核销已作废码仍返回 HTTP 409 VERIFICATION_CODE_VOID。无新字段或错误码。
+
+### A38-02 · 订单履约进度
+沿用现有核销、取还和订单详情 DTO。订单详情和列表返回最新主单状态，详情按明细展示进度。D-028 的取件条件更新为主单 CONFIRMED 或 IN_USE，装备明细仍须为 CONFIRMED，租赁须为 RESERVED 且已到取件时间。核销与取还不改变成交金额或原退款限制。
+
+## D-033 管理端装备查询
+
+仅 ADMIN。GET 路径相对 /api/v1/admin/equipment。沿用 ApiResponse<PageResponse<T>>，content、page、size、totalElements、totalPages。page 默认 0 且非负，size 默认 20，范围 1～100。筛选参数可省略，传入时按完整值精确匹配，最多 64 字符。全站按对应主键降序，空结果 200，参数错误 400，未认证 401，权限不足 403。
+
+| 路径 | 筛选 | 行字段 |
+|---|---|---|
+| /rentals | orderNo | id、orderId、orderNo、modelName、trackingMode、quantity、status、orderStatus、itemStatus、startAt、endAt、assetLabels |
+| /assets | assetCode | id、assetCode、modelName、status |
+| /maintenance | assetCode | id、assetCode、modelName、status、startAt、endAt、description、cost |
+
+id 分别为租赁、资产、维修 ID，所有 ID 用十进制字符串。status 分别沿用租赁、资产、维修状态。起止时刻含偏移，quantity 为整数，assetLabels 是按编码升序以顿号连接的展示文本，无分配时为空。description 和十进制字符串 cost 可空。无联系方式、票码或用户凭据。写操作沿用原路径。核销拒绝时若请求的时段不存在，事件时段外键留空，保留请求指纹与失败码。
+
+### D-038 · 住宿前台
+仅 ADMIN。GET /api/v1/admin/orders 可选 stayFilter=ARRIVALS（北京时间今日开始且已确认待入住）、IN_HOUSE（在住，含逾期）、DEPARTURES（在住且今日结束）。含日间，按主单去重，与原条件相交后分页。未指定保持原行为。
+POST /api/v1/admin/lodging/items/{itemId}/check-in 和 /check-out（同前缀），正整数住宿订单项 ID，无请求体。200 data 为 {itemId,occupancyStatus}，ID 为字符串。业务唯一键为订单项和动作，重复成功操作返回当前占用状态，无重复历史。不存在或非住宿 404 RESOURCE_NOT_FOUND，未授权 401/403，非法状态或房间仍在住 400 INVALID_STATE_TRANSITION，入住时间不符 400 INVALID_TIME_RANGE。
+
+### A39-P1 · 更新 D-033 取件规则
+ADMIN 取件仅在 [startAt,endAt) 内允许，提前或到期返回 400 INVALID_STATE_TRANSITION。批量可发数量不足或绑定实物无法发放返回 409 INVENTORY_INSUFFICIENT，保留原预订。归还无截止限制，接口、幂等头与 DTO 不变。

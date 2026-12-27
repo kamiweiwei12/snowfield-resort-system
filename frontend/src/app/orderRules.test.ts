@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { monthDays, onDay } from './calendarRules.ts'
-import { equipmentFacts, validOrderId, cancellationAvailability, filterOrders, priceExplanationLines } from './orderRules.ts'
+import { stayProgress, equipmentFacts, validOrderId, cancellationAvailability, filterOrders, priceExplanationLines } from './orderRules.ts'
 import type { OrderResponse, OrderSummaryResponse } from '../types/api.ts'
 
 const summary = (id: string, status: OrderSummaryResponse['status']): OrderSummaryResponse => ({
@@ -52,4 +52,17 @@ test('equipment facts distinguish per-unit deposit, assets and overdue rentals',
   const lines = equipmentFacts({ ...item, trackingMode: 'ASSET', assetCodes: [...item.assetCodes] })
   assert.match(lines.join(' '), /已逾期.*每件押金 ¥50.00.*A1、A2/)
   assert.equal(equipmentFacts({ ...item, trackingMode: 'BULK', assetCodes: [] }).length, 2)
+})
+
+test('stay actions follow the half-open arrival window and allow late departure', () => {
+  const stay = { resourceUnitId: '1', stayMode: 'OVERNIGHT' as const, guestCount: 2, occupancyStatus: 'CONFIRMED',
+    startAt: '2027-01-01T14:00:00+08:00', endAt: '2027-01-02T12:00:00+08:00' }
+  const start = Date.parse(stay.startAt), end = Date.parse(stay.endAt)
+  assert.equal(stayProgress('CONFIRMED', stay, start - 1)?.early, true)
+  assert.equal(stayProgress('CONFIRMED', stay, start)?.early, false)
+  assert.equal(stayProgress('CONFIRMED', stay, end)?.action, undefined)
+  assert.equal(stayProgress('IN_USE', { ...stay, occupancyStatus: 'IN_USE' }, end)?.late, true)
+  assert.equal(stayProgress('CANCELLED', { ...stay, occupancyStatus: 'RELEASED' }, end), undefined)
+  assert.equal(stayProgress('FULFILLED', stay, end)?.label, '已退房')
+  assert.equal(stayProgress('CONFIRMED', { ...stay, stayMode: 'DAY_PASS' }, start)?.verb, '入场')
 })

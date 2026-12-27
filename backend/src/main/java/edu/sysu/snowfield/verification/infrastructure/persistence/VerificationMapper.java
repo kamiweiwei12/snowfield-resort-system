@@ -18,6 +18,17 @@ import edu.sysu.snowfield.verification.application.VerificationWritePort.Verific
 @Mapper
 public interface VerificationMapper {
 
+    // Cancellation locks the order before voiding tokens. Use the same order and
+    // read the current token in a separate statement after any lock wait.
+    @Select("""
+            SELECT o.order_id FROM customer_order o
+            JOIN order_item i ON i.order_id = o.order_id
+            JOIN verification_token t ON t.order_item_id = i.order_item_id
+            WHERE t.token_hash = #{hash}
+            FOR UPDATE OF o
+            """)
+    Long lockOrderForToken(@Param("hash") String hash);
+
     @Select("""
             SELECT vt.token_id, vt.order_item_id, vt.status,
                    CASE WHEN lb.lift_slot_id IS NOT NULL THEN 'LIFT' ELSE 'SKI' END AS item_type,
@@ -42,7 +53,8 @@ public interface VerificationMapper {
             INSERT INTO verification_event
               (token_id, lift_slot_id, result, operator_id, idempotency_key,
                request_fingerprint, failure_code)
-            VALUES (#{e.tokenId}, #{e.liftSlotId}, #{e.result}, #{e.operatorId},
+            VALUES (#{e.tokenId}, (SELECT lift_slot_id FROM lift_slot WHERE lift_slot_id = #{e.liftSlotId}),
+                    #{e.result}, #{e.operatorId},
                     #{e.idempotencyKey}, #{e.requestFingerprint}, #{e.failureCode})
             RETURNING event_id
             """)
@@ -72,6 +84,17 @@ public interface VerificationMapper {
             ORDER BY oi.order_item_id
             """)
     List<IssuableItem> findIssuableItems(@Param("orderId") long orderId);
+
+    @Select("""
+            SELECT EXISTS (
+                SELECT 1 FROM order_item i JOIN verification_token t USING (order_item_id)
+                WHERE i.order_id = #{orderId} AND t.status = 'USED'
+            )
+            """)
+    boolean hasUsedToken(@Param("orderId") long orderId);
+
+    @Select("SELECT count(*) FROM verification_token WHERE order_item_id = #{itemId} AND status = 'USED'")
+    long usedCount(@Param("itemId") long itemId);
 
     @Select("SELECT count(*) FROM verification_token WHERE order_item_id = #{orderItemId}")
     long countTokensForItem(@Param("orderItemId") long orderItemId);

@@ -104,12 +104,63 @@ export interface LodgingSelection {
   guestCount: number
 }
 
+export interface PackagePart {
+  id: string
+  itemType: 'LODGING' | 'SKI_TICKET' | 'SKI_LESSON' | 'EQUIPMENT_RENTAL'
+  quantity: number
+  resourceTypeId?: string
+  skiProductId?: string
+  equipmentModelId?: string
+}
+
+export interface PackageOffer {
+  id: string
+  campgroundId: string
+  code: string
+  name: string
+  description?: string
+  stayNights: number
+  pricingMode: 'DISCOUNT_RATE'
+  pricingValue: string
+  validFrom: string
+  validTo: string
+  components: PackagePart[]
+}
+
+export interface AdminPackage extends Omit<PackageOffer, 'pricingMode' | 'components' | 'description'> {
+  enabled: boolean
+  updatedAt: string
+}
+
+export type PackageUpdate = Omit<AdminPackage, 'id' | 'code' | 'name' | 'stayNights'>
+
+export interface PackageSelection {
+  packageOfferId: string
+  components: (Partial<LodgingSelection> & {
+    packageComponentId: string
+    itemType: PackagePart['itemType']
+    quantity: number
+    skiSessionId?: string
+    equipmentModelId?: string
+  })[]
+}
+
+export interface PackageQuote {
+  packageOfferId: string
+  name: string
+  subtotalBeforeDiscount: string
+  depositAmount: string
+  discountAmount: string
+  payableAmount: string
+  discountSource: 'PACKAGE' | 'MULTI_DAY'
+}
+
 export interface QuoteRequest {
   lodgingSelections: LodgingSelection[]
-  packageSelections: never[]
-  skiSelections: never[]
-  liftSelections: never[]
-  equipmentSelections: never[]
+  packageSelections: PackageSelection[]
+  skiSelections: CreateOrderRequest['skiSelections']
+  liftSelections: CreateOrderRequest['liftSelections']
+  equipmentSelections: CreateOrderRequest['equipmentSelections']
 }
 
 export interface DailyPriceResponse {
@@ -123,6 +174,8 @@ export interface QuoteItemResponse extends LodgingSelection {
   resourceName: string
   unitPrice: string
   subtotal: string
+  packageIndex?: number
+  multiDayDiscount: string
   dailyPrices: DailyPriceResponse[]
 }
 
@@ -130,6 +183,8 @@ export interface QuoteResponse {
   currency: 'CNY'
   totalAmount: string
   items: QuoteItemResponse[]
+  packages: PackageQuote[]
+  winterItems: { itemType: string; targetId: string; name: string; quantity: number; subtotal: string; multiDayDiscount: string; packageIndex?: number }[]
 }
 
 interface SessionResponse {
@@ -173,7 +228,7 @@ export interface CreateOrderRequest {
   contact: { name: string; phone: string }
   remark?: string
   lodgingSelections: LodgingSelection[]
-  packageSelections: never[]
+  packageSelections: PackageSelection[]
   skiSelections: { skiSessionId: string; quantity: number }[]
   liftSelections: { liftSlotId: string; quantity: number }[]
   equipmentSelections: { equipmentModelId: string; startAt: string; endAt: string; quantity: number }[]
@@ -244,6 +299,7 @@ export interface OrderSummaryResponse {
 }
 
 export interface OrderItemResponse {
+  orderPackageId?: string
   id: string
   itemType: OrderItemType
   itemName: string
@@ -274,7 +330,7 @@ export interface OrderItemResponse {
 export interface OrderResponse extends OrderSummaryResponse {
   contact: { name: string; phone: string }
   remark?: string
-  packages: unknown[]
+  packages: (Omit<PackageQuote, 'depositAmount' | 'payableAmount' | 'discountSource'> & { id: string; code: string; pricingMode: string; pricingValue: string })[]
   items: OrderItemResponse[]
 }
 
@@ -319,4 +375,69 @@ export interface ReportingDay {
   liftUsed: number
   rentalSeconds: number
   capacitySeconds: number
+}
+
+export interface VerificationRequest {
+  tokenCode: string
+  liftSlotId?: string
+}
+
+export interface VerificationResponse {
+  verificationEventId: string
+  tokenId: string
+  orderItemId: string
+  status: 'USED'
+  result: 'ACCEPTED'
+  verifiedAt: string
+  liftSlotId?: string | null
+  operatorId: string
+}
+
+export interface DeskRental {
+  id: string
+  orderId: string
+  orderNo: string
+  modelName: string
+  trackingMode: 'BULK' | 'ASSET'
+  quantity: number
+  status: NonNullable<OrderItemResponse['equipment']>['rentalStatus']
+  orderStatus: OrderStatus
+  itemStatus: OrderItemStatus
+  startAt: string
+  endAt: string
+  assetLabels?: string | null
+}
+
+export interface DeskAsset {
+  id: string
+  assetCode: string
+  modelName: string
+  status: 'AVAILABLE' | 'RESERVED' | 'RENTED' | 'MAINTENANCE' | 'RETIRED'
+}
+
+export interface DeskRepair {
+  id: string
+  assetCode: string
+  modelName: string
+  status: 'OPEN' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED'
+  startAt: string
+  endAt: string
+  description?: string | null
+  cost?: string | null
+}
+
+export interface DamageRequest {
+  description: string
+  cost?: string
+}
+export interface MaintenanceRequest extends DamageRequest {
+  startAt: string
+  endAt: string
+}
+
+export type StayFilter = 'ARRIVALS' | 'IN_HOUSE' | 'DEPARTURES'
+export type StayAction = 'check-in' | 'check-out'
+export interface StayResult {
+  itemId: string
+  occupancyStatus: 'IN_USE' | 'RELEASED'
 }

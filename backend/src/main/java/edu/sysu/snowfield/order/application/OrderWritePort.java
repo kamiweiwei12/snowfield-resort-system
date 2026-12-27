@@ -46,7 +46,13 @@ public interface OrderWritePort {
             OffsetDateTime expiresAt) {
     }
 
+    long createPackage(NewPackage snapshot);
+
+    record NewPackage(long orderId, long offerId, String code, String name, String mode,
+                      BigDecimal value, BigDecimal discount, BigDecimal subtotal) {}
+
     record NewItem(
+            Long packageId,
             long orderId,
             String itemType,
             String itemNameSnapshot,

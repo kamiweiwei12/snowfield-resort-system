@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import edu.sysu.snowfield.common.web.BusinessException;
 import edu.sysu.snowfield.common.web.ErrorCode;
+import edu.sysu.snowfield.order.application.OrderFulfillmentService;
 import edu.sysu.snowfield.rental.application.RentalFulfillmentPort.Asset;
 import edu.sysu.snowfield.rental.application.RentalFulfillmentPort.Maintenance;
 import edu.sysu.snowfield.rental.application.RentalFulfillmentPort.Rental;
@@ -23,7 +24,10 @@ public class RentalFulfillmentService {
 
     private final RentalFulfillmentPort fulfillment;
 
-    public RentalFulfillmentService(RentalFulfillmentPort fulfillment) {
+    private final OrderFulfillmentService orders;
+
+    public RentalFulfillmentService(RentalFulfillmentPort fulfillment, OrderFulfillmentService orders) {
+        this.orders = orders;
         this.fulfillment = fulfillment;
     }
 
@@ -32,7 +36,8 @@ public class RentalFulfillmentService {
     public Rental pickup(long rentalId, long operatorId) {
         Rental rental = fulfillment.findRentalForUpdate(rentalId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.RESOURCE_NOT_FOUND, "租赁不存在：" + rentalId));
-        if (!"CONFIRMED".equals(rental.orderStatus()) || !"CONFIRMED".equals(rental.orderItemStatus())) {
+        if (!("CONFIRMED".equals(rental.orderStatus()) || "IN_USE".equals(rental.orderStatus()))
+                || !"CONFIRMED".equals(rental.orderItemStatus())) {
             throw new BusinessException(ErrorCode.INVALID_STATE_TRANSITION,
                     "订单尚未支付确认，不能取件");
         }
@@ -40,19 +45,22 @@ public class RentalFulfillmentService {
             throw new BusinessException(ErrorCode.INVALID_STATE_TRANSITION,
                     "只有 RESERVED 租赁可以取件，当前：" + rental.status());
         }
-        OffsetDateTime now = OffsetDateTime.now();
-        if (rental.startAt() != null && now.isBefore(rental.startAt())) {
-            throw new BusinessException(ErrorCode.INVALID_STATE_TRANSITION,
-                    "租赁尚未开始，不能取件；开始时间：" + rental.startAt());
+        // Use a separate read after the model lock so a waiting pickup sees the previous commit.
+        fulfillment.lockModel(rental.modelId())
+                .orElseThrow(() -> new BusinessException(ErrorCode.RESOURCE_NOT_FOUND));
+        boolean available = fulfillment.canIssue(rental);
+        OffsetDateTime now = fulfillment.databaseTime();
+        if (now.isBefore(rental.startAt()) || !now.isBefore(rental.endAt())) {
+            throw new BusinessException(ErrorCode.INVALID_STATE_TRANSITION, "当前不在取件时段内");
+        }
+        if (!available) {
+            throw new BusinessException(ErrorCode.INVENTORY_INSUFFICIENT, "可发装备不足，请核对未归还装备和维修记录");
         }
         if (fulfillment.updateRental(rentalId, "PICKED_UP", now, null, null) != 1) {
             throw new BusinessException(ErrorCode.INVALID_STATE_TRANSITION);
         }
         fulfillment.updateRentalAssetStatus(rentalId, "PICKED_UP");
-        if (fulfillment.transitionOrderItem(rental.orderItemId(), "CONFIRMED", "IN_USE",
-                operatorId, "EQUIPMENT_PICKED_UP") != 1) {
-            throw new BusinessException(ErrorCode.INVALID_STATE_TRANSITION, "订单项状态无法转为使用中");
-        }
+        orders.pickup(rental.orderItemId(), operatorId);
         recordMovement(rental, "PICK_UP", operatorId, "EQUIPMENT_PICKUP");
         return rentalWithStatus(rentalId).orElseThrow();
     }
@@ -66,15 +74,12 @@ public class RentalFulfillmentService {
             throw new BusinessException(ErrorCode.INVALID_STATE_TRANSITION,
                     "只有已取件或逾期租赁可以归还，当前：" + rental.status());
         }
-        OffsetDateTime now = OffsetDateTime.now();
+        OffsetDateTime now = fulfillment.databaseTime();
         if (fulfillment.updateRental(rentalId, "RETURNED", rental.pickedUpAt(), now, rental.overdueAt()) != 1) {
             throw new BusinessException(ErrorCode.INVALID_STATE_TRANSITION);
         }
         fulfillment.updateRentalAssetStatus(rentalId, "RETURNED");
-        if (fulfillment.transitionOrderItem(rental.orderItemId(), "IN_USE", "FULFILLED",
-                operatorId, "EQUIPMENT_RETURNED") != 1) {
-            throw new BusinessException(ErrorCode.INVALID_STATE_TRANSITION, "订单项状态无法转为已履约");
-        }
+        orders.returned(rental.orderItemId(), operatorId);
         recordMovement(rental, "RETURN", operatorId, "EQUIPMENT_RETURN");
 
         if (damage != null) {
@@ -167,17 +172,19 @@ public class RentalFulfillmentService {
     @Transactional
     public int scanOverdue() {
         List<Long> due = fulfillment.lockDuePickups(DEFAULT_BATCH_SIZE);
+        if (due.isEmpty()) return 0;
+        OffsetDateTime now = fulfillment.databaseTime();
         int changed = 0;
         for (long rentalId : due) {
             Rental rental = fulfillment.findRentalForUpdate(rentalId).orElse(null);
             if (rental == null || !"PICKED_UP".equals(rental.status())) {
                 continue;
             }
-            if (rental.endAt() == null || rental.endAt().isAfter(OffsetDateTime.now())) {
+            if (rental.endAt() == null || rental.endAt().isAfter(now)) {
                 continue;
             }
             if (fulfillment.updateRental(rentalId, "OVERDUE", rental.pickedUpAt(),
-                    null, rental.overdueAt() == null ? OffsetDateTime.now() : rental.overdueAt()) == 1) {
+                    null, rental.overdueAt() == null ? now : rental.overdueAt()) == 1) {
                 fulfillment.updateRentalAssetStatus(rentalId, "OVERDUE");
                 changed++;
             }

@@ -7,9 +7,9 @@ import java.util.Optional;
 /** 订单只读模型端口。 */
 public interface OrderQueryPort {
 
-    long countFiltered(String orderNo, String status);
+    long countFiltered(String orderNo, String status, String stayFilter);
 
-    List<OrderHeader> findFiltered(String orderNo, String status, int limit, long offset);
+    List<OrderHeader> findFiltered(String orderNo, String status, String stayFilter, int limit, long offset);
 
     long countByUser(long userId);
 
@@ -33,7 +33,13 @@ public interface OrderQueryPort {
                        OffsetDateTime updatedAt) {
     }
 
-    record OrderItem(long orderItemId,
+    record PurchasedPackage(String id, String packageOfferId, String code, String name,
+                            String pricingMode, String pricingValue, String discountAmount,
+                            String subtotalBeforeDiscount) {}
+
+    List<PurchasedPackage> findPackages(long orderId);
+
+    record OrderItem(long orderItemId, Long orderPackageId,
                      String itemType,
                      String itemName,
                      String status,

@@ -35,9 +35,10 @@ function Units({ camp }: { camp: string }) {
     }
   }
 
-  return <Card>
+  return <Card title="资源清单" extra={<Button onClick={reload}>刷新资源</Button>}>
+    {!!data?.content.length && <p className="ops-scroll-tip">左右滑动查看状态和房态日历</p>}
     {feedback ?? <Table<AdminUnit> dataSource={data?.content} rowKey="id" scroll={{ x: 820 }}
-      pagination={{ current: page + 1, pageSize: 20, total: data?.totalElements, showSizeChanger: false, onChange: next => setPage(next - 1) }}
+      pagination={{ responsive: true, showTotal: count => `共 ${count} 项`, current: page + 1, pageSize: 20, total: data?.totalElements, showSizeChanger: false, onChange: next => setPage(next - 1) }}
       columns={[
         { title: '资源', render: (_, row) => <strong>{row.name} · {row.code}</strong> },
         { title: '类型', dataIndex: 'typeName' },

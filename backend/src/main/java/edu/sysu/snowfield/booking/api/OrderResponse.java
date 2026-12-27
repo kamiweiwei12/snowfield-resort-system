@@ -14,7 +14,7 @@ public record OrderResponse(
         OffsetDateTime expiresAt,
         ContactResponse contact,
         String remark,
-        List<Object> packages,
+        List<edu.sysu.snowfield.order.application.OrderQueryPort.PurchasedPackage> packages,
         List<OrderItemResponse> items,
         OffsetDateTime createdAt,
         OffsetDateTime updatedAt) {
@@ -24,6 +24,7 @@ public record OrderResponse(
 
     public record OrderItemResponse(
             String id,
+            String orderPackageId,
             String itemType,
             String itemName,
             String status,

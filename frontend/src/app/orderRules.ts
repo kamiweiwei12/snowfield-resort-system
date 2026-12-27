@@ -52,3 +52,17 @@ export function formatOrderDate(value: string) {
     hour: '2-digit', minute: '2-digit', hour12: false,
   }).format(new Date(value))
 }
+
+export function stayProgress(status: OrderItemResponse['status'], stay: NonNullable<OrderItemResponse['lodging']>, now: number) {
+  const day = stay.stayMode === 'DAY_PASS'
+  const enter = day ? '入场' : '入住'
+  const leave = day ? '离场' : '退房'
+  if (status === 'CONFIRMED' && stay.occupancyStatus === 'CONFIRMED') {
+    if (now >= Date.parse(stay.endAt)) return { label: '已过预订时段' }
+    return { label: '待' + enter, action: 'check-in' as const, verb: enter, early: now < Date.parse(stay.startAt) }
+  }
+  if (status === 'IN_USE' && stay.occupancyStatus === 'IN_USE') {
+    return { label: day ? '在场中' : '入住中', action: 'check-out' as const, verb: leave, late: now >= Date.parse(stay.endAt) }
+  }
+  return status === 'FULFILLED' ? { label: '已' + leave } : undefined
+}
