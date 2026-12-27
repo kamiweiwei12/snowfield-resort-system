@@ -5,6 +5,15 @@ $OutputEncoding = [Text.UTF8Encoding]::new($false)
 $container = $server = $web = $null
 Push-Location $root
 try {
+    foreach ($tool in 'java','javac','node','npm.cmd','docker') {
+        if (!(Get-Command $tool -ErrorAction SilentlyContinue)) {
+            throw "找不到 $tool，请按 README 安装依赖后重新打开终端。"
+        }
+    }
+    $engine = docker info --format '{{.OSType}}' 2>$null
+    if ($LASTEXITCODE -or $engine -ne 'linux') {
+        throw '请先启动 Docker Desktop，切换到 Linux 容器并等待引擎就绪，然后重新运行。'
+    }
     foreach ($port in 8098,5188) {
         if ($port -in [Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners().Port) {
             throw "Port $port is busy"

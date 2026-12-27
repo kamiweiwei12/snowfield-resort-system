@@ -1545,3 +1545,6 @@ feature/verification-refund 起点 a5837b9，fetch 后同名远端 0/0，独立�
 
 ## OP-20261227-COURSE
 按负责人要求结束功能扩展，基于 feature/verification-refund 64b02a4 收尾。fetch 后同名分支 0/0，工作树干净。单独导出 backend、frontend 验证，临时容器与预览已结束。生成本地报告和 ZIP，仅提交文档与演示脚本。撤回时可单独移除本次文档和脚本，无迁移。未合并或对外提交作业。
+
+## OP-20261227-R40
+负责人要求更新 GitHub 并作为 main。feature/verification-refund@6c25634 干净，fetch 核对 develop@8c0f23a、main@e190dc2，已有发布 PR #26。目标为先集成至 develop 后更新发布 PR，遵守 main 独立审批。未动旧工作树。若需回退，经审查新建还原 PR，已执行迁移不得改写。

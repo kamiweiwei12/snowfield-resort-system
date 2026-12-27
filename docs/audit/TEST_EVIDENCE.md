@@ -1950,3 +1950,8 @@
 - PASS 从 64b02a4 git archive 导出前后端。mvnw.cmd -o -Dmaven.test.skip=true package、npm ci --offline、npm run test（47 通过）、lint、build 均退出 0，部分产物超 500 kB 警告。后端 298 项沿用 TE-20261227-A39P1，本次未复跑全套。
 - PASS pwsh -NoProfile -File scripts/demo/start-course.ps1 在副本运行，Flyway V1–V12、40 张业务表、15 个住宿单元。Chrome + API 注册登录、套餐页、木屋 13 号单元报价、下单、模拟支付、客户和管理详情。12 月 30 日、1 月 2 日、1 月 3 日单晚分别为 1280、1472、2048 元。另一顾客重复占用 409 BOOKING_CONFLICT，订单、住宿、支付各 1。结束本轮 Vite 后脚本退出 0。
 - PASS 6 页 Word 导出 PDF 逐页检查。Snowfield-24325352.zip 共 317 个文件，CRC、归档源码和实测脚本逐字节比对通过，SHA256 4c8c94ebec6530eda65fd09346a6e587bad08dd5b03400a0badeb368e490892e。git diff --check 无输出，退出 0。UNVERIFIED 教师指定格式、异机启动和人工验收。
+
+## TE-20261227-R40 | Windows +08:00 | feature/verification-refund 6c25634
+- 先前自动审批额度受限时未执行。23:18 恢复后校对 312 个前后端及演示文件与上次实测副本一致（忽略换行差异）。23:18:43 在 Snowfield Release40 运行 pwsh -NoProfile -File ./scripts/demo/start-course.ps1，FAIL 退出 1，Docker 引擎未启动。
+- 启动 Docker Desktop，增加依赖前置检查。23:20:13–23:21:06 同一命令 PASS 退出 0。Invoke-RestMethod 健康 UP，明日套餐 3 个，6 个前端入口 HTTP 200。docker exec snowfield-course psql 查询成功迁移 12、住宿 15、滑雪场次 120。仅终止本次预览并由脚本回收容器。
+- git diff --check 与 git diff --check origin/main HEAD 无输出、退出 0，README 本地链接目标存在。NOT RUN 本轮未重跑业务全套、并发和性能，业务代码未变，见 TE-20261227-A39P1、TE-20261227-COURSE。UNVERIFIED 同伴异机启动及独立批准。

@@ -134,3 +134,6 @@ V12 和套餐目录、报价、混购、快照、支付与整单取消已在独�
 
 ### COURSE | IN_REVIEW | 2026-12-27
 课程包和演示准备完成，见 docs/report/COURSE_DEMO.md。停止扩展功能，待负责人核对提交要求并提交。
+
+### COURSE-RELEASE | IN_REVIEW
+负责人要求将交付版发布至 main。通过 develop 和 PR #26 集成，main 需一次独立批准。

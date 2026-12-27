@@ -941,3 +941,6 @@ project-governance 核对工作树、协作、任务板及开发日志。contrac
 
 ## SC-20261227-COURSE
 project-governance 检查工作树、任务板、协作与日志。git-pr 仅同步当前任务分支，test-evidence 见 TE-20261227-COURSE。documents 与 pdf 用于本地排版导出和分页验证。contract-change 不适用，未修改公共契约。ui-ux-pro-max 不适用，仅采集现有页面作为报告证据。
+
+## SC-20261227-R40
+project-governance、git-pr、test-evidence 用于分支检查、启动验证与发布。contract-change 不适用，本轮仅改启动工具及文档。ui-ux-pro-max 不适用，无页面改动。未代替协作者审阅。
