@@ -938,3 +938,6 @@ project-governance 复核分支、任务板、开发日志、协作。contract-c
 
 ## SC-20261227-A39P1 | 2026-12-27
 project-governance 核对工作树、协作、任务板及开发日志。contract-change 依据负责人同意 P1 修复更新 API_CONTRACT、DATABASE_CONTRACT、BUSINESS_FLOWS、CONTRACT_FREEZE、REQUIREMENTS 和 TEAM_TASK_BOARD。ENUMS 不变，D-002 已规定未归还持续占用，DATABASE_DESIGN 无关系变动。v1.0-rc、OpenAPI 参数、DTO、错误码及迁移不变。ui-ux-pro-max 检索装备运营场景，沿用 React 管理台与 Ant Design 弹窗，复查窄屏与键盘。test-evidence 见 TE-20261227-A39P1。git-pr 只操作同名任务分支。无独立审查。
+
+## SC-20261227-COURSE
+project-governance 检查工作树、任务板、协作与日志。git-pr 仅同步当前任务分支，test-evidence 见 TE-20261227-COURSE。documents 与 pdf 用于本地排版导出和分页验证。contract-change 不适用，未修改公共契约。ui-ux-pro-max 不适用，仅采集现有页面作为报告证据。

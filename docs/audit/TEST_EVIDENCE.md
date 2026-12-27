@@ -1945,3 +1945,8 @@
 - 20:48:45–20:50:25 PASS 专用库 .\mvnw.cmd -o -Pdb "-Dtest=RentalWebIT" test 退出 0，27 项通过。覆盖扫描前后、归还重试、到期拒绝、并发取件仅一笔成功。与全量重叠。
 - 20:49:34、20:49:52、20:50:06 最终版浏览器三组各退出 0。打开弹窗等待截止后确认禁用。未完成维修返回 409，完成维修后 200。批量总数 5 减维修 1，单件固定相同资产。两组分别首单取件 200，次单 409 且 RESERVED，首单还件 200，次单重试 200。最终未归还分别 4/4、1/1。1440、1024、768、375 页面宽度未溢出，查看 1440 和 375 截图，键盘聚焦及 Enter/Escape 正常。临时验收进程与容器已关闭。最终版两个副本 5 个 Java 文件与工作树 SHA256 一致。
 - 20:48:10–20:53:32 PASS 独立副本 p1final39 空库 .\mvnw.cmd -o -Pdb verify 退出 0，Flyway V1 至 V12 成功，298 项，0 失败、错误或跳过。临时库已停止。git diff --check 退出 0，无空白错误。NOT RUN 大规模压测、全站无障碍复核，UNVERIFIED 负责人验收。
+
+## TE-20261227-COURSE | 21:00–21:06
+- PASS 从 64b02a4 git archive 导出前后端。mvnw.cmd -o -Dmaven.test.skip=true package、npm ci --offline、npm run test（47 通过）、lint、build 均退出 0，部分产物超 500 kB 警告。后端 298 项沿用 TE-20261227-A39P1，本次未复跑全套。
+- PASS pwsh -NoProfile -File scripts/demo/start-course.ps1 在副本运行，Flyway V1–V12、40 张业务表、15 个住宿单元。Chrome + API 注册登录、套餐页、木屋 13 号单元报价、下单、模拟支付、客户和管理详情。12 月 30 日、1 月 2 日、1 月 3 日单晚分别为 1280、1472、2048 元。另一顾客重复占用 409 BOOKING_CONFLICT，订单、住宿、支付各 1。结束本轮 Vite 后脚本退出 0。
+- PASS 6 页 Word 导出 PDF 逐页检查。Snowfield-24325352.zip 共 317 个文件，CRC、归档源码和实测脚本逐字节比对通过，SHA256 4c8c94ebec6530eda65fd09346a6e587bad08dd5b03400a0badeb368e490892e。git diff --check 无输出，退出 0。UNVERIFIED 教师指定格式、异机启动和人工验收。
