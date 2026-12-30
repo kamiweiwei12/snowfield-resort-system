@@ -137,3 +137,6 @@ V12 和套餐目录、报价、混购、快照、支付与整单取消已在独�
 
 ### COURSE-RELEASE | IN_REVIEW
 负责人要求将交付版发布至 main。通过 develop 和 PR #26 集成，main 需一次独立批准。
+
+### PR34 | MERGED
+Janovo2117 的过期住宿修复已进 develop@6dc30fa。#26 仍 OPEN，待队友复核最新提交。

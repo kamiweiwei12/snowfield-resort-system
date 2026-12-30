@@ -1955,3 +1955,11 @@
 - 先前自动审批额度受限时未执行。23:18 恢复后校对 312 个前后端及演示文件与上次实测副本一致（忽略换行差异）。23:18:43 在 Snowfield Release40 运行 pwsh -NoProfile -File ./scripts/demo/start-course.ps1，FAIL 退出 1，Docker 引擎未启动。
 - 启动 Docker Desktop，增加依赖前置检查。23:20:13–23:21:06 同一命令 PASS 退出 0。Invoke-RestMethod 健康 UP，明日套餐 3 个，6 个前端入口 HTTP 200。docker exec snowfield-course psql 查询成功迁移 12、住宿 15、滑雪场次 120。仅终止本次预览并由脚本回收容器。
 - git diff --check 与 git diff --check origin/main HEAD 无输出、退出 0，README 本地链接目标存在。NOT RUN 本轮未重跑业务全套、并发和性能，业务代码未变，见 TE-20261227-A39P1、TE-20261227-COURSE。UNVERIFIED 同伴异机启动及独立批准。
+
+## TE-20261230-PR34 | Windows +08:00 | fix/expired-stay 3357845
+- 隔离副本 backend，Java 21，mvnw.cmd -B -o -Pdb verify。15:09:58–15:12:56 PostgreSQL 18.6 空库 FAIL 退出 1，301 项中 11 项版本断言、装备冲突计数与住宿并发连接超时共 13 项失败。pg_ctl 等待停止超时，15:15:41 日志确认关闭。
+- 15:11:49 起第二副本同命令，Docker PostgreSQL 16.16 新库，Flyway V1–V12。DiscoveryWebIT 4、OrderWebIT 23、EquipmentConstraintIT 10、LodgingConcurrencyIT 3 项均通过。git diff --check 797cd71...3357845 无输出，退出 0。未改前端，NOT RUN 浏览器和 JMeter 压测。
+
+- 15:17:22 PASS PostgreSQL 16.16 全套 301 项，0 失败、错误或跳过，BUILD SUCCESS，退出 0。已核对新增三项 XML，15:17:34 回收容器。
+
+- docs/pr34-review 文档 git diff --check 退出 0，仅 OPERATION_LOG 行尾转换提示。

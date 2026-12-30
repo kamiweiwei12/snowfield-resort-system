@@ -1548,3 +1548,10 @@ feature/verification-refund 起点 a5837b9，fetch 后同名远端 0/0，独立�
 
 ## OP-20261227-R40
 负责人要求更新 GitHub 并作为 main。feature/verification-refund@6c25634 干净，fetch 核对 develop@8c0f23a、main@e190dc2，已有发布 PR #26。目标为先集成至 develop 后更新发布 PR，遵守 main 独立审批。未动旧工作树。若需回退，经审查新建还原 PR，已执行迁移不得改写。
+
+## OP-20261230-PR34 | 15:09 +08:00
+REVIEW / TEST / GIT。用户授权审核通过后合并 #34 到 develop，保留 #26。原工作区 feature/alpine-home 6b4c1c5 的 D033 文件不动。代理不可达，单次直连 fetch。797cd71...3357845 为 0/1，隔离工作树 backend 计划运行 mvnw.cmd -B -o -Pdb verify（临时 PostgreSQL 18.6）。
+
+GitHub 既有批准 kamiweiwei12，2026-12-30T07:06:15Z，review 6556632047，Janovo2117 提交 33578451b599c816e5dbf5bbb9219b89a44064fd。无 CI 条目。首次沙箱临时目录不同，移回误写日志并核对原工作区 git diff 为空。独立文档分支保留证据，不改队友分支。测试见 TE-20261230-PR34。
+
+首次 gh pr merge 退出 1，#34 与 #26 属于栈 #35。用户明确授权后 unstack。汇总审批字段为空，暂停并核实原批准仍在且 develop 要求 0 票。gh pr merge 34 --merge --match-head-commit 33578451b599c816e5dbf5bbb9219b89a44064fd 成功。15:20:23 +08 合并 6dc30facc0e0970d50223c807827266ca8b5ada1，fetch 后与受测树差异为零。无 develop Actions 运行记录。#26 OPEN / REVIEW_REQUIRED，main 不变。
