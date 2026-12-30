@@ -267,7 +267,7 @@ public class BookingApplicationService {
                         "一个订单内的全部项目必须属于同一营地");
             }
 
-            validatePeriod(line);
+            requireActivePeriod(line.startAt(), line.endAt());
             if (!catalogQuery.supportsStayMode(resource.resourceTypeId(), line.stayMode())) {
                 throw new BusinessException(ErrorCode.RESOURCE_NOT_OPEN,
                         "该资源类型不支持住宿模式：" + line.stayMode());
@@ -513,13 +513,17 @@ public class BookingApplicationService {
         }
     }
 
-    private void validatePeriod(CreateLodgingOrderCommand.LodgingLine line) {
-        if (line.startAt() == null || line.endAt() == null) {
+    static void requireActivePeriod(OffsetDateTime startAt, OffsetDateTime endAt) {
+        if (startAt == null || endAt == null) {
             throw new BusinessException(ErrorCode.INVALID_TIME_RANGE, "起止时间不能为空");
         }
         // 半开区间 [start, end)：end 必须严格晚于 start
-        if (!line.endAt().isAfter(line.startAt())) {
+        if (!endAt.isAfter(startAt)) {
             throw new BusinessException(ErrorCode.INVALID_TIME_RANGE, "结束时间必须晚于开始时间");
+        }
+        // 允许当日仍可履约的住宿，半开区间到达结束时刻即失效。
+        if (!endAt.isAfter(OffsetDateTime.now())) {
+            throw new BusinessException(ErrorCode.INVALID_TIME_RANGE, "所选住宿时段已结束，请重新选择日期");
         }
     }
 

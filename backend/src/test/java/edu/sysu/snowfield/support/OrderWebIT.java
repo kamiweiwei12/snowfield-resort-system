@@ -105,6 +105,33 @@ class OrderWebIT {
     }
 
     @Test
+    void endedStayCannotBeOrdered() throws Exception {
+        var body = new java.util.HashMap<>(requestBody(List.of()));
+        var day = java.time.LocalDate.now(java.time.ZoneId.of("Asia/Shanghai")).minusDays(3);
+        body.put("lodgingSelections", List.of(Map.of(
+                "resourceUnitId", Long.toString(resourceUnitId), "stayMode", "OVERNIGHT", "guestCount", 2,
+                "startAt", day + "T15:00:00+08:00", "endAt", day.plusDays(1) + "T11:00:00+08:00")));
+        assertError(() -> create(token(ownerId, "CUSTOMER"), "past-room", body),
+                HttpStatus.BAD_REQUEST, "INVALID_TIME_RANGE");
+        assertThat(scalar("SELECT count(*) FROM customer_order")).isZero();
+        assertThat(scalar("SELECT count(*) FROM lodging_reservation")).isZero();
+    }
+
+    @Test
+    void stayEndingBeforePaymentRollsBackAllConfirmationWrites() throws Exception {
+        String customer = token(ownerId, "CUSTOMER");
+        String id = JSON.readTree(create(customer, "ends-before-pay", requestBody(List.of())).getBody())
+                .at("/data/id").asText();
+        execute("UPDATE lodging_reservation SET stay_period=tstzrange(now()-interval '1 day',now(),'[)')");
+        assertError(() -> payStay(id, customer), HttpStatus.BAD_REQUEST, "INVALID_TIME_RANGE");
+        assertThat(scalar("SELECT count(*) FROM payment")).isZero();
+        assertThat(textScalar("SELECT status FROM customer_order")).isEqualTo("PENDING_PAYMENT");
+        assertThat(textScalar("SELECT occupancy_status FROM lodging_reservation")).isEqualTo("HELD");
+        assertThat(scalar("SELECT count(*) FROM lodging_reservation_status_history WHERE to_status='CONFIRMED'"))
+                .isZero();
+    }
+
+    @Test
     void createReplayListAndDetailPreserveContactSnapshot() throws Exception {
         String token = token(ownerId, "CUSTOMER");
         ResponseEntity<String> created = create(token, "order-http-create", requestBody(List.of()));
