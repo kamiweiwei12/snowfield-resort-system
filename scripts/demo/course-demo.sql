@@ -64,6 +64,27 @@ FROM campground WHERE code='main';
 INSERT INTO price_rule_date(price_rule_id,service_date)
 SELECT price_rule_id,valid_from FROM price_rule WHERE rule_type='HOLIDAY';
 
+-- 只有最高优先级规则生效，不叠加倍率。日营示例取同日过夜价的 60%。
+INSERT INTO price_rule(campground_id,stay_mode,rule_type,operation,value,priority,valid_from,valid_to,description)
+SELECT campground_id,'DAY_PASS','SEASON','MULTIPLIER',0.60,5,CURRENT_DATE-30,CURRENT_DATE+730,'日营基础价'
+FROM campground WHERE code='main';
+
+WITH weekend AS (
+    INSERT INTO price_rule(campground_id,stay_mode,rule_type,operation,value,priority,valid_from,valid_to,description)
+    SELECT campground_id,'DAY_PASS','WEEKEND','MULTIPLIER',0.69,11,CURRENT_DATE-30,CURRENT_DATE+730,'日营周末价'
+    FROM campground WHERE code='main' RETURNING price_rule_id
+)
+INSERT INTO price_rule_weekday(price_rule_id,weekday)
+SELECT price_rule_id,w FROM weekend CROSS JOIN (VALUES (6),(7)) AS days(w);
+
+WITH holiday AS (
+    INSERT INTO price_rule(campground_id,stay_mode,rule_type,operation,value,priority,valid_from,valid_to,description)
+    SELECT campground_id,'DAY_PASS','HOLIDAY','MULTIPLIER',0.96,31,CURRENT_DATE+7,CURRENT_DATE+7,'日营模拟节假日价'
+    FROM campground WHERE code='main' RETURNING price_rule_id,valid_from
+)
+INSERT INTO price_rule_date(price_rule_id,service_date)
+SELECT price_rule_id,valid_from FROM holiday;
+
 DO $$
 DECLARE
     camp bigint;
