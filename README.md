@@ -27,6 +27,8 @@ pwsh -NoProfile -File ./scripts/demo/start-course.ps1
 
 [管理员授权、只读查询与答辩提纲](docs/report/COURSE_DEMO.md) · [核心 ER 图](docs/report/figures/fig-3-1-er-diagram.png) · [建表和迁移 SQL](backend/src/main/resources/db/migration) · [演示数据](scripts/demo/course-demo.sql)
 
+在同一日期切换为日间营位，木屋示例按同日一晚价格的 60% 计费。普通工作日、周末和模拟节假日分别为 768、883.20 和 1,228.80 元。倍率仅用于演示，后台可按住宿模式调整。
+
 课程演示使用模拟支付。冬季场次从导入次日起提供 60 天，节假日为演示配置。
 
 ## 冻结技术栈
