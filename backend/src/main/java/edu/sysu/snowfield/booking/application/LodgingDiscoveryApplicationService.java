@@ -74,6 +74,7 @@ public class LodgingDiscoveryApplicationService {
                 || !endAt.isAfter(startAt) || guestCount <= 0) {
             throw new BusinessException(ErrorCode.VALIDATION_FAILED, "可用性/报价参数无效");
         }
+        BookingApplicationService.requireActivePeriod(startAt, endAt);
         if (CreateLodgingOrderCommand.serviceDates(stayMode, startAt, endAt, BUSINESS_ZONE).isEmpty()) {
             throw new BusinessException(ErrorCode.INVALID_TIME_RANGE);
         }
