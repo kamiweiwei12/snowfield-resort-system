@@ -1955,3 +1955,12 @@
 - 先前自动审批额度受限时未执行。23:18 恢复后校对 312 个前后端及演示文件与上次实测副本一致（忽略换行差异）。23:18:43 在 Snowfield Release40 运行 pwsh -NoProfile -File ./scripts/demo/start-course.ps1，FAIL 退出 1，Docker 引擎未启动。
 - 启动 Docker Desktop，增加依赖前置检查。23:20:13–23:21:06 同一命令 PASS 退出 0。Invoke-RestMethod 健康 UP，明日套餐 3 个，6 个前端入口 HTTP 200。docker exec snowfield-course psql 查询成功迁移 12、住宿 15、滑雪场次 120。仅终止本次预览并由脚本回收容器。
 - git diff --check 与 git diff --check origin/main HEAD 无输出、退出 0，README 本地链接目标存在。NOT RUN 本轮未重跑业务全套、并发和性能，业务代码未变，见 TE-20261227-A39P1、TE-20261227-COURSE。UNVERIFIED 同伴异机启动及独立批准。
+
+## TE-20261230-PR36 | Windows +08:00 | develop 6dc30fa + 7714924
+- 15:47:12–15:47:30 PASS 独立目录 pwsh ./check36.ps1 退出 0。Java 21 后端复用 TE-20261230-PR34 的构建，git diff --exit-code 3357845 origin/develop 为空、退出 0。Docker PostgreSQL 16.16 空库 Flyway 12 项成功，psql 完整导入 PR SQL（dc53482）。独立临时库已回收。
+- 5 类资源各选择两间，分别日营 09–18 时及过夜 15–次日 11 时，导入后第 1 至 7 天。HTTP POST /quotes 和 /orders 各 70 次，将单日和总价与基础价 × 日期系数 × 模式系数核对，再按订单号 ID、日期、金额核对 price_snapshot_line 和 customer_order 共 70 组。木屋日营 768、883.20、1228.80，过夜 1280、1472、2048。仅演示配置，改价后不自动维持比例。
+- git diff --check origin/develop...7714924 无输出、退出 0。首轮沙箱 merge-tree 写对象受限，授权复跑得到 8c1b786。NOT RUN 本轮未重跑后端全套、前端及 50 人竞争，沿用同后端 301 项证据，竞争验收另行进行。
+
+- 15:50 PASS git merge-base --is-ancestor 对 3357845 和 7714924 均为 0。旧包未含两项修复。Word 首次导出 7 页，调整后覆盖导出失败，另存后逐页检查 6 页。pack.py 退出 0，待验收包 317 文件 CRC 通过，312 个源码与脚本的 Git blob 均与 31ade36 一致。SHA256 6ceca032f2b288a7ce47e9c78a77f044357f4e1093fec58d57b09a3c7aeaf790。未进行异机启动与最终验收。
+
+- docs/pr36-review 的 git diff --check 退出 0，仅 OPERATION_LOG.md 行尾提示。

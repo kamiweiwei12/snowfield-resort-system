@@ -1548,3 +1548,8 @@ feature/verification-refund 起点 a5837b9，fetch 后同名远端 0/0，独立�
 
 ## OP-20261227-R40
 负责人要求更新 GitHub 并作为 main。feature/verification-refund@6c25634 干净，fetch 核对 develop@8c0f23a、main@e190dc2，已有发布 PR #26。目标为先集成至 develop 后更新发布 PR，遵守 main 独立审批。未动旧工作树。若需回退，经审查新建还原 PR，已执行迁移不得改写。
+
+## OP-20261230-PR36 | 15:45 +08:00
+用户授权审核通过后只合并 #36。#26 暂缓，test/room-race 不操作。原 feature/alpine-home@6b4c1c5 的 D033 文件保留。fetch 指定分支，核对 #34 已合并 6dc30fa，#36 7714924 与 develop 分叉后仅改演示 SQL 和 README。计划在独立 PostgreSQL 16.16 空库加载 #36，使用与 develop 同树的 #34 已测后端验证报价和快照，检查历史交付材料。
+
+核实 develop 实时引用 6dc30fa，#36 无栈、无 CI、无冲突。完整审查两文件及敏感信息后，gh pr merge 36 --merge --match-head-commit 7714924a336591c6a11d56c424673e912d32521b 成功。15:48:24 合并 31ade36，树 8c1b786 与预览一致，未见 develop Actions。#26 同步至该提交，OPEN / REVIEW_REQUIRED，main e190dc2。见 TE-20261230-PR36。
