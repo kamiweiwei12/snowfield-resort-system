@@ -130,4 +130,32 @@ BEGIN
         END IF;
     END LOOP;
 END $$;
+-- 夏季露营装备及初始库存
+WITH summer_equipment(code, name, price, deposit, quantity) AS (
+    VALUES
+        ('TENT_DOUBLE', '双人露营帐篷', 80.00, 200.00, 15),
+        ('TENT_FAMILY', '四人家庭帐篷', 150.00, 300.00, 10),
+        ('BBQ_GRILL', '户外烧烤架', 60.00, 100.00, 12),
+        ('CAMP_TABLE', '露营桌椅套装', 40.00, 100.00, 20),
+        ('SLEEPING_BAG', '户外睡袋', 30.00, 50.00, 30),
+        ('CAMP_CANOPY', '户外遮阳天幕', 50.00, 100.00, 10)
+),
+inserted_models AS (
+    INSERT INTO equipment_model (
+        campground_id, code, name, tracking_mode,
+        rental_price, deposit_amount
+    )
+    SELECT c.campground_id, s.code, s.name,
+           'BULK', s.price, s.deposit
+    FROM campground c
+    CROSS JOIN summer_equipment s
+    WHERE c.code = 'main'
+    RETURNING model_id, code
+)
+INSERT INTO equipment_stock (
+    model_id, total_quantity, maintenance_quantity
+)
+SELECT m.model_id, s.quantity, 0
+FROM inserted_models m
+JOIN summer_equipment s ON m.code = s.code;
 COMMIT;
