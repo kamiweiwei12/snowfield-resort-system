@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- 新增 `RoomRaceWebIT`，通过 HTTP 验证 50 位顾客抢订同一间木屋的响应、订单归属及事务回滚。原版出现间歇性 HTTP 500，详见 TE-20261230-ROOM。
+
 ### Changed
 
 - 2026-12-24 按 `docs/testing/MANUAL_ACCEPTANCE_GUIDE.md` §7.1 完成 D-031 住宿管理浏览器人工验收（`feature/admin-lodging@fddea8a`，只操作 `snowfield_test`）：顾客下单 ¥1,280.00、模拟支付失败→成功、管理员查单/详情无代付、日历占用、停用/维修 409 拒绝、价格规则新增/重复冲突/编辑不改历史订单、取消退款并释放、顾客按新价 ¥1,680.00 重新报价、维修期不可预订、恢复后停用规则回基础价、CUSTOMER 管理路由 `/admin/forbidden` 与管理 API 403。六步功能 PASS（TE-20261224-01，27 张截图）；同步登记 `ISSUE-20261224-01`（手册 §4 fixture 管道编码）与 `ISSUE-20261224-02`（§10 Console 4xx 口径）。未改产品代码、契约或迁移。
@@ -13,6 +17,8 @@
 - 协作者定位订正：`AGENTS.md` §7、`TEAM_WORKFLOW.md`、`DEVELOPMENT.md`、`COLLABORATION_HANDOFF.md` 把 `Janovo2117` 由「名义协作者」改为「协作者」，并记录其真实 Approve PR #20 与提交 PR #24 的事实；Review 仍为可选质量增强，不是合入门禁。报告封面版本引用由过时的 `develop 0080c3c` 更正为 `main e190dc2`；`ISSUES.md` 追加 `ISSUE-20261222-01` 的 PR #24 关闭未合并状态。
 
 ### Fixed
+
+- 创建住宿订单时按房间 ID 升序取得 `FOR NO KEY UPDATE` 行锁，避免同房并发写入时在排斥检查中互相等待。三轮各 50 人抢房均返回 1 次成功和 49 次预订冲突，见 TE-20270101-ROOM-LOCK。
 
 - 缺少必填查询参数时返回 HTTP 400 和 `VALIDATION_FAILED`，并在 `fieldErrors` 中标出缺失参数。新增资源类型接口的缺参与成功请求回归测试。
 - 修复住宿搜索固定使用首个营地的问题：搜索表单新增营地选择，`campgroundId`随URL参数往返并用于可用性查询；人工验收fixture可明确选择“创建订单压测营地”，不再因fixture位于第二个营地而错误显示空结果。

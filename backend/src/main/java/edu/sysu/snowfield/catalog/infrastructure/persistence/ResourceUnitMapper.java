@@ -17,7 +17,7 @@ import org.apache.ibatis.annotations.Select;
 @Mapper
 public interface ResourceUnitMapper {
 
-    @Select("SELECT resource_unit_id FROM resource_unit WHERE resource_unit_id=#{id} FOR SHARE")
+    @Select("SELECT resource_unit_id FROM resource_unit WHERE resource_unit_id=#{id} FOR NO KEY UPDATE")
     Long lockForBooking(long id);
 
     /**

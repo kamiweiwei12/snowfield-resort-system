@@ -1548,3 +1548,10 @@ feature/verification-refund 起点 a5837b9，fetch 后同名远端 0/0，独立�
 
 ## OP-20261227-R40
 负责人要求更新 GitHub 并作为 main。feature/verification-refund@6c25634 干净，fetch 核对 develop@8c0f23a、main@e190dc2，已有发布 PR #26。目标为先集成至 develop 后更新发布 PR，遵守 main 独立审批。未动旧工作树。若需回退，经审查新建还原 PR，已执行迁移不得改写。
+
+## OP-20261230-ROOM
+在 test/room-race@797cd71 新增独立的 HTTP 抢房测试，使用本机临时实例复现异常，另导出后端验证候选行锁方案。未更改本分支业务代码，未提交、推送或审批。证据见 TE-20261230-ROOM。
+
+## OP-20270101-ROOM-LOCK
+
+后续在 test/room-race@797cd71 将预订行锁改为 FOR NO KEY UPDATE，保留多房升序锁定和数据库排斥约束。抢房用例改为重复三轮。提交前核对联合回归和单独复测，见 TE-20270101-ROOM-LOCK。回退时可还原本次锁模式修改，无需迁移。
