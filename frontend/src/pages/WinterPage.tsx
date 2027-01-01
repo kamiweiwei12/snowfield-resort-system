@@ -7,7 +7,7 @@ import { offers } from '../api/winter'
 import { addDays } from '../app/staySearch'
 import { formatOrderDate } from '../app/orderRules'
 import { useAdminData } from '../app/useAdminData'
-import { itemKey, offerSubtotal, winterWindow, type Offer, type WinterKind } from '../app/winter'
+import { itemKey, offerSubtotal, rentalDefaults, winterWindow, type Offer, type WinterKind } from '../app/winter'
 import { PriceDisplay } from '../components/booking/PriceDisplay'
 import { cartCamp, cartStore } from '../state/cartStore'
 import '../styles/winter.css'
@@ -23,11 +23,12 @@ export function WinterPage({ kind }: { kind: WinterKind }) {
   const camps = useAdminData(getCampgrounds)
   const [camp, setCamp] = useState<string>()
   const selected = camp ?? cartCamp(cart) ?? camps.data?.[0]?.id
-  const [date, setDate] = useState(() => new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10))
-  const [until, setUntil] = useState(date)
-  const [start, setStart] = useState('09:00')
-  const [end, setEnd] = useState('17:00')
   const rental = kind === 'equipment'
+  const [initial] = useState(() => rentalDefaults(cart.lodgingItems.map(item => item.quote), Date.now()))
+  const [date, setDate] = useState(() => rental ? initial.date : new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10))
+  const [until, setUntil] = useState(initial.until)
+  const [start, setStart] = useState(initial.start)
+  const [end, setEnd] = useState(initial.end)
   const range = winterWindow(date, rental ? { start, until, end } : undefined)
   const conflict = cartCamp(cart) && selected !== cartCamp(cart)
   const { title, label, description } = tabs[kind]
@@ -42,7 +43,7 @@ export function WinterPage({ kind }: { kind: WinterKind }) {
     </section>
     <div className="winter-body">
       <div className="winter-panel">
-        <nav aria-label="冬季项目">
+        <nav aria-label="滑雪与装备租赁">
           {Object.entries(tabs).map(([key, tab]) =>
             <Link key={key} to={tab.path} aria-current={kind === key ? 'page' : undefined}>{tab.title}</Link>)}
           <Link to={`/packages?campgroundId=${selected ?? ''}&arrivalDate=${date}`}>双人住滑套餐</Link>
@@ -61,6 +62,7 @@ export function WinterPage({ kind }: { kind: WinterKind }) {
             <label>取件时间<Input type="time" value={start} onChange={e => setStart(e.target.value)} /></label>
             <label>归还日期<Input type="date" value={until} min={date} onChange={e => setUntil(e.target.value)} /></label>
             <label>归还时间<Input type="time" value={end} onChange={e => setEnd(e.target.value)} /></label>
+            {cart.lodgingItems.length > 0 && <p>请核对租期是否覆盖需要使用装备的时间。修改取还时间不会改变住宿日期。</p>}
           </>}
           {kind === 'ski' && <p>同款日票按连续购买份数优惠，课程除外。连续 2 天九五折，3–4 天九折，5–6 天八五折，7 天起八折。
             {' '}<Button disabled={!range} onClick={() => setDate(addDays(date, 1))}>选下一天</Button>

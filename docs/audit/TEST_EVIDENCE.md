@@ -1955,3 +1955,10 @@
 - 先前自动审批额度受限时未执行。23:18 恢复后校对 312 个前后端及演示文件与上次实测副本一致（忽略换行差异）。23:18:43 在 Snowfield Release40 运行 pwsh -NoProfile -File ./scripts/demo/start-course.ps1，FAIL 退出 1，Docker 引擎未启动。
 - 启动 Docker Desktop，增加依赖前置检查。23:20:13–23:21:06 同一命令 PASS 退出 0。Invoke-RestMethod 健康 UP，明日套餐 3 个，6 个前端入口 HTTP 200。docker exec snowfield-course psql 查询成功迁移 12、住宿 15、滑雪场次 120。仅终止本次预览并由脚本回收容器。
 - git diff --check 与 git diff --check origin/main HEAD 无输出、退出 0，README 本地链接目标存在。NOT RUN 本轮未重跑业务全套、并发和性能，业务代码未变，见 TE-20261227-A39P1、TE-20261227-COURSE。UNVERIFIED 同伴异机启动及独立批准。
+
+## TE-20270101-TRIP | 2027-01-01 15:15–15:22 +08:00 | Windows
+
+- 前端 fix/stay-equipment-checkout 基于 31ade36，在 frontend 运行 `npm.cmd test`、`npm.cmd run lint`、`npm.cmd run build` 均 PASS，退出码 0。49 项通过，包含日营、过夜、已开始的住宿和不同租期。Vite 提示 OverviewPage 超过 500 kB。根目录 `git diff --check` 无输出，退出码 0。
+- API 与数据库使用 PR #38 的 7735670 演示数据和本地打包的后端，JDK 21、独立 PostgreSQL 16 临时库。项目外本机脚本 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../work/test-summer-trip.ps1` PASS，退出码 0。未跑浏览器端到端和全量后端回归。
+- 复现时在新演示库选模拟节假日（导入日加七天），草地营位 1 号日营，两人，09:00–18:00。同一时段租两顶双人帐篷。报价及下单均为 268.80 + 160.00 + 400.00 = 828.80 元，一笔订单、两条明细。
+- 同时段改选草地营位 2 号和 14 顶帐篷，用新幂等键提交。HTTP 409 INVENTORY_INSUFFICIENT，仍只有原订单、两条明细、一条营位占用和一条租赁，可租 13 顶。取消原待付订单后占用为 RELEASED，租赁为 CANCELLED，可租恢复 15 顶。使用新幂等键原样重订成功，得到新订单号。

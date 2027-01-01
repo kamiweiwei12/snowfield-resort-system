@@ -137,3 +137,7 @@ V12 和套餐目录、报价、混购、快照、支付与整单取消已在独�
 
 ### COURSE-RELEASE | IN_REVIEW
 负责人要求将交付版发布至 main。通过 develop 和 PR #26 集成，main 需一次独立批准。
+
+### 住宿与装备合单 | 2027-01-01 | IN_REVIEW
+
+本地 fix/stay-equipment-checkout 补充租赁入口和租期预填。夏季目录数据由独立的 PR #38 提供。测试范围见 TE-20270101-TRIP。

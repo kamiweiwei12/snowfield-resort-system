@@ -1,12 +1,34 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { originalPriceChanged, savingsSummary, estimatedTotal, matchOffer, offerSubtotal, winterWindow, replaceItem, winterSelections, type WinterItem } from './winter.ts'
+import { originalPriceChanged, savingsSummary, estimatedTotal, matchOffer, offerSubtotal, rentalDefaults, winterWindow, replaceItem, winterSelections, type WinterItem } from './winter.ts'
 
 const item: WinterItem = {
   id: '1', name: '雪板', category: '装备', campgroundId: '2', kind: 'equipment', quantity: 2,
   startAt: '2027-12-20T09:00:00+08:00', endAt: '2027-12-20T17:00:00+08:00',
   price: '100.00', deposit: '50.00', available: 2,
 }
+
+test('equipment follows day and overnight stays in Beijing time', () => {
+  const now = Date.parse('2027-06-30T10:00:00+08:00')
+  const day = { startAt: '2027-07-01T01:00:00Z', endAt: '2027-07-01T10:00:00Z' }
+  assert.deepEqual(rentalDefaults([day, day], now),
+    { date: '2027-07-01', start: '09:00', until: '2027-07-01', end: '18:00' })
+  assert.deepEqual(rentalDefaults([day], Date.parse('2027-07-01T11:15:30+08:00')),
+    { date: '2027-07-01', start: '11:16', until: '2027-07-01', end: '18:00' })
+  const night = { startAt: '2027-07-01T15:00:00+08:00', endAt: '2027-07-02T11:00:00+08:00' }
+  const preset = rentalDefaults([night], now)
+  assert.deepEqual(winterWindow(preset.date, preset), { from: night.startAt, to: night.endAt })
+})
+
+test('without a common future stay, default to the next 09:00 pickup', () => {
+  const today = Date.parse('2027-12-31T09:00:00+08:00')
+  assert.equal(rentalDefaults([], today - 1).date, '2027-12-31')
+  const next = { date: '2028-01-01', start: '09:00', until: '2028-01-01', end: '17:00' }
+  assert.deepEqual(rentalDefaults([], today), next)
+  assert.deepEqual(rentalDefaults([item], today), next)
+  const future = { ...item, startAt: '2028-02-01T09:00:00+08:00', endAt: '2028-02-01T18:00:00+08:00' }
+  assert.deepEqual(rentalDefaults([future, { ...future, endAt: '2028-02-02T11:00:00+08:00' }], today), next)
+})
 
 test('mixed selections omit local price labels and include deposit exactly once per unit', () => {
   const items: WinterItem[] = [
