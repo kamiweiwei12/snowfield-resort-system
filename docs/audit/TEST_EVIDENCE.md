@@ -1978,3 +1978,13 @@
 - 2026-12-30 15:32 联合回归 `./mvnw.cmd -Pdb "-Dtest=RoomRaceWebIT,BookingApplicationServiceIT,OrderWebIT" test`。Maven 输出 BUILD SUCCESS，57 项，失败、错误、跳过均为 0。三轮各 50 人，均为 1 次 201、49 次 409 BOOKING_CONFLICT、0 次其他响应。该实例日志未检出 deadlock detected。
 - 2027-01-01 14:13 单独复测 `./mvnw.cmd -Pdb "-Dtest=RoomRaceWebIT" test`。Surefire XML 显示 3 项，失败、错误、跳过均为 0。每轮 created=1、booking_conflicts=49、unexpected=0，订单、明细、价格快照和占用各 1 条。两次运行的外层脚本退出码均未单独留存。
 - 提交前 `git diff --check` 无输出，退出码 0。范围限于下单和抢房，未运行全量回归或长时间压力测试。
+
+## TE-20270102-3739 | 2027-01-02 +08:00 | Windows
+docs/course-review-3739 基于 aee2613。隔离副本使用 31ade36 加 9c61a18 后端差异、7735670 演示脚本、a99e53f 前端。GitHub 未显示 CI 检查。以下为本机复核。
+
+- 后端 JDK 21、Maven 3.9.16，在 backend 执行 mvn.cmd -o -Pdb -DargLine=-javaagent:<Mockito-5.23.0.jar> package。09:20 PostgreSQL 18.6 FAIL 1，304 项中 12 失败（11 个版本断言和单件装备竞争断言）、3 错误，日志含连接耗尽。未确定单件装备失败原因。
+- PostgreSQL 16.16 独立空库两次运行，09:21:45–09:26:21 默认连接数、09:23:14–09:24:12 临时内存卷上限 250，均 PASS 0，V1–V12、304 项各 0 失败、错误、跳过。每次三轮各 50 人，1 个 201、49 个 BOOKING_CONFLICT、0 个其他响应。订单、明细、快照、占用各一条。
+- 09:19–09:20 frontend 执行 npm.cmd test、npm.cmd run lint、npm.cmd run build 均 PASS 0，49 项通过，构建有大于 500 kB 分块提示。
+- 09:24 临时 snowfield_course 通过 psql 导入 course-demo.sql，六种夏季装备共 97 件。沙箱请求未连通，重新在本机运行临时 check.py '1|1|3|2'，PASS 0。1 月 3 日过夜 882 元重复创建、模拟支付及取消，1 月 9 日日营 828.80 元待付取消。各自同租期余量 15→13→15，另选营位申请 14 顶均为 409 INVENTORY_INSUFFICIENT，原营位可重订。含两次重订再取消，SQL 共 4 单、8 明细、4 释放、4 租赁取消、1 笔 REFUNDED 882 元。复现步骤见 COURSE_DEMO.md。
+- 09:25 临时 node check.cjs，Chrome 1366 和 390 宽度 PASS 0。预置真实报价购物车，键盘进入租赁，预填 15:00 至次日 11:00，添加两顶帐篷返回结算显示 882 元，无水平溢出。NOT RUN 全浏览器支付、完整无障碍审计及长稳态。报告经 Word 导出 PDF 共 7 页。
+- git diff --check 31ade36 HEAD 无输出，退出 0。

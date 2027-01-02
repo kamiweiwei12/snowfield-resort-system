@@ -951,3 +951,6 @@ project-governance、git-pr、test-evidence 用于分支检查、启动验证与
 ## SC-20270101-ROOM-LOCK
 
 按 project-governance、git-pr 和 test-evidence 核对 test/room-race、工作区差异、联合回归日志和 Surefire 复测报告。只调整事务内锁模式，未改公共契约或页面，contract-change 和 UI 技能不适用。
+
+## SC-20270102-3739
+使用 project-governance、git-pr、test-evidence 核查基线、差异、验收和分支。ui-ux-pro-max 检查表单与结算，documents、pdf 核对报告。无公共契约和迁移变更，contract-change 不适用。
