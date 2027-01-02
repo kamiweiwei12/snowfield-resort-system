@@ -39,12 +39,18 @@ public class OrderQueryApplicationService {
     public OrderDetail findDetail(long orderId, long userId, boolean admin) {
         OrderHeader header = orders.findVisibleOrder(orderId, userId, admin)
                 .orElseThrow(() -> new BusinessException(ErrorCode.ORDER_NOT_FOUND));
-        return new OrderDetail(header, orders.findItems(orderId));
+        return new OrderDetail(header, orders.findItems(orderId), orders.findPackages(orderId));
+    }
+
+    @Transactional(readOnly = true)
+    public OrderPage search(String orderNo, String status, String stayFilter, int page, int size) {
+        return new OrderPage(page, size, orders.countFiltered(orderNo, status, stayFilter),
+                orders.findFiltered(orderNo, status, stayFilter, size, (long) page * size));
     }
 
     public record OrderPage(int page, int size, long totalElements, List<OrderHeader> content) {
     }
 
-    public record OrderDetail(OrderHeader header, List<OrderItem> items) {
+    public record OrderDetail(OrderHeader header, List<OrderItem> items, List<OrderQueryPort.PurchasedPackage> packages) {
     }
 }

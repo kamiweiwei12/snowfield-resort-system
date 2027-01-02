@@ -60,3 +60,15 @@ EXPIRED         -> (terminal)
 - `OccupancyStatus` 转换：`HELD -> CONFIRMED | RELEASED`，`CONFIRMED -> IN_USE | RELEASED`，`IN_USE -> RELEASED`；`RELEASED` 为终态。
 - `VerificationResult` 是 `verification_event.result` 的取值域。同一 `token_id` 至多存在一条 `ACCEPTED` 事件，由部分唯一索引 `UNIQUE(token_id) WHERE result='ACCEPTED'` 在数据库层强制；`REJECTED` 事件不受该约束，可多次记录用于审计。
 - `VerificationStatus` 转换：`UNUSED → USED | VOID`，`USED` 与 `VOID` 为终态。支付成功签发为 `UNUSED`；成功核销改 `USED`；订单取消/退款把 `UNUSED` 改 `VOID`。`PENDING_PAYMENT` 过期订单不签发令牌。没有新增枚举值；V9 的 `failure_code` 是事件列，不是枚举。
+
+### D-035 · 套餐计价
+沿用 V4 pricing_mode 的 FIXED_TOTAL、DISCOUNT_AMOUNT、DISCOUNT_RATE。双人住滑首批只开放 DISCOUNT_RATE，0.10 表示减 10%。复用 LODGING、SKI_TICKET、SKI_LESSON、EQUIPMENT_RENTAL 以及现有支付与订单状态。
+
+### D-036 · discountSource
+优惠来源 PACKAGE 表示套餐，MULTI_DAY 表示连续日优惠。仅用在报价和成交说明中，不增加数据库状态。无优惠的单选和历史订单可省略。
+
+### A38-02 · 履约聚合（更新 §订单状态转换）
+首张票核销或首次取件即 CONFIRMED → IN_USE。混单已有履约且仍有未完成项时，主单保持 IN_USE，包括已履约项与已确认项并存的情况。全部非取消项均 FULFILLED 才转 COMPLETED。单份票一次核销完成时主单在同一事务记录上述两步。票务明细按购买份数汇总 USED，部分使用为 IN_USE，全部为 FULFILLED。
+
+### D-038
+住宿入住时占用和明细 CONFIRMED → IN_USE。退房时占用 IN_USE → RELEASED，明细 IN_USE → FULFILLED。主单复用 A38-02，取消释放不代表退房。

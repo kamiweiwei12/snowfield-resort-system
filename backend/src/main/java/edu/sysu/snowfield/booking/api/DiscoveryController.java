@@ -1,6 +1,11 @@
 package edu.sysu.snowfield.booking.api;
 
 import java.time.OffsetDateTime;
+import java.time.LocalDate;
+import edu.sysu.snowfield.booking.application.BookingApplicationService;
+import edu.sysu.snowfield.booking.application.BookingApplicationService.*;
+import edu.sysu.snowfield.booking.application.CreateLodgingOrderCommand;
+import edu.sysu.snowfield.booking.application.CreateLodgingOrderCommand.*;
 import java.util.List;
 
 import jakarta.validation.Valid;
@@ -33,7 +38,10 @@ public class DiscoveryController {
 
     private final LodgingDiscoveryApplicationService discovery;
 
-    public DiscoveryController(LodgingDiscoveryApplicationService discovery) {
+    private final BookingApplicationService booking;
+
+    public DiscoveryController(LodgingDiscoveryApplicationService discovery, BookingApplicationService booking) {
+        this.booking = booking;
         this.discovery = discovery;
     }
 
@@ -60,34 +68,41 @@ public class DiscoveryController {
                         .toList()));
     }
 
+    @GetMapping("/packages")
+    public ApiResponse<PageResponse<CatalogOffer>> packages(
+            @RequestParam @Positive long campgroundId, @RequestParam LocalDate arrivalDate,
+            @RequestParam(defaultValue = "0") @Min(0) int page,
+            @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
+        var offers = booking.catalog(campgroundId, arrivalDate);
+        int start = (int) Math.min((long) page * size, offers.size());
+        return ApiResponse.ok(new PageResponse<>(page, size, (long) offers.size(),
+                (offers.size() + size - 1) / size, offers.subList(start, Math.min(start + size, offers.size()))));
+    }
+
+    private static <T> List<T> safe(List<T> list) { return list == null ? List.of() : list; }
+
+    private QuoteResponse mixed(QuoteRequest request) {
+        var quote = booking.quote(new CreateLodgingOrderCommand(0, null, null, null,
+                request.lodgingSelections().stream().map(l -> new LodgingLine(positiveId(l.resourceUnitId()),
+                        l.stayMode(), l.startAt(), l.endAt(), l.guestCount())).toList(),
+                safe(request.skiSelections()).stream().map(l -> new SkiLine(positiveId(l.skiSessionId()), l.quantity())).toList(),
+                safe(request.liftSelections()).stream().map(l -> new LiftLine(positiveId(l.liftSlotId()), l.quantity())).toList(),
+                safe(request.equipmentSelections()).stream().map(l -> new EquipmentLine(positiveId(l.equipmentModelId()),
+                        l.startAt(), l.endAt(), l.quantity())).toList(), null, PackageSelection.convert(request.packageSelections())));
+        return new QuoteResponse("CNY", quote.totalAmount(), quote.items().stream().map(item -> {
+            var l = item.selection();
+            return new QuoteItemResponse(Long.toString(l.resourceUnitId()), item.name(), l.stayMode(), l.startAt(),
+                    l.endAt(), l.guestCount(), item.subtotal(), item.subtotal(), item.days().stream()
+                    .map(d -> new DailyPriceResponse(d.serviceDate().toString(), d.amount().toPlainString(),
+                            d.ruleId() == null ? null : d.ruleId().toString(),
+                            d.ruleId() == null ? "基础价" : d.ruleNameSnapshot() + "（" + d.operationSnapshot()
+                                    + "）：" + d.ruleValueSnapshot())).toList(), item.packageIndex(), item.multiDayDiscount());
+        }).toList(), quote.packages(), quote.winterItems());
+    }
+
     @PostMapping(value = "/quotes", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ApiResponse<QuoteResponse> quote(@Valid @RequestBody QuoteRequest request) {
-        rejectUnsupportedSelections(request);
-        var quote = discovery.quote(request.lodgingSelections().stream()
-                .map(line -> new LodgingDiscoveryApplicationService.QuoteLine(
-                        positiveId(line.resourceUnitId()), line.stayMode(), line.startAt(), line.endAt(),
-                        line.guestCount()))
-                .toList());
-        return ApiResponse.ok(new QuoteResponse(quote.currency(), quote.totalAmount().toPlainString(),
-                quote.items().stream().map(item -> new QuoteItemResponse(
-                        Long.toString(item.resourceUnitId()), item.resourceName(), item.stayMode(), item.startAt(),
-                        item.endAt(), item.guestCount(), item.unitPrice().toPlainString(),
-                        item.subtotal().toPlainString(), item.dailyPrices().stream()
-                        .map(day -> new DailyPriceResponse(day.serviceDate().toString(), day.amount().toPlainString(),
-                                day.ruleId() == null ? null : Long.toString(day.ruleId()), day.explanation()))
-                        .toList())).toList()));
-    }
-
-    private static void rejectUnsupportedSelections(QuoteRequest request) {
-        if (notEmpty(request.packageSelections()) || notEmpty(request.skiSelections())
-                || notEmpty(request.liftSelections()) || notEmpty(request.equipmentSelections())) {
-            throw new BusinessException(ErrorCode.PACKAGE_NOT_AVAILABLE,
-                    "当前报价仅开放住宿选择，其他项目将在对应后端模块完成后启用");
-        }
-    }
-
-    private static boolean notEmpty(List<?> values) {
-        return values != null && !values.isEmpty();
+        return ApiResponse.ok(mixed(request));
     }
 
     private static long positiveId(String value) {
@@ -99,10 +114,11 @@ public class DiscoveryController {
         } catch (NumberFormatException ignored) {
             // 转为公开校验错误。
         }
-        throw new BusinessException(ErrorCode.VALIDATION_FAILED, "resourceUnitId必须是正整数ID");
+        throw new BusinessException(ErrorCode.VALIDATION_FAILED, "所选项目必须使用正整数ID");
     }
 
-    public record QuoteResponse(String currency, String totalAmount, List<QuoteItemResponse> items) {
+    public record QuoteResponse(String currency, String totalAmount, List<QuoteItemResponse> items,
+                                List<PackageQuote> packages, List<WinterQuote> winterItems) {
     }
 
     public record AvailabilityResourceResponse(
@@ -113,7 +129,8 @@ public class DiscoveryController {
 
     public record QuoteItemResponse(String resourceUnitId, String resourceName, String stayMode,
                                     OffsetDateTime startAt, OffsetDateTime endAt, int guestCount,
-                                    String unitPrice, String subtotal, List<DailyPriceResponse> dailyPrices) {
+                                    String unitPrice, String subtotal, List<DailyPriceResponse> dailyPrices, Integer packageIndex,
+                                    String multiDayDiscount) {
     }
 
     public record DailyPriceResponse(String serviceDate, String amount, String ruleId, String explanation) {

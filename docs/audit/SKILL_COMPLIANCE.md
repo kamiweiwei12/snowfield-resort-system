@@ -769,7 +769,6 @@
 
 本记录不构成独立 Review；PR #20 仍待所有者本人批准。
 
-
 ## SC-20261223-01
 
 | Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
@@ -781,3 +780,184 @@
 | computer-use | 无 | 不适用：本轮无浏览器/GUI 操作 | 无 | NOT APPLICABLE |
 
 本记录不构成独立 Review；交接文档不改变任何任务的真实完成状态，PR #20 仍待负责人决定。
+
+
+## SC-20261223-02
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | AGENTS、本Skill、DEVELOPMENT、TEAM_TASK_BOARD、ISSUES、Git/GitHub 状态 | 适用：版本发布合并与合并后闭环 | 启动恢复真实分支/保护/review 状态；分类 GIT+TEST+DOC；用户授权后合并；main 复验；同步 AGENTS §7/TEAM_WORKFLOW/DEVELOPMENT/交接说明/任务板/CHANGELOG/审计 | APPLIED |
+| git-pr | 本Skill、AGENTS §15、PR #20/#24 状态、分支保护 | 适用：合并 PR、同步分支、发 PR | 复查 PR #20 APPROVED/CLEAN→GraphQL 失败后确认未合并→REST merge commit；`main` 快进后新建 `docs/post-release-closure`；PR 到 develop（0 批准）并合并；develop→main 文档 PR 提审等待 Approve；未改保护/权限/历史/全局配置 | APPLIED |
+| test-evidence | 本Skill、既有 TE | 适用：main 合并后回归 | 真实重跑并归档默认 21/21、PostgreSQL 249/249、前端 22/22、lint/build PASS，退出码 0；干净库/API 沿用旧归档标 NOT RUN；保留 GraphQL EOF 失败记录 | APPLIED；TE-20261223-02 |
+| contract-change | 无 | 不适用：未修改公共契约 | API/DB/ENUM/业务流程四份事实源未改，Flyway 仍 V1–V10 | NOT APPLICABLE |
+| computer-use | 无 | 不适用：本轮无浏览器/GUI 操作 | 无 | NOT APPLICABLE |
+
+本记录不构成独立 Review；PR #20 的独立 Review 证据是 `Janovo2117` 于 2026-12-23T06:19:24Z 的 APPROVED（review 6474294277）。PR #24 未合并，main 文档发布仍待审。
+
+
+## SC-20261223-03
+
+> 编号说明：原 PR #24 分支内曾使用 `SC-20261223-01`，与 develop 同日条目重号；按追加式规则改号为 `SC-20261223-03`，原文不改写。作者：`Janovo2117`。
+
+| Skill | 状态 | 证据 |
+|---|---|---|
+| project-governance | APPLIED | 核对分支、工作区、任务板与现有问题。修复限定为全局异常映射和接口回归，见 OP-20261223-03。 |
+| git-pr | APPLIED | 核对 `HEAD`、`origin/develop` 与远端分支。本轮检查本地 diff，等待人工审查与集成。 |
+| test-evidence | APPLIED | 保留环境失败、修复前回归失败和修复后通过的结果，见 TE-20261223-03。 |
+| contract-change | NOT APPLICABLE | 使行为符合现有 HTTP 400 和 `VALIDATION_FAILED` 约定。 |
+
+
+## SC-20261223-04
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | AGENTS、本Skill、TEAM_TASK_BOARD、ISSUES、Git/PR 状态 | 适用：PR #24 复核合并 | 启动恢复状态；分类 GIT+TEST+DOC；用户指令授权重开与合并；冲突按追加式规则解决；结束同步任务板/ISSUES/CHANGELOG/TE/OP/SC/开发日志 | APPLIED |
+| git-pr | 本Skill、AGENTS §15、PR #24 状态 | 适用：重开、换基线、合并 | `gh pr reopen 24`→`CONFLICTING`→`git merge-tree` 定位→新建 `fix/api-validation-400-merge` 解决 5 个日志冲突→复核 23/23→合并到 develop；未强推、未改他人提交内容、未改保护 | APPLIED |
+| test-evidence | 本Skill、既有 TE | 适用：复核测试 | 在原作者提交上真实复跑默认 23/23 PASS 并归档；`-Pdb` 标 **NOT RUN** 并说明理由；处理同日 TE/OP/SC 重号 | APPLIED；TE-20261223-03 |
+| contract-change | API_CONTRACT、ISSUES | 不适用：未修改契约 | 仅使实现符合既有 400 `VALIDATION_FAILED` 约定；未改 API/DB/ENUM/业务流程事实源与迁移 | NOT APPLICABLE |
+| computer-use | 无 | 不适用 | 无 | NOT APPLICABLE |
+
+
+## SC-20261223-05
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | AGENTS、本Skill、TEAM_TASK_BOARD、ISSUES、TEST_EVIDENCE、Git 状态 | 适用：任务状态收口 | 启动恢复 develop 基线；分类 DOC+REVIEW；逐条核对验收标准与证据；在最新基线跑全量回归后才改状态；未列入清单的 BK-03 保留原状态并说明 | APPLIED |
+| git-pr | 本Skill、AGENTS §15 | 部分适用：PR #24 收口流程 | `gh pr reopen 24`→换基线解决冲突→新分支 PR #27→合并；未强推原作者分支、未改保护/历史；PR #24 由 GitHub 自动标记 MERGED | APPLIED |
+| test-evidence | 本Skill、既有 TE | 适用：收口回归 | `mvnw.cmd -B -Pdb test` 251/251 PASS 归档到 `mvn-db-test-after-pr24.log`；逐类核对各任务测试；长稳态与浏览器端标 NOT RUN | APPLIED；TE-20261223-04 |
+| contract-change | API_CONTRACT、ISSUES | 不适用：无契约文本变更 | 实现符合既有 400 `VALIDATION_FAILED`；四份事实源与迁移未改 | NOT APPLICABLE |
+| computer-use | 无 | 不适用 | 无 | NOT APPLICABLE |
+
+本记录不构成独立 Review；10 个任务的 DONE 为负责人自审结论，附可复核测试证据。
+
+
+## SC-20261223-06
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | AGENTS、本Skill、TEAM_TASK_BOARD、ISSUES、DECISION_LOG、REQUIREMENTS | 适用：契约变更任务 | 启动检查分支/工作区；分类 DESIGN+FEAT+TEST+DOC；先计划后写；结束同步任务板/ISSUES/CHANGELOG/TE/OP/SC/决策日志 | APPLIED |
+| contract-change | 本Skill、API_CONTRACT、DATABASE_CONTRACT、ENUMS、BUSINESS_FLOWS、CONTRACT_FREEZE、REQUIREMENTS、TEAM_TASK_BOARD、DECISION_LOG | 适用：新增 `OrderItemResponse.equipment` | 读取四份事实源与冻结记录；用 `git log`/`git show` 确认历史来源；写明原因/范围/兼容性/版本/审批状态/影响；**8 项消费者逐条勾选并写明无需修改理由**；F-03 因存在两组合理解释而登记 D-030 `PENDING` 并暂停实现 | APPLIED |
+| git-pr | 本Skill、AGENTS §15 | 适用：feature 分支与 PR | 自 `develop@0f3c427` 派生 `feature/contract-f08-equipment-item`；只暂存明确文件；提交前 `git diff --check`；PR 目标 `develop` | APPLIED |
+| test-evidence | 本Skill、既有 TE | 适用：契约变更验证 | 真实运行定向 22/22 与全量 254/254 并归档；**三轮真实失败与根因完整保留**，未把失败写成通过；前端/干净库/长稳态标 NOT RUN | APPLIED；TE-20261223-05 |
+| computer-use | 无 | 不适用 | 无 | NOT APPLICABLE |
+
+本记录不构成独立 Review；D-029 为负责人自审批准（依据用户本轮指令），D-030 保持 `PENDING` 未实现。
+
+### SC-20261223-D031
+project-governance 启动检查、基线和范围见 OP-20261223-D031。git-pr 按 develop 新分支、本地检查和提交，未合并。test-evidence 见 TE-20261223-06。contract-change 已执行，负责人批准 B；API_CONTRACT、BUSINESS_FLOWS、CONTRACT_FREEZE、TEAM_TASK_BOARD 同步，DATABASE_CONTRACT、DATABASE_DESIGN 无表/关系变动，ENUMS 无新增状态，REQUIREMENTS 原 FR-B/C/D/G 已有目标，无需改写。非独立审查。
+
+## SC-20261224-01
+
+| Skill | 实际读取文件 | 适用性 | 实际执行步骤 | 验证状态 |
+|---|---|---|---|---|
+| project-governance | AGENTS、本Skill、TEAM_TASK_BOARD、ISSUES、审计日志、验收手册、Git 状态 | 适用：人工验收任务 | 恢复真实分支/工作树与 Docker 状态；分类 TEST+DOC；先读手册再逐步验收；只改文档与证据；结束同步 TEST_EVIDENCE/OPERATION_LOG/SC/开发日志/任务板/CHANGELOG/ISSUES | APPLIED |
+| test-evidence | 本Skill、`docs/testing/MANUAL_ACCEPTANCE_GUIDE.md` §7.1 | 适用：验收证据 | 记录环境/基线/命令/退出与真实 DOM+API 结果；保留 11 条 4xx console log-error、fixture 编码异常与失败启动过程；未运行项标 NOT RUN，装备分支标 NOT APPLICABLE | APPLIED；TE-20261224-01 |
+| computer-use | 本Skill | 适用：浏览器人工验收 | 仅查询 Capabilities；因用户已有 Edge 在用，改用独立 Edge profile/CDP 9223 与独立 BrowserContext，未操作或激活用户窗口、未用系统输入；截图存证据目录 | APPLIED |
+| git-pr | AGENTS §6/§15、本Skill | 部分适用：本地提交 | 仅在本轮 `feature/admin-lodging` 上做一次文档/证据提交并跑 `git diff --check`；未 push、未建/合 PR、未改分支保护/历史/全局配置 | APPLIED（只读/本地范围） |
+| contract-change | MANUAL_ACCEPTANCE_GUIDE、相关页面与控制器只读 | 不适用：未改公共契约 | 未改 API/DB/ENUM/业务流程、Flyway 或产品代码；新登记 ISSUE 待裁定 | NOT APPLICABLE |
+
+本记录不构成独立 Review；验收结论属负责人自审证据，Console 4xx 口径问题已如实留待负责人裁定。
+
+## SC-20261224-02
+project-governance、git-pr、test-evidence 见 OP-20261224-02、TE-20261224-02。contract-change 对手册修订不适用（无产品契约变更）。D-030 尚待批准。验收归属负责人，未作独立 Review。
+
+## SC-20261224-03 | D-030
+project-governance 及 git-pr 见 OP-20261224-03；test-evidence 见 TE-20261224-03。contract-change 依据负责人本轮批准，已同步 DATABASE_CONTRACT、API_CONTRACT、BUSINESS_FLOWS、DATABASE_DESIGN、CONTRACT_FREEZE、TEAM_TASK_BOARD 与实现、Springdoc、前端类型、测试；ENUMS 无新状态，REQUIREMENTS FR-G 既有统计范围未变。无独立审查。
+
+## SC-20261224-04
+project-governance、git-pr、test-evidence 见 OP/TE-20261224-04。仅确认验收，contract-change 不适用。无独立 Review。
+
+## SC-20261224-05
+project-governance、git-pr 见 OP-20261224-05，test-evidence 见 TE-20261224-05。contract-change 按 D-032 同步 API_CONTRACT、BUSINESS_FLOWS、CONTRACT_FREEZE、TEAM_TASK_BOARD、前端和测试。数据库契约与设计无表关系变更，ENUMS 无新状态，REQUIREMENTS 已覆盖混合订单，原 DTO 和 Springdoc 接口未改。无独立 Review。
+
+## SC-20261224-06
+project-governance、git-pr、test-evidence 见 OP/TE-20261224-06。验收记录不涉及契约变更，contract-change 随下一单元 D-033 执行。
+
+## SC-20261225-HOME
+project-governance、git-pr、test-evidence 见 OP/TE-20261225-HOME。ui-ux-pro-max 用于首页原型、触控焦点及断点检查，按已选 A 与 Alpine Clarity 实施。contract-change 不适用，复用现有路由、DTO 和接口，未改公共契约。未独立 Review。
+
+## SC-20261225-STAY
+project-governance、git-pr、test-evidence 见 OP/TE-20261225-STAY。ui-ux-pro-max 用于搜索入口、状态和响应式验证。contract-change 不适用，未改公共契约。无独立 Review。
+
+## SC-20261225-WINTER
+project-governance、git-pr、test-evidence 见 OP/TE-20261225-WINTER。ui-ux-pro-max 用于表单标签、导航、首屏与响应式检查。contract-change 不适用，既有接口、枚举、计费和库存语义不变。无独立 Review。
+
+## SC-20261225-CHECKOUT
+project-governance、git-pr、test-evidence 见 OP/TE-20261225-CHECKOUT。ui-ux-pro-max 用于表单、视觉层级和响应式验证。contract-change 不适用，沿用现有 API、状态和计价，无独立审查。
+
+## SC-20261225-ACCOUNT
+project-governance、git-pr、test-evidence 见 OP/TE-20261225-ACCOUNT。ui-ux-pro-max 用于表单、订单布局及响应式检查。contract-change 不适用，未修改公共契约。无独立审查。
+
+## SC-20261225-OPS
+project-governance、git-pr、test-evidence 见 OP/TE-20261225-OPS。ui-ux-pro-max 用于数据布局、响应式与键盘检查。contract-change 不适用，前端类型映射已冻结的 VerificationRequest/Response，未改变契约。无独立审查。
+
+## SC-20261225-SITE
+project-governance、git-pr、test-evidence 见 OP/TE-20261225-SITE。ui-ux-pro-max 用于全站适配、键盘焦点与视觉抽查。contract-change 不适用，未改变字段、接口、权限或数据库。无独立审查。
+
+## SC-20261225-DB11
+project-governance、git-pr、test-evidence 见 OP/TE-20261225-DB11。contract-change 不适用，执行已有 V11，不改契约或迁移。未做 UI 设计修改。无独立 Review。
+
+## SC-20261225-LIVE
+project-governance、git-pr、test-evidence 见 OP/TE-20261225-LIVE。ui-ux-pro-max 用于响应式复核。contract-change 不适用，未改契约。无独立审查。
+
+## SC-20261225-D034
+project-governance、git-pr、test-evidence 见 OP/TE-20261225-D034。contract-change 评估见 D-034，现有契约足够。ui-ux-pro-max 用于 React 日期交互、焦点和响应式视觉复核。无独立审查。
+
+## SC-20261225-D035A
+project-governance、git-pr 见 OP-20261225-D035A；contract-change 对照 2882736、70b581d 和候选稿八项消费者，按第 6 条待确认后实施。test-evidence 见 TE-20261225-D035A。已查 UI/UX Pro Max 无障碍清单，本轮未改界面。未进行独立审查。
+
+## SC-20261225-D035B
+project-governance、git-pr 见 OP-20261225-D035B。contract-change 按 D-035 批准 A 同步八项消费者，保留 v1.0-rc。UI/UX Pro Max 使用 Alpine Clarity 现有规范，运行 design-system 与 React 数据获取检索并检查四档布局、焦点及异常状态。test-evidence 见 TE-20261225-D035B。无独立 Review。
+
+## SC-20261226-D036A
+project-governance 与 git-pr 见 OP-20261226-D036A。contract-change 第 6 条要求选择未决时暂停受影响实现，候选方案与八项消费者见 D-036 设计稿。test-evidence 见 TE-20261226-D036A。ui-ux-pro-max 本单元无需执行，界面和交互未改。无独立审查。
+
+## SC-20261226-D036B
+project-governance 与 git-pr 见 OP-20261226-D036B。contract-change 依据 d71ff77 后确认同步八项消费者，v1.0-rc 不升级。UI/UX Pro Max 沿用 Alpine Clarity，设计检索与 React 检索（后者无结果），核对桌面和手机布局。test-evidence 见 TE-20261226-D036B。无独立审查。
+
+## SC-20261226-AB
+project-governance、git-pr 见 OP-20261226-AB。contract-change 核对既有日期价、套餐及多日报价契约，无新增字段或迁移，D-037 依第 6 条等待范围确认。UI/UX Pro Max 按 Alpine Clarity、React 键盘焦点检索和实机浏览器截图核对。test-evidence 见 TE-20261226-AB。无独立审查。
+
+## SC-20261226-D037
+project-governance、git-pr 见 OP-20261226-D037，test-evidence 见 TE-20261226-D037。UI/UX Pro Max 对照 Alpine Clarity 和 React 表单检索，验证窄屏。contract-change 根据 393e97d 后确认实施。八项核对：API_CONTRACT、BUSINESS_FLOWS、CONTRACT_FREEZE、REQUIREMENTS、TEAM_TASK_BOARD 已同步。DATABASE_CONTRACT 与 DATABASE_DESIGN 复用既有列、主外键和关系，无需修改。ENUMS 复用 DISCOUNT_RATE、PRICE_CHANGED 和既有错误码，无需修改。无独立 Review。
+
+## SC-20261226-D037-E2E
+project-governance、git-pr 见 OP-20261226-D037-E2E。test-evidence 见同编号 TE，UI/UX Pro Max 依现有 Alpine 规范核对移动结算与改价确认。contract-change 不适用，未改变接口、数据库、枚举或流程。无独立审查。
+
+## SC-20261226-A38-FIX
+project-governance 与 git-pr 见 OP-20261226-A38-FIX，test-evidence 见同编号 TE。contract-change 复查 48a5aba、4f69cce 的取消条件及核销流程。八项核对：DATABASE_CONTRACT、API_CONTRACT、BUSINESS_FLOWS、REQUIREMENTS、TEAM_TASK_BOARD 补充互斥和验收；ENUMS 无新值或状态转换，DATABASE_DESIGN 无实体或关系变化，CONTRACT_FREEZE 维持 v1.0-rc，三者无需修改。第 6 条涉及 A38-02，状态聚合待负责人选择。无 UI 改动，ui-ux-pro-max 不适用。未作独立 Review。
+
+## SC-20261226-A3802 | 2026-12-26 | 负责人授权 Codex
+project-governance 核查恢复状态、任务板、开发日志及分支。contract-change 按负责人答复记录 A38-02，更新 API_CONTRACT、DATABASE_CONTRACT、ENUMS、BUSINESS_FLOWS、REQUIREMENTS、TEAM_TASK_BOARD。关系不变，DATABASE_DESIGN 无需调整，CONTRACT_FREEZE 维持 v1.0-rc。无新 DTO 或迁移。git-pr 限同名任务分支，test-evidence 见 TE-20261226-A3802。ui-ux-pro-max 的 React 键盘状态检索无匹配，依现有规范复核顾客页面，前端未改。无独立审查。
+
+## SC-20261226-D033UI | 2026-12-26
+project-governance 检查工作树、任务板、日志和协作。git-pr 限同名分支。contract-change 采用已批准 D-033 与 A38-02，更新 API_CONTRACT、BUSINESS_FLOWS、CONTRACT_FREEZE、REQUIREMENTS、TEAM_TASK_BOARD。无新表、关系或枚举，DATABASE_CONTRACT、DATABASE_DESIGN、ENUMS 无需变化。保留 v1.0-rc。ui-ux-pro-max 检索运营台设计，沿用 React、Ant Design 和既有运营导航。test-evidence 见 TE-20261226-D033UI。无独立审查。
+
+## SC-20261227-D038 | 2026-12-27
+project-governance 复核分支、任务板、开发日志、协作。contract-change 依据负责人确认方案 B，更新 API_CONTRACT、DATABASE_CONTRACT、ENUMS、BUSINESS_FLOWS、CONTRACT_FREEZE、REQUIREMENTS、TEAM_TASK_BOARD。DATABASE_DESIGN 无需修改，表关系未变，保留 v1.0-rc。ui-ux-pro-max 检索酒店运营场景，按既有 React 管理界面及前一轮酒店操作调研实施，不采用营销页布局。git-pr 只同步同名任务分支。test-evidence 见 TE-20261227-D038。无独立审查。
+
+## SC-20261227-A39P1 | 2026-12-27
+project-governance 核对工作树、协作、任务板及开发日志。contract-change 依据负责人同意 P1 修复更新 API_CONTRACT、DATABASE_CONTRACT、BUSINESS_FLOWS、CONTRACT_FREEZE、REQUIREMENTS 和 TEAM_TASK_BOARD。ENUMS 不变，D-002 已规定未归还持续占用，DATABASE_DESIGN 无关系变动。v1.0-rc、OpenAPI 参数、DTO、错误码及迁移不变。ui-ux-pro-max 检索装备运营场景，沿用 React 管理台与 Ant Design 弹窗，复查窄屏与键盘。test-evidence 见 TE-20261227-A39P1。git-pr 只操作同名任务分支。无独立审查。
+
+## SC-20261227-COURSE
+project-governance 检查工作树、任务板、协作与日志。git-pr 仅同步当前任务分支，test-evidence 见 TE-20261227-COURSE。documents 与 pdf 用于本地排版导出和分页验证。contract-change 不适用，未修改公共契约。ui-ux-pro-max 不适用，仅采集现有页面作为报告证据。
+
+## SC-20261227-R40
+project-governance、git-pr、test-evidence 用于分支检查、启动验证与发布。contract-change 不适用，本轮仅改启动工具及文档。ui-ux-pro-max 不适用，无页面改动。未代替协作者审阅。
+
+## SC-20270101-TRIP
+
+按 project-governance、git-pr 和 test-evidence 检查独立工作树、改动与测试输出。沿用装备目录、租期和订单契约，contract-change 不适用。未加载额外 UI 技能，页面复用现有组件。
+
+## SC-20261230-ROOM
+按 project-governance、git-pr 和 test-evidence 检查分支、任务板、既有测试及实际日志。记录失败和复测，候选修复另列。未改公共契约或页面，contract-change 和 UI 技能不适用。
+
+## SC-20270101-ROOM-LOCK
+
+按 project-governance、git-pr 和 test-evidence 核对 test/room-race、工作区差异、联合回归日志和 Surefire 复测报告。只调整事务内锁模式，未改公共契约或页面，contract-change 和 UI 技能不适用。
+
+## SC-20270102-3739
+使用 project-governance、git-pr、test-evidence 核查基线、差异、验收和分支。ui-ux-pro-max 检查表单与结算，documents、pdf 核对报告。无公共契约和迁移变更，contract-change 不适用。
+
+## SC-20270102-IN39
+沿用 project-governance、git-pr、test-evidence。仅处理文档冲突和集成，未再改 UI 或公共契约，无需 contract-change。

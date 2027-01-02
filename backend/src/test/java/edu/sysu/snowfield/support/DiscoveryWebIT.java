@@ -88,6 +88,18 @@ class DiscoveryWebIT {
     }
 
     @Test
+    void endedDayPassCannotBeSearchedOrQuoted() {
+        var past = java.time.LocalDate.now(java.time.ZoneId.of("Asia/Shanghai")).minusDays(2);
+        String start = past + "T01:00:00Z", end = past + "T10:00:00Z";
+        assertError(() -> get("/api/v1/availability/resources?campgroundId=" + campgroundId
+                        + "&stayMode=DAY_PASS&guestCount=2&startAt=" + start + "&endAt=" + end),
+                HttpStatus.BAD_REQUEST, "INVALID_TIME_RANGE");
+        assertError(() -> post("/api/v1/quotes", Map.of("lodgingSelections", List.of(Map.of(
+                        "resourceUnitId", Long.toString(availableUnitId), "guestCount", 2, "stayMode", "DAY_PASS",
+                        "startAt", start, "endAt", end)))), HttpStatus.BAD_REQUEST, "INVALID_TIME_RANGE");
+    }
+
+    @Test
     void publicCatalogAndAvailabilityFilterMaintenanceAndActiveOccupancy() throws Exception {
         JsonNode campgrounds = data(get("/api/v1/campgrounds"));
         assertThat(campgrounds).hasSize(1);
@@ -125,10 +137,10 @@ class DiscoveryWebIT {
     }
 
     @Test
-    void unsupportedQuoteSelectionsFailBeforeAnyWrite() {
+    void unknownSkiSessionFailsBeforeAnyWrite() {
         assertError(() -> post("/api/v1/quotes", quoteBody(availableUnitId,
                         List.of(Map.of("skiSessionId", "1", "quantity", 1)))),
-                HttpStatus.UNPROCESSABLE_CONTENT, "PACKAGE_NOT_AVAILABLE");
+                HttpStatus.NOT_FOUND, "RESOURCE_NOT_FOUND");
     }
 
     private ResponseEntity<String> availability(String resourceKind) {

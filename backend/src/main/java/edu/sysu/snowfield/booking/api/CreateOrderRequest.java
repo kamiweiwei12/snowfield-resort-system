@@ -10,17 +10,16 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
-import tools.jackson.databind.JsonNode;
 
 public record CreateOrderRequest(
         @NotBlank String expectedTotal,
         @NotNull @Valid ContactRequest contact,
         @Size(max = 500) String remark,
-        List<@Valid LodgingSelectionRequest> lodgingSelections,
-        List<JsonNode> packageSelections,
-        List<@Valid SkiSelectionRequest> skiSelections,
-        List<@Valid LiftSelectionRequest> liftSelections,
-        List<@Valid EquipmentSelectionRequest> equipmentSelections) {
+        List<@NotNull @Valid LodgingSelectionRequest> lodgingSelections,
+        @Size(max = 20) List<@NotNull @Valid PackageSelection> packageSelections,
+        List<@NotNull @Valid SkiSelectionRequest> skiSelections,
+        List<@NotNull @Valid LiftSelectionRequest> liftSelections,
+        List<@NotNull @Valid EquipmentSelectionRequest> equipmentSelections) {
 
     public record ContactRequest(
             @NotBlank @Size(max = 64) String name,

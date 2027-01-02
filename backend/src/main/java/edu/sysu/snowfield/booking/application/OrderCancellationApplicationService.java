@@ -57,7 +57,8 @@ public class OrderCancellationApplicationService {
         if (!"PENDING_PAYMENT".equals(order.status()) && !"CONFIRMED".equals(order.status())) {
             throw invalidState(order.status());
         }
-        if (orderCancellation.hasStartedItems(order.orderId())) {
+        // A used ticket is conclusive even if its order item still says CONFIRMED.
+        if (orderCancellation.hasStartedItems(order.orderId()) || verificationService.hasUsedToken(order.orderId())) {
             throw new BusinessException(ErrorCode.INVALID_STATE_TRANSITION,
                     "订单已有开始履约的项目，不能取消");
         }

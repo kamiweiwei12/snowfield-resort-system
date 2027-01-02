@@ -1,0 +1,34 @@
+
+> snowfield-frontend@0.0.0 test
+> node --test src/app/access.test.ts src/app/authRules.test.ts src/app/orderRules.test.ts src/app/paymentRules.test.ts src/app/staySearch.test.ts src/components/feedback/asyncState.test.ts
+
+✔ anonymous visitors are redirected to login (1.0431ms)
+✔ customers can open protected customer routes but not admin routes (0.2782ms)
+✔ admins can open both customer and admin protected routes (0.1369ms)
+✔ sanitizeReturnTo accepts local application paths (0.7374ms)
+✔ sanitizeReturnTo rejects external and backslash paths (0.1403ms)
+✔ password validation follows character and UTF-8 byte limits (0.2002ms)
+✔ only authenticated protected 401 responses expire the session (0.1097ms)
+✔ order filtering is explicitly limited to the current page data (1.7479ms)
+✔ only untouched pending or confirmed orders are cancellable (0.3244ms)
+✔ price explanations use only string lines from the frozen object field (0.1713ms)
+✔ payment retries reuse the key only for the same outcome (1.5538ms)
+✔ only an uncertain network result retains the payment attempt (0.1487ms)
+✔ countdown never becomes negative (0.1717ms)
+✔ overnight search uses the frozen Shanghai check-in and check-out times (1.3644ms)
+✔ day pass stays within one business day (0.1505ms)
+✔ overnight rejects a non-increasing date range (0.3715ms)
+✔ stay search values including campground round-trip through URL parameters (1.2592ms)
+✔ default search starts tomorrow in Shanghai (0.1359ms)
+✔ loading has priority over other states (0.7248ms)
+✔ error is returned after loading completes (0.1173ms)
+✔ empty is returned when a successful response has no items (0.0847ms)
+✔ success is returned when data is available (0.0704ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 160.899

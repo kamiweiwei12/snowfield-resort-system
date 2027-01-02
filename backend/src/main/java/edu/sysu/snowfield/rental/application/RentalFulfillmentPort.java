@@ -10,6 +10,12 @@ public interface RentalFulfillmentPort {
     /** 锁定型号；装备预订与维修必须共用该锁串行化跨表冲突检查。 */
     Optional<RentalReservationPort.EquipmentModel> lockModel(long modelId);
 
+    /** 持有型号锁后，按实物而非原预订区间核查本次发放。 */
+    boolean canIssue(Rental rental);
+
+    /** 与数据库租期和逾期扫描使用同一时钟。 */
+    OffsetDateTime databaseTime();
+
     /** 读取资产型号快照，用于随后按统一顺序锁型号与资产。 */
     Optional<Asset> findAsset(long assetId);
 
@@ -35,10 +41,6 @@ public interface RentalFulfillmentPort {
 
     /** 同步租赁下所有 rental_asset 的状态。 */
     int updateRentalAssetStatus(long rentalId, String status);
-
-    /** 同步订单项履约状态并追加状态历史。 */
-    int transitionOrderItem(long orderItemId, String expectedStatus, String targetStatus,
-                            long operatorId, String reason);
 
     /** 创建维修记录并返回 maintenanceId。 */
     long createMaintenance(long assetId, OffsetDateTime from, OffsetDateTime to,

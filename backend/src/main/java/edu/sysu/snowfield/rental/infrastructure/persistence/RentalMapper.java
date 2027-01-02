@@ -20,6 +20,12 @@ public interface RentalMapper {
 
     @Select("""
             SELECT model_id, campground_id, code, name, tracking_mode, rental_price, deposit_amount, status
+            FROM equipment_model WHERE model_id = #{id}
+            """)
+    EquipmentModel findModel(@Param("id") long id);
+
+    @Select("""
+            SELECT model_id, campground_id, code, name, tracking_mode, rental_price, deposit_amount, status
             FROM equipment_model WHERE model_id = #{id} FOR UPDATE
             """)
     EquipmentModel lockModel(@Param("id") long id);
@@ -45,6 +51,31 @@ public interface RentalMapper {
             FROM equipment_stock es WHERE es.model_id = #{modelId}
             """)
     int bulkTotalMinusMaintenance(@Param("modelId") long modelId);
+
+    @Select("SELECT clock_timestamp()")
+    OffsetDateTime databaseTime();
+
+    // A39: a booking period can end before the physical equipment comes back.
+    @Select("""
+            SELECT COALESCE(sum(quantity), 0) FROM equipment_rental
+            WHERE model_id = #{modelId} AND status IN ('PICKED_UP', 'OVERDUE')
+            """)
+    long outstandingQuantity(@Param("modelId") long modelId);
+
+    @Select("""
+            SELECT count(*)
+            FROM equipment_rental_asset own JOIN equipment_asset a USING (asset_id)
+            WHERE own.rental_id = #{rentalId} AND own.status = 'RESERVED'
+              AND a.model_id = #{modelId} AND a.status NOT IN ('RETIRED', 'RENTED')
+              AND NOT EXISTS (
+                  SELECT 1 FROM equipment_rental_asset other
+                  WHERE other.asset_id = own.asset_id AND other.status IN ('PICKED_UP', 'OVERDUE'))
+              AND NOT EXISTS (
+                  SELECT 1 FROM equipment_maintenance m
+                  WHERE m.asset_id = own.asset_id AND m.status IN ('OPEN', 'IN_PROGRESS')
+                    AND (m.period && own.rental_period OR lower(m.period) <= clock_timestamp()))
+            """)
+    int issuableAssets(@Param("rentalId") long rentalId, @Param("modelId") long modelId);
 
     @Select("SELECT stock_id FROM equipment_stock WHERE model_id = #{modelId} FOR UPDATE")
     Long lockStock(@Param("modelId") long modelId);
@@ -122,6 +153,14 @@ public interface RentalMapper {
     int recordMovement(@Param("m") edu.sysu.snowfield.rental.application.RentalReservationPort.NewMovement movement);
 
     @Select("""
+            SELECT o.order_id FROM customer_order o
+            JOIN order_item i USING (order_id)
+            JOIN equipment_rental r USING (order_item_id)
+            WHERE r.rental_id = #{id} FOR UPDATE OF o
+            """)
+    Long lockOrderForRental(@Param("id") long id);
+
+    @Select("""
             SELECT er.rental_id, er.order_item_id, er.model_id, em.name AS model_name, em.tracking_mode,
                    lower(er.rental_period) AS start_at, upper(er.rental_period) AS end_at,
                    er.quantity, er.status, er.picked_up_at, er.overdue_at, er.returned_at,
@@ -164,6 +203,7 @@ public interface RentalMapper {
             SET status = #{status}, picked_up_at = #{pickedUpAt},
                 returned_at = #{returnedAt}, overdue_at = #{overdueAt}, updated_at = now()
             WHERE rental_id = #{id}
+              AND (#{status} <> 'PICKED_UP' OR (status = 'RESERVED' AND rental_period @> statement_timestamp()))
             """)
     int updateRental(@Param("id") long id, @Param("status") String status,
                      @Param("pickedUpAt") OffsetDateTime pickedUpAt,
@@ -172,24 +212,6 @@ public interface RentalMapper {
 
     @Update("UPDATE equipment_rental_asset SET status = #{status} WHERE rental_id = #{id}")
     int updateRentalAssetStatus(@Param("id") long id, @Param("status") String status);
-
-    @Insert("""
-            INSERT INTO order_item_status_history
-              (order_item_id, from_status, to_status, changed_by, reason)
-            SELECT order_item_id, status, #{target}, #{operatorId}, #{reason}
-            FROM order_item
-            WHERE order_item_id = #{itemId} AND status = #{expected}
-            """)
-    int insertOrderItemTransition(@Param("itemId") long itemId, @Param("expected") String expected,
-                                  @Param("target") String target, @Param("operatorId") long operatorId,
-                                  @Param("reason") String reason);
-
-    @Update("""
-            UPDATE order_item SET status = #{target}
-            WHERE order_item_id = #{itemId} AND status = #{expected}
-            """)
-    int updateOrderItemStatus(@Param("itemId") long itemId, @Param("expected") String expected,
-                              @Param("target") String target);
 
     @Insert("""
             INSERT INTO equipment_maintenance (asset_id, period, status, description, cost)

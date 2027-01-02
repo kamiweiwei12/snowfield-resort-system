@@ -1,6 +1,8 @@
 # 开发计划、环境与风险
 
-## 当前仓库状态（2026-12-03 更新）
+## 当前仓库状态（2026-12-23 更新）
+
+- **2026-12-23 发布闭环**：版本 PR #20 已由协作者 `Janovo2117` 独立 Approve 后合并到 `main`（合并提交 `e190dc2`，评审提交 `ad5b686`，review id `6474294277`，2026-12-23T06:19:24Z）。合并后在 `main@e190dc2` 重跑：后端默认 21/21、真实 PostgreSQL 249/249、前端 22/22、lint 0 error、build PASS（TE-20261223-02，原始日志 `docs/testing/results/2026-12-23/`）。
 
 - 前端设计已于 2026-12-02 经用户授权完成统一：`docs/design/FRONTEND_DESIGN.md` 及 `docs/design/frontend/` 七份附录是唯一实施基线；`FRONTEND_DESIGN_PROPOSAL.md` 与 `FRONTEND_DESIGN_RESEARCH.md` 保留为 `REFERENCE ONLY`。设计 PR #12 已按明确授权合入 `develop`（`33f29d2`），`feature/frontend` 从该提交派生并完成 INF-05 工程地基；不得把基础占位页写成预订或管理业务已完成。
 - 代码核对确认后端已实现 23 个端点；前端可交付性缺口 F-01~F-13 已登记于 `docs/audit/ISSUES.md`，其中 F-02/F-03/F-04/F-06 为 P1 级阻塞，F-13 记录装备公共查询参数未写入 API 契约；**未修改任何公共契约**。
@@ -131,5 +133,5 @@ docker compose up -d db
 ## 第二阶段首批具体任务
 
 - 朱承威：独立完成数据库、后端、前端、滑雪/缆车、装备、测试、报告与集成。
-- `Janovo2117`：仅保留名义协作者身份；可自愿 Review，但不分配阻塞性任务。
+- `Janovo2117`：仓库协作者；2026-12-23 已独立 Approve PR #20 并提交 PR #24（缺参校验修复，未合并）。Review/提交仍为可选，不是阻塞性前置条件。
 - 集成：项目内部与 GitHub `develop` 均不再要求队友批准；负责人仍通过 feature PR 集成，保留管理员保护、禁止强推/删除和完整测试证据。

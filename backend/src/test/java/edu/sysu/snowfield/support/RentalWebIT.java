@@ -155,6 +155,95 @@ class RentalWebIT {
     }
 
     @Test
+    void orderDetailExposesEquipmentProjectionForBulkRental() throws Exception {
+        // D-029 / F-08：BULK 模式的 equipment 子对象，assetCodes 必须为空数组
+        // BULK 单价 100 + 押金 50 = 150/件，2 件共 300.00
+        String orderId = createOrder("rt-proj-bulk",
+                Map.of("equipmentModelId", Long.toString(bulkModelId), "quantity", 2), "300.00");
+        JsonNode equipment = JSON.readTree(get("/api/v1/orders/" + orderId, token(customerId, "CUSTOMER"))
+                .getBody()).get("data").get("items").get(0).get("equipment");
+
+        assertThat(equipment).isNotNull();
+        assertThat(equipment.get("modelId").asText()).isEqualTo(Long.toString(bulkModelId));
+        assertThat(equipment.get("modelCode").asText()).isEqualTo("BULK");
+        assertThat(equipment.get("trackingMode").asText()).isEqualTo("BULK");
+        assertThat(equipment.get("rentalStatus").asText()).isEqualTo("RESERVED");
+        assertThat(equipment.get("quantity").asInt()).isEqualTo(2);
+        assertThat(equipment.get("depositAmount").asText()).isEqualTo("50.00");
+        assertThat(equipment.get("assetCodes")).isEmpty();
+        // 租期必须与数据库中的半开区间一致（按时间点比较，避免时区表示差异）
+        assertThat(OffsetDateTime.parse(equipment.get("rentalPeriod").get("startAt").asText()).toInstant())
+                .isEqualTo(OffsetDateTime.parse(textScalar("SELECT to_char(lower(rental_period) AT TIME ZONE 'UTC',"
+                        + " 'YYYY-MM-DD\"T\"HH24:MI:SS.US') || 'Z' FROM equipment_rental")).toInstant());
+        assertThat(OffsetDateTime.parse(equipment.get("rentalPeriod").get("endAt").asText()).toInstant())
+                .isEqualTo(OffsetDateTime.parse(textScalar("SELECT to_char(upper(rental_period) AT TIME ZONE 'UTC',"
+                        + " 'YYYY-MM-DD\"T\"HH24:MI:SS.US') || 'Z' FROM equipment_rental")).toInstant());
+        // 尚未取件/逾期/归还，三个时间戳均为空
+        assertThat(equipment.get("pickedUpAt").isNull()).isTrue();
+        assertThat(equipment.get("overdueAt").isNull()).isTrue();
+        assertThat(equipment.get("returnedAt").isNull()).isTrue();
+    }
+
+    @Test
+    void orderDetailExposesAllocatedAssetCodesForAssetRental() throws Exception {
+        // D-029 / F-08：ASSET 模式暴露已分配资产编码，按 asset_code 升序
+        // ASSET 单价 200 + 押金 100 = 300/件，2 件共 600.00
+        String orderId = createOrder("rt-proj-asset",
+                Map.of("equipmentModelId", Long.toString(assetModelId), "quantity", 2), "600.00");
+        JsonNode equipment = JSON.readTree(get("/api/v1/orders/" + orderId, token(customerId, "CUSTOMER"))
+                .getBody()).get("data").get("items").get(0).get("equipment");
+
+        assertThat(equipment.get("trackingMode").asText()).isEqualTo("ASSET");
+        assertThat(equipment.get("modelCode").asText()).isEqualTo("ASSET");
+        assertThat(equipment.get("assetCodes")).hasSize(2);
+        assertThat(equipment.get("assetCodes").get(0).asText()).isEqualTo("A-1");
+        assertThat(equipment.get("assetCodes").get(1).asText()).isEqualTo("A-2");
+    }
+
+    @Test
+    void orderDetailExposesOverdueRentalStatusAndTimestamp() throws Exception {
+        // D-029 / F-09：OVERDUE 通过 equipment.rentalStatus 与 overdueAt 暴露给用户
+        // BULK 单价 100 + 押金 50 = 150/件，1 件共 150.00
+        String orderId = createOrder("rt-proj-overdue",
+                Map.of("equipmentModelId", Long.toString(bulkModelId), "quantity", 1), "150.00");
+        payOrder(orderId, "rt-proj-overdue-pay");
+        long rentalId = scalar("SELECT rental_id FROM equipment_rental");
+        // 租期默认在未来：按既有测试的做法把租期移到已开始，才能合法取件
+        execute("UPDATE equipment_rental SET rental_period = tstzrange(now()-interval '2 day',"
+                + " now()+interval '1 day', '[)') WHERE rental_id=" + rentalId);
+        post("/api/v1/admin/equipment/rentals/" + rentalId + "/pickup",
+                token(adminId, "ADMIN"), "rt-proj-overdue-pickup", "{}");
+        execute("UPDATE equipment_rental SET status='OVERDUE', overdue_at=now() WHERE rental_id=" + rentalId);
+
+        JsonNode equipment = JSON.readTree(get("/api/v1/orders/" + orderId, token(customerId, "CUSTOMER"))
+                .getBody()).get("data").get("items").get(0).get("equipment");
+
+        assertThat(equipment.get("rentalStatus").asText()).isEqualTo("OVERDUE");
+        assertThat(equipment.get("overdueAt").isNull()).isFalse();
+        assertThat(equipment.get("pickedUpAt").isNull()).isFalse();
+    }
+
+    @Test
+    void deskPagesAreAdminOnlyAndFilterByExactBusinessKeys() throws Exception {
+        String root = "/api/v1/admin/equipment/";
+        String admin = token(adminId, "ADMIN");
+        String user = token(customerId, "CUSTOMER");
+        for (String path : List.of("rentals", "assets", "maintenance")) {
+            assertError(() -> get(root + path, user), HttpStatus.FORBIDDEN, "ACCESS_DENIED");
+            assertError(() -> get(root + path + "?size=101", admin), HttpStatus.BAD_REQUEST, "VALIDATION_FAILED");
+        }
+        String orderId = createOrder("desk", Map.of("equipmentModelId", Long.toString(assetModelId), "quantity", 1));
+        String number = textScalar("SELECT order_no FROM customer_order WHERE order_id=" + orderId);
+        String rentals = get(root + "rentals?orderNo=" + number, admin).getBody();
+        assertThat(rentals).contains(number, "A-1", "RESERVED").doesNotContain("contact", "tokenCode", "phone");
+        assertThat(JSON.readTree(get(root + "rentals?orderNo=unknown", admin).getBody()).get("data").get("content")).isEmpty();
+        JsonNode page = JSON.readTree(get(root + "assets?page=1&size=1", admin).getBody()).get("data");
+        assertThat(page.get("totalElements").asInt()).isEqualTo(2);
+        assertThat(page.get("content").get(0).get("assetCode").asText()).isEqualTo("A-1");
+        assertThat(get(root + "assets?assetCode=A-2", admin).getBody()).contains("A-2").doesNotContain("A-1");
+    }
+
+    @Test
     void pickupReturnWithDamageCreatesMaintenanceAndMovement() throws Exception {
         String orderId = createOrder("rt-fulfill",
                 Map.of("equipmentModelId", Long.toString(assetModelId), "quantity", 1));
@@ -184,14 +273,19 @@ class RentalWebIT {
         assertThat(scalar("SELECT count(*) FROM inventory_movement WHERE movement_type IN ('RETURN','MAINTENANCE_IN')"))
                 .isEqualTo(2);
         assertThat(textScalar("SELECT status FROM order_item")).isEqualTo("FULFILLED");
+        assertThat(textScalar("SELECT status FROM customer_order")).isEqualTo("COMPLETED");
 
         long maintenanceId = scalar("SELECT maintenance_id FROM equipment_maintenance");
+        String history = "/api/v1/admin/equipment/maintenance?assetCode=A-1";
+        assertThat(get(history, admin).getBody()).contains("A-1", "OPEN", "80.00");
+        assertThat(get("/api/v1/admin/equipment/maintenance?assetCode=A-2", admin).getBody()).doesNotContain("A-1");
         ResponseEntity<String> completed = client().post()
                 .uri("/api/v1/admin/equipment/maintenance/{id}/complete", maintenanceId)
                 .header("Authorization", "Bearer " + admin)
                 .header("Idempotency-Key", "complete-1")
                 .retrieve().toEntity(String.class);
         assertThat(completed.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(get(history, admin).getBody()).contains("COMPLETED");
         assertThat(textScalar("SELECT status FROM equipment_maintenance")).isEqualTo("COMPLETED");
         assertThat(textScalar("SELECT status FROM equipment_asset WHERE asset_id=" + assetId1))
                 .isEqualTo("AVAILABLE");
@@ -289,7 +383,7 @@ class RentalWebIT {
         assertError(() -> post("/api/v1/orders/" + orderId + "/cancel",
                 token(customerId, "CUSTOMER"), "cancel-started", "{}"),
                 HttpStatus.BAD_REQUEST, "INVALID_STATE_TRANSITION");
-        assertThat(textScalar("SELECT status FROM customer_order")).isEqualTo("CONFIRMED");
+        assertThat(textScalar("SELECT status FROM customer_order")).isEqualTo("IN_USE");
         assertThat(textScalar("SELECT status FROM order_item")).isEqualTo("IN_USE");
         assertThat(textScalar("SELECT status FROM equipment_rental")).isEqualTo("PICKED_UP");
     }
@@ -317,6 +411,8 @@ class RentalWebIT {
                 HttpStatus.CONFLICT, "INVENTORY_INSUFFICIENT");
         assertThat(textScalar("SELECT status FROM equipment_rental WHERE rental_id=" + firstRental))
                 .isEqualTo("PICKED_UP");
+        assertThat(textScalar("SELECT status FROM customer_order WHERE order_id=" + firstOrder)).isEqualTo("IN_USE");
+        assertThat(scalar("SELECT count(*) FROM order_status_history WHERE to_status='COMPLETED' AND order_id=" + firstOrder)).isZero();
         assertThat(textScalar("SELECT status FROM order_item WHERE order_id=" + firstOrder))
                 .isEqualTo("IN_USE");
         assertThat(scalar("SELECT count(*) FROM equipment_maintenance")).isZero();
@@ -465,14 +561,111 @@ class RentalWebIT {
 
     /** 模拟顾客到店：把租期窗口平移到“刚过去到现在”，使取件满足 picked_up_at >= lower(rental_period)。 */
     private void arriveNow(long rentalId) throws SQLException {
-        execute("UPDATE equipment_rental SET rental_period = tstzrange(now() - interval '2 hour',"
-                + " now() - interval '1 minute', '[)') WHERE rental_id=" + rentalId);
-        execute("UPDATE equipment_rental_asset SET rental_period = tstzrange(now() - interval '2 hour',"
-                + " now() - interval '1 minute', '[)') WHERE rental_id=" + rentalId);
+        moveWindow(rentalId, "now() - interval '2 hours'", "now() + interval '1 hour'");
+    }
+
+    private void moveWindow(long rentalId, String start, String end) throws SQLException {
+        for (String table : List.of("equipment_rental", "equipment_rental_asset")) {
+            execute("UPDATE " + table + " SET rental_period=tstzrange(" + start + "," + end
+                    + ",'[)') WHERE rental_id=" + rentalId);
+        }
+    }
+
+    private long paidRental(String key, long model, int quantity, String total) throws Exception {
+        String order = createOrder(key, Map.of("equipmentModelId", Long.toString(model), "quantity", quantity), total);
+        payOrder(order, "pay-" + key);
+        return scalar("SELECT max(rental_id) FROM equipment_rental");
+    }
+
+    private ResponseEntity<String> issue(long id) {
+        return post("/api/v1/admin/equipment/rentals/" + id + "/pickup",
+                token(adminId, "ADMIN"), "issue-" + id, "{}");
+    }
+
+    @Test
+    void expiredReservationCannotBeIssued() throws Exception {
+        long id = paidRental("expired", assetModelId, 1, "300.00");
+        moveWindow(id, "now()-interval '2 hours'", "now()");
+        assertError(() -> issue(id), HttpStatus.BAD_REQUEST, "INVALID_STATE_TRANSITION");
+        assertThat(textScalar("SELECT status FROM equipment_rental")).isEqualTo("RESERVED");
+        assertThat(scalar("SELECT count(*) FROM inventory_movement WHERE movement_type='PICK_UP'")).isZero();
+    }
+
+    @Test
+    void sameAssetMustComeBackBeforeNextIssue() throws Exception {
+        checkAdjacentPickups(assetModelId, 1, "300.00");
+    }
+
+    @Test
+    void bulkMustComeBackBeforeNextIssue() throws Exception {
+        checkAdjacentPickups(bulkModelId, 4, "600.00");
+    }
+
+    private void checkAdjacentPickups(long model, int quantity, String total) throws Exception {
+        long first = paidRental("first", model, quantity, total);
+        from = to;
+        to = from.plusDays(1);
+        long next = paidRental("next", model, quantity, total);
+        if (model == assetModelId) {
+            assertThat(scalar("SELECT count(DISTINCT asset_id) FROM equipment_rental_asset")).isOne();
+        }
+        arriveNow(first);
+        assertThat(issue(first).getStatusCode()).isEqualTo(HttpStatus.OK);
+        moveWindow(first, "now()-interval '2 hours'", "now()-interval '1 minute'");
+        moveWindow(next, "now()-interval '30 seconds'", "now()+interval '1 hour'");
+        long movements = scalar("SELECT count(*) FROM inventory_movement");
+        assertError(() -> issue(next), HttpStatus.CONFLICT, "INVENTORY_INSUFFICIENT");
+        assertThat(fulfillmentService.scanOverdue()).isOne();
+        assertError(() -> issue(next), HttpStatus.CONFLICT, "INVENTORY_INSUFFICIENT");
+        assertThat(scalar("SELECT count(*) FROM inventory_movement")).isEqualTo(movements);
+        assertThat(textScalar("SELECT status FROM equipment_rental WHERE rental_id=" + next)).isEqualTo("RESERVED");
+        assertThat(scalar("SELECT count(*) FROM customer_order WHERE status='CONFIRMED'")).isOne();
+        post("/api/v1/admin/equipment/rentals/" + first + "/return", token(adminId, "ADMIN"), "back", "{}");
+        assertThat(issue(next).getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(scalar("SELECT count(*) FROM equipment_rental WHERE status='PICKED_UP'")).isOne();
+    }
+
+    @Test
+    void concurrentPickupsShareOnlyRemainingPhysicalStock() throws Exception {
+        long old = paidRental("old", bulkModelId, 2, "300.00");
+        from = to;
+        to = from.plusDays(1);
+        long a = paidRental("a", bulkModelId, 2, "300.00");
+        long b = paidRental("b", bulkModelId, 2, "300.00");
+        arriveNow(old);
+        issue(old);
+        moveWindow(old, "now()-interval '2 days'", "now()-interval '1 day'");
+        arriveNow(a);
+        arriveNow(b);
+        CountDownLatch start = new CountDownLatch(1);
+        try (ExecutorService pool = Executors.newFixedThreadPool(2)) {
+            List<Future<Integer>> outcomes = new ArrayList<>();
+            for (long id : List.of(a, b)) {
+                outcomes.add(pool.submit(() -> {
+                    start.await();
+                    try {
+                        return issue(id).getStatusCode().value();
+                    } catch (HttpClientErrorException e) {
+                        return e.getStatusCode().value();
+                    }
+                }));
+            }
+            start.countDown();
+            assertThat(List.of(outcomes.get(0).get(30, TimeUnit.SECONDS), outcomes.get(1).get(30, TimeUnit.SECONDS)))
+                    .containsExactlyInAnyOrder(200, 409);
+        }
+        assertThat(scalar("SELECT sum(quantity) FROM equipment_rental WHERE status='PICKED_UP'")).isEqualTo(4);
     }
 
     private String createOrder(String key, Map<String, Object> equipmentSelection) throws Exception {
         ResponseEntity<String> created = postOrder(key, equipmentSelection, "300.00");
+        assertThat(created.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        return JSON.readTree(created.getBody()).get("data").get("id").asText();
+    }
+
+    private String createOrder(String key, Map<String, Object> equipmentSelection, String expectedTotal)
+            throws Exception {
+        ResponseEntity<String> created = postOrder(key, equipmentSelection, expectedTotal);
         assertThat(created.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         return JSON.readTree(created.getBody()).get("data").get("id").asText();
     }

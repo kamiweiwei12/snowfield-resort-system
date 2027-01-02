@@ -241,8 +241,8 @@ class BookingApplicationServiceIT extends AbstractPostgresIntegrationTest {
                 """.formatted(created.orderId()))).isEqualTo(2);
         // 占用：1 条 HELD
         assertThat(scalar("SELECT count(*) FROM lodging_reservation WHERE occupancy_status = 'HELD'")).isEqualTo(1);
-        // 金额 = 基础价 × 2 晚
-        assertThat(new BigDecimal(created.totalAmount())).isEqualByComparingTo("2560.00");
+        // 金额 = 基础价 × 2 晚 × 95%
+        assertThat(new BigDecimal(created.totalAmount())).isEqualByComparingTo("2432.00");
     }
 
     @Test
@@ -261,7 +261,7 @@ class BookingApplicationServiceIT extends AbstractPostgresIntegrationTest {
                 JOIN order_item i ON i.order_item_id = r.order_item_id
                 WHERE i.order_id = %d
                 """.formatted(created.orderId()))).isEqualTo(2);
-        assertThat(new BigDecimal(created.totalAmount())).isEqualByComparingTo("5120.00");
+        assertThat(new BigDecimal(created.totalAmount())).isEqualByComparingTo("4864.00");
     }
 
     @Test
@@ -355,8 +355,8 @@ class BookingApplicationServiceIT extends AbstractPostgresIntegrationTest {
         CreatedLodgingOrder created = bookingService.createLodgingOrder(
                 command("idem-9", line(cabinA, "2027-01-10T15:00+08", "2027-01-12T12:00+08"), null));
 
-        // 1280 × 1.50 × 2 晚
-        assertThat(new BigDecimal(created.totalAmount())).isEqualByComparingTo("3840.00");
+        // 1280 × 1.50 × 2 晚 × 95%
+        assertThat(new BigDecimal(created.totalAmount())).isEqualByComparingTo("3648.00");
     }
 
     @Test
@@ -367,8 +367,8 @@ class BookingApplicationServiceIT extends AbstractPostgresIntegrationTest {
                 command("idem-d007-global-rule",
                         line(cabinA, "2027-01-10T15:00+08", "2027-01-12T12:00+08"), null));
 
-        // resource_type_id/stay_mode 均为 NULL 的规则对同营地 OVERNIGHT 生效：888 × 2晚。
-        assertThat(new BigDecimal(created.totalAmount())).isEqualByComparingTo("1776.00");
+        // resource_type_id/stay_mode 均为 NULL 的规则对同营地 OVERNIGHT 生效：888 × 2晚 × 95%。
+        assertThat(new BigDecimal(created.totalAmount())).isEqualByComparingTo("1687.20");
         assertThat(scalar("""
                 SELECT count(*) FROM price_snapshot_line
                 WHERE order_item_id IN (SELECT order_item_id FROM order_item WHERE order_id = %d)

@@ -1323,7 +1323,6 @@ booking/application/BookingApplicationService  (@Transactional)
 | Git结果 | PR #18/#19/#21 MERGED；PR #20 OPEN+BLOCKED；未强推、未 `reset --hard`、未改历史/保护/权限/身份 |
 | 下一步 | 所有者本人在 GitHub 对 PR #20 点击 Approve 后合并；或在明确授权下单独处理分支保护（属危险操作） |
 
-
 ## OP-20261223-01：协作进度核查与上手说明交付
 
 | 项目 | 记录 |
@@ -1342,3 +1341,227 @@ booking/application/BookingApplicationService  (@Transactional)
 | Git 操作 | 仅 `git fetch origin --prune`（带临时代理参数）。未提交、未推送、未建/合 PR、未审批、未改保护/权限/历史、未冒用身份 |
 | 未处理发现 | 报告封面「报告版本」仍写 `develop 0080c3c`（实际 `5db0b4f`），记入下一轮待办，本轮不改 |
 | 结论 | 交接文档已交付；PR #20 阻塞如实保留，等待负责人决定路径 |
+
+
+## OP-20261223-02：PR #20 独立批准后合并、main 回归与协作者定位同步
+
+| 项目 | 记录 |
+|---|---|
+| 日期 | 2026-12-23 14:40–16:20 +08:00（Asia/Taipei） |
+| 分类 | GIT + TEST + DOC |
+| 启动 | 本地 `release/2026-12-22@ad5b686`；工作树有 1 个非本轮产生的未提交修改 `docs/COLLABORATION_HANDOFF.md`（「唯一执行负责人」→「执行负责人」、「名义协作者」→「协作者」） |
+| 核查 | PR #20 OPEN / `reviewDecision=APPROVED` / `mergeStateStatus=CLEAN`；`Janovo2117` 于 2026-12-23T06:19:24Z 对头提交 `ad5b686` 给出 APPROVED（review 6474294277） |
+| 用户授权 | 「授权，继续」：授权以 merge commit 合并 PR #20，并授权更新 AGENTS §7/TEAM_WORKFLOW 等协作定位，把 `Janovo2117` 记为有真实协作记录的协作者 |
+| 合并 | `gh pr merge 20 --merge` → GraphQL `EOF`，退出码 1；复查 PR 仍 `merged=false` 后改用 `gh api --method PUT .../pulls/20/merge -f merge_method=merge` → `merged=true`，sha `e190dc2...`；mergedAt 2026-12-23T07:09:19Z |
+| 本地同步 | 把未提交的 handoff 措辞改动备份到临时 diff 后还原 → `git switch main` → `git pull --ff-only`（b9a6313→e190dc2）→ 新建 `docs/post-release-closure` 分支承载本轮文档 |
+| 分支分歧 | 合并后 `origin/develop...origin/main` = `0 3`；另发现 `feature/api-validation-400` 分支与 `Janovo2117` 的 PR #24（已批准后关闭未合并） |
+| 环境 | Docker 引擎未运行；启动 Docker Desktop 后 `docker info` = 29.6.1；`snowfield-db` healthy，5533→5432；`scripts/test-db-init.ps1` → already exists |
+| 测试 | 在 `main@e190dc2` 重跑后端默认 21/21、PostgreSQL 249/249、前端 22/22、lint 0/0、build PASS；日志 `docs/testing/results/2026-12-23/` |
+| 文档 | `AGENTS.md` §7、`TEAM_WORKFLOW.md`、`DEVELOPMENT.md`、`COLLABORATION_HANDOFF.md`、`TEAM_TASK_BOARD.md`、`COURSE_REPORT_DRAFT.md` 封面、`ISSUES.md`、`CHANGELOG.md`、TE/OP/SC、开发日志 |
+| Git/GitHub 操作 | 合并 PR #20（REST，merge commit）；新建 `docs/post-release-closure` 并推送；向 `develop` 发文档同步 PR #25 并合并（develop 批准数 0）；向 `main` 发文档发布 PR 并请 `Janovo2117` 审阅（待 Approve）；未改保护/权限/历史/全局配置 |
+| 未解决 | PR #24 关闭未合并（`ISSUE-20261222-01` 仍 OPEN）；main 文档发布 PR 需再次 Approve；报告封面「指导教师/班级」待填；JMeter 长稳态 NOT RUN |
+
+
+## OP-20261223-03：JDK 21 与必填查询参数修复（PR #24 原作者记录）
+
+> 编号说明：该条目原使用 `OP-20261223-01`，与 develop 上同日协作核查条目重号；按追加式规则改号为 `OP-20261223-03`，原文不改写。
+
+- 分支基线为 `feature/api-validation-400@5db0b4f`，与本地和远端 `develop` 同点，开始时工作区干净。作者：`Janovo2117`。
+- 安装 Microsoft OpenJDK 21 Windows x64 ZIP 并验证官方 SHA-256，`java -version` 与 `javac -version` 均报告 21.0.13.1。用户环境变量写入受 Windows 注册表访问限制，Maven 使用进程级 `JAVA_HOME` 和 `Path`。
+- 为 Spring 必填查询参数异常补充统一 400 响应，并用 MockMvc 验证资源类型接口。复现与回归证据见 TE-20261223-03。
+- 本轮交付为本地分支改动，待人工审查与集成。任务板无独立条目，状态在 `ISSUES.md` 中跟踪。
+
+
+## OP-20261223-04：重开 PR #24、换基线解决冲突并合并
+
+| 项目 | 记录 |
+|---|---|
+| 日期 | 2026-12-23 16:05–16:40 +08:00（Asia/Taipei） |
+| 分类 | GIT + TEST + DOC |
+| 授权 | 用户指令「重开 PR #24 复核后合并（改动已在分支上）处理 ISSUE-20261222-01（低风险、不改契约）」 |
+| 启动 | 本地 `develop@e0870b7`，工作树干净；PR #24 原为 `CLOSED`，头提交 `92b6b1a` 基于 `5db0b4f` |
+| 复核 | 代码审阅：`GlobalExceptionHandler` 新增 `MissingServletRequestParameterException → VALIDATION_FAILED`；`CatalogControllerTest` 覆盖缺参 400 与合法参数 200；错误码符合 API 契约 400 约定 |
+| 重开 | `gh pr reopen 24` 退出码 0；状态 `OPEN`，但 `mergeable=CONFLICTING` |
+| 冲突分析 | `git merge-tree --write-tree origin/develop 92b6b1a` → 5 处冲突，全部为追加式日志；两个代码文件无冲突 |
+| 冲突解决 | 新建 `fix/api-validation-400-merge`（自原作者分支），`git merge origin/develop`，逐文件按「双方记录全保留、按时间排序」解决；发现 PR 侧 `TE/OP-20261223-01` 与 develop 同日条目重号，按追加式规则改号 `TE/OP-20261223-03` 并加编号说明，不删改原文 |
+| 复审 | 在 `92b6b1a` 上 `mvnw.cmd -B test` → 23/23 PASS，退出码 0 |
+| 合并后 | 合并提交合入 `develop`；`ISSUE-20261222-01` 置为 CLOSED |
+| 未执行 | 真实 PostgreSQL `-Pdb` 本轮 **NOT RUN**；计划在下一次全量回归确认 web 契约无 500 依赖 |
+
+
+## OP-20261223-05：IN_REVIEW 任务收口（DB-01~04、BK-01~02、SKI-01、LIFT-01、VER-01、EQ-01）
+
+| 项目 | 记录 |
+|---|---|
+| 日期 | 2026-12-23 16:16–16:30 +08:00（Asia/Taipei） |
+| 分类 | DOC + REVIEW |
+| 授权 | 用户指令「收口 6 个停留在 IN_REVIEW 的任务（DB-01~04、BK-01~02、VER、SKI、LIFT、EQ-01）」 |
+| 启动 | 本地 `develop`，已 `pull --ff-only` 至含 PR #27（`3f55d80`）的最新提交 |
+| 证据核对 | 逐条比对任务板验收标准与 `TEST_EVIDENCE.md` 既有条目（TE-20261127-01/02、TE-20261201-05~14）；确认 BK-03 不在本次范围并显式保留其 IN_REVIEW 状态 |
+| 在最新基线复验 | 合并 PR #24 后在 `develop` 运行 `mvnw.cmd -B -Pdb test` → **251/251 PASS**，逐个确认各任务对应测试类均通过（见 TE-20261223-04） |
+| 状态变更 | DB-01、DB-02、DB-03、DB-04、BK-01、BK-02、SKI-01、LIFT-01、VER-01、EQ-01 → **DONE**，每条注明收口的测试类与证据编号 |
+| 未变更 | BK-03 保持 IN_REVIEW（长稳态 NOT RUN）；UI-02、UI-03 保持 IN_PROGRESS；PKG-01、RPT-01 保持 TODO；PERF-01 保持 IN_PROGRESS |
+| 审查性质 | 负责人自审，**不是**独立第二人 Review；任务板与证据均如实标注 |
+| 风险 | 无代码改动；仅状态与证据引用变更。开工前若已有他人认领需复核，本轮确认无 |
+
+
+## OP-20261223-06：contract-change 实施 F-08/F-09 与 F-03 口径待决
+
+| 项目 | 记录 |
+|---|---|
+| 日期 | 2026-12-23 20:00–21:00 +08:00（Asia/Taipei） |
+| 分类 | DESIGN + FEAT + TEST + DOC |
+| 授权 | 用户指令「走 contract-change 做 F-03→RPT-01，或 F-06+F-08」二选一 |
+| 选择与理由 | 选 **F-08（附 F-09）**：可由既有结构与已批准语义直接推导，无口径歧义；F-06（管理端装备查询列表）属新增端点、F-03 属统计口径未定，均不在本轮授权的最小范围内 |
+| F-03 处理 | 按 `contract-change` 第 6 步登记 **D-030 为 `PENDING`**：`REQUIREMENTS.md` FR-G 只给方向未定口径，收入/入住率各存在两种合理解释，暂停实现并列出四项待决事项 |
+| 契约变更 | 仅 `docs/API_CONTRACT.md` 的 `OrderItemResponse` 增 `equipment` 子对象 + 语义段；8 项消费者逐条核对，其中 6 项写明「无需修改」理由（见 D-029） |
+| 实现 | `OrderQueryMapper`（LEFT JOIN `equipment_rental`/`equipment_model` + `string_agg` 子查询）、`OrderQueryAdapter`、`OrderQueryPort`、`OrderResponse`、`OrderController` |
+| 失败与修复 | 三轮真实失败均保留：`array_agg` 类型映射导致订单详情 500（连原有测试一起挂）→ 改 `string_agg`；测试期望总额与取件时机错误 → 修正；时间格式非 ISO → `to_char` 比对。详见 TE-20261223-05 |
+| 测试 | 定向 `RentalWebIT` **22/22 PASS**；全量 PostgreSQL **254/254 PASS**，退出码 0；日志 `docs/testing/results/2026-12-23/mvn-db-test-f08.log` |
+| 未改 | Flyway 迁移（仍 V1–V10）、数据库结构、公共枚举、前端 |
+| 审查性质 | 负责人自审，非独立 Review；D-029 批准证据为用户本轮指令 |
+
+## OP-20261223-D031 | 住宿管理
+21:56 +08:00 起，develop 5cf4035 干净，常规 fetch 先遇权限限制、再遇 10808 拒绝；仅命令级 git -c http.proxy= fetch origin 与 pull --ff-only 成功。新建 feature/admin-lodging，负责人批准 D-031 B 及专用测试库。容器已运行，无需启动。按订单、资源、价格归属接入，保留 V1–V10。定向测试及回归见 TE-20261223-06。
+更正历史状态：gh pr view 24 确认 2026-12-23T08:16:28Z MERGED，84998db。#26 已存在，develop → main，REVIEW_REQUIRED。未操作远端写入。
+
+22:10 +08:00 完成本地代码、契约、报告增量和手册 §7.1；回归及首次失败见 TE-20261223-06。git diff --check exit 0，只有换行转换提示。未变更数据库结构、全局代理或分支保护。
+
+## OP-20261224-01：按人工验收指南 §7.1 执行 D-031 住宿管理验收
+
+| 项目 | 记录 |
+|---|---|
+| 日期 | 2026-12-24 14:11–14:40 +08:00（Asia/Taipei） |
+| 分类 | TEST + DOC（只做验收与证据归档；无产品代码、契约、迁移改动） |
+| 授权 | 用户直接指令「D:\...\MANUAL_ACCEPTANCE_GUIDE.md 按照人工验收指南 7.1 一步步验收」 |
+| 启动 | 分支 `feature/admin-lodging` @ `fddea8a`，与本轮起点一致；工作树仅本轮新产生的未跟踪 `scripts/demo/` 验收脚本与截图 |
+| 环境恢复 | 跨日恢复时 Docker Desktop 未运行、后端/前端/CDP 均已停；启动本机 Docker Desktop 后 `snowfield-db` healthy（5533→5432）；重启后端与前端（Vite 5173）、重开独立 Edge CDP 9223 会话。未改全局/仓库 Git 配置，未碰用户既有 Edge 窗口 |
+| 数据准备 | 只操作 `snowfield_test`：应用 `scripts/jmeter/create-order-fixture-setup.sql`；注册一次性顾客与管理员账户，按 §7 SQL 为管理员授 ADMIN。发现并按手册命令执行时 fixture 中文名因 PowerShell 管道 ANSI 转码变乱码，用 UPDATE 显式 COMMIT 改回正确显示名后继续（记 `ISSUE-20261224-01`，未改 fixture 文件） |
+| 执行 | 浏览器逐步完成 §7.1 第 1–6 步：顾客下单¥1,280.00 + 模拟失败/成功 + 刷新；管理员独立上下文查单/查详情（无代付按钮）；资源营地→2027-12 日历（已确认、查看订单#1）→停用/维修均 409 拒绝；新增 1580.00/priority100 规则 → 重复规则 409 冲突无重复 → 编辑 1680.00 后原订单仍 1280.00；取消订单（退款提示）→ 占用 RELEASED、日历清空 → 顾客重新报价 ¥1,680.00 → 维修期 0 可用/报价 404 → 恢复 ACTIVE → 停用规则 → 报价回 ¥1,280.00；CUSTOMER 访问管理路由全部跳 `/admin/forbidden`，5 个管理 API 全 403 `ACCESS_DENIED` |
+| 结果 | **§7.1 六步功能 PASS**；无 JS 异常/白屏/5xx/越权成功/重复支付或取消/金额不一致。浏览器自动 `log-error` 11 条（1 条为探测不存在端点的脚本错误；10 条为故意反向用例 409×3/404×2/403×5）已如实记录并登记 `ISSUE-20261224-02` 待澄清 §10 口径 |
+| 结束状态 | order CANCELLED、payment FAILED+REFUNDED、reservation RELEASED、resource ACTIVE、测试价格规则 id=1 `enabled=false`（1680.00/priority100）；未执行 §9 cleanup（保留证据） |
+| 未运行 | §8 自动化门禁、干净库重建、JMeter 长稳态、§9 cleanup（不在 §7.1 范围；自动化引用 TE-20261223-06） |
+| 证据 | `docs/testing/results/2026-12-24/manual-d031/`（SUMMARY.md、acceptance-state.json（已移除 JWT storage）、27 张截图）；TE-20261224-01 |
+| 文档同步 | `TEST_EVIDENCE.md`（TE-20261224-01）、`ISSUES.md`（ISSUE-20261224-01/02）、`TEAM_TASK_BOARD.md`（UI-03 验收记录，状态仍 IN_PROGRESS）、`CHANGELOG.md`、`development-log/2026-12.md`、本文件、`SKILL_COMPLIANCE.md` |
+| 安全边界 | 未执行危险 Git 操作；未改分支保护/权限/历史；未提交真实口令或 JWT；本地 `acceptance.properties` 等含配置的临时文件不入库 |
+| Git | 文档与证据在 `feature/admin-lodging` 本地提交（见下）；未推送、未建/合 PR |
+
+## OP-20261224-02 | D-031 手册与验收结论
+14:38 +08:00 起，feature/admin-lodging@d34dded 干净，git -c http.proxy= fetch origin 后相对 origin/develop 领先 2、落后 0，gh pr list 仅 #26。负责人反馈六步验收通过，按 TE-20261224-01 澄清两项手册问题并同步报告。只做字节传输及文档检查（TE-20261224-02），未执行 fixture 或清理。
+
+## OP-20261224-03 | 集成及 RPT-01
+负责人批准推送、建 PR、检查通过合入 develop。git diff --check origin/develop...HEAD exit 0，#30 CLEAN、无 CI，基于 TE-20261223-06、TE-20261224-01/02，gh pr merge 30 --merge 固定 1ebd280，MERGED dfd6ac5。fetch、pull --ff-only、祖先检查后新建 feature/reporting-dashboard。计划隔离 PG16 从空库 V1→V11 运行测试，前端 test/lint/build。保留原 5533。
+
+14:51 +08:00，TE-20261224-03 两次临时库验证完成；前端 lint 修复后通过。未使用原验收库。D-030 本地提交，未推送或合并。
+
+## OP-20261224-04 | 看板验收
+负责人确认通过，记录 TE-20261224-04。git -c http.proxy= fetch origin 后分支领先 develop 1，落后 0，工作区干净，gh pr list 仅 #26。继续前核对冬季 API 和报价缺口。
+
+## OP-20261224-05 | 冬季顾客端
+14:57 +08:00，负责人确认推送和检查通过合入 develop。#31 CLEAN 无 CI，基于 TE-20261224-03/04 及 diff 检查，gh pr merge 31 --merge 固定 06cc5d5，MERGED bef16f2。fetch、pull --ff-only、祖先检查后建 feature/winter-checkout。计划核对冬季目录及统一结算、运行前端 test/lint/build 和隔离测试。
+
+15:10 +08:00 完成 D-032，测试记录 TE-20261224-05。git diff --check exit 0，无空白错误，换行转换提示。冬季分支仅本地提交，未改 main 或原验收库。
+
+## OP-20261224-06 | 冬季验收
+负责人确认验收及检查通过后合入 develop。fetch 后领先 1 落后 0，工作树干净，远端仅 #26。冬季任务改用 UI-05，避免与原设计 UI-04 重号。
+
+## OP-20261225-HOME | 2026-12-25 +08:00
+负责人选择 A 并要求继续。11:41 直连 fetch，原功能分支与上游 0/0，切换 develop 并 pull --ff-only，创建 feature/alpine-home（8c0f23a），仅复制四张已选原型摄影。13:41 恢复时 fetch 后仍为 0/0。修改 C-01、共享导航和住宿表单，未改 API、数据库或依赖。仅暂存首页相关文件，不纳入 scripts/demo 未跟踪内容。按同名任务分支同步，未合并。
+
+## OP-20261225-STAY | 2026-12-25 14:33–14:38 +08:00
+负责人指示继续 A 的住宿列表和详情优化。feature/alpine-home@fdb82c5 与上游 0/0，基于 develop 多首页一提交，继续同一前端工作单元。复用既有 API、报价、购物车和 checkout。未改数据库、公共契约或依赖，不包含 scripts/demo 本地资料。仅向同名分支同步。
+
+## OP-20261225-WINTER | 2026-12-25 14:42–14:46 +08:00
+负责人同意延续 A 方案至冬季。fetch 后 feature/alpine-home@ef487bd 与上游 0/0，基于 develop 多同组首页及住宿两次提交。复用已有摄影及接口，改 WinterPage、前端时间与预估辅助函数、样式和测试。未改数据库和依赖。仅同步同名分支，排除 scripts/demo 本地资料。
+
+## OP-20261225-CHECKOUT | 2026-12-25 15:34–15:39 +08:00
+负责人同意继续购物车、结算与模拟支付。feature/alpine-home@b4e4bea fetch 后与同名分支 0/0，基于 develop 多三次同组 UI 提交。调整顾客端两页及样式、时间边界测试，沿用既有接口和幂等规则。仅同步同名功能分支，不纳入 scripts/demo 本地资料。
+- 17:13 +08:00 恢复。首次暂存因自动审批额度用尽未执行。负责人要求继续后重新 fetch，确认原 HEAD 与远端分歧 0/0，重新核验提交范围。
+
+## OP-20261225-ACCOUNT | 2026-12-25 17:50–17:57 +08:00
+负责人同意延续 A 方案至登录、注册、订单与详情。feature/alpine-home@932783b fetch 后与同名远端 0/0，相比 develop 0/4。调整页面、共享品牌和样式。保留原权限、取消和核销规则。仅同步同名功能分支，排除 scripts/demo 本地文件。
+
+## OP-20261225-OPS | 2026-12-25 19:11–19:18 +08:00
+负责人批准继续运营后台。feature/alpine-home@542ab28 fetch 后同名分支 0/0、相对 develop 0/5，gh 未列出本分支 PR。调整后台布局、报表、订单、住宿、库存及核销。参考 ea95717 的核销表单、请求和类型，核对当前分支契约后复用，未合并履约分支或引入其后端改动。后续集成须核对重叠路由及类型。排除 scripts/demo，仅同步同名功能分支。
+
+## OP-20261225-SITE | 2026-12-25 20:36–20:42 +08:00
+负责人同意全站审查。feature/alpine-home@574ce1b fetch 后同名远端 0/0、相对 develop 0/6，gh 未列出同分支 PR。仅改前端与文档，去除内部占位说明，复用已冻结查询和原权限。未启动后端、执行迁移或操作业务数据。仅同步同名功能分支，排除 scripts/demo。
+
+## OP-20261225-DB11 | 2026-12-25 22:00–22:16 +08:00
+负责人明确授权备份、V11、演示数据和业务闭环。feature/alpine-home@3904afc fetch 后 0/0，无同分支 PR。本机 snowfield-db:5533 的 snowfield_test 备份到用户 LocalAppData 下 Snowfield/Backups/20261225-2200，恢复至临时隔离容器。使用同提交临时编译副本去掉 EnableScheduling，禁 SQL 初始化，Flyway 正常校验。先在恢复副本演练，再升级目标。Docker 中途停止，重新启动后核对备份、端口、V10、1 笔订单及无其他连接，才迁移。没有执行 demo-seed.sql 的删除段。默认库未改。
+- 演示目录采用单事务，限定 snowfield_test、V11、营地 1/main 且此前无住宿类型和装备。按 demo-seed.sql 住宿目录定义追加 5 种类型、10 种模式关联、15 单元、105 条开放规则。新增双板套装 BULK 8 套，按次租金 100、押金 50 元。2026-12-26 至 2027-01-24 每日各加滑雪日票、课程、缆车一个时段。未修改既有订单、账号或价格规则。
+- 关闭临时后端，临时恢复容器已退出并移除，目标容器健康。回退时先单独恢复备份校对，覆盖原库需另行授权。仅提交审计文档，不上传数据库、日志、凭据或本地演示文件。
+
+## OP-20261225-LIVE | 2026-12-25 22:24–22:26 +08:00
+负责人同意启动完整前后端并浏览器验收。feature/alpine-home@c882d42 fetch 后同名分支 0/0，无对应 PR。从 5533 snowfield_test 经 pg_dump 流式恢复至临时 PostgreSQL 16，启用完整后端及 Vite，仅回环地址，保留运行供体验。原库不写入。无代码变更，截图与临时账号不入库。
+
+## OP-20261225-D034 | 2026-12-25 22:40–22:44 +08:00
+负责人同意分期实施。fetch 后 feature/alpine-home@9a2f255 与同名上游 0/0，origin/develop 独有 0，本分支独有 9，延续现有住宿页面。记录 D-034 后实施前端及演示脚本。仅临时副本 snowfield_test 通过 psql 设置会话 snowfield.preview = on 后执行 scripts/demo/alpine-prices.sql。首次匹配不到旧示例代码，事务退出，核实 main 后成功。未写原库。仅提交本单元，排除 D033 临时文件，不合并。
+
+## OP-20261225-D035A | 2026-12-25 22:48 +08:00 | DESIGN / DOC
+负责人同意继续 D-035。fetch 后 Alpine 6b4c1c5 与上游 0/0，develop 独有 0，Alpine 独有 10。仅有无关 D033 演示文件未跟踪。gh 显示 kamiweiwei12，开放 PR 仅 #26，套餐 Issue 搜索无结果，未见 Alpine CI 记录。保留原预览，在独立工作树从 develop 拉取 ff-only 后创建 feature/stay-ski-packages@8c0f23a。先提交候选设计，原库、旧迁移及已冻结行为不变。
+
+## OP-20261225-D035B | 22:58 +08:00
+FEAT/DB。feature/stay-ski-packages@b6cbf27 工作树干净，fetch 同名上游 0/0，develop 0/1，当前开放 PR #26 无关。按批准的 A 实施 V12、报价、订单与界面。仅隔离 PostgreSQL，不改原库或原预览。
+
+### OP-20261225-D035B | 23:13 +08:00
+已按 D-035 接入报价、统一订单与顾客端。隔离测试容器 snowfield-d035-tests 与预览容器 snowfield-d035-preview 分开，临时预览仅绑定回环 5185/8095。未改原预览、原库或旧迁移。见 TE-20261225-D035B。只同步同名任务分支，不合并。回退先停用套餐入口和目录，保留历史可读能力。
+
+## OP-20261226-D036A | 08:19 +08:00
+D-035 后负责人回复「继续」。feature/stay-ski-packages@7edd985 干净，fetch 后上游 0/0，develop 0/2，开放 PR 仅 #26，多日 Issue 和该分支 CI 查询无结果。延续同一价格与套餐工作，先实现独立阶梯计算与测试，不动数据库或交易入口。商品范围与公共契约单独确认。
+
+### OP-20261226-D036A | 08:22 +08:00
+新增 MultiDayDiscount、边界单测和候选设计。未接入线上或演示报价。检查限定文件与敏感信息，仅同步现有套餐分支，不合并。回退可独立撤销本单元。
+
+## OP-20261226-D036B | 12:29 +08:00
+feature/stay-ski-packages@d71ff77 干净，fetch 上游 0/0，develop 0/3。gh 登录 kamiweiwei12，开放 PR 仅 #26，无多日 Issue 或本分支 CI 结果。延续同一分支。Docker Desktop 未运行，启动后创建独立测试与预览容器。原库只读。
+
+### OP-20261226-D036B | 12:38 +08:00
+复用 booking 下单计价流程实现只读报价，按服务日分摊优惠，沿用 V12。独立测试库 snowfield-d036-tests 与 snowfield-d036-preview 分离。仅本机预览使用 5186/8096。见 TE-20261226-D036B。回退须保持已成交订单的说明可读。仅同步同名任务分支，不合并。
+
+## OP-20261226-AB | 2026-12-26 12:41–12:49 +08:00
+负责人同意继续整合并检查 D-037。核对恢复状态、任务板、开发日志、设计与契约。直连 fetch，两个源分支均与上游 0/0，原工作区演示文件未动。独立工作树 develop 快进检查 8c0f23a，新建 feature/alpine-booking，快进到 6b4c1c5，合入 86a8374，保留双方日志并整合前端。仅连接 D036 演示副本，关闭 Flyway。核对完整差异、敏感信息和测试后仅同步任务分支。不操作 PR、主线、保护或协作者。
+
+## OP-20261226-D037 | 2026-12-26 12:51–12:59 +08:00 | 契约、后端、前端、中风险
+负责人同意 393e97d 的最小范围。恢复任务板、开发日志、决策、分支与 GitHub，直连 fetch 后 feature/alpine-booking 与上游 0/0，develop 在其历史内，工作区干净。继续同一预订单元。先登记 D-037 再实现管理 API 与页面。专用容器测试后，重启本轮 8097 演示后端，关闭迁移。完整差异和敏感信息复核后仅同步同名分支。未修改全局配置、主线、PR、账号权限或他人文件。
+
+## OP-20261226-D037-E2E | 2026-12-26 14:04–14:10 +08:00
+负责人同意全链路验收。核对任务板、日志、契约、预览和 GitHub。fetch 后 feature/alpine-booking@3b2517e 与上游 0/0，工作树干净。仅临时副本写入，管理员和顾客会话隔离。见 TE-20261226-D037-E2E。清理时核对进程命令行和临时容器 ID。仅同步手册和证据，不变更主线或 PR。
+
+## OP-20261226-A38-FIX | 2026-12-26 22:19–22:29 +08:00
+负责人同意继续第一阶段。恢复任务板、开发日志、A38 审计及契约。fetch 后 feature/alpine-booking@6b763b0 与上游 0/0。保留原工作树 8 份本地审计文件，独立工作树 develop 快进检查 8c0f23a，新建 feature/verification-refund 并快进至 6b763b0。仅后端、测试和文档，未触碰演示数据或运行中的预览。差异和敏感信息检查后仅同步同名修复分支。不操作 PR、主线或保护。
+
+## OP-20261226-A3802 | 2026-12-26 +08:00 | 负责人授权 Codex
+feature/verification-refund 起点 a5837b9，fetch 后同名远端 0/0，独立工作树干净。负责人确认部分核销及混单取件后，先同步契约，再统一主单锁、履约转换及历史。高风险涉及退款与并发，验证见 TE-20261226-A3802。只用专用测试库与临时副本，保留原预览。检查完整差异和敏感信息，仅提交及同步本任务分支，不合并。
+
+## OP-20261226-D033UI | 2026-12-26 +08:00
+负责人同意接入 D-033 并修复取件。fetch 后 feature/verification-refund@a6945e2 同名远端 0/0，工作树干净。来源 ea95717。预检发现核销、路由与样式已有新实现，按文件接入缺失部分，保留新版。取还涉及履约，使用专用库与临时副本，见 TE-20261226-D033UI。检查完整差异和敏感信息，仅同步本任务分支，不合并。回退可经审查还原本提交，无迁移。
+
+## OP-20261227-D038 | 负责人授权 Codex
+18:17 起点 feature/verification-refund@098a50a，fetch 后同名远端 0/0，包含 origin/develop，独立工作树干净。按方案 B 同步契约，增加按项办理、筛选和详情操作。高风险点为占用释放与退款互斥，验证见 TE-20261227-D038。审查完整差异及敏感信息，仅提交同步同名任务分支，无合并。无迁移，回退需审查还原本提交并先处理在住项。
+
+## OP-20261227-A39P1 | 2026-12-27 +08:00
+负责人同意先修复装备超发及过期首次取件。feature/verification-refund 基线 87d1612，fetch 后同名 0/0，含 origin/develop，独立工作树干净。沿用型号锁和状态，新增实物核验及数据库时间保护。高风险为跨单库存一致性。先后使用专用测试库及空库回归，演示库只读导出，写入仅在副本。原始边界失败与重测见 TE-20261227-A39P1。完整差异和敏感信息核查，仅同步本任务分支，不合并。无迁移，回退需审查还原本提交并先暂停可能超发的取件。
+
+## OP-20261227-COURSE
+按负责人要求结束功能扩展，基于 feature/verification-refund 64b02a4 收尾。fetch 后同名分支 0/0，工作树干净。单独导出 backend、frontend 验证，临时容器与预览已结束。生成本地报告和 ZIP，仅提交文档与演示脚本。撤回时可单独移除本次文档和脚本，无迁移。未合并或对外提交作业。
+
+## OP-20261227-R40
+负责人要求更新 GitHub 并作为 main。feature/verification-refund@6c25634 干净，fetch 核对 develop@8c0f23a、main@e190dc2，已有发布 PR #26。目标为先集成至 develop 后更新发布 PR，遵守 main 独立审批。未动旧工作树。若需回退，经审查新建还原 PR，已执行迁移不得改写。
+
+## OP-20270101-TRIP
+
+从本地 origin/develop@31ade36 创建独立工作树 fix/stay-equipment-checkout，更新结算与装备租期选择。远端查询因代理连接失败，未确认 PR #38 合并状态。未提交或推送，回退仅涉及本次前端与文档差异。见 TE-20270101-TRIP。
+
+## OP-20261230-ROOM
+在 test/room-race@797cd71 新增独立的 HTTP 抢房测试，使用本机临时实例复现异常，另导出后端验证候选行锁方案。未更改本分支业务代码，未提交、推送或审批。证据见 TE-20261230-ROOM。
+
+## OP-20270101-ROOM-LOCK
+
+后续在 test/room-race@797cd71 将预订行锁改为 FOR NO KEY UPDATE，保留多房升序锁定和数据库排斥约束。抢房用例改为重复三轮。提交前核对联合回归和单独复测，见 TE-20270101-ROOM-LOCK。回退时可还原本次锁模式修改，无需迁移。
+
+## OP-20270102-3739
+负责人授权验收后合并 #37–39 至 develop。核对 Janovo2117 提交及差异，测试见 TE-20270102-3739。锁定 SHA 合并 #37 e98fc8b、#38 aee2613。#39 与 #37 在任务板和三份审计日志冲突，未改协作者分支。原工作区演示文件未动，独立报告分支可单独撤回。
+
+## OP-20270102-IN39
+负责人明确授权另开集成 PR，复测通过后合入 develop。基线 aee2613，快进至报告 1bb9a74，纳入 #39 a99e53f。按日期合并五份记录，原分支不动。撤回时可通过新 PR 反向还原集成差异。

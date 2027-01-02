@@ -1,23 +1,23 @@
 package edu.sysu.snowfield.booking.api;
 
 import java.time.OffsetDateTime;
+import edu.sysu.snowfield.booking.api.CreateOrderRequest.*;
 import java.util.List;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
 
-import tools.jackson.databind.JsonNode;
+import jakarta.validation.constraints.Size;
 
 public record QuoteRequest(
-        @NotEmpty List<@Valid LodgingSelection> lodgingSelections,
-        List<JsonNode> packageSelections,
-        List<JsonNode> skiSelections,
-        List<JsonNode> liftSelections,
-        List<JsonNode> equipmentSelections) {
+        @NotNull List<@NotNull @Valid LodgingSelection> lodgingSelections,
+        @Size(max = 20) List<@NotNull @Valid PackageSelection> packageSelections,
+        List<@NotNull @Valid SkiSelectionRequest> skiSelections,
+        List<@NotNull @Valid LiftSelectionRequest> liftSelections,
+        List<@NotNull @Valid EquipmentSelectionRequest> equipmentSelections) {
 
     public record LodgingSelection(
             @NotBlank String resourceUnitId,

@@ -13,7 +13,7 @@
 | 创建订单/支付/取消/核销必须带 `Idempotency-Key` | `API_CONTRACT §1` | 幂等键在**用户点击提交时生成并缓存**，重试复用同一键；成功后清除 |
 | `PENDING_PAYMENT` 订单 15 分钟过期 | `API_CONTRACT §6` | 订单确认页显示倒计时，过期后禁用支付按钮 |
 | 游客可查询与报价，创建订单必须登录 | `API_CONTRACT §6` | 游客可走完搜索与详情，在“提交订单”处拦截登录并 `returnTo` 回跳 |
-| `packageSelections` 目前必须为空 | `API_CONTRACT §3` | 前端**不**渲染套餐选择入口（避免提交必失败的请求） |
+| D-035 双人住滑 | API_CONTRACT D-035 | /packages 从住宿详情及冬季入口进入，报价后加入统一行程，按实例移除 |
 | 管理端 `/admin/**` 要求 ADMIN | `SecurityConfig` | 路由守卫按 `user.roles` 判定；403 与 404 区分提示 |
 | 前端不决定颜色语义之外的状态 | `ENUMS.md` | `OrderStatusTag` 等只做映射展示，不提供“手工改状态”的按钮 |
 
@@ -80,6 +80,10 @@
 
 ### C-01 首页 `/`
 
+2026-12-25 负责人选定 A 湖畔全景。以下保留原规划。当前实现读取营地，单营地自动携带 ID，多营地可选。复用 staySearchParams 将 arrivalDate、departureDate、guestCount、stayMode、campgroundId 交给 /stay，由列表组装 API 时刻。首页展示住宿、滑雪与缆车入口，另列装备租赁，不展示未查询的价格或库存。风光手动切换，窄屏导航使用抽屉。
+
+摄影为 Unsplash 设计示意，非营地实拍。frontend/public/alpine 中的 [lake](https://images.unsplash.com/photo-1470770841072-f978cf4d019e)、[peak](https://images.unsplash.com/photo-1486911278844-a81c5267e227)、[camp](https://images.unsplash.com/photo-1510312305653-8ed496efae75)、[ski](https://images.unsplash.com/photo-1551698618-1dfe5d97d256) 来自已选原型。
+
 - **功能**：品牌主视觉；季节入口（夏季住宿 / 冬季滑雪）；住宿搜索框；三个业务推荐位（住宿类型、票种、装备）；服务承诺条。
 - **依赖数据**：`GET /campgrounds`（营地名/时区/币种）、`GET /resource-types?campgroundId`（类型与起价）。
 - **接口**：`GET /campgrounds`、`GET /resource-types`。**无**推荐算法接口，推荐位只用资源类型的静态排序，不做“个性化”。
@@ -88,6 +92,8 @@
 - **状态**：loading（骨架屏）、error（重试按钮）、success；`/campgrounds` 为空时显示“营地未开放”。
 
 ### C-02 夏季住宿列表 `/stay`
+
+2026-12-25 A 方案实现说明。搜索与详情沿用 arrivalDate / departureDate，调用 API 时转换为业务时刻。结果展示基础价，进入详情时携带实际营地、类型和页码。摄影仅作风光示意，新增 Unsplash [森林](https://images.unsplash.com/photo-1473448912268-2022ce9509d8)、[山居](https://images.unsplash.com/photo-1551524164-687a55dd1126)、[山谷](https://images.unsplash.com/photo-1464822759023-fed622ff2c3b)。
 
 - **功能**：以查询参数驱动的住宿搜索；类型/模式/人数筛选；可用资源卡片网格；分页。
 - **依赖数据**：`GET /availability/resources`（`PageResponse<AvailabilityResourceResponse>`）、`GET /resource-types`（筛选选项）、`POST /quotes`（选中后报价，可选）。
@@ -101,6 +107,8 @@
 
 ### C-03 住宿资源详情 `/stay/:resourceUnitId`
 
+2026-12-25 实现说明。沿用当前加入行程后前往 /checkout 的路径。编辑条件即隐藏旧报价和加入入口，点击更新报价后才可继续。原条件重查保持返回页，变更条件后回列表从第一页开始。以下为原规划。
+
 - **功能**：资源信息（名称、类型、容量、支持模式、基础价）；日期/人数调整后实时重新报价；逐日价格解释；加入购物车。
 - **依赖数据**：`GET /resources/:id`（`ResourceResponse`）、`POST /quotes`（`QuoteResponse`）。
 - **接口**：`GET /resources/{resourceUnitId}`、`POST /quotes`。
@@ -110,6 +118,8 @@
 - **图片**：**契约与数据库均无图片字段**。详情页使用自绘分类插画（按 `resourceKind` 五种）+ 占位色块，并在文案中注明“示意图”，不冒充实拍。
 
 ### C-04 冬季滑雪票 `/ski`
+
+2026-12-25 C-04 至 C-06 实现说明。三页共用冬季导航和行程入口，按北京时间选择日期或租期。雪票与课程按场次标注类别，缆车单独预约。按数量预估，租赁逐件计入押金，同型号改租期提示替换。目录刷新余量，已过期和售罄不可加入，最终价格和库存由下单确认。以下保留原规划。
 
 - **功能**：票种/课程产品分组；按日期区间查场次；剩余容量与票价；选择数量加入购物车。
 - **依赖数据**：`GET /ski/products?campgroundId&productKind`、`GET /ski/sessions?campgroundId&from&to&productKind&page&size`。
@@ -135,6 +145,8 @@
 
 ### C-07 购物车 / 订单确认 `/checkout`
 
+2026-12-25 A 方案实现说明。访客查看行程后直接进入带返回地址的登录页。登录用户核对联系人、住宿和冬季含押金小计，报价变化后明确确认再提交。网络异常提示先查订单。以下保留原规划。
+
 - **功能**：购物车项目汇总（住宿/滑雪/缆车/装备四类）；联系人表单（姓名/电话）；备注；总额；提交订单。
 - **依赖数据**：本地 `cartStore`；`POST /quotes` 校验住宿行报价；`GET /users/me`（预填姓名）。
 - **接口**：`POST /orders`（带 `Idempotency-Key`、`expectedTotal`）。
@@ -148,6 +160,8 @@
 
 ### C-08 模拟支付 `/orders/:orderId/pay`
 
+2026-12-25 A 方案实现说明。支付倒计时和操作共用截止时间，点击时再检查。支付成功后停留本页供保存核销码，通过链接查看详情。切换订单会重建本页状态，避免串用上笔支付结果。以下保留原规划。
+
 - **功能**：显示订单金额与倒计时；明确标注“模拟支付，不产生真实扣款”；选择成功/失败；支付后一次性展示核销码。
 - **依赖数据**：`GET /orders/:id`、`POST /orders/:id/payments/simulate`。
 - **接口**：`GET /orders/{id}`、`POST /orders/{orderId}/payments/simulate`（`Idempotency-Key`）。
@@ -157,12 +171,16 @@
 
 ### C-09 我的订单 `/me/orders`
 
+- A 方案按行显示订单，筛选仅限当前页，无匹配时仍可翻页或清除条件。从详情页的返回链接恢复页码，不保存搜索内容。
+
 - **功能**：分页订单列表；状态筛选（**前端过滤**，因接口无 status 参数）；订单号搜索（前端过滤，见问题 F-01）。
 - **接口**：`GET /orders/me?page&size`。
 - **组件**：`OrderListTable`、`OrderStatusTag`、`Pagination`、`EmptyState`。
 - **跳转**：行 → `/me/orders/:orderId`。
 
 ### C-10 订单详情与核销信息 `/me/orders/:orderId`
+
+- 顾客端宽屏并列显示行程与金额，窄屏纵向排列。支付截止时隐藏详情页的模拟支付链接，提示刷新，订单状态以服务端为准。
 
 - **功能**：订单头（订单号、状态、金额、创建时间、过期时间）；订单项列表（类型、名称、状态、数量、单价、小计）；价格解释；取消订单；核销码展示（若已签发）。
 - **接口**：`GET /orders/{orderId}`、`POST /orders/{orderId}/cancel`（`Idempotency-Key`）。
@@ -175,6 +193,8 @@
 - **取消**：`CancelOrderModal` 二次确认 → 成功后刷新；`replayed=true` 提示“该订单此前已取消”。
 
 ### A-01 登录 `/login` / A-02 注册 `/register`
+
+- 登录与注册互切时仅携带经 sanitizeReturnTo 校验的站内回跳路径。运营人员入口沿用相同表单和原有角色校验。
 
 - **功能**：邮箱 + 密码；注册含显示名与可选电话；错误统一提示。
 - **接口**：`POST /auth/login`、`POST /auth/register`；成功后 `GET /users/me` 校验并写入会话。
@@ -300,3 +320,22 @@
 | B-13 | `GET /admin/statistics/overview` | **仅契约路径** |
 
 > “已实现、有 IT” 指后端存在真实 HTTP 集成测试证据（见 `docs/audit/TEST_EVIDENCE.md`），**不代表前端已联调**。
+
+### 2026-12-25 · A 方案管理端实现补记
+- B-02/B-13 共用概览，沿用原统计口径，补充每日数据表和业务捷径。订单与住宿表格支持窄屏横向滚动，960px 及以下使用抽屉导航。
+- B-10 使用 GET /equipment/models，按营地及北京时间取还区间查询启用型号的可租数量。切换条件清空旧结果。此分支未实现 B-11 资产与维修。
+- B-12 通过 ADMIN 路由接入 POST /verifications。核销成功清空输入，仅展示事件、订单项、票证编号、可选时段编号与核销时间。网络失败且未修改输入时重试使用原键。
+
+### 2026-12-25 · 全站路由审查
+- A-03 读取当前会话 UserResponse，沿用 AuthBootstrap 的 GET /users/me，不提供编辑。C-11 说明模拟预订边界、混合结算与核销。无权限和不存在页面提供可直接导航的返回链接。
+- B-08/09 共用营地、日期与分页组件，按北京时间筛选。沿用顾客端 GET /ski/sessions、GET /lifts/slots，仅返回开放且有余量的场次。显示剩余与总容量，不推断全部占用，不提供写操作。B-11 当前显示未开放提示及库存入口。
+- 所有末级路由提供静态标题。站内切换路径时重置滚动并定位主内容，查询参数变化、页内锚点和历史回退不由 PageFrame 强制重置。
+
+### D-034 住宿选价
+列表按本页同营地资源批量 POST /quotes，以 resourceUnitId 对应 subtotal。失败提示基础价仅供参考。过夜详情每页七天，每晚独立询价，最多并发三次。占用或未开放的当晚禁选。切换到店日保留晚数，整段重新报价后才能加入行程。日间仍按单日询价。
+
+### D-036
+住宿详情显示连住节省与分摊后金额。冬季日票按天选场，可选下一天。含滑雪项目或套餐时结算按 /quotes 重查并汇总节省，纯折扣不触发原价变更提示。订单读取快照。首页、导航、住宿与滑雪页可进入 /packages，日历单晚价不含连住优惠。
+
+### D-037 价格管理
+/admin/price-rules 复用营地选择和 ADMIN 权限。住宿日期价为默认页签。住滑套餐按页读取，窄屏将状态、比例及日期合并至名称列。编辑只提交允许的字段和原版本，过期时刷新重编。减免百分数按整数录入，10 表示打九折。

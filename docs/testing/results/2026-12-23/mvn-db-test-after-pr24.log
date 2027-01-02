@@ -1,0 +1,312 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ---------------------< edu.sysu:snowfield-backend >---------------------
+[INFO] Building snowfield-backend 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ snowfield-backend ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 10 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.15.0:compile (default-compile) @ snowfield-backend ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ snowfield-backend ---
+[INFO] Copying 1 resource from src\test\resources to target\test-classes
+[INFO] 
+[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ snowfield-backend ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.5.6:test (default-test) @ snowfield-backend ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running edu.sysu.snowfield.architecture.ArchitectureTest
+16:12:06.938 [main] INFO com.tngtech.archunit.core.PluginLoader -- Detected Java version 21.0.12
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.403 s -- in edu.sysu.snowfield.architecture.ArchitectureTest
+[INFO] Running edu.sysu.snowfield.booking.application.BookingApplicationServiceIT
+16:12:09.440 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [edu.sysu.snowfield.booking.application.BookingApplicationServiceIT]: BookingApplicationServiceIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+16:12:09.626 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration edu.sysu.snowfield.SnowfieldApplication for test class edu.sysu.snowfield.booking.application.BookingApplicationServiceIT
+16:12:09.758 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [edu.sysu.snowfield.booking.application.BookingApplicationServiceIT]: BookingApplicationServiceIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+16:12:09.759 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [edu.sysu.snowfield.support.AbstractPostgresIntegrationTest]: AbstractPostgresIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+16:12:09.762 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration edu.sysu.snowfield.SnowfieldApplication for test class edu.sysu.snowfield.booking.application.BookingApplicationServiceIT
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.3)
+
+2026-12-23T16:12:10.263+08:00  INFO 5268 --- [snowfield-backend] [           main] e.s.s.b.a.BookingApplicationServiceIT    : Starting BookingApplicationServiceIT using Java 21.0.12 with PID 5268 (started by Kami���� in D:\Will\SYSU\���ݿ�ϵͳԭ��\����ҵ\backend)
+2026-12-23T16:12:10.265+08:00  INFO 5268 --- [snowfield-backend] [           main] e.s.s.b.a.BookingApplicationServiceIT    : The following 1 profile is active: "test"
+2026-12-23T16:12:12.827+08:00  INFO 5268 --- [snowfield-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-23T16:12:13.070+08:00  INFO 5268 --- [snowfield-backend] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@4e9492b6
+2026-12-23T16:12:13.072+08:00  INFO 5268 --- [snowfield-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-23T16:12:13.109+08:00  INFO 5268 --- [snowfield-backend] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://127.0.0.1:5533/snowfield_test (PostgreSQL 16.16)
+2026-12-23T16:12:13.244+08:00  INFO 5268 --- [snowfield-backend] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 10 migrations (execution time 00:00.071s)
+2026-12-23T16:12:13.277+08:00  INFO 5268 --- [snowfield-backend] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 10
+2026-12-23T16:12:13.283+08:00  INFO 5268 --- [snowfield-backend] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-12-23T16:12:16.916+08:00  INFO 5268 --- [snowfield-backend] [           main] e.s.s.b.a.BookingApplicationServiceIT    : Started BookingApplicationServiceIT in 7.089 seconds (process running for 11.013)
+.\mvnw.cmd : Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in f
+uture releases of the JDK. Please add Mockito as an agent to your build as described in Mockito's documentation
+: https://javadoc.io/doc/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
+所在位置 行:1 字符: 363
++ ... ill0112"; Push-Location backend; .\mvnw.cmd -B -Pdb test 2>&1 | Tee-O ...
++                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Mockito is curr...ockito.html#0.3:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Java HotSpot(TM) 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap 
+classpath has been appended
+WARNING: A Java agent has been loaded dynamically (C:\Users\willz\.m2\repository\net\bytebuddy\byte-buddy-agent
+\1.18.17\byte-buddy-agent-1.18.17.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warnin
+g
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more informati
+on
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+[INFO] Tests run: 33, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 34.37 s -- in edu.sysu.snowfield.booking.application.BookingApplicationServiceIT
+[INFO] Running edu.sysu.snowfield.catalog.api.CatalogControllerTest
+2026-12-23T16:12:43.608+08:00  INFO 5268 --- [snowfield-backend] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-23T16:12:43.609+08:00  INFO 5268 --- [snowfield-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-23T16:12:43.609+08:00  INFO 5268 --- [snowfield-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+2026-12-23T16:12:43.740+08:00  INFO 5268 --- [snowfield-backend] [           main] o.s.mock.web.MockServletContext          : Initializing Spring TestDispatcherServlet ''
+2026-12-23T16:12:43.741+08:00  INFO 5268 --- [snowfield-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-23T16:12:43.741+08:00  INFO 5268 --- [snowfield-backend] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 0 ms
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.210 s -- in edu.sysu.snowfield.catalog.api.CatalogControllerTest
+[INFO] Running edu.sysu.snowfield.common.web.ApiResponseTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in edu.sysu.snowfield.common.web.ApiResponseTest
+[INFO] Running edu.sysu.snowfield.common.web.GlobalExceptionHandlerTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in edu.sysu.snowfield.common.web.GlobalExceptionHandlerTest
+[INFO] Running edu.sysu.snowfield.identity.infrastructure.persistence.AppUserMapperIT
+2026-12-23T16:12:43.810+08:00  INFO 5268 --- [snowfield-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [edu.sysu.snowfield.identity.infrastructure.persistence.AppUserMapperIT]: AppUserMapperIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T16:12:43.832+08:00  INFO 5268 --- [snowfield-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration edu.sysu.snowfield.SnowfieldApplication for test class edu.sysu.snowfield.identity.infrastructure.persistence.AppUserMapperIT
+2026-12-23T16:12:43.834+08:00  INFO 5268 --- [snowfield-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [edu.sysu.snowfield.identity.infrastructure.persistence.AppUserMapperIT]: AppUserMapperIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T16:12:43.834+08:00  INFO 5268 --- [snowfield-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [edu.sysu.snowfield.support.AbstractPostgresIntegrationTest]: AbstractPostgresIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T16:12:43.836+08:00  INFO 5268 --- [snowfield-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration edu.sysu.snowfield.SnowfieldApplication for test class edu.sysu.snowfield.identity.infrastructure.persistence.AppUserMapperIT
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.178 s -- in edu.sysu.snowfield.identity.infrastructure.persistence.AppUserMapperIT
+[INFO] Running edu.sysu.snowfield.identity.infrastructure.security.SecurityConfigTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in edu.sysu.snowfield.identity.infrastructure.security.SecurityConfigTest
+[INFO] Running edu.sysu.snowfield.payment.application.PaymentApplicationServiceIT
+2026-12-23T16:12:47.996+08:00  INFO 5268 --- [snowfield-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [edu.sysu.snowfield.payment.application.PaymentApplicationServiceIT]: PaymentApplicationServiceIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T16:12:48.015+08:00  INFO 5268 --- [snowfield-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration edu.sysu.snowfield.SnowfieldApplication for test class edu.sysu.snowfield.payment.application.PaymentApplicationServiceIT
+2026-12-23T16:12:48.016+08:00  INFO 5268 --- [snowfield-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [edu.sysu.snowfield.payment.application.PaymentApplicationServiceIT]: PaymentApplicationServiceIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T16:12:48.016+08:00  INFO 5268 --- [snowfield-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [edu.sysu.snowfield.support.AbstractPostgresIntegrationTest]: AbstractPostgresIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T16:12:48.017+08:00  INFO 5268 --- [snowfield-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration edu.sysu.snowfield.SnowfieldApplication for test class edu.sysu.snowfield.payment.application.PaymentApplicationServiceIT
+[INFO] Tests run: 21, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 17.67 s -- in edu.sysu.snowfield.payment.application.PaymentApplicationServiceIT
+[INFO] Running edu.sysu.snowfield.SnowfieldApplicationIT
+2026-12-23T16:13:05.662+08:00  INFO 5268 --- [snowfield-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [edu.sysu.snowfield.SnowfieldApplicationIT]: SnowfieldApplicationIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T16:13:05.677+08:00  INFO 5268 --- [snowfield-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration edu.sysu.snowfield.SnowfieldApplication for test class edu.sysu.snowfield.SnowfieldApplicationIT
+2026-12-23T16:13:05.678+08:00  INFO 5268 --- [snowfield-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [edu.sysu.snowfield.SnowfieldApplicationIT]: SnowfieldApplicationIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T16:13:05.679+08:00  INFO 5268 --- [snowfield-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration edu.sysu.snowfield.SnowfieldApplication for test class edu.sysu.snowfield.SnowfieldApplicationIT
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.021 s -- in edu.sysu.snowfield.SnowfieldApplicationIT
+[INFO] Running edu.sysu.snowfield.support.DiscoveryWebIT
+2026-12-23T16:13:05.687+08:00  INFO 5268 --- [snowfield-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [edu.sysu.snowfield.support.DiscoveryWebIT]: DiscoveryWebIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T16:13:05.705+08:00  INFO 5268 --- [snowfield-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration edu.sysu.snowfield.SnowfieldApplication for test class edu.sysu.snowfield.support.DiscoveryWebIT
+2026-12-23T16:13:05.706+08:00  INFO 5268 --- [snowfield-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [edu.sysu.snowfield.support.DiscoveryWebIT]: DiscoveryWebIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T16:13:05.707+08:00  INFO 5268 --- [snowfield-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration edu.sysu.snowfield.SnowfieldApplication for test class edu.sysu.snowfield.support.DiscoveryWebIT
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.3)
+
+2026-12-23T16:13:05.748+08:00  INFO 5268 --- [snowfield-backend] [           main] e.sysu.snowfield.support.DiscoveryWebIT  : Starting DiscoveryWebIT using Java 21.0.12 with PID 5268 (started by Kami���� in D:\Will\SYSU\���ݿ�ϵͳԭ��\����ҵ\backend)
+2026-12-23T16:13:05.748+08:00  INFO 5268 --- [snowfield-backend] [           main] e.sysu.snowfield.support.DiscoveryWebIT  : The following 1 profile is active: "test"
+2026-12-23T16:13:06.437+08:00  INFO 5268 --- [snowfield-backend] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-12-23T16:13:06.465+08:00  INFO 5268 --- [snowfield-backend] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-23T16:13:06.466+08:00  INFO 5268 --- [snowfield-backend] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-12-23T16:13:06.565+08:00  INFO 5268 --- [snowfield-backend] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 815 ms
+2026-12-23T16:13:06.683+08:00  INFO 5268 --- [snowfield-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Starting...
+2026-12-23T16:13:06.702+08:00  INFO 5268 --- [snowfield-backend] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-2 - Added connection org.postgresql.jdbc.PgConnection@4c435710
+2026-12-23T16:13:06.703+08:00  INFO 5268 --- [snowfield-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-2 - Start completed.
+2026-12-23T16:13:06.705+08:00  INFO 5268 --- [snowfield-backend] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://127.0.0.1:5533/snowfield_test (PostgreSQL 16.16)
+2026-12-23T16:13:06.737+08:00  INFO 5268 --- [snowfield-backend] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 10 migrations (execution time 00:00.015s)
+2026-12-23T16:13:06.762+08:00  INFO 5268 --- [snowfield-backend] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 10
+2026-12-23T16:13:06.763+08:00  INFO 5268 --- [snowfield-backend] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-12-23T16:13:07.197+08:00  INFO 5268 --- [snowfield-backend] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 3681 (http) with context path '/'
+2026-12-23T16:13:07.202+08:00  INFO 5268 --- [snowfield-backend] [           main] e.sysu.snowfield.support.DiscoveryWebIT  : Started DiscoveryWebIT in 1.49 seconds (process running for 61.299)
+2026-12-23T16:13:08.265+08:00  INFO 5268 --- [snowfield-backend] [o-auto-1-exec-3] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-23T16:13:08.265+08:00  INFO 5268 --- [snowfield-backend] [o-auto-1-exec-3] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-23T16:13:08.266+08:00  INFO 5268 --- [snowfield-backend] [o-auto-1-exec-3] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.751 s -- in edu.sysu.snowfield.support.DiscoveryWebIT
+[INFO] Running edu.sysu.snowfield.support.EquipmentConstraintIT
+2026-12-23T16:13:10.442+08:00  INFO 5268 --- [snowfield-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [edu.sysu.snowfield.support.EquipmentConstraintIT]: EquipmentConstraintIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T16:13:10.443+08:00  INFO 5268 --- [snowfield-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration edu.sysu.snowfield.SnowfieldApplication for test class edu.sysu.snowfield.support.EquipmentConstraintIT
+2026-12-23T16:13:10.444+08:00  INFO 5268 --- [snowfield-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [edu.sysu.snowfield.support.EquipmentConstraintIT]: EquipmentConstraintIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T16:13:10.445+08:00  INFO 5268 --- [snowfield-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [edu.sysu.snowfield.support.AbstractPostgresIntegrationTest]: AbstractPostgresIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T16:13:10.446+08:00  INFO 5268 --- [snowfield-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration edu.sysu.snowfield.SnowfieldApplication for test class edu.sysu.snowfield.support.EquipmentConstraintIT
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.391 s -- in edu.sysu.snowfield.support.EquipmentConstraintIT
+[INFO] Running edu.sysu.snowfield.support.FlywayMigrationIT
+2026-12-23T16:13:18.834+08:00  INFO 5268 --- [snowfield-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [edu.sysu.snowfield.support.FlywayMigrationIT]: FlywayMigrationIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T16:13:18.836+08:00  INFO 5268 --- [snowfield-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration edu.sysu.snowfield.SnowfieldApplication for test class edu.sysu.snowfield.support.FlywayMigrationIT
+2026-12-23T16:13:18.836+08:00  INFO 5268 --- [snowfield-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [edu.sysu.snowfield.support.FlywayMigrationIT]: FlywayMigrationIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T16:13:18.836+08:00  INFO 5268 --- [snowfield-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [edu.sysu.snowfield.support.AbstractPostgresIntegrationTest]: AbstractPostgresIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T16:13:18.837+08:00  INFO 5268 --- [snowfield-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration edu.sysu.snowfield.SnowfieldApplication for test class edu.sysu.snowfield.support.FlywayMigrationIT
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.548 s -- in edu.sysu.snowfield.support.FlywayMigrationIT
+[INFO] Running edu.sysu.snowfield.support.IdentityWebIT
+2026-12-23T16:13:26.384+08:00  INFO 5268 --- [snowfield-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [edu.sysu.snowfield.support.IdentityWebIT]: IdentityWebIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T16:13:26.385+08:00  INFO 5268 --- [snowfield-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration edu.sysu.snowfield.SnowfieldApplication for test class edu.sysu.snowfield.support.IdentityWebIT
+2026-12-23T16:13:26.386+08:00  INFO 5268 --- [snowfield-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [edu.sysu.snowfield.support.IdentityWebIT]: IdentityWebIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T16:13:26.387+08:00  INFO 5268 --- [snowfield-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration edu.sysu.snowfield.SnowfieldApplication for test class edu.sysu.snowfield.support.IdentityWebIT
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.974 s -- in edu.sysu.snowfield.support.IdentityWebIT
+[INFO] Running edu.sysu.snowfield.support.LodgingConcurrencyIT
+2026-12-23T16:13:30.358+08:00  INFO 5268 --- [snowfield-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [edu.sysu.snowfield.support.LodgingConcurrencyIT]: LodgingConcurrencyIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T16:13:30.360+08:00  INFO 5268 --- [snowfield-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration edu.sysu.snowfield.SnowfieldApplication for test class edu.sysu.snowfield.support.LodgingConcurrencyIT
+2026-12-23T16:13:30.361+08:00  INFO 5268 --- [snowfield-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [edu.sysu.snowfield.support.LodgingConcurrencyIT]: LodgingConcurrencyIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T16:13:30.361+08:00  INFO 5268 --- [snowfield-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [edu.sysu.snowfield.support.AbstractPostgresIntegrationTest]: AbstractPostgresIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T16:13:30.362+08:00  INFO 5268 --- [snowfield-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration edu.sysu.snowfield.SnowfieldApplication for test class edu.sysu.snowfield.support.LodgingConcurrencyIT
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.823 s -- in edu.sysu.snowfield.support.LodgingConcurrencyIT
+[INFO] Running edu.sysu.snowfield.support.LodgingExclusionConstraintIT
+2026-12-23T16:13:34.183+08:00  INFO 5268 --- [snowfield-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [edu.sysu.snowfield.support.LodgingExclusionConstraintIT]: LodgingExclusionConstraintIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T16:13:34.185+08:00  INFO 5268 --- [snowfield-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration edu.sysu.snowfield.SnowfieldApplication for test class edu.sysu.snowfield.support.LodgingExclusionConstraintIT
+2026-12-23T16:13:34.186+08:00  INFO 5268 --- [snowfield-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [edu.sysu.snowfield.support.LodgingExclusionConstraintIT]: LodgingExclusionConstraintIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T16:13:34.186+08:00  INFO 5268 --- [snowfield-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [edu.sysu.snowfield.support.AbstractPostgresIntegrationTest]: AbstractPostgresIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T16:13:34.187+08:00  INFO 5268 --- [snowfield-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration edu.sysu.snowfield.SnowfieldApplication for test class edu.sysu.snowfield.support.LodgingExclusionConstraintIT
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 10.55 s -- in edu.sysu.snowfield.support.LodgingExclusionConstraintIT
+[INFO] Running edu.sysu.snowfield.support.OrderAndPaymentConstraintIT
+2026-12-23T16:13:44.735+08:00  INFO 5268 --- [snowfield-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [edu.sysu.snowfield.support.OrderAndPaymentConstraintIT]: OrderAndPaymentConstraintIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T16:13:44.736+08:00  INFO 5268 --- [snowfield-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration edu.sysu.snowfield.SnowfieldApplication for test class edu.sysu.snowfield.support.OrderAndPaymentConstraintIT
+2026-12-23T16:13:44.737+08:00  INFO 5268 --- [snowfield-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [edu.sysu.snowfield.support.OrderAndPaymentConstraintIT]: OrderAndPaymentConstraintIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T16:13:44.737+08:00  INFO 5268 --- [snowfield-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [edu.sysu.snowfield.support.AbstractPostgresIntegrationTest]: AbstractPostgresIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T16:13:44.738+08:00  INFO 5268 --- [snowfield-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration edu.sysu.snowfield.SnowfieldApplication for test class edu.sysu.snowfield.support.OrderAndPaymentConstraintIT
+[INFO] Tests run: 20, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 17.54 s -- in edu.sysu.snowfield.support.OrderAndPaymentConstraintIT
+[INFO] Running edu.sysu.snowfield.support.OrderExpirySchedulingIT
+2026-12-23T16:14:02.276+08:00  INFO 5268 --- [snowfield-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [edu.sysu.snowfield.support.OrderExpirySchedulingIT]: OrderExpirySchedulingIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T16:14:02.277+08:00  INFO 5268 --- [snowfield-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration edu.sysu.snowfield.SnowfieldApplication for test class edu.sysu.snowfield.support.OrderExpirySchedulingIT
+2026-12-23T16:14:02.277+08:00  INFO 5268 --- [snowfield-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [edu.sysu.snowfield.support.OrderExpirySchedulingIT]: OrderExpirySchedulingIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T16:14:02.277+08:00  INFO 5268 --- [snowfield-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration edu.sysu.snowfield.SnowfieldApplication for test class edu.sysu.snowfield.support.OrderExpirySchedulingIT
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.3)
+
+2026-12-23T16:14:02.305+08:00  INFO 5268 --- [snowfield-backend] [           main] e.s.s.support.OrderExpirySchedulingIT    : Starting OrderExpirySchedulingIT using Java 21.0.12 with PID 5268 (started by Kami���� in D:\Will\SYSU\���ݿ�ϵͳԭ��\����ҵ\backend)
+2026-12-23T16:14:02.305+08:00  INFO 5268 --- [snowfield-backend] [           main] e.s.s.support.OrderExpirySchedulingIT    : The following 1 profile is active: "test"
+2026-12-23T16:14:02.661+08:00  INFO 5268 --- [snowfield-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Starting...
+2026-12-23T16:14:02.678+08:00  INFO 5268 --- [snowfield-backend] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-3 - Added connection org.postgresql.jdbc.PgConnection@6d709a91
+2026-12-23T16:14:02.679+08:00  INFO 5268 --- [snowfield-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-3 - Start completed.
+2026-12-23T16:14:02.680+08:00  INFO 5268 --- [snowfield-backend] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://127.0.0.1:5533/snowfield_test (PostgreSQL 16.16)
+2026-12-23T16:14:02.712+08:00  INFO 5268 --- [snowfield-backend] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 10 migrations (execution time 00:00.013s)
+2026-12-23T16:14:02.734+08:00  INFO 5268 --- [snowfield-backend] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 10
+2026-12-23T16:14:02.735+08:00  INFO 5268 --- [snowfield-backend] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-12-23T16:14:03.062+08:00  INFO 5268 --- [snowfield-backend] [           main] e.s.s.support.OrderExpirySchedulingIT    : Started OrderExpirySchedulingIT in 0.783 seconds (process running for 117.159)
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.809 s -- in edu.sysu.snowfield.support.OrderExpirySchedulingIT
+[INFO] Running edu.sysu.snowfield.support.OrderWebIT
+2026-12-23T16:14:04.086+08:00  INFO 5268 --- [snowfield-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [edu.sysu.snowfield.support.OrderWebIT]: OrderWebIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T16:14:04.087+08:00  INFO 5268 --- [snowfield-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration edu.sysu.snowfield.SnowfieldApplication for test class edu.sysu.snowfield.support.OrderWebIT
+2026-12-23T16:14:04.088+08:00  INFO 5268 --- [snowfield-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [edu.sysu.snowfield.support.OrderWebIT]: OrderWebIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T16:14:04.089+08:00  INFO 5268 --- [snowfield-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration edu.sysu.snowfield.SnowfieldApplication for test class edu.sysu.snowfield.support.OrderWebIT
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.042 s -- in edu.sysu.snowfield.support.OrderWebIT
+[INFO] Running edu.sysu.snowfield.support.RentalWebIT
+2026-12-23T16:14:07.129+08:00  INFO 5268 --- [snowfield-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [edu.sysu.snowfield.support.RentalWebIT]: RentalWebIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T16:14:07.131+08:00  INFO 5268 --- [snowfield-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration edu.sysu.snowfield.SnowfieldApplication for test class edu.sysu.snowfield.support.RentalWebIT
+2026-12-23T16:14:07.132+08:00  INFO 5268 --- [snowfield-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [edu.sysu.snowfield.support.RentalWebIT]: RentalWebIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T16:14:07.132+08:00  INFO 5268 --- [snowfield-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration edu.sysu.snowfield.SnowfieldApplication for test class edu.sysu.snowfield.support.RentalWebIT
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 17.33 s -- in edu.sysu.snowfield.support.RentalWebIT
+[INFO] Running edu.sysu.snowfield.support.ResourceAndPriceConstraintIT
+2026-12-23T16:14:24.457+08:00  INFO 5268 --- [snowfield-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [edu.sysu.snowfield.support.ResourceAndPriceConstraintIT]: ResourceAndPriceConstraintIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T16:14:24.458+08:00  INFO 5268 --- [snowfield-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration edu.sysu.snowfield.SnowfieldApplication for test class edu.sysu.snowfield.support.ResourceAndPriceConstraintIT
+2026-12-23T16:14:24.459+08:00  INFO 5268 --- [snowfield-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [edu.sysu.snowfield.support.ResourceAndPriceConstraintIT]: ResourceAndPriceConstraintIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T16:14:24.460+08:00  INFO 5268 --- [snowfield-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [edu.sysu.snowfield.support.AbstractPostgresIntegrationTest]: AbstractPostgresIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T16:14:24.460+08:00  INFO 5268 --- [snowfield-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration edu.sysu.snowfield.SnowfieldApplication for test class edu.sysu.snowfield.support.ResourceAndPriceConstraintIT
+[INFO] Tests run: 21, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 17.02 s -- in edu.sysu.snowfield.support.ResourceAndPriceConstraintIT
+[INFO] Running edu.sysu.snowfield.support.SecurityPaymentWebIT
+2026-12-23T16:14:41.473+08:00  INFO 5268 --- [snowfield-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [edu.sysu.snowfield.support.SecurityPaymentWebIT]: SecurityPaymentWebIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T16:14:41.475+08:00  INFO 5268 --- [snowfield-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration edu.sysu.snowfield.SnowfieldApplication for test class edu.sysu.snowfield.support.SecurityPaymentWebIT
+2026-12-23T16:14:41.476+08:00  INFO 5268 --- [snowfield-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [edu.sysu.snowfield.support.SecurityPaymentWebIT]: SecurityPaymentWebIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T16:14:41.477+08:00  INFO 5268 --- [snowfield-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration edu.sysu.snowfield.SnowfieldApplication for test class edu.sysu.snowfield.support.SecurityPaymentWebIT
+[INFO] Tests run: 23, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 21.34 s -- in edu.sysu.snowfield.support.SecurityPaymentWebIT
+[INFO] Running edu.sysu.snowfield.support.SwaggerDisabledWebIT
+2026-12-23T16:15:02.811+08:00  INFO 5268 --- [snowfield-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [edu.sysu.snowfield.support.SwaggerDisabledWebIT]: SwaggerDisabledWebIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T16:15:02.813+08:00  INFO 5268 --- [snowfield-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration edu.sysu.snowfield.SnowfieldApplication for test class edu.sysu.snowfield.support.SwaggerDisabledWebIT
+2026-12-23T16:15:02.814+08:00  INFO 5268 --- [snowfield-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [edu.sysu.snowfield.support.SwaggerDisabledWebIT]: SwaggerDisabledWebIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T16:15:02.814+08:00  INFO 5268 --- [snowfield-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration edu.sysu.snowfield.SnowfieldApplication for test class edu.sysu.snowfield.support.SwaggerDisabledWebIT
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.1.3)
+
+2026-12-23T16:15:02.842+08:00  INFO 5268 --- [snowfield-backend] [           main] e.s.s.support.SwaggerDisabledWebIT       : Starting SwaggerDisabledWebIT using Java 21.0.12 with PID 5268 (started by Kami���� in D:\Will\SYSU\���ݿ�ϵͳԭ��\����ҵ\backend)
+2026-12-23T16:15:02.843+08:00  INFO 5268 --- [snowfield-backend] [           main] e.s.s.support.SwaggerDisabledWebIT       : The following 1 profile is active: "test"
+2026-12-23T16:15:03.157+08:00  INFO 5268 --- [snowfield-backend] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 0 (http)
+2026-12-23T16:15:03.160+08:00  INFO 5268 --- [snowfield-backend] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-23T16:15:03.161+08:00  INFO 5268 --- [snowfield-backend] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-12-23T16:15:03.195+08:00  INFO 5268 --- [snowfield-backend] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 349 ms
+2026-12-23T16:15:03.253+08:00  INFO 5268 --- [snowfield-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-4 - Starting...
+2026-12-23T16:15:03.272+08:00  INFO 5268 --- [snowfield-backend] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-4 - Added connection org.postgresql.jdbc.PgConnection@3c4719e0
+2026-12-23T16:15:03.272+08:00  INFO 5268 --- [snowfield-backend] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-4 - Start completed.
+2026-12-23T16:15:03.274+08:00  INFO 5268 --- [snowfield-backend] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://127.0.0.1:5533/snowfield_test (PostgreSQL 16.16)
+2026-12-23T16:15:03.303+08:00  INFO 5268 --- [snowfield-backend] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 10 migrations (execution time 00:00.013s)
+2026-12-23T16:15:03.329+08:00  INFO 5268 --- [snowfield-backend] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 10
+2026-12-23T16:15:03.330+08:00  INFO 5268 --- [snowfield-backend] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-12-23T16:15:03.600+08:00  INFO 5268 --- [snowfield-backend] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 6431 (http) with context path '/'
+2026-12-23T16:15:03.603+08:00  INFO 5268 --- [snowfield-backend] [           main] e.s.s.support.SwaggerDisabledWebIT       : Started SwaggerDisabledWebIT in 0.785 seconds (process running for 177.7)
+2026-12-23T16:15:03.618+08:00  INFO 5268 --- [snowfield-backend] [o-auto-2-exec-1] o.a.c.c.C.[Tomcat-1].[localhost].[/]     : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-23T16:15:03.618+08:00  INFO 5268 --- [snowfield-backend] [o-auto-2-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-23T16:15:03.619+08:00  INFO 5268 --- [snowfield-backend] [o-auto-2-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.839 s -- in edu.sysu.snowfield.support.SwaggerDisabledWebIT
+[INFO] Running edu.sysu.snowfield.support.VerificationApplicationIT
+2026-12-23T16:15:03.651+08:00  INFO 5268 --- [snowfield-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [edu.sysu.snowfield.support.VerificationApplicationIT]: VerificationApplicationIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T16:15:03.653+08:00  INFO 5268 --- [snowfield-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration edu.sysu.snowfield.SnowfieldApplication for test class edu.sysu.snowfield.support.VerificationApplicationIT
+2026-12-23T16:15:03.654+08:00  INFO 5268 --- [snowfield-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [edu.sysu.snowfield.support.VerificationApplicationIT]: VerificationApplicationIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T16:15:03.654+08:00  INFO 5268 --- [snowfield-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [edu.sysu.snowfield.support.AbstractPostgresIntegrationTest]: AbstractPostgresIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T16:15:03.654+08:00  INFO 5268 --- [snowfield-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration edu.sysu.snowfield.SnowfieldApplication for test class edu.sysu.snowfield.support.VerificationApplicationIT
+[INFO] Tests run: 11, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 9.910 s -- in edu.sysu.snowfield.support.VerificationApplicationIT
+[INFO] Running edu.sysu.snowfield.support.VerificationWebIT
+2026-12-23T16:15:13.561+08:00  INFO 5268 --- [snowfield-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [edu.sysu.snowfield.support.VerificationWebIT]: VerificationWebIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T16:15:13.563+08:00  INFO 5268 --- [snowfield-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration edu.sysu.snowfield.SnowfieldApplication for test class edu.sysu.snowfield.support.VerificationWebIT
+2026-12-23T16:15:13.564+08:00  INFO 5268 --- [snowfield-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [edu.sysu.snowfield.support.VerificationWebIT]: VerificationWebIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T16:15:13.565+08:00  INFO 5268 --- [snowfield-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration edu.sysu.snowfield.SnowfieldApplication for test class edu.sysu.snowfield.support.VerificationWebIT
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.937 s -- in edu.sysu.snowfield.support.VerificationWebIT
+[INFO] Running edu.sysu.snowfield.support.WebContractIT
+2026-12-23T16:15:19.500+08:00  INFO 5268 --- [snowfield-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [edu.sysu.snowfield.support.WebContractIT]: WebContractIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T16:15:19.501+08:00  INFO 5268 --- [snowfield-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration edu.sysu.snowfield.SnowfieldApplication for test class edu.sysu.snowfield.support.WebContractIT
+2026-12-23T16:15:19.501+08:00  INFO 5268 --- [snowfield-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [edu.sysu.snowfield.support.WebContractIT]: WebContractIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T16:15:19.502+08:00  INFO 5268 --- [snowfield-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration edu.sysu.snowfield.SnowfieldApplication for test class edu.sysu.snowfield.support.WebContractIT
+2026-12-23T16:15:20.382+08:00  INFO 5268 --- [snowfield-backend] [-auto-1-exec-14] o.springdoc.api.AbstractOpenApiResource  : Init duration for springdoc-openapi is: 787 ms
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.948 s -- in edu.sysu.snowfield.support.WebContractIT
+[INFO] Running edu.sysu.snowfield.support.WinterActivityConstraintIT
+2026-12-23T16:15:20.449+08:00  INFO 5268 --- [snowfield-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [edu.sysu.snowfield.support.WinterActivityConstraintIT]: WinterActivityConstraintIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T16:15:20.451+08:00  INFO 5268 --- [snowfield-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration edu.sysu.snowfield.SnowfieldApplication for test class edu.sysu.snowfield.support.WinterActivityConstraintIT
+2026-12-23T16:15:20.452+08:00  INFO 5268 --- [snowfield-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [edu.sysu.snowfield.support.WinterActivityConstraintIT]: WinterActivityConstraintIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T16:15:20.452+08:00  INFO 5268 --- [snowfield-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [edu.sysu.snowfield.support.AbstractPostgresIntegrationTest]: AbstractPostgresIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T16:15:20.452+08:00  INFO 5268 --- [snowfield-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration edu.sysu.snowfield.SnowfieldApplication for test class edu.sysu.snowfield.support.WinterActivityConstraintIT
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.849 s -- in edu.sysu.snowfield.support.WinterActivityConstraintIT
+[INFO] Running edu.sysu.snowfield.support.WinterCatalogWebIT
+2026-12-23T16:15:28.299+08:00  INFO 5268 --- [snowfield-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [edu.sysu.snowfield.support.WinterCatalogWebIT]: WinterCatalogWebIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T16:15:28.300+08:00  INFO 5268 --- [snowfield-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration edu.sysu.snowfield.SnowfieldApplication for test class edu.sysu.snowfield.support.WinterCatalogWebIT
+2026-12-23T16:15:28.301+08:00  INFO 5268 --- [snowfield-backend] [           main] t.c.s.AnnotationConfigContextLoaderUtils : Could not detect default configuration classes for test class [edu.sysu.snowfield.support.WinterCatalogWebIT]: WinterCatalogWebIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-23T16:15:28.302+08:00  INFO 5268 --- [snowfield-backend] [           main] .b.t.c.SpringBootTestContextBootstrapper : Found @SpringBootConfiguration edu.sysu.snowfield.SnowfieldApplication for test class edu.sysu.snowfield.support.WinterCatalogWebIT
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.984 s -- in edu.sysu.snowfield.support.WinterCatalogWebIT
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 251, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  03:27 min
+[INFO] Finished at: 2026-12-23T16:15:31+08:00
+[INFO] ------------------------------------------------------------------------

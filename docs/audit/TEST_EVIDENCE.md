@@ -1572,7 +1572,6 @@
 | 合规判断 | 按 AGENTS.md §15「不得擅自合并 PR、修改分支保护」与 `git-pr` Skill 禁止事项，停止并报告；PR #20 保持 OPEN |
 | 结论 | PASS（报告材料已入 develop）；PR #20 **BLOCKED**，等待仓库所有者本人或已邀请协作者 Approve |
 
-
 ## TE-20261223-01：协作进度核查（只读，无构建）
 
 | 项目 | 结果 |
@@ -1607,3 +1606,397 @@
 | JMeter 长稳态 | **NOT RUN** | 上一阶段即为 NOT RUN，本轮未推进 |
 
 发现但未处理：`docs/report/COURSE_REPORT_DRAFT.md` 封面「报告版本」为 `develop 0080c3c`，实际 develop `5db0b4f`，属过时引用；已记入开发日志待办，本轮未改。
+
+
+## TE-20261223-02：PR #20 独立 Approve、合并及 main 合并后回归
+
+| 项目 | 结果 |
+|---|---|
+| 时间 | 2026-12-23 14:53–16:20 +08:00（Asia/Taipei） |
+| 分类 | GIT + TEST + DOC |
+| 审批证据 | `gh api repos/.../pulls/20/reviews` → user `Janovo2117`，state `APPROVED`，commit_id `ad5b686aa8ce0f3a745089ba4762660b96b4b59b`，submitted_at `2026-12-23T06:19:24Z`，review id `6474294277`，author_association `COLLABORATOR` |
+| 合并前状态 | `gh pr view 20 --json ...` → state OPEN、reviewDecision APPROVED、mergeable MERGEABLE、mergeStateStatus CLEAN、mergedAt null |
+| 合并命令 1 | `gh pr merge 20 --merge` → GraphQL `EOF`，退出码 1；复查 PR 仍 `merged=false` 后才重试 |
+| 合并命令 2 | `gh api --method PUT repos/.../pulls/20/merge -f merge_method=merge ...` → `{"sha":"e190dc2d1c659dd4a79f41798a178fe81fc267e6","merged":true,"message":"Pull Request successfully merged"}`，退出码 0 |
+| 合并结果 | `gh pr view 20 --json ...` → state **MERGED**、mergeCommit `e190dc2d1c659dd4a79f41798a178fe81fc267e6`、mergedAt `2026-12-23T07:09:19Z`、reviewDecision APPROVED |
+| 本地 main | `b9a6313` 快进 15 个提交至 `e190dc2`（`main...origin/main` 一致） |
+| 合并后分歧 | `git rev-list --left-right --count origin/develop...origin/main` → `0 3`（develop 缺 `b9a6313`、`ad5b686`、`e190dc2`；本轮以 docs PR 把发布提交带回 develop） |
+
+| 检查 | 命令 | 结果 | 退出码 |
+|---|---|---|---|
+| 后端默认测试 | `cd backend; .\mvnw.cmd -B test` | Tests run: 21, Failures: 0, Errors: 0, Skipped: 0；BUILD SUCCESS | 0 |
+| 真实 PostgreSQL 集成 | `$env:SNOWFIELD_TEST_DB_URL='jdbc:postgresql://127.0.0.1:5533/snowfield_test'; $env:SNOWFIELD_DB_PASSWORD=...; .\mvnw.cmd -B -Pdb test` | Tests run: 249, Failures: 0, Errors: 0, Skipped: 0；BUILD SUCCESS；Total time 04:22 min | 0 |
+| 前端测试 | `npm --prefix frontend test` | tests 22 / pass 22 / fail 0 | 0 |
+| 前端 lint | `npm --prefix frontend run lint` | Found 0 warnings and 0 errors | 0 |
+| 前端 build | `npm --prefix frontend run build` | `✓ built in ...` 成功 | 0 |
+
+原始日志：`docs/testing/results/2026-12-23/mvn-default-test.log`、`mvn-db-test.log`、`frontend-test.log`、`frontend-lint.log`、`frontend-build.log`。
+
+环境：Windows；Docker Desktop 29.6.1（本轮启动）；`snowfield-db` healthy，端口映射 5533→5432；`scripts/test-db-init.ps1` 返回 `test database snowfield_test already exists; nothing changed.`。无 GitHub Actions（`gh run list` 空）。
+
+| 未运行项 | 状态 | 说明 |
+|---|---|---|
+| 干净库 V1→V10 | **NOT RUN** | 本轮未重跑；沿用 2026-12-22 归档（TE-20261222-01） |
+| 主流程真实 API | **NOT RUN** | 本轮未重跑；沿用 2026-12-22 归档 |
+| JMeter 长稳态 | **NOT RUN** | 未推进 |
+
+发现：PR #24（`Janovo2117`，`92b6b1a`，base develop，缺参校验修复）于 `2026-12-23T05:06:09Z` 被 `kamiweiwei12` APPROVED，`2026-12-23T06:38:52Z` 被 `kamiweiwei12` 关闭，`mergedAt=null`；修复不在 main/develop，`ISSUE-20261222-01` 仍 OPEN。
+
+
+## TE-20261223-03：必填查询参数错误响应（PR #24 复核与合并）
+
+> 编号说明：原 PR #24 分支内曾使用 `TE-20261223-01`，与 develop 上 2026-12-23 的协作核查条目重号；按追加式规则，本条以 `TE-20261223-03` 归档，原内容不改写。
+
+- 环境：Windows x64 / PowerShell，分支 `feature/api-validation-400`（基线 `5db0b4f`），Microsoft OpenJDK 21.0.13.1，Maven Wrapper 3.9.16。
+- 原作者复测（2026-12-23 12:17–12:22）：首轮 `-Dtest=CatalogControllerTest` 因 Mockito 动态代理在 Windows 触发 `could not open (5) pipe` 中止（退出码 1，无结论）；改用测试替身后修复前 **1 失败**（`Status expected:<400> but was:<500>`，退出码 1）；修复后默认测试 **23/23 PASS**，退出码 0。
+- 负责人复核（2026-12-23 16:05）：检出 `92b6b1a`，`cd backend; .\mvnw.cmd -B test` → **Tests run: 23, Failures: 0, Errors: 0, Skipped: 0；BUILD SUCCESS**，退出码 0。
+
+| 检查 | 结果 | 说明 |
+|---|---|---|
+| 分支基线兼容性 | 冲突 | `92b6b1a` 基于 `5db0b4f`；在 `develop@e0870b7` 重开后 `mergeable=CONFLICTING` |
+| 冲突范围 | 仅日志 | `git merge-tree --write-tree origin/develop 92b6b1a` → 5 处冲突均在 `docs/audit/{ISSUES,OPERATION_LOG,SKILL_COMPLIANCE,TEST_EVIDENCE}.md` 与 `docs/development-log/2026-12.md`；`GlobalExceptionHandler.java`、`CatalogControllerTest.java` 无冲突 |
+| 冲突解决 | PASS | 在 `fix/api-validation-400-merge` 合并 `develop`，双方记录全保留、按时间排序；代码文件保持原作者实现 |
+| 契约一致性 | PASS | 错误码 `VALIDATION_FAILED` 与 `docs/API_CONTRACT.md` 第 305 行「400 → VALIDATION_FAILED」一致 |
+| 合并后 `mvnw.cmd -B test` | PASS | 见下方复跑 |
+| 真实 PostgreSQL `-Pdb` | **NOT RUN** | 改动仅限 web 异常映射与展示单元测试，未触及数据访问 |
+
+待在下一次全量 `-Pdb` 回归中确认：公共 web 层缺参统一改为 400 后，无既有集成用例依赖 500。
+
+
+## TE-20261223-04：IN_REVIEW 任务收口回归（develop 全量）
+
+| 项目 | 结果 |
+|---|---|
+| 时间 | 2026-12-23 16:11–16:16 +08:00（Asia/Taipei） |
+| 基线 | `develop`（含 PR #27 合并 `3f55d80`），合并 PR #24 之后的提交 |
+| 环境 | Windows；Docker Desktop 29.6.1；`snowfield-db` healthy，5533→5432；`SNOWFIELD_TEST_DB_URL=jdbc:postgresql://127.0.0.1:5533/snowfield_test` |
+| 命令 | `cd backend; .\mvnw.cmd -B -Pdb test` |
+| 结果 | **Tests run: 251, Failures: 0, Errors: 0, Skipped: 0；BUILD SUCCESS**；Total time 03:27；退出码 0 |
+| 日志 | `docs/testing/results/2026-12-23/mvn-db-test-after-pr24.log` |
+
+按任务验收标准核对的测试类（全部在本轮运行中通过）：
+
+| 任务 | 核对类 | Tests run |
+|---|---|---|
+| DB-01 | `IdentityWebIT`、`AppUserMapperIT` | 通过（见日志） |
+| DB-02 | `FlywayMigrationIT`、`ResourceAndPriceConstraintIT` | 9/9、21/21 |
+| DB-03 | `ResourceAndPriceConstraintIT`、`BookingApplicationServiceIT` | 21/21、33/33 |
+| DB-04 | `FlywayMigrationIT`、`OrderAndPaymentConstraintIT`、`WinterActivityConstraintIT` | 9/9、20/20、9/9 |
+| BK-01 | `DiscoveryWebIT`、`WinterCatalogWebIT` | 通过、3/3 |
+| BK-02 | `BookingApplicationServiceIT`、`OrderWebIT`、`PaymentApplicationServiceIT`、`SecurityPaymentWebIT` | 33/33、通过、通过、23/23 |
+| SKI-01 | `WinterActivityConstraintIT`、`BookingApplicationServiceIT` | 9/9、33/33 |
+| LIFT-01 | `WinterCatalogWebIT`、`BookingApplicationServiceIT` | 3/3、33/33 |
+| VER-01 | `VerificationWebIT`、`VerificationApplicationIT` | 6/6、通过 |
+| EQ-01 | `EquipmentConstraintIT`、`FlywayMigrationIT` | 10/10、9/9 |
+
+| 未运行项 | 状态 | 说明 |
+|---|---|---|
+| JMeter 长稳态、资源监控、优化前后对照 | **NOT RUN** | 未推进（PERF-01 / BK-03 仍保持 IN_PROGRESS / IN_REVIEW） |
+| 浏览器端管理端房态、价格、票务核销码分支 | **NOT RUN** | 前端未接（UI-02/UI-03 仍 IN_PROGRESS） |
+
+**验证边界**：本条证明 6 类任务的自动化与数据库证据在最新 `develop` 上依然成立，属**负责人自审**；不构成独立第二人 Review，也不代表管理端、套餐、统计或长稳态性能已验证。
+
+
+## TE-20261223-05：D-029 订单详情装备子对象（F-08/F-09）
+
+| 项目 | 结果 |
+|---|---|
+| 时间 | 2026-12-23 16:20–20:55 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/contract-f08-equipment-item`，自 `develop@0f3c427` |
+| 环境 | Windows；Docker Desktop 29.6.1；`snowfield-db` healthy，5533→5432；PostgreSQL 16 |
+| 变更性质 | 纯增量只读投影；未改 Flyway（仍 V1–V10）、数据库结构、公共枚举 |
+
+### 失败与修复过程（如实保留）
+
+| 轮次 | 现象 | 根因 | 处理 |
+|---|---|---|---|
+| 1 | `RentalWebIT` 22 项中 14 errors + 1 failure；**连原有 19 项也失败** | 首版用 `array_agg(...)` 返回 `character varying[]`，MyBatis 无法映射为 `List<String>`，订单详情抛异常 → 创建/读取订单接口 500 | 改为 `string_agg(ea.asset_code, ',' ORDER BY ea.asset_code)`，适配层 `splitAssetCodes` 拆分为 `List<String>` |
+| 2 | 新增 3 例中 2 例失败 | ①测试期望总额沿用硬编码 `"300.00"`，而 BULK×2=300、ASSET×2=600、BULK×1=150，触发 `PRICE_CHANGED`；②租期在未来导致取件被 `INVALID_STATE_TRANSITION` 拒绝 | ①新增 `createOrder(key, selection, expectedTotal)` 重载并按型号单价+押金传正确总额；②按既有测试做法先把租期移到已开始 |
+| 3 | 1 例 `DateTimeParse` | `lower(rental_period)::text` 返回 `2026-12-25 20:48:06.876739+08`，非 ISO-8601 | 改用 `to_char(... AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US') \|\| 'Z'` 与 `OffsetDateTime.parse` 比较 |
+
+### 最终结果
+
+| 检查 | 命令 | 结果 | 退出码 |
+|---|---|---|---|
+| 定向 | `.\mvnw.cmd -B -Pdb "-Dtest=RentalWebIT" test` | **Tests run: 22, Failures: 0, Errors: 0, Skipped: 0**（原 19 + 新增 3） | 0 |
+| 全量 | `.\mvnw.cmd -B -Pdb test` | **Tests run: 254, Failures: 0, Errors: 0, Skipped: 0**；Total time 04:02 | 0 |
+
+原始日志：`docs/testing/results/2026-12-23/mvn-db-test-f08.log`。
+
+新增用例覆盖：`orderDetailExposesEquipmentProjectionForBulkRental`（BULK 子对象字段、`assetCodes` 为空、租期与数据库区间一致、三个时间戳为 null）、`orderDetailExposesAllocatedAssetCodesForAssetRental`（ASSET 分配 `A-1`/`A-2` 且升序）、`orderDetailExposesOverdueRentalStatusAndTimestamp`（`OVERDUE` + `overdueAt` + `pickedUpAt` 非空）。
+
+| 未运行项 | 状态 | 说明 |
+|---|---|---|
+| 前端装备详情展示 | **NOT RUN** | 前端尚未接入该子对象 |
+| 干净库 V1→V10 | **NOT RUN** | 无迁移变更，未重跑 |
+| JMeter 长稳态 | **NOT RUN** | 未推进 |
+
+## TE-20261223-06 | D-031 | feature/admin-lodging 基于 5cf4035
+2026-12-23 +08:00，Windows Java 21，backend 目录，专用 127.0.0.1:5533/snowfield_test。约 22:01–22:03，mvnw.cmd -B -Pdb -Dtest=OrderWebIT test 首次沙箱连接拒绝，exit 1（5 errors，未进入业务断言）；授权重试 5/5，exit 0。继续补充并发与已支付快照后执行全量。
+
+- 22:03–22:08，backend 下 mvnw.cmd -B -Pdb test，exit 0，BUILD SUCCESS，257 tests，0 failures/errors/skipped，含 OrderWebIT 6/6、ArchitectureTest 8/8。覆盖真实 ADMIN/403、订单分页、相邻区间与维修、释放、并发、冲突回滚和已支付快照。原始本机输出 backend/target/d031-test.log（忽略目录）。
+- 22:06–22:09，frontend 下 npm.cmd test 25/25 exit 0；npm.cmd run lint exit 0 有 3 警告；npm.cmd run build exit 1，OrderDetailPage TS2322。修正条件渲染并拆分 hook 后依次复跑 25/25、无 lint 警告、tsc -b 与 vite build 成功，三项 exit 0。
+- Vite ssrLoadModule + React renderToStaticMarkup（node --input-type=module，MemoryRouter），订单、资源、价格、日历初始页面及非法订单 ID 共 5 个标题断言通过，exit 0。浏览器操作、空库重建、JMeter NOT RUN（保留人工验收，未改迁移，本轮不做压测）。
+- git diff --check exit 0，仅 CRLF 转 LF 提示，无空白错误。
+
+## TE-20261224-01：D-031 §7.1 住宿管理人工验收（真实浏览器）
+
+| 项目 | 结果 |
+|---|---|
+| 时间 | 2026-12-24 14:11–14:40 +08:00（Asia/Taipei） |
+| 分支/基线 | `feature/admin-lodging` @ `fddea8a`（工作树起始干净）；本轮不改产品代码、契约、迁移 |
+| 环境 | Windows；Docker Desktop 本轮重新启动；`snowfield-db` healthy `5533→5432`；库 `snowfield_test`；Flyway 校验 V1–V10 共 10 个迁移成功；Java 21；Node 24 |
+| 启动 | 后端 `spring-boot:run`（本机未跟踪 `scripts/demo/acceptance.properties` 注入测试库配置与 Swagger）；前端 `npm --prefix frontend run dev -- --host 127.0.0.1 --port 5173`；`/api/v1/health` 返回 `{"success":true,"data":{"status":"UP"}}` |
+| 浏览器方法 | 独立 Edge 159.0.4402.78 进程（独立用户目录，CDP 9223）；顾客与管理员各用独立 BrowserContext，localStorage/JWT 隔离；未触碰用户既有 Edge 窗口；页面文本/API 响应逐项断言并截图 |
+| 数据 | fixture 营地 `创建订单压测营地`(2)、类型 `创建订单压测木屋类型`(1)、木屋 `创建订单压测木屋`(1, 容量4, 基础价1280.00)；一次性账户 `manual-customer-d031@example.com`(CUSTOMER)、`manual-admin@example.com`(按§7 SQL授ADMIN) |
+| 被测订单 | `SO1798092920009000`（order_id=1，2027-12-20→2027-12-21，2 人，过夜，总额 **1280.00**） |
+| 结论 | **§7.1 六步功能 PASS**；未发现白屏、5xx、越权成功、重复支付/重复取消、金额不一致、取消后资源仍不可用 |
+
+### 步骤结果
+
+| §7.1 | 实际结果 | 状态 |
+|---|---|---|
+| 1 顾客预订+模拟支付 | 搜索/报价¥1,280.00→加入订单→结算→创建待支付订单→「模拟支付失败」（订单仍待支付）→「模拟支付成功」（已确认，无票务核销码）→刷新仍已确认且成功按钮消失。DB：订单 CONFIRMED、支付 1 FAILED + 1 SUCCEEDED、住宿占用 CONFIRMED（`[15:00+08, 11:00+08)`）。 | **PASS** |
+| 2 /admin/orders | 管理员独立上下文登录；完整单号+已确认 → 1条（¥1280.00，totalElements=1）；错单号/待支付筛选 → 「没有匹配的订单」；详情金额/期间/联系人与顾客一致，无支付/代付按钮（匹配数为0）。订单不含装备，装备核对 NOT APPLICABLE。 | **PASS** |
+| 3 /admin/resources → 日历 | 选择营地后资源表含木屋(启用)；日历切 2027-12 → 20/21日「已确认」及区间、`查看订单 #1`；API 返回 CONFIRMED 区间与 orderId=1；点「停用」「维修」确认后均显示「已有当前或未来预订…」且 HTTP 409，资源仍 ACTIVE。 | **PASS** |
+| 4 /admin/price-rules | 新建固定价 1580.00 / priority 100 / 类型+过夜+2027-12-20（validFrom=validTo）规则 id=1；再次新建同范围同优先级 → HTTP 409「价格规则存在冲突」，仍 1 条；编辑为 1680.00 后原订单 total/item unitPrice/subtotal 仍 1280.00。 | **PASS** |
+| 5 取消/释放/新价/维修/恢复 | 管理端二次确认取消 → 页面「订单已取消 / 模拟支付已同步标记为退款。」；DB 订单+明细 CANCELLED、payment#2 REFUNDED、住宿 RELEASED；日历清空（API `[]`）；顾客重新报价 ¥1,680.00（ruleId=1），可用性恢复1；资源置维修 → 可用性0、报价404 `RESOURCE_NOT_FOUND`、页面空态；恢复启用→ACTIVE；停用规则→enabled=false，报价回 ¥1,280.00。 | **PASS** |
+| 6 CUSTOMER 越权 | CUSTOMER 访问 `/admin`、`/admin/orders`、`/admin/resources`、`/admin/price-rules` 均跳 `/admin/forbidden` 且显示「无管理权限」；带顾客令牌调管理 API（GET orders/resources/price-rules、POST price-rules、PATCH resources/1/status）全部 HTTP **403 `ACCESS_DENIED`**。 | **PASS** |
+
+### 控制台与失败记录（如实保留）
+
+- **无 JS 异常、无白屏、无 5xx**；所有正向页面 console 0 error。
+- 浏览器自动记录 **11 条 `log-error`**：1 条来自我方探测不存在的 `GET /api/v1/admin/orders/1`（404，端点本就只有 GET `/admin/orders` 列表，管理端详情复用 `GET /orders/{id}`；属探测脚本错误，非缺陷）；10 条来自故意反向用例：409×3（规则冲突1、资源状态拒绝2）、404×2（维修期报价）、403×5（顾客越权 API）。
+- 手册 §10 将「Console error」列为必须 FAIL；该字面口径与 Chrome 对预期 4xx 的自动网络日志重叠，已登记 `ISSUE-20261224-02` 待负责人裁定；未写成 0 error。
+
+### 环境偏差
+
+- 按手册 §4 的 `Get-Content -Raw ... | docker exec -i ... psql` 在 PowerShell 5.1 执行时，管道按 ANSI 转码，fixture 中文名入库为乱码（`campground`/`resource_type`/`resource_unit`）。在 `snowfield_test` 用 UPDATE（显式 COMMIT）改回正确显示名后完成验收（未改 fixture 文件、未改产品代码）；登记 `ISSUE-20261224-01`。
+- 本轮中 Docker Desktop 曾停止，重启本机 Docker Desktop 后容器 healthy；后端/前端会话恢复后继续。后端早期两次启动失败源于操作者口令/环境变量注入（非产品缺陷），最终用本机未跟踪配置文件启动成功。
+- 价格规则弹窗「指定日期」tags 未成功提交（`price_rule_date` 0 行，API dates=[]）；生效日由 validFrom=validTo=2027-12-20 限定，报价实测只命中该日，效果等价。
+
+### 结束状态与未运行项
+
+- 最终 DB：订单 CANCELLED、支付 FAILED+REFUNDED、占用 RELEASED、资源 ACTIVE、测试规则 id=1 enabled=false（1680.00/priority 100）。未执行 §9 cleanup，保留证据状态。
+- **NOT RUN**：§8 完整自动化门禁（默认/`-Pdb`、前端 test/lint/build）、干净库重建、JMeter 长稳态、§9 fixture cleanup。不在 §7.1 范围，自动化引用 TE-20261223-06。
+- 证据：`docs/testing/results/2026-12-24/manual-d031/SUMMARY.md`、`acceptance-state.json`（已移除含 JWT 的 storage 字段）、`screenshots/d031-01…27.png`。驱动脚本为本轮本机临时工具（含一次性测试账户），已移至系统临时目录，未入库。
+
+## TE-20261224-02 | 2026-12-24 14:39–14:41 +08:00 | feature/admin-lodging@d34dded
+- 负责人确认 TE-20261224-01 的 §7.1 六步 PASS，基线 fddea8a。复核归档 SUMMARY.md、27 张 PNG 文件计数及 acceptance-state.json 可解析。未重新驱动浏览器。11 条日志按 3×409、2×404、5×403 预期拒绝和 1×404 独立误探拆分，后者不计入用例。
+- PASS，仓库根目录 Windows PowerShell 5.1.26100.10248，分别将 setup、cleanup 代入：`cmd.exe /d /c "docker exec -i snowfield-db sha256sum - < .\scripts\jmeter\create-order-fixture-<操作>.sql"`。与 Get-FileHash -Algorithm SHA256 比对，setup identical、cleanup identical，exit 0。仅证明传输一致。
+- git diff --check 无输出，exit 0。NOT RUN：SQL 重导、清理、§8 回归、空库重建、JMeter（保留验收数据，本轮仅文档）。
+
+## TE-20261224-03 | feature/reporting-dashboard 基线 dfd6ac5
+2026-12-24 +08:00，Windows Java 21，独立 postgres:16-alpine 随机回环端口 snowfield_test，未接入 5533。两次临时库均完成 Flyway V1→V11 并在结束后停止自动清除。
+- 14:46–14:50 backend 下 mvnw.cmd -B -Pdb test，exit 0，258/258，失败、错误和跳过均 0。含 OrderWebIT 7 例（权限、默认日期、上限、退款、退房日）。
+- 14:50–14:51 添加多人核销与跨日件秒测试后，mvnw.cmd -B -Pdb -Dtest=OrderWebIT test，exit 0，8/8。非第二次全量。日志 backend/target/d030.log 与 d030-target.log 仅本机。
+- 14:47–14:49 frontend 下 npm.cmd test 26/26 exit 0；npm.cmd run lint 首次 exit 1（ECharts use 被当作 Hook），别名修正后复跑 test、lint、npm.cmd run build 均 exit 0，Vite 提示按需加载的 OverviewPage 537.99 kB 超过 500 kB。浏览器与压测 NOT RUN，手工步骤 §7.2。
+- git diff --check exit 0，无空白错误，仅换行提示。
+
+## TE-20261224-04 | D-030 负责人验收
+2026-12-24 14:53 +08:00，feature/reporting-dashboard@389e517，负责人反馈「通过，下一步」。按看板整体验收通过记录。未收到逐项结果、截图或现场数据，不推断 §7.2 各分项实测。自动化引用 TE-20261224-03。git diff --check origin/develop...HEAD 无输出，exit 0。仅文档，应用及数据库重测 NOT RUN。
+
+## TE-20261224-05 | 2026-12-24 15:01–15:10 +08:00 | feature/winter-checkout 基于 bef16f2
+- Windows Java 21，独立临时 postgres:16-alpine 随机回环端口 snowfield_test，V1→V11 完成。backend 下 mvnw.cmd -B -Pdb -Dtest=OrderWebIT,WinterCatalogWebIT,RentalWebIT test，BUILD SUCCESS，34/34（9+3+22），0 失败/错误/跳过，exit 0。新增五项订单断言旧价拒绝、一次成功支付 1820、三枚码、取消作废和装备释放。日志 backend/target/d032.log 仅本机。随后通过 cmd.exe 输入重定向 psql -X 导入 scripts/demo/winter-checkout.sql，BEGIN/DO/COMMIT exit 0，容器已停止自动清除，未写原 5533。
+- frontend 下 npm.cmd test 30/30，npm.cmd run lint 首次 exit 0 有一次 Date.now 渲染警告，改用时钟状态后复跑无警告；npm.cmd run build 通过，三项最终 exit 0。既有看板按需包 537.99 kB 警告保留。
+- node --input-type=module 使用 Vite ssrLoadModule + MemoryRouter + renderToStaticMarkup，三种选择页及空购物车 4 个初始渲染断言通过，exit 0。真实浏览器、后端全量、JMeter NOT RUN；本轮为前端集成、定向真实 HTTP 及样例验证。
+
+## TE-20261224-06 | D-032 验收
+2026-12-24 15:24 +08:00，feature/winter-checkout@0de13e5。负责人回复「通过，下一步」，按整体通过登记，未提供分项截图，不推断逐项结果。自动化见 TE-20261224-05。git diff --check origin/develop...HEAD exit 0，无输出。本次仅记录，自动化 NOT RUN。
+
+## TE-20261225-HOME | Windows +08:00 · 2026-12-25 13:41–13:46 · feature/alpine-home 基于 8c0f23a
+- frontend 执行 npm.cmd test 首轮 30/30，补日间回归后 31/31。npm.cmd run lint、npm.cmd run build 两轮 PASS，exit 0。已有 OverviewPage 包较大警告（538.03 kB）。
+- node + Playwright 驱动 Chrome 使用 dist 和拦截的本地 API。单营地 320/375/768/1024/1152/1440、多营地 375/768/1152/1440 无页面横向溢出。山景前后切换、手机菜单 Esc、单营地 6 与第二营地 7 跳转、768 住宿列表、断网重试到空列表和冬季入口 PASS，独立首轮 exit 0。扩展测试首轮 FAIL exit 1，模拟 /users/me 误返分页数据导致超时。按 UserResponse 修正测试响应后，过夜同日拦截、清空离店转日间同日跳转、管理员长名及移动订单入口 PASS exit 0。非真实登录或授权验证。
+- 复测步骤：打开 /，切换山景，选择第二营地并提交，核对 /stay 查询参数。返回后清空离店日期，改日间并提交，核对 arrivalDate 与 departureDate 相同。375px 展开菜单按 Esc，重新展开访问订单。真实数据库、后端回归、JMeter、真机和负责人验收 NOT RUN，本次仅前端。
+- git diff --check exit 0，只有换行转换提示。
+
+## TE-20261225-STAY | Windows +08:00 · 2026-12-25 14:33–14:38 · feature/alpine-home 基于 fdb82c5
+- frontend 下 npm.cmd test 首轮 31/31，新增链接参数、五种资源图片路径回归后 33/33，npm.cmd run lint、npm.cmd run build 两轮 PASS exit 0。OverviewPage 538.03 kB 警告保留。
+- node + Playwright，Chrome 加载 dist，拦截 API 使用示例营地 6、7 和模拟报价。首页选择 7 → /stay 保留 7 → 同条件重查、空结果再查 → 进入木屋详情 → 原条件更新报价 → 人数改为 3 后旧加入按钮消失 → 模拟报价断网并重试 → 加入行程，确认 /checkout 渲染及本地购物车营地 7、人数 3。320/375/768/1024/1440 两页测 scrollWidth 与控件右界，回归新增跨页 scrollY=0 断言。首轮流程 PASS，两次合并生成预览图在业务断言后因拦截 file URL 和过早解除路由分别 FAIL exit 1。拆开复跑流程 PASS exit 0，预览读取 4 张图 PASS exit 0。
+- git diff --check exit 0，仅换行提示。数据库、真实接口、真实下单、后端回归、JMeter、人工验收 NOT RUN，范围限顾客端展示和交互。
+
+## TE-20261225-WINTER | Windows +08:00 · 2026-12-25 14:42–14:46 · feature/alpine-home 基于 ef487bd
+- frontend 下 npm.cmd test 36/36，两轮 npm.cmd run lint、npm.cmd run build 均 PASS exit 0。新增北京时间跨年、租期和含押金小计测试。已有 OverviewPage 538.03 kB 构建警告。
+- node + Playwright，Chrome 运行 dist，隔离拦截 API，最终 exit 0。三页在 320、375、768、1024、1440px 检查文档宽度及控件右边界。示例营地 6 选 2027-12-20，滑雪票 360 × 2 预估 720。售罄禁用、改选营地 7 触发冲突、刷新断网重试到空态、恢复后切换缆车保留日期、加入缆车、租期倒置拦截、两件装备含押金预估 (120 + 300) × 2 = 840、归还由 17 时改至 18 时同型号替换后购物车仍三项、过期禁用、进入 checkout 页面通过。验的是演示响应与前端状态。
+- git diff --check exit 0，仅换行提示。真实接口、下单、支付、数据库、后端回归、JMeter、真机和人工验收 NOT RUN，本轮范围为前端。
+
+## TE-20261225-CHECKOUT | Windows +08:00 · 2026-12-25 15:34–15:39 · feature/alpine-home 基于 b4e4bea
+- frontend 运行 npm.cmd test 首轮 36/36，补截止时刻边界后 37/37。两轮 npm.cmd run lint、npm.cmd run build PASS exit 0。已有 OverviewPage 538.03 kB 警告。
+- node + Playwright 驱动 Chrome 加载 dist，全部 API 本地拦截，两轮 PASS exit 0。空行程、混合结算、待支付、成功态在 320/375/768/1024/1440 检查文档宽度。访客直达带 returnTo 的登录页面，模拟账号装备无库存禁提交、移除、价格变化确认、联系电话必填。最终样例 880 住宿 + 360 票 + 2 × (120 租金 + 300 押金) = 2080。模拟 POST orders 返回 409 PRICE_CHANGED 后确认使用新键，断网重试同键；模拟支付失败后切换成功请求，断网同结果重试同键，核销码组件显示；短倒计时到期后按钮消失。
+- git diff --check exit 0，仅换行提示。真实登录、数据库、真实接口下单及模拟支付、JMeter、真机和负责人验收 NOT RUN。无实际交易。
+- 17:13 +08:00 恢复后再执行 frontend 下 npm.cmd test 37/37、npm.cmd run lint、npm.cmd run build 均 PASS exit 0，保留相同包体警告。浏览器证据沿用上轮。
+
+## TE-20261225-ACCOUNT | 2026-12-25 17:50–17:57 +08:00 Windows · feature/alpine-home 基于 932783b
+- frontend 下两轮 npm.cmd test 37/37、npm.cmd run lint、npm.cmd run build PASS exit 0。已有 OverviewPage 538.03 kB 警告。
+- Node + Playwright Chrome 加载 dist，本地拦截 API。首轮重试按钮空格导致定位超时，扩展脚本拼接缺少分隔符，均修正后复跑 PASS exit 0。登录、注册、订单、详情在 320/375/768/1024/1440 无页面横向溢出。验证 Tab 品牌焦点、注册必填、站内回跳与外链过滤、普通用户被管理登录拒绝、网络失败重试、空列表、无匹配分页与重置、返回原页、详情倒计时到期、保留与确认取消、已履约禁止取消和无核销码提示。
+- git diff --check PASS exit 0，仅换行提示。真实后端、数据库、真实登录注册和订单写入、JMeter、真机及人工验收 NOT RUN。完整对比度审计 UNVERIFIED。
+
+## TE-20261225-OPS | 2026-12-25 19:11–19:18 +08:00 Windows · feature/alpine-home 基于 542ab28
+- frontend 三轮 npm.cmd test 37/37、npm.cmd run lint、npm.cmd run build 均 PASS exit 0。OverviewPage 最终 538.93 kB，有大于 500 kB 提示。
+- node + Playwright Chrome 加载 dist，所有接口拦截，最终 PASS exit 0。概览、订单、住宿资源、库存、核销在 320/375/768/1024/1440 宽度下页面未横向溢出。验证访客转登录、普通用户禁止访问、Tab 焦点、抽屉跳转、订单号查询空态与重置、断网重试、库存时间反序校验与成功、核销必填及断网同键重试成功后清空和票证编号反馈。
+- git diff --check PASS exit 0，仅换行提示。真实服务、数据库、真实核销及资源写入、JMeter、真机和人工验收 NOT RUN。本轮未启动后端，未进行完整无障碍审计。
+
+## TE-20261225-SITE | 2026-12-25 20:36–20:42 +08:00 Windows · feature/alpine-home 基于 574ce1b
+- frontend 下 npm.cmd test 37/37、npm.cmd run lint、npm.cmd run build 三轮 PASS exit 0。首次 lint 提示组件与路由混合导出，拆出 PageFrame 后消除。最终 OverviewPage 538.94 kB 保留构建体积警告。
+- node + Playwright / Chrome 加载 dist，API 全部拦截。首次脚本使用隐式浏览上下文创建额外页失败 exit 1，改为显式上下文后两轮全路由 PASS exit 0。29 路由含兜底页，各 320/375/768/1152/1440 宽。检查 main、标题、文档宽度、嵌套链接按钮、页面异常。抽查帮助、个人资料、余量和 404 截图。含空态和示例数据，不代表所有业务状态。
+- 流程 PASS exit 0。首页锚点、页脚进入帮助回顶和 main 焦点、Enter 展开问题、资料缺电话、滑雪切换缆车、空结果、断网重试、清日期移除结果、资产页转库存及 404 返回。
+- git diff --check PASS exit 0。沙箱服务查询受限，外部只读复核 PostgreSQL 18 Running，curl.exe GET 127.0.0.1:8080/api/v1/campgrounds 连接失败 exit 7。真实联调、数据库、后端测试、JMeter、真机及人工验收 NOT RUN。完整对比度与读屏测试 UNVERIFIED。
+
+## TE-20261225-DB11 | 2026-12-25 22:00–22:16 +08:00 Windows · feature/alpine-home 基于 3904afc
+- PASS exit 0。PostgreSQL 16 pg_dump -Fc、Get-FileHash SHA256、隔离容器 pg_restore --exit-on-error -O -x。备份 SHA256 D0448A6E26D5961B42EE85432CB38B9D177A450FBAE41C395EDF8A0914BE0F9F，原库与恢复库各 41 表、10 条迁移、2 营地、1 订单。Java 21 临时副本 mvn -o -B -Dmaven.test.skip=true package 成功。
+- PASS exit 0。java -jar 先连恢复库 1812 后连原测试库 5533，两次均校验 11 条、只应用 V11。psql -X -v ON_ERROR_STOP=1 事务插入均成功。最终 11 条成功迁移、7 个视图全部可查询、全库 16 个住宿单元、1 笔原订单。默认 snowfield 公共表数仍为 0。
+- PASS exit 0。Node fetch 访问隔离副本 18080。注册顾客与测试人员，仅在副本分配测试 ADMIN 角色并重新登录，顾客查后台被拒。12 月 26 日木屋报价 1280，票 188、缆车 90、两套装备含押金 300，总计 1858 元。下单重放同订单，模拟失败后成功签发两码，重放不再签发，详情确认、列表可见。整单取消退款、重放，住宿/装备/票/缆车从 15/8/20/30 降至 14/6/19/29 后恢复，统计实收减少 1858。另一笔 338 元订单在短时场次开始后核销、同键重放成功，新键拒绝重复，取件与归还成功，当日 skiUsed=1。临时租赁 ID 由副本只读 SQL 获取，非后台取还页面验收。
+- 原测试库 8080 前端联调。首轮 Playwright 代理覆盖请求头，报价 400 导致超时 exit 1。保留原请求头后 node + Chrome 加载 frontend/dist、转发真实 API PASS exit 0。1440/375 各查 2026-12-26 营地 1，15 处住宿、首项详情报价、票 20、课程 6、缆车 30、装备 8，26 请求均 200。原库未创建测试订单。
+- git diff --check exit 0。完整 JUnit、并发压测、定时任务、全流程浏览器支付与人工验收 NOT RUN，本轮限定本机迁移及联调。
+
+## TE-20261225-LIVE | Windows · 2026-12-25 22:24–22:26 +08:00 · feature/alpine-home 基于 c882d42
+- PASS exit 0。pg_dump -Fc | pg_restore --exit-on-error -O -x，副本 V11、16 个住宿单元、1 笔既有订单。未修改源码的副本 mvn -o -B -Dmaven.test.skip=true package，java -jar 8080 校验 11 条无新增迁移，Vite localhost:5173 代理到 127.0.0.1:8080，首页 200。
+- node + Playwright Chrome 直接访问 Vite，无拦截。首轮注册后过早定位同名电话字段，结算页电话仍空，支付页等待超时 exit 1，未创建订单。等待结算标题并限定表单重跑 PASS exit 0。1440 和 375 宽度均经首页、住宿列表（营地 1，12 月 27 至 28 日，2 人）、详情报价、加入行程、登录转注册、回跳、创建订单 201、模拟失败后成功、订单详情、取消 200、我的订单已取消。截图节点无整页横向溢出，未捕获页面异常。
+- psql 复核副本 CANCELLED 2、FAILED 2、REFUNDED 2，真实可用性 GET 恢复 15，原库订单仍为 1。git diff --check exit 0。真机、负责人验收、全量测试与压测 NOT RUN，本轮仅顾客住宿浏览器流程。
+
+## TE-20261225-D034 | feature/alpine-home | 2026-12-25
+- PASS 前端 npm.cmd test 38/38、npm.cmd run lint、npm.cmd run build 均退出 0。OverviewPage 538.94 kB 提示仍在。
+- PASS 预览库 psql 和 POST /api/v1/quotes 实测房源 2，12/26 周末 322、12/28 平日 280、12/31 特殊 504、1/1–3 节日 448，周末无重复加价。
+- PASS Node + Chrome 1440/375 宽，列表 322，日历键盘选节日、总价焦点、翻页旺季、无横向溢出。1/8–11 合计 924，顺延一天 994。99 人空态。拦截请求模拟批量失败、单晚占用和重试通过。最终脚本退出 0。
+- PASS git diff --check 退出 0，无空白错误，含换行提示。NOT RUN 后端全量、迁移、支付回归，服务端及结构未改。UNVERIFIED 人工验收。
+
+## TE-20261225-D035A | 2026-12-25 +08:00 | feature/stay-ski-packages@8c0f23a
+计划在独立工作树用 PowerShell 校验候选文档相对链接和四组算例，执行 git diff --check。仅验证文档与示例，不验证交易。
+
+- 22:50 PASS docker exec -i snowfield-preview-c882d42-2224 psql -X -v ON_ERROR_STOP=1 -U postgres -d snowfield_test，BEGIN READ ONLY 查询 package_offer 数量和 main 房型、票课、装备价格，COMMIT，退出 0。目录 0，木屋 1280、日票 188、课程 388、租金 100、押金 50。
+- 22:51:55–22:51:56 PASS PowerShell 用 Test-Path 核对 5 个链接，用 decimal 重算（住宿总价 + 2 × 单人票课 + 套数 × 100）×（100 − 优惠百分数）/100 + 套数 × 50。输出 1490.4、2765.6、2085.28、1663.2。git diff --check 退出 0，仅换行提示。
+- NOT RUN API、迁移、并发、支付、性能、浏览器交互。候选设计无可运行变更。实际可售与人工验收 UNVERIFIED。
+
+## TE-20261225-D035B | 2026-12-25 +08:00 | feature/stay-ski-packages@b6cbf27
+计划在独立工作树 backend 用 Java 21、mvnw.cmd verify 及独立 PostgreSQL 检查 V1–12、混购及回滚，frontend 用 npm.cmd test、run lint、run build 验证，另查浏览器与 git diff --check。
+
+- 23:03:29–23:03:36 FAIL backend .\mvnw.cmd -o verify 退出 1。QuoteRequest 嵌套类型的校验注解位置和 OrderWriteAdapter 字段名错误。修复后 23:04:24–23:04:44 PASS 同命令 24/24，退出 0。
+- 23:05:35–23:10:02 PASS backend .\mvnw.cmd -o -Pdb verify 在独立 postgres:16-alpine 空库 snowfield_test 成功执行 12 个迁移。Tests run: 263, Failures: 0, Errors: 0, Skipped: 0，退出 0。包括混购、变价、停用后幂等重放、取消、晚数和舍入。新增两项测试后 23:10:09–23:10:52 PASS .\mvnw.cmd -o -Pdb "-Dtest=OrderWebIT,PackageDiscountTest" test 14/14，退出 0（与全量重叠）。包含库存不足、押金和并发抢同一房间后只留一套占用。
+- 23:07:43–23:07:47、23:10:06–23:10:09 PASS frontend npm.cmd test、npm.cmd run lint、npm.cmd run build 各退出 0（记录 npm 退出码），30/30。OverviewPage 538.03 kB 提示仍在。
+- 23:06–23:11 独立容器 pg_dump | pg_restore（检查恢复端退出 0），Java 启动升级 V12，psql 执行 stay-ski-packages.sql 退出 0。Node + Playwright Chrome PASS localhost:5185/packages，2026-12-28 三款实价 1490.40、2765.60、2085.28，课程结算一致。键盘选项和 1440/1024/768/375 宽度无横向溢出，退出 0。第二轮使用浏览器请求体发起隔离 API 订单，三笔均模拟支付、整单取消并返回 refunded=true，周末 1663.20、空态正确。该轮末尾 FAIL 单次拦截未定位重试按钮，退出 1。改为持续拦截目录请求并按按钮角色定位后 PASS 加载、网络失败、恢复重试、重复加购拦截，退出 0。
+- 23:12 PASS PowerShell Test-Path 检查方案、需求、任务板的 7 个相对文档链接。git diff --check 无空白错误，退出 0。NOT RUN 性能压测、套餐专用最后两张票和最后两件装备并发、全浏览器支付点击流程。UNVERIFIED 人工验收及跨分支集成。
+
+## TE-20261226-D036A | 2026-12-26 +08:00 | feature/stay-ski-packages@7edd985
+计划在独立工作树 backend 运行 Java 21 的 .\mvnw.cmd -o test，核对各档连续天数、断档、跨年、逐日差价、尾差分摊和套餐择优。另查 git diff --check。
+
+- 08:20:55–08:21:09 PASS backend .\mvnw.cmd -o test，退出 0。Tests run: 36, Failures: 0, Errors: 0, Skipped: 0，其中 MultiDayDiscountTest 12 项。08:21 git diff --check 退出 0，无空白错误。设计稿指向 STAY_SKI_PACKAGES.md 的相对链接用 Test-Path 确认。
+- NOT RUN 真实 PostgreSQL、迁移、交易、并发、性能、前端和浏览器验证。该单元只提供纯计算，尚未修改实际报价。实付效果 UNVERIFIED。
+
+## TE-20261226-D036B | 2026-12-26 +08:00 | feature/stay-ski-packages@d71ff77
+计划在独立工作树运行 backend .\mvnw.cmd -o -Pdb verify，frontend npm.cmd test、run lint、run build，浏览器与 git diff --check。PostgreSQL 16 仅专用测试容器。
+
+- 12:33:03–12:37:36 PASS backend .\mvnw.cmd -o -Pdb verify，退出 0。Java 21，专用 PostgreSQL 16 空库成功迁移 V1–V12。Tests run: 279, Failures: 0, Errors: 0, Skipped: 0。覆盖原价规则、两晚快照、票量 2/1/2、套餐择优、事务与并发。12:37:46–12:37:55 追加 TicketDiscountTest 后 .\mvnw.cmd -o "-Dtest=TicketDiscountTest,MultiDayDiscountTest" test 14/14 PASS，退出 0，其中 12 项重复。覆盖北京时间、同日多场、不同产品与 2000 份分组。
+- 12:34:47–12:34:54、12:36:24–12:36:27 PASS frontend npm.cmd test（31/31，补充汇总测试后 32/32）、npm.cmd run lint、npm.cmd run build，均取 npm 退出码 0。保留大于 500 kB 构建提示。
+- 12:34–12:38 PASS 预览 5186/8096。pg_dump | pg_restore 恢复端成功，副本升级并执行 alpine-prices.sql 和 stay-ski-packages.sql。Node + Playwright Chrome 退出 0，1440/375 像素宽度无横向溢出。房源 2 于 2027-01-08 至 11 日 924→831.60 元，12/28–30 三张滑雪日票 564→507.60 元，结算共省 148.80 元。移除中间日后仅省 92.40 元。使用页面报价请求在隔离副本调用真实订单和模拟支付、取消接口，1339.20 元成交并整单退款。两晚套餐保留更优的 2765.60 元。断网重试及空行程通过。未打印凭据。NOT RUN 性能压测、全程浏览器付款点击。UNVERIFIED 人工验收与 Alpine 合并后联调。
+- 12:37 git diff --check 退出 0，无空白错误。
+
+## TE-20261226-AB | 2026-12-26 +08:00 | Windows | feature/alpine-booking | 6b4c1c5 + 86a8374
+- 12:47:59–12:48:02 PASS frontend npm.cmd test 41/41（含跨年单晚），npm.cmd run lint、npm.cmd run build 均退出 0。保留大于 500 kB 分包提示。
+- 12:46–12:48 PASS Node + Playwright Chrome，5187/8097 连接隔离演示库，退出 0。房源 2，2027-01-08 起单晚 280/322/322，三晚 831.60。加 12/28–30 三张日票应付 1339.20，省 148.80。2026-12-30 起七晚 2688→2150.40，跨年夜单晚 504，元旦 448。整段 1 次加单晚 7 次。Enter 改到店日保留三晚并聚焦 stay-total，断网后重试成功。首页与移动导航打开套餐，双人住滑 1848→1663.20，加入和移除回到空行程。1440/375 无页面横向溢出。
+- PASS git diff --exit-code feature/stay-ski-packages -- backend，git diff HEAD --check、git diff --check 均退出 0，无输出。后端与 TE-20261226-D036B 相同。本轮 NOT RUN 后端全套、付款退款、性能压测及完整权限回归，UNVERIFIED 人工验收。
+
+## TE-20261226-D037 | 2026-12-26 +08:00 | Windows | feature/alpine-booking@393e97d
+- 12:53:50–12:57:13 PASS backend .\mvnw.cmd -o -Pdb verify，退出 0，专用 snowfield-d036-tests PostgreSQL。282 项，失败、错误、跳过均为 0。OrderWebIT 新增 packageAdministrationChecksScopeVersionAndHistory，HTTP 覆盖 403、营地隔离、无效比例及日期、过期版本、套餐调价后 1422→1274、旧价下单冲突、下架、历史减免 296 和取消释放。全套含原有支付、退款及并发。
+- 12:57:30–12:57:33 PASS frontend npm.cmd test 41/41，npm.cmd run lint、npm.cmd run build 退出 0。仍有大于 500 kB 提示。
+- 12:55–12:57 Node + Playwright Chrome。首次选择器超时退出 1，改用可见按钮后复测 PASS 退出 0。隔离模拟响应覆盖网络失败、重试、空表、日期不足、版本冲突刷新、下架保存、18% 转 0.18 及原版时间回传。1440/375 页面无横向溢出，375 截图复核。
+- 12:58 本机预览，受限 PowerShell 请求连接失败，Node 直连 5187 复核 PASS，匿名管理请求 401，公开接口 200 返回 3 项。git diff --check 退出 0，仅换行提示。NOT RUN 真实管理员浏览器写入、性能压测。UNVERIFIED 负责人验收。
+
+## TE-20261226-D037-E2E | 2026-12-26 14:04–14:10 +08:00 | Windows | feature/alpine-booking@3b2517e
+目标为管理调价到退款的真实浏览器联调。整合工作树前后端沿用 TE-20261226-D037 构建。用 docker run --rm 和 pg_dump -Fc | pg_restore --exit-on-error 复制演示库两次（管道记录恢复端退出 0，源端未单独取码）。java -jar 8098 关闭迁移。14:05 初试 vite dev 因 command-lock 未启动，后台退出码未采集。改用 vite preview 5188，公开套餐查询返回 3 项。测试步骤见[验收手册](../testing/MANUAL_ACCEPTANCE_GUIDE.md) D-037。
+- 14:06–14:08 PASS 在工作树父目录以 Node + Playwright Chrome 双会话操作真实接口，两组脚本各退出 0。仅验收库注册测试账号并为测试运营配置 ADMIN。管理端 1440 宽，混合结算至退款 375 宽。副本一订单 3，18% 套餐 1515.36，加连住 831.60、日票 507.60。下单后改 12% 并下架，仍 SUCCEEDED|2854.56，取消后 CANCELLED|2854.56|REFUNDED|2854.56，6 条明细 CANCELLED，5 码 VOID，公开套餐减至 2。订单 4 下单前改价须确认，首次模拟支付失败仍 PENDING_PAYMENT，重试后取消，FAILED|1626.24 和 REFUNDED|1626.24。docker exec psql 只读复查退出 0，另 2 码 VOID，住宿占用分别 RELEASED 2 和 1，场次 5–8 的 reserved_quantity 均回到源库的 0。
+- 14:09–14:10 补录手册 §10 计数。混购脚本拼接缺换行，Node 解析失败退出 1，未执行应用操作。修正分隔后复测 PASS 退出 0。副本二混购订单 4，410 个浏览器响应（含静态资源），4xx、5xx、Console error、warning、JS 异常均 0。改价订单 3 PASS 退出 0，204 个响应，5xx、warning、JS 异常均 0。唯一 Console error 为 POST /api/v1/orders 的 409 PRICE_CHANGED（1 次），页面阻止提交，订单计数未增加，顾客确认 1626.24 后成功下单。预期拒绝。
+- 两个临时容器已停止并自动移除，原演示库保持 10% 上架。git diff --check 退出 0。NOT RUN 本轮无业务代码变更，未重跑全套构建、并发与性能压测。UNVERIFIED 负责人独立验收。
+
+## TE-20261226-A38-FIX | 2026-12-26 +08:00 | Windows | feature/verification-refund@6b763b0
+目标：已成功核销的订单不得退款，失败核销不误伤退款，取消与核销不能同时成功。使用独立工作树 backend，Java 21，专用 PostgreSQL 16 snowfield_test，均读取 Maven 进程退出码。
+- 22:21:11–22:22:10 初版 .\mvnw.cmd -o -Pdb "-Dtest=VerificationWebIT,VerificationApplicationIT,OrderWebIT" test，35 项，0 失败、错误、跳过，退出 0。随后将已用码查询移至 verification 端口，增加提前核销失败和真实住滑套餐测试。
+- 22:23:46–22:24:50 PASS 临时副本 race38，独立 Docker 空库，.\mvnw.cmd -o -Pdb "-Dtest=VerificationWebIT#cancelAndVerifyHaveOnlyOneWinner,OrderWebIT#oneRedeemedPackageTicketBlocksCustomerAndAdminRefunds" test，13/13 退出 0。临时重复 12 次，两线程并发均为 admissionWon=false。住滑套餐加缆车核销 1 票后，顾客及管理员取消均拒绝，1422 元支付、1 间住宿、2 张票、1 个缆车名额保留。
+- 22:25:34–22:26:53 PASS 临时副本 ordered38，独立 Docker 空库，.\mvnw.cmd -o -Pdb "-Dtest=VerificationWebIT,OrderWebIT" test，26/26 退出 0。另一个事务先锁令牌，启动核销待其阻塞，启动取消待两个数据库会话均阻塞后放锁，输出 admissionWon=true。两个临时容器均已停止并自动移除，探针不入库。
+- 22:22:29–22:28:19 PASS .\mvnw.cmd -o -Pdb verify，专用 snowfield-d036-tests，Tests run: 285, Failures: 0, Errors: 0, Skipped: 0，BUILD SUCCESS，退出 0。全量编译后才加入的住滑套餐测试以上述两次定向结果为准，测试数不相加。git diff --check 退出 0，无空白错误。NOT RUN 浏览器、前端构建、长稳态（后端互斥修复）；UNVERIFIED 人工验收。
+
+## TE-20261226-A3802 | 2026-12-26 +08:00 | feature/verification-refund 基线 a5837b9
+- PASS Windows Java 21、PostgreSQL 16 专用测试库，22:37–22:42 backend 执行 .\mvnw.cmd -o -Pdb verify，287 项，失败、错误、跳过均 0，退出 0。该轮启动后补充了测试，未改生产代码。
+- PASS 22:38–22:40 独立副本 progress38 与临时空库执行 .\mvnw.cmd -o -Pdb "-Dtest=VerificationApplicationIT,VerificationWebIT,OrderWebIT,RentalWebIT" test，62 项，失败、错误、跳过均 0，退出 0。含并发双码、单票双转换、回放、混单取还及失败回滚，与全量有重叠。首次比较路径多写 backend，改为 progress38/src 后 15 个 Java 文件 SHA256 全部一致。
+- 22:39 临时打包参数未加引号，PowerShell 拆分参数失败，退出 1。引用 "-Dmaven.test.skip=true" 后离线 package 成功。原演示库只读导出至 snowfield-usage38，恢复退出 0，导出进程未单独取码。临时 8098 禁用迁移，5188 复用 6b763b0 前端构建，git diff --quiet 6b763b0 -- frontend 退出 0。
+- PASS 22:40 Node + Playwright Chrome 退出 0。仅在副本创建运营及顾客账号，模拟支付两张同项日票，调整测试票码有效期模拟到场。两次管理端核销后，375px 顾客刷新分别显示使用中/使用中、已完成/已履约。列表当页筛选命中，取消入口消失，无横向溢出。库内主单历史依次 CONFIRMED、IN_USE、COMPLETED。22:42 临时服务及副本已停止。
+- PASS git diff --check 退出 0，仅换行提示。NOT RUN 独立管理台取件 UI、压测、历史回填及全站键盘与视觉回归。UNVERIFIED 负责人验收。
+
+## TE-20261226-D033UI | 2026-12-26 +08:00 | Windows | feature/verification-refund@a6945e2
+- 目标为 D-033 管理查询权限、混单取还、维修及窄屏交互。22:47:13–22:51:38 PASS，backend Java 21，专用 PostgreSQL 16，.\mvnw.cmd -o -Pdb verify，291 项，失败、错误、跳过均 0，退出 0。覆盖三个查询的顾客 403、分页过滤及不存在时段的拒绝与重放。
+- 22:49–22:52 独立前端副本复用本地依赖，窄屏调整前后均通过。22:53:57–22:54:04 工作树 frontend Node 24，npm.cmd run test、npm.cmd run lint、npm.cmd run build 各退出 0，45 项通过，无跳过。OverviewPage 538.96 kB 构建警告。
+- 临时副本离线打包，8098 禁迁移，5188 Vite preview。演示库 pg_dump 只读导出至 snowfield-desk38，pg_restore 退出 0，导出未单取码。仅副本注册顾客与运营、授予测试 ADMIN、调整测试票码及租期模拟到场。单件样例取自 ea95717 的 scripts/demo/admin-fulfillment.sql，psql COMMIT。
+- 22:50–22:51 Node + Playwright Chrome 首次严格匹配取件文字超时，退出 1。首次修改脚本拼接错误退出 1。兼容按钮字间空格后原单取件归还通过，退出 0。375px 初版操作在表格右侧，改窄屏单列。
+- 22:52–22:53 三组复测分别退出 0。双会话购日票与双板、模拟支付、核销、错单空态、提前拦截、按期取件 IN_USE、正常归还 COMPLETED、顾客访问租赁页跳禁止页。取件按钮可聚焦。1440、1024、768、375 页面宽度均匹配，实看 1440、375 截图。另购练习板，手机宽度取件、报损 80.00、完成维修。拦截一次资产请求验证加载与重试，负费用及倒置时段被拦截，有效维修登记并完成。临时服务与数据库已停止。
+- git diff --check 退出 0，无空白错误。NOT RUN 全站键盘与对比度复审、全部 §7.4 手工排列、性能压测。UNVERIFIED 负责人独立验收。
+
+## TE-20261227-D038 | 2026-12-27 +08:00 | Windows | feature/verification-refund 基线 098a50a
+- 目标为住宿办理、权限、状态、真实混单与筛选。18:20:54–18:26:04 PASS backend，Java 21，专用 PostgreSQL 16 snowfield-d036-tests，.\mvnw.cmd -o -Pdb verify 退出 0，294 项无失败、错误、跳过。OrderWebIT 21 项含并发双提交、管理员权限、未支付、提前、逐项退房、筛选与去重、禁止退款、异常回滚、逾期退房、已核销住滑套餐入住后退房且保留其他未完成项。
+- 18:22:32–18:22:39 及调整管理详情标题和房态链接后 18:24:44–18:24:47，frontend npm.cmd run test、lint、build 各退出 0，46 项通过，0 跳过。OverviewPage 538.96 kB 构建提醒。
+- 18:23 离线打包独立副本，pg_dump 只读复制演示库至一次性 snowfield-stay038，pg_restore 退出 0，未单取导出进程码。临时 8098 禁迁移，5188 预览。仅在副本创建账号、设置测试 ADMIN、报价下单及模拟支付，移动测试住宿区间模拟到场和逾期，原计价快照保留，截图日期差异由此产生。
+- PASS 18:24:13 及 18:25:19 Node + Playwright Chrome 双会话各退出 0。提前禁用、三项筛选、聚焦与 Enter/Escape、办理入住及退房、顾客页面同步且无办理和取消入口。主单使用中→已完成，占用历史 CONFIRMED→IN_USE→RELEASED。最终版核对房态出现及移除，当前在住为空。1440、1024、768、375 页面宽度均匹配，查看桌面和手机截图。
+- 18:25:55 日间验收脚本仍查找过夜入住文案，超时退出 1。18:26:13 改查办理入场后重测 PASS 退出 0，拦截一次入场请求模拟断网，刷新后成功入场、离场，顾客访问管理员订单详情跳禁止页。18:26:47 前客逾期时第二单入住返回预期 400，占用保留 CONFIRMED，前客离店后第二单入住及退房均 200，脚本退出 0。18:27:01 临时服务与容器停止。
+- git diff --check 退出 0，无空白错误。NOT RUN 专项性能压测、全站无障碍复审、未归还装备弹窗的浏览器组合。UNVERIFIED 负责人验收。
+
+## TE-20261227-A39P1 | 2026-12-27 +08:00 | Windows | feature/verification-refund@87d1612
+目标为 A39 相邻租单交付、时段边界及无副作用的拒绝。Java 21、PostgreSQL 16，Maven 和 Node 均记录进程退出码。
+- 20:43:27–20:48:08 FAIL backend 专用测试库 .\mvnw.cmd -o -Pdb verify 退出 1。298 项，1 失败，0 错误或跳过。expiredReservationCannotBeIssued 以数据库 now() 设截止，应用时钟判断未拒绝。未放宽断言。改用数据库 clock_timestamp() 记录取还及扫描时间，更新时额外以 statement_timestamp() 校验租期。
+- 20:44:07–20:44:12 PASS frontend npm.cmd run test、lint、build 各退出 0。47 项通过无跳过，含截止前 1 ms 与截止瞬间。OverviewPage 538.96 kB 构建提醒。
+- 初版及最终版分别离线打包并在 PG 临时副本 pickupa39、pickupb39 启动 8098 禁迁移，5188 预览。pg_dump 管道仅收集 pg_restore 退出 0。仅副本创建测试账号、装备、订单与模拟支付，平移测试租期，实际通过管理页面执行取还。初版 Node + Playwright Chrome 20:45:13 和 20:45:47 批量、单件分别退出 0。20:46:29 附加样例时段重叠被排斥约束拒绝，退出 1。20:47:03 紧贴开始时间的定位脚本超时退出 1。两次弹窗跨截止均禁用。最终版将维修测试样例放在明确分离的有效时段内，截止边界另由原测试覆盖。
+- 20:48:45–20:50:25 PASS 专用库 .\mvnw.cmd -o -Pdb "-Dtest=RentalWebIT" test 退出 0，27 项通过。覆盖扫描前后、归还重试、到期拒绝、并发取件仅一笔成功。与全量重叠。
+- 20:49:34、20:49:52、20:50:06 最终版浏览器三组各退出 0。打开弹窗等待截止后确认禁用。未完成维修返回 409，完成维修后 200。批量总数 5 减维修 1，单件固定相同资产。两组分别首单取件 200，次单 409 且 RESERVED，首单还件 200，次单重试 200。最终未归还分别 4/4、1/1。1440、1024、768、375 页面宽度未溢出，查看 1440 和 375 截图，键盘聚焦及 Enter/Escape 正常。临时验收进程与容器已关闭。最终版两个副本 5 个 Java 文件与工作树 SHA256 一致。
+- 20:48:10–20:53:32 PASS 独立副本 p1final39 空库 .\mvnw.cmd -o -Pdb verify 退出 0，Flyway V1 至 V12 成功，298 项，0 失败、错误或跳过。临时库已停止。git diff --check 退出 0，无空白错误。NOT RUN 大规模压测、全站无障碍复核，UNVERIFIED 负责人验收。
+
+## TE-20261227-COURSE | 21:00–21:06
+- PASS 从 64b02a4 git archive 导出前后端。mvnw.cmd -o -Dmaven.test.skip=true package、npm ci --offline、npm run test（47 通过）、lint、build 均退出 0，部分产物超 500 kB 警告。后端 298 项沿用 TE-20261227-A39P1，本次未复跑全套。
+- PASS pwsh -NoProfile -File scripts/demo/start-course.ps1 在副本运行，Flyway V1–V12、40 张业务表、15 个住宿单元。Chrome + API 注册登录、套餐页、木屋 13 号单元报价、下单、模拟支付、客户和管理详情。12 月 30 日、1 月 2 日、1 月 3 日单晚分别为 1280、1472、2048 元。另一顾客重复占用 409 BOOKING_CONFLICT，订单、住宿、支付各 1。结束本轮 Vite 后脚本退出 0。
+- PASS 6 页 Word 导出 PDF 逐页检查。Snowfield-24325352.zip 共 317 个文件，CRC、归档源码和实测脚本逐字节比对通过，SHA256 4c8c94ebec6530eda65fd09346a6e587bad08dd5b03400a0badeb368e490892e。git diff --check 无输出，退出 0。UNVERIFIED 教师指定格式、异机启动和人工验收。
+
+## TE-20261227-R40 | Windows +08:00 | feature/verification-refund 6c25634
+- 先前自动审批额度受限时未执行。23:18 恢复后校对 312 个前后端及演示文件与上次实测副本一致（忽略换行差异）。23:18:43 在 Snowfield Release40 运行 pwsh -NoProfile -File ./scripts/demo/start-course.ps1，FAIL 退出 1，Docker 引擎未启动。
+- 启动 Docker Desktop，增加依赖前置检查。23:20:13–23:21:06 同一命令 PASS 退出 0。Invoke-RestMethod 健康 UP，明日套餐 3 个，6 个前端入口 HTTP 200。docker exec snowfield-course psql 查询成功迁移 12、住宿 15、滑雪场次 120。仅终止本次预览并由脚本回收容器。
+- git diff --check 与 git diff --check origin/main HEAD 无输出、退出 0，README 本地链接目标存在。NOT RUN 本轮未重跑业务全套、并发和性能，业务代码未变，见 TE-20261227-A39P1、TE-20261227-COURSE。UNVERIFIED 同伴异机启动及独立批准。
+
+## TE-20270101-TRIP | 2027-01-01 15:15–15:22 +08:00 | Windows
+
+- 前端 fix/stay-equipment-checkout 基于 31ade36，在 frontend 运行 `npm.cmd test`、`npm.cmd run lint`、`npm.cmd run build` 均 PASS，退出码 0。49 项通过，包含日营、过夜、已开始的住宿和不同租期。Vite 提示 OverviewPage 超过 500 kB。根目录 `git diff --check` 无输出，退出码 0。
+- API 与数据库使用 PR #38 的 7735670 演示数据和本地打包的后端，JDK 21、独立 PostgreSQL 16 临时库。项目外本机脚本 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../work/test-summer-trip.ps1` PASS，退出码 0。未跑浏览器端到端和全量后端回归。
+- 复现时在新演示库选模拟节假日（导入日加七天），草地营位 1 号日营，两人，09:00–18:00。同一时段租两顶双人帐篷。报价及下单均为 268.80 + 160.00 + 400.00 = 828.80 元，一笔订单、两条明细。
+- 同时段改选草地营位 2 号和 14 顶帐篷，用新幂等键提交。HTTP 409 INVENTORY_INSUFFICIENT，仍只有原订单、两条明细、一条营位占用和一条租赁，可租 13 顶。取消原待付订单后占用为 RELEASED，租赁为 CANCELLED，可租恢复 15 顶。使用新幂等键原样重订成功，得到新订单号。
+
+## TE-20261230-ROOM | test/room-race 基于 797cd71 | Windows +08:00
+
+在 backend 目录运行 `./mvnw.cmd -Pdb "-Dtest=RoomRaceWebIT" test`。本机使用 Maven 离线缓存并预加载 Mockito agent，JDK 21、独立 PostgreSQL 16.16 空库 snowfield_test、Flyway V1–V12。每轮新建临时实例，测试后停止。仅测预签令牌的单批 50 个 HTTP 下单请求，不包含注册、登录或支付。时间从放行至收齐结果，P95 取耗时升序第 48 个。每秒请求数包括冲突响应。
+
+| 时间 | 版本 | 201 | 409 BOOKING_CONFLICT | 500 | 批次秒数 | 平均 ms | P95 ms | 请求/秒 | 结果及退出码 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---|
+| 15:19:34 | 原版 | 1 | 0 | 49 | 40.060 | 23825.79 | 38951.70 | 1.25 | FAIL 1 |
+| 15:22:38 | 原版复跑 | 1 | 49 | 0 | 3.100 | 3086.86 | 3088.34 | 16.13 | PASS 0 |
+| 15:23:49 | 独立副本，含其他回归 | 1 | 49 | 0 | 0.973 | 763.61 | 965.78 | 51.37 | PASS 0 |
+| 15:25:11 | 独立副本，仅抢房 | 1 | 49 | 0 | 2.656 | 2407.54 | 2631.38 | 18.83 | PASS 0 |
+
+- 首轮 49 个 INTERNAL_ERROR，数据库日志中 38 次 deadlock detected，涉及 lodging_reservation 排斥约束检查。尚不能逐一归因。首轮断言提前退出，表计数 UNVERIFIED。随后仅将数据库核对提前，其余三轮订单、明细、快照、占用均各 1 条，且对应成功顾客。
+- 独立副本将 ResourceUnitMapper.lockForBooking 从 FOR SHARE 调为 FOR NO KEY UPDATE，保持原升序加锁和 GiST 排斥约束。联合运行 RoomRaceWebIT、BookingApplicationServiceIT、OrderWebIT 共 55 项全部通过，另单测 1 项通过。方案未应用于本分支，同一房间不同日期的下单也会排队。
+- NOT RUN 全量回归、长稳态及资源监控。不同批次有启动、预热及其他测试负载差异，不能据此计算提速倍数。
+
+## TE-20270101-ROOM-LOCK | test/room-race 基于 797cd71 | Windows +08:00
+
+本分支采用上述行锁方案。环境同 TE-20261230-ROOM，每次运行使用独立 PostgreSQL 测试实例，三轮分别创建新营地、房间和顾客。在 backend 目录配置测试库后可用以下 Maven 命令复现。
+
+- 2026-12-30 15:32 联合回归 `./mvnw.cmd -Pdb "-Dtest=RoomRaceWebIT,BookingApplicationServiceIT,OrderWebIT" test`。Maven 输出 BUILD SUCCESS，57 项，失败、错误、跳过均为 0。三轮各 50 人，均为 1 次 201、49 次 409 BOOKING_CONFLICT、0 次其他响应。该实例日志未检出 deadlock detected。
+- 2027-01-01 14:13 单独复测 `./mvnw.cmd -Pdb "-Dtest=RoomRaceWebIT" test`。Surefire XML 显示 3 项，失败、错误、跳过均为 0。每轮 created=1、booking_conflicts=49、unexpected=0，订单、明细、价格快照和占用各 1 条。两次运行的外层脚本退出码均未单独留存。
+- 提交前 `git diff --check` 无输出，退出码 0。范围限于下单和抢房，未运行全量回归或长时间压力测试。
+
+## TE-20270102-3739 | 2027-01-02 +08:00 | Windows
+docs/course-review-3739 基于 aee2613。隔离副本使用 31ade36 加 9c61a18 后端差异、7735670 演示脚本、a99e53f 前端。GitHub 未显示 CI 检查。以下为本机复核。
+
+- 后端 JDK 21、Maven 3.9.16，在 backend 执行 mvn.cmd -o -Pdb -DargLine=-javaagent:<Mockito-5.23.0.jar> package。09:20 PostgreSQL 18.6 FAIL 1，304 项中 12 失败（11 个版本断言和单件装备竞争断言）、3 错误，日志含连接耗尽。未确定单件装备失败原因。
+- PostgreSQL 16.16 独立空库两次运行，09:21:45–09:26:21 默认连接数、09:23:14–09:24:12 临时内存卷上限 250，均 PASS 0，V1–V12、304 项各 0 失败、错误、跳过。每次三轮各 50 人，1 个 201、49 个 BOOKING_CONFLICT、0 个其他响应。订单、明细、快照、占用各一条。
+- 09:19–09:20 frontend 执行 npm.cmd test、npm.cmd run lint、npm.cmd run build 均 PASS 0，49 项通过，构建有大于 500 kB 分块提示。
+- 09:24 临时 snowfield_course 通过 psql 导入 course-demo.sql，六种夏季装备共 97 件。沙箱请求未连通，重新在本机运行临时 check.py '1|1|3|2'，PASS 0。1 月 3 日过夜 882 元重复创建、模拟支付及取消，1 月 9 日日营 828.80 元待付取消。各自同租期余量 15→13→15，另选营位申请 14 顶均为 409 INVENTORY_INSUFFICIENT，原营位可重订。含两次重订再取消，SQL 共 4 单、8 明细、4 释放、4 租赁取消、1 笔 REFUNDED 882 元。复现步骤见 COURSE_DEMO.md。
+- 09:25 临时 node check.cjs，Chrome 1366 和 390 宽度 PASS 0。预置真实报价购物车，键盘进入租赁，预填 15:00 至次日 11:00，添加两顶帐篷返回结算显示 882 元，无水平溢出。NOT RUN 全浏览器支付、完整无障碍审计及长稳态。报告经 Word 导出 PDF 共 7 页。
+- git diff --check 31ade36 HEAD 无输出，退出 0。
+
+## TE-20270102-IN39 | 2027-01-02 +08:00 | Windows
+feature/course-integration-39，父提交 1bb9a74 与 a99e53f。git diff --check aee2613 无输出，退出 0。前端与 a99e53f、后端及演示脚本与 aee2613 分别 git diff --exit-code，均无差异。
+- 09:32:18–09:33:15，backend 使用 TE-20270102-3739 同一 Maven package 命令，独立 postgres:16-alpine 空库，连接上限 250。PASS 0，304 项，失败、错误、跳过均为 0。三轮抢房每轮 1 次创建、49 次业务冲突、0 次异常。
+- 09:32:35–09:33:22，frontend 执行 npm.cmd test、npm.cmd run lint、npm.cmd run build 均 PASS 0，49 项通过，保留分块体积警告。因源码相同，浏览器和合单复核沿用 TE-20270102-3739，本次未重复执行。

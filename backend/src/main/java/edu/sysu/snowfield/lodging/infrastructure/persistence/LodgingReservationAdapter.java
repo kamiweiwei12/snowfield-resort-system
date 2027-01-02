@@ -6,6 +6,8 @@ import java.time.OffsetDateTime;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Component;
 
+import edu.sysu.snowfield.common.web.BusinessException;
+import edu.sysu.snowfield.common.web.ErrorCode;
 import edu.sysu.snowfield.lodging.application.LodgingConflictException;
 import edu.sysu.snowfield.lodging.application.LodgingReservationPort;
 
@@ -50,8 +52,11 @@ public class LodgingReservationAdapter implements LodgingReservationPort {
 
     @Override
     public void confirmForOrder(long orderId) {
-        mapper.insertConfirmHistories(orderId);
-        mapper.confirmForOrder(orderId);
+        int held = mapper.insertConfirmHistories(orderId);
+        // 下单后可能跨过离店时刻。任一住宿无法确认时，回滚整笔支付和状态历史。
+        if (mapper.confirmForOrder(orderId) != held) {
+            throw new BusinessException(ErrorCode.INVALID_TIME_RANGE, "住宿时段已结束，无法确认支付");
+        }
     }
 
     @Override

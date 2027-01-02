@@ -1,5 +1,5 @@
 import { LockOutlined, MailOutlined, PhoneOutlined, UserOutlined } from '@ant-design/icons'
-import { Alert, Button, Card, Form, Input, Space, Typography } from 'antd'
+import { Alert, Button, Form, Input, Space } from 'antd'
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { login, register } from '../api/auth'
@@ -7,6 +7,9 @@ import { AppError } from '../api/client'
 import { passwordValidationMessage, sanitizeReturnTo } from '../app/authRules'
 import { authStore } from '../state/authStore'
 import { getErrorMessage } from '../theme/errorMessages'
+
+import { Brand } from '../layouts/SiteLayout'
+import '../styles/account.css'
 
 type AuthMode = 'login' | 'register' | 'admin'
 
@@ -27,7 +30,7 @@ function isAuthField(field: string): field is keyof AuthValues {
 const modeCopy = {
   login: { eyebrow: 'MEMBER ACCESS', title: '欢迎回到雪野', description: '登录后继续查看订单、支付状态与核销信息。' },
   register: { eyebrow: 'JOIN SNOWFIELD', title: '创建度假账户', description: '一个账户即可管理冬季滑雪与夏季营地订单。' },
-  admin: { eyebrow: 'OPERATIONS ACCESS', title: '运营人员登录', description: '使用统一账户登录；仅 ADMIN 角色可进入管理工作台。' },
+  admin: { eyebrow: 'OPERATIONS ACCESS', title: '运营人员登录', description: '使用运营账户进入管理工作台。' },
 } satisfies Record<AuthMode, { eyebrow: string; title: string; description: string }>
 
 function AuthPage({ mode }: { mode: AuthMode }) {
@@ -37,6 +40,8 @@ function AuthPage({ mode }: { mode: AuthMode }) {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
   const copy = modeCopy[mode]
+  const destination = sanitizeReturnTo(searchParams.get('returnTo'), '')
+  const suffix = destination ? '?returnTo=' + encodeURIComponent(destination) : ''
 
   async function handleSubmit(values: AuthValues) {
     setSubmitting(true)
@@ -59,7 +64,7 @@ function AuthPage({ mode }: { mode: AuthMode }) {
 
       authStore.login(auth)
       const fallback = mode === 'admin' ? '/admin' : '/me/orders'
-      navigate(sanitizeReturnTo(searchParams.get('returnTo'), fallback), { replace: true })
+      navigate(destination || fallback, { replace: true })
     } catch (caught) {
       const appError = caught instanceof AppError ? caught : new AppError('UNKNOWN', '操作失败')
       setError(appError)
@@ -76,26 +81,19 @@ function AuthPage({ mode }: { mode: AuthMode }) {
   const errorCopy = error ? getErrorMessage(error.code, error.traceId) : null
 
   return (
-    <main className={`auth-page ${mode === 'admin' ? 'auth-page-admin' : ''}`}>
-      <section className="auth-intro" aria-label="Snowfield Resort 品牌介绍">
-        <Link className="auth-brand" to={mode === 'admin' ? '/admin/login' : '/'}>
-          <span className="brand-mark" aria-hidden="true">S</span>
-          <span>Snowfield Resort</span>
-        </Link>
+    <main className={`auth-page auth-${mode}`}>
+      <section className="auth-intro" aria-label="雪野营地">
+        <Brand />
         <div>
-          <Typography.Text className="auth-eyebrow">{copy.eyebrow}</Typography.Text>
-          <Typography.Title>{copy.title}</Typography.Title>
-          <Typography.Paragraph>{copy.description}</Typography.Paragraph>
+          <span className="account-kicker">{copy.eyebrow}</span>
+          <h1>{copy.title}</h1>
+          <p>{copy.description}</p>
         </div>
-        <Typography.Text className="auth-note">山地假期，从一次清晰可靠的预订开始。</Typography.Text>
       </section>
 
-      <Card className="auth-card" variant="borderless">
-        <Typography.Title level={2}>{mode === 'register' ? '注册账户' : '账户登录'}</Typography.Title>
-        <Typography.Paragraph type="secondary">
-          {mode === 'admin' ? '管理端不会创建第二套账户体系。' : '凭证仅用于 Snowfield Resort 课程项目。'}
-        </Typography.Paragraph>
-
+      <section className="auth-form">
+        <h2>{mode === 'register' ? '注册账户' : '账户登录'}</h2>
+        <p>课程演示环境，请使用测试账户和独立密码。</p>
         {errorCopy && (
           <Alert
             className="auth-alert"
@@ -106,7 +104,7 @@ function AuthPage({ mode }: { mode: AuthMode }) {
           />
         )}
 
-        <Form form={form} layout="vertical" requiredMark={false} onFinish={handleSubmit}>
+        <Form scrollToFirstError={{ focus: true }} form={form} layout="vertical" requiredMark={false} onFinish={handleSubmit}>
           {mode === 'register' && (
             <Form.Item name="displayName" label="显示名称" rules={[{ required: true, whitespace: true, message: '请输入显示名称' }, { max: 64, message: '显示名称不能超过 64 个字符' }]}>
               <Input prefix={<UserOutlined />} autoComplete="name" placeholder="例如：雪野旅人" />
@@ -158,9 +156,9 @@ function AuthPage({ mode }: { mode: AuthMode }) {
         </Form>
 
         <Space className="auth-switch" size={6}>
-          {mode === 'register' ? <><span>已有账户？</span><Link to="/login">直接登录</Link></> : mode === 'login' ? <><span>还没有账户？</span><Link to="/register">立即注册</Link></> : <Link to="/">返回用户端首页</Link>}
+          {mode === 'register' ? <><span>已有账户？</span><Link to={'/login' + suffix}>直接登录</Link></> : mode === 'login' ? <><span>还没有账户？</span><Link to={'/register' + suffix}>立即注册</Link></> : <Link to="/">返回用户端首页</Link>}
         </Space>
-      </Card>
+      </section>
     </main>
   )
 }

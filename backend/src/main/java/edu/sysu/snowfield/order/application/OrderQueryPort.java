@@ -7,6 +7,10 @@ import java.util.Optional;
 /** 订单只读模型端口。 */
 public interface OrderQueryPort {
 
+    long countFiltered(String orderNo, String status, String stayFilter);
+
+    List<OrderHeader> findFiltered(String orderNo, String status, String stayFilter, int limit, long offset);
+
     long countByUser(long userId);
 
     List<OrderHeader> findByUser(long userId, int limit, long offset);
@@ -29,7 +33,13 @@ public interface OrderQueryPort {
                        OffsetDateTime updatedAt) {
     }
 
-    record OrderItem(long orderItemId,
+    record PurchasedPackage(String id, String packageOfferId, String code, String name,
+                            String pricingMode, String pricingValue, String discountAmount,
+                            String subtotalBeforeDiscount) {}
+
+    List<PurchasedPackage> findPackages(long orderId);
+
+    record OrderItem(long orderItemId, Long orderPackageId,
                      String itemType,
                      String itemName,
                      String status,
@@ -48,6 +58,20 @@ public interface OrderQueryPort {
                      OffsetDateTime skiEndAt,
                      Long liftSlotId,
                      OffsetDateTime liftStartAt,
-                     OffsetDateTime liftEndAt) {
+                     OffsetDateTime liftEndAt,
+                     Long rentalId,
+                     Long rentalModelId,
+                     String rentalModelCode,
+                     String rentalModelName,
+                     String rentalTrackingMode,
+                     OffsetDateTime rentalStartAt,
+                     OffsetDateTime rentalEndAt,
+                     String rentalStatus,
+                     Integer rentalQuantity,
+                     String rentalDepositAmount,
+                     OffsetDateTime rentalPickedUpAt,
+                     OffsetDateTime rentalOverdueAt,
+                     OffsetDateTime rentalReturnedAt,
+                     List<String> rentalAssetCodes) {
     }
 }

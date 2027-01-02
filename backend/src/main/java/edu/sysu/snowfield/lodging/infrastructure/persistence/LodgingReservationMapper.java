@@ -67,6 +67,7 @@ public interface LodgingReservationMapper {
             WHERE i.order_item_id = r.order_item_id
               AND i.order_id = #{orderId}
               AND r.occupancy_status = 'HELD'
+              AND upper(r.stay_period) > statement_timestamp()
             """)
     int confirmForOrder(@Param("orderId") long orderId);
 

@@ -15,16 +15,16 @@ public class WinterReservationAdapter implements WinterReservationPort {
     }
 
     @Override
-    public Optional<SkiSession> lockSkiSession(long id) {
-        var row = mapper.lockSkiSession(id);
-        return Optional.ofNullable(row).map(r -> new SkiSession(r.id(), r.campgroundId(),
+    public Optional<SkiSession> findSkiSession(long id, boolean locking) {
+        var row = mapper.findSkiSession(id, locking);
+        return Optional.ofNullable(row).map(r -> new SkiSession(r.id(), r.campgroundId(), r.productId(),
                 r.productKind(), r.productName(), r.startAt(), r.endAt(), r.capacity(),
                 r.reservedQuantity(), r.status(), r.basePrice()));
     }
 
     @Override
-    public Optional<LiftSlot> lockLiftSlot(long id) {
-        var row = mapper.lockLiftSlot(id);
+    public Optional<LiftSlot> findLiftSlot(long id, boolean locking) {
+        var row = mapper.findLiftSlot(id, locking);
         return Optional.ofNullable(row).map(r -> new LiftSlot(r.id(), r.campgroundId(), r.liftName(),
                 r.startAt(), r.endAt(), r.capacity(), r.reservedQuantity(), r.status(), r.basePrice()));
     }

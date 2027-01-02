@@ -55,8 +55,8 @@
 | F-05 | P2 | 无“按资源查询占用/维修区间”接口，房态日历无法区分HELD/CONFIRMED/维修 | 建议新增管理端占用查询端点；期间B-06标记BLOCKED | API_CONTRACT、catalog/booking | B-06不可实现 | 契约审查；CONTRACT_AUDIT §5 | 朱承威 | OPEN |
 | F-06 | P1 | 装备管理只有写动作，无租赁列表/资产列表查询接口，前端无法获得`rentalId`/`assetId` | 建议新增`GET /admin/equipment/rentals`、`/assets`等查询端点 | API_CONTRACT、rental | B-10/B-11取件归还不可操作 | 契约审查；CONTRACT_AUDIT §5 | 朱承威 | OPEN |
 | F-07 | P3 | 资源/商品/装备型号均无图片字段，C端无法展示真实图片 | 本期用自绘分类插画并标注“示意图”，不使用第三方图片 | DATABASE_CONTRACT、catalog | C-01~C-06视觉表现 | 设计取舍记录；CONTRACT_AUDIT §2.2 | 朱承威 | ACCEPTED_DESIGN_TRADEOFF |
-| F-08 | P2 | `OrderItemResponse`只有`lodging/ski/lift`子对象，缺少`equipment` | 建议契约补充装备子对象（型号、租期、数量、状态） | API_CONTRACT、booking API | C-10/B-04看不到装备租期与状态 | 契约审查；CONTRACT_AUDIT §2.5 | 朱承威 | OPEN |
-| F-09 | P3 | 装备租赁可能为`OVERDUE`，但用户订单详情无装备子对象，看不到逾期提示 | 随F-08一并解决 | API_CONTRACT、rental | 用户无法感知逾期 | 契约审查；CONTRACT_AUDIT §5 | 朱承威 | OPEN |
+| F-08 | P2 | `OrderItemResponse`只有`lodging/ski/lift`子对象，缺少`equipment` | 2026-12-23 按 **D-029** 补充 `OrderItemResponse.equipment`：`modelId/modelCode/modelName/trackingMode`、`rentalPeriod{startAt,endAt}`、`rentalStatus`、`quantity`、`depositAmount`、`assetCodes`、`pickedUpAt/overdueAt/returnedAt`；只读投影 `equipment_rental`+`equipment_model`，不新增枚举/表/第二套库存事实 | `docs/API_CONTRACT.md`、`OrderResponse`、`OrderQueryPort`、`OrderController`、`OrderWebIT` | C-10/B-04 可看到装备租期与状态 | 契约审查 + 真实 PostgreSQL HTTP 断言（TE-20261223-05） | 朱承威 | CLOSED（PR 合并后生效） |
+| F-09 | P3 | 装备租赁可能为`OVERDUE`，但用户订单详情无装备子对象，看不到逾期提示 | 随 F-08 一并解决：`equipment.rentalStatus` 直接暴露 `RentalStatus`（含 `OVERDUE`）与 `overdueAt` | `docs/API_CONTRACT.md`、`OrderResponse` | 用户可自行判断逾期 | 同上，含 OVERDUE 断言 | 朱承威 | CLOSED（PR 合并后生效） |
 | F-10 | P2 | `POST /quotes`只接受住宿数组，滑雪/缆车/装备无报价接口；而`POST /orders`要求必填`expectedTotal` | 前端暂按已知单价求和并提示以服务端重算为准；建议增加四类报价或允许`expectedTotal`为空 | API_CONTRACT、booking | C-07可能频繁触发`PRICE_CHANGED` | 契约审查与代码核对；CONTRACT_AUDIT §5 | 朱承威 | OPEN |
 | F-11 | P3 | `GET /price-calendar`契约定义但未实现 | 随F-04一并处理 | API_CONTRACT、pricing | B-07预览不可用 | 代码端点检索；CONTRACT_AUDIT §1 | 朱承威 | OPEN |
 | F-12 | P3 | `GET /packages`契约定义但未实现 | 随PKG-01处理 | API_CONTRACT、pricing | 套餐入口暂不做 | 代码端点检索；CONTRACT_AUDIT §1 | 朱承威 | OPEN |
@@ -67,7 +67,7 @@
 
 ## P2：`GET /resource-types` 缺少必填参数时返回 500 而非 400
 
-- 编号：ISSUE-20261222-01 | 严重度：P2 | 状态：OPEN
+- 编号：ISSUE-20261222-01 | 严重度：P2 | 状态：IN_REVIEW
 - 发现时间：2026-12-22 14:15 +08:00
 - 来源：干净库主流程验证（TE-20261222-01）
 - 现象：`GET /api/v1/resource-types`（不带 `campgroundId`）返回 `500 INTERNAL_ERROR`；契约（`docs/API_CONTRACT.md` D-012）要求该参数为必需正整数，缺参应返回 400 `VALIDATION_ERROR`。
@@ -76,3 +76,93 @@
 - 影响：仅影响错误响应语义，不影响正常查询；前端始终携带该参数，未造成功能故障。
 - 建议方案：在全局异常处理中补充 `MissingServletRequestParameterException` / `MethodArgumentTypeMismatchException` → 400 `VALIDATION_ERROR`，并加一条接口契约测试。
 - 关联：PR #20 发布范围内未修复；需单独 FIX 任务。
+- 2026-12-23 本地修复：为 `MissingServletRequestParameterException` 增加 HTTP 400 映射，采用公共错误码 `VALIDATION_FAILED`（此条历史描述中的 `VALIDATION_ERROR` 属笔误）。类型不匹配已有 400 映射。修复前后证据见 TE-20261223-01，待审查与合并。
+
+### 2026-12-23 状态更新
+
+- `Janovo2117` 提交 PR #24 `fix(api): handle missing request parameters`（提交 `92b6b1a`，基于 `5db0b4f`，目标 `develop`），补充缺参→400 映射并新增 2 个回归用例。
+- `kamiweiwei12` 于 2026-12-23T05:06:09Z 对该 PR 给出 APPROVED；随后 PR 于 2026-12-23T06:38:52Z 被关闭，`mergedAt=null`，修复未进入 main 或 develop。
+- 2026-12-23 收口：按用户指令重开 PR #24，负责人在分支内合并最新 `develop` 解决日志冲突（双方记录全保留）后本地复核：默认测试 23/23 PASS（含新增 `CatalogControllerTest` 2 例），错误码 `VALIDATION_FAILED` 与 API 契约 400 约定一致。合并证据见 TE-20261223-03，本条随之关闭。
+- 状态：**CLOSED**（2026-12-23，PR #24 合并后生效）。
+
+### 2026-12-23 D-031 进度
+F-05 查询接口与房态月历已实现，待浏览器验收。F-04 部分完成（订单、资源状态、价格）；资源新建、开放规则维护、冬季容量、F-11 独立价格预览不在本轮。F-08/F-09 已接入订单详情，实际浏览器展示待验收。PR #24 已于 08:16:28Z 合并，历史关闭状态以 OP-20261223-D031 为准。
+
+### 2026-12-24 D-031 §7.1 验收后续
+
+`TE-20261224-01` 六步浏览器人工验收功能通过（查单/日历/价格规则/取消释放/维修/403）。F-05 的浏览器验收已执行；本轮不改产品代码、契约或迁移，以下为验收中发现的文档/环境问题：
+
+## P2：手册 §4 fixture 在 PowerShell 5.1 管道中中文名乱码
+
+- 编号：ISSUE-20261224-01 | 严重度：P2 | 状态：OPEN
+- 发现时间：2026-12-24 14:10 +08:00
+- 来源：按 `MANUAL_ACCEPTANCE_GUIDE.md` §4 执行 fixture（TE-20261224-01）
+- 现象：Windows PowerShell 5.1 中执行 `Get-Content -Raw .\scripts\jmeter\create-order-fixture-setup.sql | docker exec -i snowfield-db psql -X -U snowfield -d snowfield_test`，UTF-8 文件经管道按 ANSI 代码页转码后写入，`campground`/`resource_type`/`resource_unit` 的中文 name 变成 `鍒涘缓璁㈠崟...` 等乱码；之后 §7.1 第 3 步无法按中文名「创建订单压测营地」选择营地。
+- 影响：仅显示名，资源/库存/下单功能本身正常；但阻断按手册用中文名操作与对照页面。
+- 本轮处理：只读确认 UTF-8 字节被 GBK 二次编码；在 `snowfield_test` 对 4 行 name 做 UPDATE 并显式 COMMIT 恢复；未改 fixture 文件、手册或产品代码。
+- 建议：手册 §4 改为 `cmd /c "docker exec -i snowfield-db psql -X -U snowfield -d snowfield_test < scripts\jmeter\create-order-fixture-setup.sql"` 以按字节直传，或先设置 `[Console]::OutputEncoding`/`$OutputEncoding` 为 UTF-8。需负责人裁定后单独修复文档。
+- 关联证据：TE-20261224-01、`docs/testing/results/2026-12-24/manual-d031/SUMMARY.md`。
+
+## P3：验收指南 §10「Console error」与预期业务 4xx 自动 log-error 的判定冲突
+
+- 编号：ISSUE-20261224-02 | 严重度：P3 | 状态：OPEN
+- 发现时间：2026-12-24 14:30 +08:00
+- 现象：按 §7.1 做反向用例时，Chrome DevTools 对 409/404/403 响应自动输出 `Failed to load resource: ...`（console 类型 error）；页面无 JS 异常、无白屏、无 5xx，错误由页面 ErrorAlert 正确展示。§10 字面要求「Console error」必须记 FAIL。
+- 影响：不澄清会把所有通过业务反向验证的验收项判为 FAIL，或诱使验收者跳过反向用例。
+- 建议：手册区分「未捕获 JS error / 非预期 console error」与「预期业务拒绝 4xx 的浏览器自动网络日志」并规定后者记录口径；产品无需修改。
+- 关联证据：TE-20261224-01。
+
+### 2026-12-24 | D-031 验收后续（TE-20261224-02）
+- ISSUE-20261224-01 CLOSED（手册命令修复）。§4、§9 改为原始字节输入并指定 UTF-8；PowerShell 5.1 到容器的两个文件摘要一致。未重写保留中的验收库。
+- ISSUE-20261224-02 CLOSED（判定口径澄清）。按负责人确认接受 §7.1 六步。10 条预期拒绝及 1 条独立工具误探分别保留；应用主动请求错误地址仍判 FAIL。
+
+### F-03 进度 | D-030
+负责人已确认统计口径，管理员 overview 和看板已接入。待浏览器复核。现有库存及运营状态无法还原完整历史供给，页面披露估算边界。
+
+### D-032 | F-10 / F-13
+F-13 已按 RentalController 补足参数与非分页返回。F-10 使用目录重查预估与服务端订单重算，仍无独立冬季 /quotes。变价需主动确认；待 §7.3 浏览器验收。
+
+### D-034 | 住宿价格可见性
+预览 main 营地没有启用的价格规则，列表此前仅展示基础价。已补演示数据与逐房合计。正式节日表仍需运营配置。D-032 的混合购物车未提供套餐与多日折扣，分别交 D-035、D-036。
+
+### D-035-A | 2026-12-25 | P1 OPEN | 负责人 | PKG-01
+API_CONTRACT 已声明组合选择，运行时 DiscoveryController、OrderController 仍拒绝非空套餐。V10 quantity 无法同时表达房间数与晚数。先确认 D-035，再以混购成交、押金、并发与失败回滚实测关闭。
+
+### D-035-A | IN_REVIEW | 2026-12-25
+已按方案 A 接入实际接口与交易。见 TE-20261225-D035B。待集成与负责人验收。开发或演示环境仅在隔离的 snowfield_test 迁移到 V12 且 main 目录满足脚本要求时，在同一 psql 会话先 SET snowfield.preview = on 再执行 scripts/demo/stay-ski-packages.sql。脚本只新增，重复编码回滚。
+
+### D-036-A | 2026-12-26 | P1 OPEN | 负责人
+D-035 仍按住宿与套餐计价，单独冬季选择未接 /quotes。多日优惠需先确认连住与日票范围，特别是同日多份与人数变化。候选规则和金额验收见[设计稿](../design/MULTI_DAY_PRICING.md)。
+
+### D-036-A | IN_REVIEW | 2026-12-26
+负责人批准 A。独立分支验证见 TE-20261226-D036B。待集成时注意 Alpine 七日比价应显示单晚原价，不能直接取整周连住折后价。
+
+### AB-01 | 2026-12-26 | RESOLVED | D-034–036
+七晚连住分摊金额不能用作独立单晚价格。改为逐晚询价，每批最多三晚，跨年与移动端回归见 TE-20261226-AB。
+
+### D-037-A | 2026-12-26 | P1 RESOLVED | 朱承威
+并发修改可能覆盖已发布套餐。更新检查原 updated_at，写入新版本，冲突返回 409，见 TE-20261226-D037。
+
+### A38-01 | 2026-12-26 | P1 RESOLVED（修复分支）
+审计复现已使用票码与整单退款同时存在。取消现检查整单 USED 票码，核销和取消先锁主单。见 TE-20261226-A38-FIX。无历史数据修复。A38-02 仍待决，明细为 CONFIRMED 时界面可能仍显示取消入口，后端拒绝退款。
+
+### A38-02 | 2026-12-26 | RESOLVED（修复分支）
+负责人已确认聚合规则，票务与装备履约同步更新主单。见 TE-20261226-A3802。住宿尚未提供独立完成入口，含未履约住宿的订单保持使用中。
+### A38-02-UI | OPEN | D-033 集成待办
+独立分支 feature/admin-fulfillment 的 fulfillmentRules.ts 仍只接受 CONFIRMED 主单。集成时放行 IN_USE 并验证其余取件限制和混单操作。
+
+### A38-02-UI | 2026-12-26 | RESOLVED（修复分支）
+已按 A38-02 放行使用中主单的合格租赁，浏览器实测见 TE-20261226-D033UI。原独立分支保留作为来源，未同步修改。
+
+### D-038-A | 2026-12-27 | P1 RESOLVED（任务分支）
+原住滑套餐住宿无完成入口。现按项进出并聚合，后端限制前客仍在住时重复入住。见 TE-20261227-D038。未到店、未用票过期不自动结单，沿用人工判断边界。
+
+### A39-P1 | 2026-12-27 | P1 RESOLVED（任务分支）
+A39 审计复现未归还单件重复发放、批量可发 4 件却累计发放 8 件、租期结束后首次取件。现按型号锁、实物余量、已绑定资产及数据库时钟核验，见 TE-20261227-A39P1。仅约束新取件，既有异常记录未追溯修正。
+
+### ISSUE-20261230-ROOM | P1 OPEN
+同房同晚 HTTP 抢订偶发 500，首次 49 次异常，复跑 49 次正常冲突。数据库记录排斥检查期间死锁。独立副本的初步验证见 TE-20261230-ROOM。
+
+2027-01-01 更新：test/room-race 已应用行锁修复并完成定向回归，待评审。即使日期不同，同房下单也会短暂排队。见 TE-20270101-ROOM-LOCK。
+
+2027-01-02 | ISSUE-20261230-ROOM CLOSED | #37 e98fc8b。两次 PostgreSQL 16 全量回归各含三轮同房争抢，未见异常响应，见 TE-20270102-3739。长稳态未测。

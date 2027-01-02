@@ -257,3 +257,24 @@ weather_alert(alert_id PK, campground_id FK, severity, start_at, end_at, title, 
 7. 任意一项失败则回滚全部写入；不允许生成部分成功订单。
 
 v1只支持整单支付、整单取消和模拟整单退款。订单项独立履约用于多日期服务追踪，但不开放部分取消/部分退款API。只有全部订单项尚未开始履约时才能整单取消；任一订单项进入 `IN_USE/FULFILLED` 后拒绝顾客取消并由管理员人工处理异常。
+
+### V11 · D-030 运营视图
+reporting 只读 v_report_sales（创建和支付分行）、v_report_sessions（核销按订单项预聚合后关联场次）、v_report_nights（本地退房日排除）、v_report_open、v_report_repairs（资源供给候选与维修）、v_report_rentals（实际取还区间）、v_report_capacity（可租件数与时段）。单件按取得至退役区间减去非取消维修的 range_agg 并集，批量按当前总量减维修量，自型号创建时起估算。无账户信息或核销码，无新增持久化事实表。
+
+### D-035 · V12
+package_offer.stay_nights integer NULL CHECK (stay_nights > 0)。旧行保持 NULL，不进入住滑目录。组件 quantity 仍为房间、票或装备数。order_package.subtotal_before_discount 包含押金，discount_amount 排除押金后计算。order_item.order_package_id 关联成交实例，price_explanation.packageDiscount 记录分摊（字符串元）。订单总额仅扣减一次套餐优惠。
+
+### D-036 · 计价快照
+无需迁移。单选连住的 price_snapshot_line.amount 为分摊后的逐晚成交价，原规则不变。连续日票保留原单价，成交小计为原单价乘数量减该行优惠。price_explanation 保存原价或单价依据、分摊说明和优惠来源。套餐优胜优惠仅在 order_package 扣一次，明细保留折前金额。
+
+### A38-01 · 核销事务锁顺序补充
+核销与整单取消均按 customer_order 在前、verification_token 在后的顺序加锁。核销等待主单行锁后另发语句读取令牌状态。取消以 USED 令牌作为已履约依据之一，不能仅凭订单明细仍为 CONFIRMED 放行。无结构变更。
+
+### A38-02 · 取代 D-028 取件主单限制
+主单 CONFIRMED 或 IN_USE 均允许其尚为 CONFIRMED 的装备明细按原规则取件。履约先锁 customer_order，再锁票码或租赁行。票务明细按已使用票码数与购买数量计算。状态实际变化才写历史，主单每次转换递增 version。复用既有表和约束。
+
+### D-038
+沿用住宿项唯一约束、既有占用和明细历史。主单、住宿占用、资源串行加锁，在同一事务记录变更，操作者见明细历史。已入住即使预订区间已结束也须先办理离店才能让下一位入住，不修改原区间。
+
+### A39-P1
+取件先锁主单和租赁，再锁型号，另起 SQL 读取最新实物占用。批量锁库存行，扣除维修量及所有 PICKED_UP、OVERDUE 数量。单件按已绑定资产逐件核查是否仍被其他未归还租赁占用。履约检查不以原租期重叠为前提。沿用 V10 区间排斥和库存流水，无迁移。

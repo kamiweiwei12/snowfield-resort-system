@@ -1,0 +1,301 @@
+{
+  "step": "customer-denied-admin",
+  "afterLogin": "http://localhost:5173/me/orders",
+  "pick": "opened:营地",
+  "choose": "ok:创建订单压测营地",
+  "searchText": "",
+  "afterCardClick": "http://localhost:5173/stay/1?arrivalDate=2027-12-20&departureDate=2027-12-21&stayMode=OVERNIGHT&guestCount=2&campgroundId=2",
+  "links": "/ :: S/Snowfield Resort || / :: 首页 || /stay :: 夏季营地 || /ski :: 冬季滑雪 || /me/orders :: 我的订单 || /checkout ::  || /me/profile :: 验收顾客 || /about :: 关于项目",
+  "quoteClick": "missing:查看报价",
+  "detailText": "SNOWFIELD\n仪表盘\n订单管理\n资源管理\n价格管理\n冬季容量\n装备管理\n核销工作台\n统计分析\n管理端\n/\n运营工作台\nSnowfield Resort 运营管理\n验收管理员\nADMIN\n退出\n返回订单管理\n打印行程\nRESERVATION SUMMARY\nSO1798092920009000\n下单于 2026/12/24 14:15\n已确认\n行程项目\n住宿\n创建订单压测木屋\n已确认\n2027/12/20 15:00 — 2027/12/21 11:00\n2 人 · 过夜住宿\n2027-12-20：基础价\n1 × ¥1280.00\n¥1,280.00\n订单总额\n¥1,280.00\n联系人\n验收顾客\n联系电话\n13800000000\n最后更新\n2026/12/24 14:15\n取消订单",
+  "addClick": "ok",
+  "afterAdd": "http://localhost:5173/checkout",
+  "checkoutText": "S\nSnowfield Resort\n首页\n夏季营地\n冬季滑雪\n我的订单\n1\n验收顾客\n退出\nCHECKOUT\n确认山野行程\n提交前会重新获取住宿报价；创建订单仍由服务端事务确认最终库存。\n创建订单压测木屋\n2027-12-20 → 2027-12-21 · 2 人 · 过夜\n¥1,280.00\n移除\n联系人与金额\n联系人\n联系电话\n备注（选填）\n服务端最新报价\n¥1,280.00\n模拟预订环境\n下一步仅进行模拟支付，不会产生真实扣款。网络超时时请先到订单列表确认，重试会复用同一幂等键。\n创建订单并前往模拟支付\nSnowfield Resort 雪野营地\n季节性山地度假预订与运营平台 · 模拟支付\n关于项目",
+  "submitClick": "ok",
+  "afterSubmit": "http://localhost:5173/orders/1/pay",
+  "paymentText": "S\nSnowfield Resort\n首页\n夏季营地\n冬季滑雪\n我的订单\n验收顾客\n退出\nSIMULATED PAYMENT\n完成这一程，\n不产生真实扣款。\n这是课程项目的模拟支付流程。成功会确认订单与占用，失败不会改变订单状态。\n仅模拟支付\n不会连接真实支付机构，也不会收集银行卡或其他金融信息。\n订单号\nSO1798092920009000\n待支付\n应付总额\n¥1,280.00\n支付剩余时间\n14:58\n模拟支付成功\n模拟支付失败\n查看订单详情\nSnowfield Resort 雪野营地\n季节性山地度假预订与运营平台 · 模拟支付\n关于项目",
+  "quoteBtn": "ok",
+  "contactName": "ok:联系人",
+  "contactPhone": "ok:联系电话",
+  "emailFill": "ok:邮箱",
+  "pwFill": "ok:密码",
+  "failClick": "ok",
+  "afterFailText": "S\nSnowfield Resort\n首页\n夏季营地\n冬季滑雪\n我的订单\n验收顾客\n退出\nSIMULATED PAYMENT\n完成这一程，\n不产生真实扣款。\n这是课程项目的模拟支付流程。成功会确认订单与占用，失败不会改变订单状态。\n仅模拟支付\n不会连接真实支付机构，也不会收集银行卡或其他金融信息。\n订单号\nSO1798092920009000\n待支付\n应付总额\n¥1,280.00\n支付剩余时间\n14:55\n本次模拟支付失败\n订单仍为待支付状态。再次尝试会使用新的幂等键，不会覆盖失败记录。\n模拟支付成功\n模拟支付失败\n查看订单详情\nSnowfield Resort 雪野营地\n季节性山地度假预订与运营平台 · 模拟支付\n关于项目",
+  "okClick": "ok",
+  "afterOkText": "S\nSnowfield Resort\n首页\n夏季营地\n冬季滑雪\n我的订单\n验收顾客\n退出\nSIMULATED PAYMENT\n完成这一程，\n不产生真实扣款。\n这是课程项目的模拟支付流程。成功会确认订单与占用，失败不会改变订单状态。\n仅模拟支付\n不会连接真实支付机构，也不会收集银行卡或其他金融信息。\n订单号\nSO1798092920009000\n已确认\n应付总额\n¥1,280.00\n模拟支付成功，订单已确认\n支付流水 PAY7F92DA5060354FA8BEEA\n本订单没有核销码\n住宿订单确认后无需票务核销码；可前往订单详情查看状态。\n查看订单详情\nSnowfield Resort 雪野营地\n季节性山地度假预订与运营平台 · 模拟支付\n关于项目",
+  "afterRefreshText": "S\nSnowfield Resort\n首页\n夏季营地\n冬季滑雪\n我的订单\n验收顾客\n退出\nSIMULATED PAYMENT\n完成这一程，\n不产生真实扣款。\n这是课程项目的模拟支付流程。成功会确认订单与占用，失败不会改变订单状态。\n仅模拟支付\n不会连接真实支付机构，也不会收集银行卡或其他金融信息。\n订单号\nSO1798092920009000\n已确认\n应付总额\n¥1,280.00\n订单已经确认\n请返回订单详情查看服务端最新状态。\n查看订单详情\nSnowfield Resort 雪野营地\n季节性山地度假预订与运营平台 · 模拟支付\n关于项目",
+  "successButtonStillPresent": false,
+  "submit": "ok",
+  "loginUrl": "http://localhost:5173/admin",
+  "overviewText": "SNOWFIELD\n仪表盘\n订单管理\n资源管理\n价格管理\n冬季容量\n装备管理\n核销工作台\n统计分析\n管理端\n/\n运营工作台\nSnowfield Resort 运营管理\n验收管理员\nADMIN\n退出\n路由与权限边界已建立\nB-02 · OVERVIEW\n运营仪表盘\n统计 DTO 尚未交付，因此当前不制作假图表或静态指标。\n业务实现归属：RPT-01\n当前只交付 INF-06 页面骨架；没有使用 Mock 数据，也不代表对应后端接口已完成联调。",
+  "ordersInitialText": "SNOWFIELD\n仪表盘\n订单管理\n资源管理\n价格管理\n冬季容量\n装备管理\n核销工作台\n统计分析\n管理端\n/\n运营工作台\nSnowfield Resort 运营管理\n验收管理员\nADMIN\n退出\n订单管理\n订单号\n状态\n全部状态\n查询\n订单号\t状态\t金额\t下单时间\t操作\n\n订单号\n\t\n状态\n\t\n金额\n\t\n下单时间\n\t\n操作\n\nSO1798092920009000\t已确认\t¥1280.00\t2026/12/24 14:15\t查看详情\n1\n按订单 ID 查询\n订单 ID\n输入订单详情链接末尾的数字，与订单号不同。\n查看订单",
+  "orderNoFill": "ok:订单号",
+  "statusOpen": "opened:状态",
+  "statusChoose": "ok:已确认",
+  "filteredText": "SNOWFIELD\n仪表盘\n订单管理\n资源管理\n价格管理\n冬季容量\n装备管理\n核销工作台\n统计分析\n管理端\n/\n运营工作台\nSnowfield Resort 运营管理\n验收管理员\nADMIN\n退出\n订单管理\n订单号\n状态\nCONFIRMED\n已确认\n查询\n订单号\t状态\t金额\t下单时间\t操作\n\n订单号\n\t\n状态\n\t\n金额\n\t\n下单时间\n\t\n操作\n\nSO1798092920009000\t已确认\t¥1280.00\t2026/12/24 14:15\t查看详情\n1\n按订单 ID 查询\n订单 ID\n输入订单详情链接末尾的数字，与订单号不同。\n查看订单",
+  "filterApi": "{\"status\":200,\"totalElements\":1,\"statuses\":[\"CONFIRMED\"],\"orderNos\":[\"SO1798092920009000\"]}",
+  "wrongNoText": "SNOWFIELD\n仪表盘\n订单管理\n资源管理\n价格管理\n冬季容量\n装备管理\n核销工作台\n统计分析\n管理端\n/\n运营工作台\nSnowfield Resort 运营管理\n验收管理员\nADMIN\n退出\n订单管理\n订单号\n状态\nCONFIRMED\n已确认\n查询\n订单号\t状态\t金额\t下单时间\t操作\n\n订单号\n\t\n状态\n\t\n金额\n\t\n下单时间\n\t\n操作\n\n\n没有匹配的订单\n按订单 ID 查询\n订单 ID\n输入订单详情链接末尾的数字，与订单号不同。\n查看订单",
+  "wrongNoHasEmpty": true,
+  "afterRestoreFiltered": true,
+  "statusOpen2": "opened:状态",
+  "statusChoose2": "ok:待支付",
+  "pendingFilterHasOrder": false,
+  "pendingFilterText": "SNOWFIELD\n仪表盘\n订单管理\n资源管理\n价格管理\n冬季容量\n装备管理\n核销工作台\n统计分析\n管理端\n/\n运营工作台\nSnowfield Resort 运营管理\n验收管理员\nADMIN\n退出\n订单管理\n订单号\n状态\nPENDING_PAYMENT\n待支付\n查询\n订单号\t状态\t金额\t下单时间\t操作\n\n订单号\n\t\n状态\n\t\n金额\n\t\n下单时间\n\t\n操作\n\n\n没有匹配的订单\n按订单 ID 查询\n订单 ID\n输入订单详情链接末尾的数字，与订单号不同。\n查看订单",
+  "statusOpen3": "opened:状态",
+  "statusChoose3": "ok:已确认",
+  "detailLinkClick": "ok",
+  "detailUrl": "http://localhost:5173/admin/orders/1",
+  "detailButtons": "退出|返回订单管理|打印行程|取消订单",
+  "payishButtons": 0,
+  "orderApi": {
+    "status": 404,
+    "body": "{\"success\":false,\"error\":{\"code\":\"RESOURCE_NOT_FOUND\",\"message\":\"资源不存在\",\"fieldErrors\":[],\"details\":{}},\"traceId\":\"f05b2d6e-4760-44a9-8b9f-dcf75a9224d0\",\"timestamp\":\"2026-12-24T14:17:03.1678306+08:00\"}"
+  },
+  "orderApiSummary": "{\"success\":false,\"error\":{\"code\":\"RESOURCE_NOT_FOUND\",\"message\":\"资源不存在\",\"fieldErrors\":[],\"details\":{}},\"traceId\":\"f05b2d6e-4760-44a9-8b9f-dcf75a9224d0\",\"timestamp\":\"2026-12-24T14:17:03.1678306+08:00\"}",
+  "initialResourcesText": "",
+  "openCamp": "opened:选择营地",
+  "pickCamp": "ok:创建订单压测营地",
+  "resourcesText": "SNOWFIELD\n仪表盘\n订单管理\n资源管理\n价格管理\n冬季容量\n装备管理\n核销工作台\n统计分析\n管理端\n/\n运营工作台\nSnowfield Resort 运营管理\n验收管理员\nADMIN\n退出\n住宿资源\n创建订单压测营地\n资源\t类型\t容量\t运营状态\t操作\n\n资源\n\t\n类型\n\t\n容量\n\t\n运营状态\n\t\n操作\n\n创建订单压测木屋 · PERF_HTTP_CREATE_UNIT\t创建订单压测木屋类型\t4 人\t启用\t\n房态日历\n停 用\n维 修\n1\n1\n2\n雪野\n创建订单压测营地",
+  "unitsApi": {
+    "status": 200,
+    "body": "{\"success\":true,\"data\":{\"page\":0,\"size\":20,\"totalElements\":1,\"totalPages\":1,\"content\":[{\"id\":\"1\",\"resourceTypeId\":\"1\",\"typeName\":\"创建订单压测木屋类型\",\"code\":\"PERF_HTTP_CREATE_UNIT\",\"name\":\"创建订单压测木屋\",\"capacity\":4,\"status\":\"ACTIVE\"}]},\"traceId\":\"cccc5331-f3ed-464d-8a58-1f995dfa2ae2\",\"timestamp\":\"2026-12-24T14:17:48.3409335+08:00\"}"
+  },
+  "unitsSummary": "{\"status\":200,\"items\":[{\"id\":\"1\",\"code\":\"PERF_HTTP_CREATE_UNIT\",\"status\":\"ACTIVE\",\"name\":\"创建订单压测木屋\"}]}",
+  "calendarClick": "ok",
+  "calendarUrl": "http://localhost:5173/admin/resources/1/calendar",
+  "calendarDefaultText": "SNOWFIELD\n仪表盘\n订单管理\n资源管理\n价格管理\n冬季容量\n装备管理\n核销工作台\n统计分析\n管理端\n/\n运营工作台\nSnowfield Resort 运营管理\n验收管理员\nADMIN\n退出\n← 返回资源管理\n创建订单压测木屋 · 房态日历\n占用与维修\n刷 新\n\n北京时间 · 仅显示有效占用和维修记录。空白日期仍需核对运营状态和开放规则。\n\n周一\n周二\n周三\n周四\n周五\n周六\n周日\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n\n本月没有占用或维修记录。",
+  "monthSet": "ok:查询月份",
+  "monthValue": "2027-12",
+  "calendarText": "SNOWFIELD\n仪表盘\n订单管理\n资源管理\n价格管理\n冬季容量\n装备管理\n核销工作台\n统计分析\n管理端\n/\n运营工作台\nSnowfield Resort 运营管理\n验收管理员\nADMIN\n退出\n← 返回资源管理\n资源 #1 · 房态日历\n占用与维修\n刷 新\n\n北京时间 · 仅显示有效占用和维修记录。空白日期仍需核对运营状态和开放规则。\n\n周一\n周二\n周三\n周四\n周五\n周六\n周日\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n\n本月没有占用或维修记录。",
+  "calendarHasConfirmedTag": true,
+  "calendarOrderLink": "查看订单 #1 -> /admin/orders/1",
+  "calendarApi": {
+    "status": 200,
+    "body": "{\"success\":true,\"data\":[],\"traceId\":\"9810b22a-9c44-4abb-a29d-51f8a6f7d0ff\",\"timestamp\":\"2026-12-24T14:21:59.9723761+08:00\"}"
+  },
+  "backClick": "ok",
+  "inactiveClick": "ok",
+  "modalTextInactive": "确认变更运营状态\n\n创建订单压测木屋（PERF_HTTP_CREATE_UNIT）从启用改为停用。\n\n维修和停用将停止新预订。启用后仍受开放规则和维修区间限制。\n\n返 回\n确认变更",
+  "confirmInactive": "ok",
+  "afterInactiveModal": "确认变更运营状态\n\n创建订单压测木屋（PERF_HTTP_CREATE_UNIT）从启用改为停用。\n\n维修和停用将停止新预订。启用后仍受开放规则和维修区间限制。\n\n已有当前或未来预订，请先查看房态日历。\n返 回\n确认变更",
+  "closeInactiveModal": "missing",
+  "unitsAfterInactive": {
+    "status": 200,
+    "body": "{\"success\":true,\"data\":{\"page\":0,\"size\":20,\"totalElements\":1,\"totalPages\":1,\"content\":[{\"id\":\"1\",\"resourceTypeId\":\"1\",\"typeName\":\"创建订单压测木屋类型\",\"code\":\"PERF_HTTP_CREATE_UNIT\",\"name\":\"创建订单压测木屋\",\"capacity\":4,\"status\":\"ACTIVE\"}]},\"traceId\":\"68504e64-50fd-4567-8561-3a8a3e07aff6\",\"timestamp\":\"2026-12-24T14:19:19.9088631+08:00\"}"
+  },
+  "statusAfterInactive": "ACTIVE",
+  "maintClick": "ok",
+  "modalTextMaint": "确认变更运营状态\n\n创建订单压测木屋（PERF_HTTP_CREATE_UNIT）从启用改为维修。\n\n维修和停用将停止新预订。启用后仍受开放规则和维修区间限制。\n\n返 回\n确认变更",
+  "confirmMaint": "ok",
+  "afterMaintModal": "确认变更运营状态\n\n创建订单压测木屋（PERF_HTTP_CREATE_UNIT）从启用改为维修。\n\n维修和停用将停止新预订。启用后仍受开放规则和维修区间限制。\n\n已有当前或未来预订，请先查看房态日历。\n返 回\n确认变更",
+  "unitsAfterMaint": {
+    "status": 200,
+    "body": "{\"success\":true,\"data\":{\"page\":0,\"size\":20,\"totalElements\":1,\"totalPages\":1,\"content\":[{\"id\":\"1\",\"resourceTypeId\":\"1\",\"typeName\":\"创建订单压测木屋类型\",\"code\":\"PERF_HTTP_CREATE_UNIT\",\"name\":\"创建订单压测木屋\",\"capacity\":4,\"status\":\"ACTIVE\"}]},\"traceId\":\"e44c8f3c-6578-4132-86bf-0e9264121a82\",\"timestamp\":\"2026-12-24T14:19:27.2955809+08:00\"}"
+  },
+  "statusAfterMaint": "MAINTENANCE",
+  "resourcesTextEnd": "",
+  "initialText": "",
+  "rulesBefore": [],
+  "ruleFill1": {
+    "type": "opened:资源类型",
+    "typePick": "ok:创建订单压测木屋类型",
+    "mode": "opened:住宿模式",
+    "modePick": "ok:过夜",
+    "kind": "opened:规则分类",
+    "kindPick": "ok:指定日期",
+    "value": "ok:金额（元）或倍数",
+    "priority": "ok:优先级",
+    "from": "ok:开始日期",
+    "to": "ok:结束日期（含）",
+    "desc": "ok:说明",
+    "datesOpen": "opened:指定日期",
+    "modalInputs": "ph= val= || ph= val= || ph= val= || ph= val= || ph=例如 1280.00 或 1.20 val=1580.00 || ph= val=100 || ph= val=2027-12-20 || ph= val=2027-12-20 || ph= val= || ph= val=2027-12-20 || ph= val=D-031 人工验收固定价"
+  },
+  "save1": "ok",
+  "afterSave1Text": "580.00\t100\t启用\t\n编 辑\n1\n1\n2\n雪野\n创建订单压测营地",
+  "modalAfterSave1": "no-visible-modal",
+  "rulesAfter1": [
+    {
+      "id": "1",
+      "resourceTypeId": "1",
+      "stayMode": "OVERNIGHT",
+      "ruleType": "SPECIAL_DATE",
+      "operation": "FIXED",
+      "value": "1580.00",
+      "priority": 100,
+      "enabled": true,
+      "dates": [],
+      "weekdays": [],
+      "validFrom": "2027-12-20",
+      "validTo": "2027-12-20",
+      "description": "D-031 人工验收固定价"
+    }
+  ],
+  "ruleFill2": {
+    "type": "opened:资源类型",
+    "typePick": "ok:创建订单压测木屋类型",
+    "mode": "opened:住宿模式",
+    "modePick": "ok:过夜",
+    "kind": "opened:规则分类",
+    "kindPick": "ok:指定日期",
+    "value": "ok:金额（元）或倍数",
+    "priority": "ok:优先级",
+    "from": "ok:开始日期",
+    "to": "ok:结束日期（含）",
+    "desc": "ok:说明",
+    "datesOpen": "opened:指定日期",
+    "modalInputs": "ph= val= || ph= val= || ph= val= || ph= val= || ph=例如 1280.00 或 1.20 val=1580.00 || ph= val=100 || ph= val=2027-12-20 || ph= val=2027-12-20 || ph= val= || ph= val= || ph= val=D-031 人工验收固定价"
+  },
+  "save2": "ok",
+  "duplicateModalText": "新增价格规则\n资源类型\n创建订单压测木屋类型\n住宿模式\n过夜\n规则分类\n指定日期\n计价方式\n固定价\n金额（元）或倍数\n优先级\n开始日期\n结束日期（含）\n限制星期\n不限星期\n指定日期\n2027-12-20\n2027-12-20\n输入 YYYY-MM-DD 后回车，可添加多个。日期与星期同时填写时须同时满足。\n说明\n启用\n分类仅用于标识。周末规则请明确选择星期，留空将匹配有效期内的每一天。\n价格规则存在冲突\n调整规则范围后重试\n取 消\n保存规则",
+  "ruleCountAfterDuplicate": 1,
+  "rulesAfter2": [
+    {
+      "id": "1",
+      "value": "1580.00",
+      "priority": 100,
+      "dates": []
+    }
+  ],
+  "cancelConflict": "ok",
+  "editClick": "ok",
+  "editModalText": "no-modal",
+  "saveEdit": "missing:保存规则",
+  "rulesAfterEdit": [
+    {
+      "id": "1",
+      "value": "1580.00",
+      "priority": 100,
+      "dates": [],
+      "enabled": true
+    }
+  ],
+  "orderAfterEdit": {
+    "status": 200,
+    "orderNo": "SO1798092920009000",
+    "orderStatus": "CONFIRMED",
+    "totalAmount": "1280.00",
+    "itemUnitPrice": "1280.00",
+    "itemSubtotal": "1280.00"
+  },
+  "detailAfterEditText": "SNOWFIELD\n仪表盘\n订单管理\n资源管理\n价格管理\n冬季容量\n装备管理\n核销工作台\n统计分析\n管理端\n/\n运营工作台\nSnowfield Resort 运营管理\n验收管理员\nADMIN\n退出\n返回订单管理\n打印行程\nRESERVATION SUMMARY\nSO1798092920009000\n下单于 2026/12/24 14:15\n已确认\n行程项目\n住宿\n创建订单压测木屋\n已确认\n2027/12/20 15:00 — 2027/12/21 11:00\n2 人 · 过夜住宿\n2027-12-20：基础价\n1 × ¥1280.00\n¥1,280.00\n订单总额\n¥1,280.00\n联系人\n验收顾客\n联系电话\n13800000000\n最后更新\n2026/12/24 14:15\n取消订单",
+  "detailTotalStill1280": true,
+  "editModal": "编辑价格规则 #1\n资源类型\n创建订单压测木屋类型\n住宿模式\n过夜\n规则分类\n指定日期\n计价方式\n固定价\n金额（元）或倍数\n优先级\n开始日期\n结束日期（含）\n限制星期\n不限星期\n指定日期\n不限指定日期\n输入 YYYY-MM-DD 后回车，可添加多个。日期与星期同时填写时须同时满足。\n说明\n启用\n分类仅用于标识。周末规则请明确选择星期，留空将匹配有效期内的每一天。\n取 消\n保存规则",
+  "valueAfterOpen": "1580.00",
+  "save": "ok",
+  "modalAfterSave": "none",
+  "rules": [
+    {
+      "id": "1",
+      "value": "1680.00",
+      "priority": 100,
+      "enabled": true,
+      "validFrom": "2027-12-20",
+      "validTo": "2027-12-20",
+      "dates": []
+    }
+  ],
+  "order": {
+    "http": 200,
+    "orderNo": "SO1798092920009000",
+    "status": "CANCELLED",
+    "itemStatus": [
+      "CANCELLED"
+    ],
+    "totalAmount": "1280.00"
+  },
+  "detailHas1280": true,
+  "detailSnippet": "SNOWFIELD\n仪表盘\n订单管理\n资源管理\n价格管理\n冬季容量\n装备管理\n核销工作台\n统计分析\n管理端\n/\n运营工作台\nSnowfield Resort 运营管理\n验收管理员\nADMIN\n退出\n返回订单管理\n打印行程\nRESERVATION SUMMARY\nSO1798092920009000\n下单于 2026/12/24 14:15\n已确认\n行程项目\n住宿\n创建订单压测木屋\n已确认\n2027/12/20 15:00 — 2027/12/21 11:00\n2 人 · 过夜住宿\n2027-12-20：基础价\n1 × ¥1280.00\n¥1,280.00\n订单总额\n¥1,280.00\n联系人\n验收顾客\n联系电话\n13800000000\n最后更新\n2026/12/24 14:15\n取消订单",
+  "beforeText": "SNOWFIELD\n仪表盘\n订单管理\n资源管理\n价格管理\n冬季容量\n装备管理\n核销工作台\n统计分析\n管理端\n/\n运营工作台\nSnowfield Resort 运营管理\n验收管理员\nADMIN\n退出\n返回订单管理\n打印行程\nRESERVATION SUMMARY\nSO1798092920009000\n下单于 2026/12/24 14:15\n已确认\n行程项目\n住宿\n创建订单压测木屋\n已确认\n2027/12/20 15:00 — 2027/12/21 11:00\n2 人 · 过夜住宿\n2027-12-20：基础价\n1 × ¥1280.00\n¥1,280.00\n订单总额\n¥1,280.00\n联系人\n验收顾客\n联系电话\n13800000000\n最后更新\n2026/12/24 14:15\n取消订单",
+  "cancelClick": "ok",
+  "modalText": "确认取消整个订单？\n订单 SO1798092920009000 的全部未履约项目将被取消并释放占用。该操作不能在前端撤销。\n已确认订单将同步标记模拟退款\n保留订单\n确认取消订单",
+  "confirmClick": "ok",
+  "afterCancelText": "SNOWFIELD\n仪表盘\n订单管理\n资源管理\n价格管理\n冬季容量\n装备管理\n核销工作台\n统计分析\n管理端\n/\n运营工作台\nSnowfield Resort 运营管理\n验收管理员\nADMIN\n退出\n返回订单管理\n打印行程\nRESERVATION SUMMARY\nSO1798092920009000\n下单于 2026/12/24 14:15\n已取消\n订单已取消\n模拟支付已同步标记为退款。\n行程项目\n住宿\n创建订单压测木屋\n已取消\n2027/12/20 15:00 — 2027/12/21 11:00\n2 人 · 过夜住宿\n2027-12-20：基础价\n1 × ¥1280.00\n¥1,280.00\n订单总额\n¥1,280.00\n联系人\n验收顾客\n联系电话\n13800000000\n最后更新\n2026/12/24 14:21\n当前订单状态不允许取消。",
+  "modalAfter": "no-visible-modal",
+  "calendarEmpty": true,
+  "roles": "manual-customer-d031@example.com:CUSTOMER",
+  "quoteText": "S\nSnowfield Resort\n首页\n夏季营地\n冬季滑雪\n我的订单\n验收顾客\n退出\n← 返回可用资源\n分类示意图 · 非实拍\n创建订单压测木屋类型 · PERF_HTTP_CREATE_UNIT\n创建订单压测木屋\n最多 4 人\n服务端报价可用\n真实库存会在创建订单时重新确认；查询与报价不建立占用。\n到店日期\n离店日期\n住宿模式\n过夜住宿\n人数\n查询可用资源\n本次住宿报价\n¥1,680.00\n加入订单\n价格由服务端逐日计算\n订单提交时会再次计算；如价格变化，将在写入前提示确认。\n逐日价格说明\n2027-12-20\n¥1,680.00\n· D-031 人工验收固定价（FIXED）：1680.00\nSnowfield Resort 雪野营地\n季节性山地度假预订与运营平台 · 模拟支付\n关于项目",
+  "has1680": true,
+  "quoteApi": "{\"status\":200,\"total\":\"1680.00\",\"lines\":[{\"date\":\"2027-12-20\",\"amount\":\"1680.00\",\"ruleId\":\"1\",\"explanation\":\"D-031 人工验收固定价（FIXED）：1680.00\"}]}",
+  "availApi": "{\"total\":1,\"names\":[\"创建订单压测木屋\"]}",
+  "beforeStatus": "ACTIVE",
+  "maintModal": "确认变更运营状态\n\n创建订单压测木屋（PERF_HTTP_CREATE_UNIT）从启用改为维修。\n\n维修和停用将停止新预订。启用后仍受开放规则和维修区间限制。\n\n返 回\n确认变更",
+  "maintConfirm": "ok",
+  "resourcesAfterMaintText": "预订。启用后仍受开放规则和维修区间限制。\n\n返 回\n确认变更",
+  "customerSearchText": "S\nSnowfield Resort\n首页\n夏季营地\n冬季滑雪\n我的订单\n验收顾客\n退出\nSUMMER STAYS · 创建订单压测营地\n把山野留给清晨，\n把选择交给真实可用性。\n按日期、人数和住宿模式查询。页面展示的是服务端实时快照，最终库存将在下单事务中再次确认。\n营地\n创建订单压测营地\n到店日期\n离店日期\n住宿模式\n过夜住宿\n人数\n资源类型\n全部类型\n查询可用资源\nAVAILABLE STAYS\n可预订住宿\n共 0 个资源\n该日期暂无可售营位\n请调整日期、人数或资源类型后重新查询。\nSnowfield Resort 雪野营地\n季节性山地度假预订与运营平台 · 模拟支付\n关于项目",
+  "customerSearchEmpty": true,
+  "customerQuoteApi": "{\"status\":404,\"code\":\"RESOURCE_NOT_FOUND\",\"message\":\"资源不存在\"}",
+  "customerQuoteBlocked": true,
+  "customerAvailApi": "{\"total\":0}",
+  "activeClick": "ok",
+  "activeModal": "确认变更运营状态\n\n创建订单压测木屋（PERF_HTTP_CREATE_UNIT）从维修改为启用。\n\n维修和停用将停止新预订。启用后仍受开放规则和维修区间限制。\n\n返 回\n确认变更",
+  "activeConfirm": "ok",
+  "statusAfterRestore": "ACTIVE",
+  "switchBefore": "true",
+  "switchClick": "ok",
+  "switchAfter": "false",
+  "saveDisable": "ok",
+  "rulesAfterDisable": [
+    {
+      "id": "1",
+      "value": "1680.00",
+      "priority": 100,
+      "enabled": false
+    }
+  ],
+  "ruleListText": "680.00\t100\t停用\t\n编 辑\n1\n1\n2\n雪野\n创建订单压测营地",
+  "quoteAfterDisableText": "S\nSnowfield Resort\n首页\n夏季营地\n冬季滑雪\n我的订单\n验收顾客\n退出\n← 返回可用资源\n分类示意图 · 非实拍\n创建订单压测木屋类型 · PERF_HTTP_CREATE_UNIT\n创建订单压测木屋\n最多 4 人\n服务端报价可用\n真实库存会在创建订单时重新确认；查询与报价不建立占用。\n到店日期\n离店日期\n住宿模式\n过夜住宿\n人数\n查询可用资源\n本次住宿报价\n¥1,280.00\n加入订单\n价格由服务端逐日计算\n订单提交时会再次计算；如价格变化，将在写入前提示确认。\n逐日价格说明\n2027-12-20\n¥1,280.00\n· 基础价\nSnowfield Resort 雪野营地\n季节性山地度假预订与运营平台 · 模拟支付\n关于项目",
+  "has1280Again": true,
+  "who": "manual-customer-d031@example.com:CUSTOMER",
+  "routes": [
+    {
+      "route": "/admin",
+      "finalUrl": "http://localhost:5173/admin/forbidden",
+      "text": "无管理权限\n当前账号不是管理员，无法进入运营管理端。服务端仍会独立执行权限校验。\n返回用户端"
+    },
+    {
+      "route": "/admin/orders",
+      "finalUrl": "http://localhost:5173/admin/forbidden",
+      "text": "无管理权限\n当前账号不是管理员，无法进入运营管理端。服务端仍会独立执行权限校验。\n返回用户端"
+    },
+    {
+      "route": "/admin/resources",
+      "finalUrl": "http://localhost:5173/admin/forbidden",
+      "text": "无管理权限\n当前账号不是管理员，无法进入运营管理端。服务端仍会独立执行权限校验。\n返回用户端"
+    },
+    {
+      "route": "/admin/price-rules",
+      "finalUrl": "http://localhost:5173/admin/forbidden",
+      "text": "无管理权限\n当前账号不是管理员，无法进入运营管理端。服务端仍会独立执行权限校验。\n返回用户端"
+    }
+  ],
+  "apis": [
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/orders?page=0&size=20",
+      "result": "{\"status\":403,\"code\":\"ACCESS_DENIED\",\"message\":\"无访问权限\"}"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/resources?campgroundId=2&page=0&size=20",
+      "result": "{\"status\":403,\"code\":\"ACCESS_DENIED\",\"message\":\"无访问权限\"}"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/price-rules?campgroundId=2&page=0&size=20",
+      "result": "{\"status\":403,\"code\":\"ACCESS_DENIED\",\"message\":\"无访问权限\"}"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/price-rules",
+      "result": "{\"status\":403,\"code\":\"ACCESS_DENIED\",\"message\":\"无访问权限\"}"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/admin/resources/1/status",
+      "result": "{\"status\":403,\"code\":\"ACCESS_DENIED\",\"message\":\"无访问权限\"}"
+    }
+  ],
+  "adminLoginPageUrl": "http://localhost:5173/admin/login",
+  "adminLoginPageLoaded": true
+}
