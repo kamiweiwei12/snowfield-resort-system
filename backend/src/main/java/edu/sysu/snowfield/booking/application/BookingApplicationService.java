@@ -247,7 +247,7 @@ public class BookingApplicationService {
         BigDecimal total = BigDecimal.ZERO;
         Long campgroundId = null;
         Set<Long> selectedResourceIds = new HashSet<>();
-        // 统一锁序；共享锁允许并发预订，但排斥管理端的状态更新。
+        // 多房订单按单元 ID 升序加锁。同一单元的预订依次写入，避免并发检查排斥约束时互相等待。
         if (locking) command.lodgings().stream().map(line -> line.resourceUnitId()).distinct().sorted()
                 .forEach(catalogQuery::lockForBooking);
 

@@ -1955,3 +1955,26 @@
 - 先前自动审批额度受限时未执行。23:18 恢复后校对 312 个前后端及演示文件与上次实测副本一致（忽略换行差异）。23:18:43 在 Snowfield Release40 运行 pwsh -NoProfile -File ./scripts/demo/start-course.ps1，FAIL 退出 1，Docker 引擎未启动。
 - 启动 Docker Desktop，增加依赖前置检查。23:20:13–23:21:06 同一命令 PASS 退出 0。Invoke-RestMethod 健康 UP，明日套餐 3 个，6 个前端入口 HTTP 200。docker exec snowfield-course psql 查询成功迁移 12、住宿 15、滑雪场次 120。仅终止本次预览并由脚本回收容器。
 - git diff --check 与 git diff --check origin/main HEAD 无输出、退出 0，README 本地链接目标存在。NOT RUN 本轮未重跑业务全套、并发和性能，业务代码未变，见 TE-20261227-A39P1、TE-20261227-COURSE。UNVERIFIED 同伴异机启动及独立批准。
+
+## TE-20261230-ROOM | test/room-race 基于 797cd71 | Windows +08:00
+
+在 backend 目录运行 `./mvnw.cmd -Pdb "-Dtest=RoomRaceWebIT" test`。本机使用 Maven 离线缓存并预加载 Mockito agent，JDK 21、独立 PostgreSQL 16.16 空库 snowfield_test、Flyway V1–V12。每轮新建临时实例，测试后停止。仅测预签令牌的单批 50 个 HTTP 下单请求，不包含注册、登录或支付。时间从放行至收齐结果，P95 取耗时升序第 48 个。每秒请求数包括冲突响应。
+
+| 时间 | 版本 | 201 | 409 BOOKING_CONFLICT | 500 | 批次秒数 | 平均 ms | P95 ms | 请求/秒 | 结果及退出码 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---|
+| 15:19:34 | 原版 | 1 | 0 | 49 | 40.060 | 23825.79 | 38951.70 | 1.25 | FAIL 1 |
+| 15:22:38 | 原版复跑 | 1 | 49 | 0 | 3.100 | 3086.86 | 3088.34 | 16.13 | PASS 0 |
+| 15:23:49 | 独立副本，含其他回归 | 1 | 49 | 0 | 0.973 | 763.61 | 965.78 | 51.37 | PASS 0 |
+| 15:25:11 | 独立副本，仅抢房 | 1 | 49 | 0 | 2.656 | 2407.54 | 2631.38 | 18.83 | PASS 0 |
+
+- 首轮 49 个 INTERNAL_ERROR，数据库日志中 38 次 deadlock detected，涉及 lodging_reservation 排斥约束检查。尚不能逐一归因。首轮断言提前退出，表计数 UNVERIFIED。随后仅将数据库核对提前，其余三轮订单、明细、快照、占用均各 1 条，且对应成功顾客。
+- 独立副本将 ResourceUnitMapper.lockForBooking 从 FOR SHARE 调为 FOR NO KEY UPDATE，保持原升序加锁和 GiST 排斥约束。联合运行 RoomRaceWebIT、BookingApplicationServiceIT、OrderWebIT 共 55 项全部通过，另单测 1 项通过。方案未应用于本分支，同一房间不同日期的下单也会排队。
+- NOT RUN 全量回归、长稳态及资源监控。不同批次有启动、预热及其他测试负载差异，不能据此计算提速倍数。
+
+## TE-20270101-ROOM-LOCK | test/room-race 基于 797cd71 | Windows +08:00
+
+本分支采用上述行锁方案。环境同 TE-20261230-ROOM，每次运行使用独立 PostgreSQL 测试实例，三轮分别创建新营地、房间和顾客。在 backend 目录配置测试库后可用以下 Maven 命令复现。
+
+- 2026-12-30 15:32 联合回归 `./mvnw.cmd -Pdb "-Dtest=RoomRaceWebIT,BookingApplicationServiceIT,OrderWebIT" test`。Maven 输出 BUILD SUCCESS，57 项，失败、错误、跳过均为 0。三轮各 50 人，均为 1 次 201、49 次 409 BOOKING_CONFLICT、0 次其他响应。该实例日志未检出 deadlock detected。
+- 2027-01-01 14:13 单独复测 `./mvnw.cmd -Pdb "-Dtest=RoomRaceWebIT" test`。Surefire XML 显示 3 项，失败、错误、跳过均为 0。每轮 created=1、booking_conflicts=49、unexpected=0，订单、明细、价格快照和占用各 1 条。两次运行的外层脚本退出码均未单独留存。
+- 提交前 `git diff --check` 无输出，退出码 0。范围限于下单和抢房，未运行全量回归或长时间压力测试。

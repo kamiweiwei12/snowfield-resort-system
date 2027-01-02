@@ -137,3 +137,6 @@ V12 和套餐目录、报价、混购、快照、支付与整单取消已在独�
 
 ### COURSE-RELEASE | IN_REVIEW
 负责人要求将交付版发布至 main。通过 develop 和 PR #26 集成，main 需一次独立批准。
+
+### BK-03 补充验证 | 2026-12-30 | IN_REVIEW
+50 位顾客经 HTTP 同时抢一间木屋，原版出现间歇性 500。行锁修复已在 test/room-race 完成定向回归，待评审。见 ISSUE-20261230-ROOM 和 TE-20270101-ROOM-LOCK。原有数据库层测试及长稳态任务状态不变。
