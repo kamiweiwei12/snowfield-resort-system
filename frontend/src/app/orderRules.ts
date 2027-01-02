@@ -2,6 +2,9 @@ import type { OrderItemResponse, OrderResponse, OrderStatus, OrderSummaryRespons
 
 export type OrderStatusFilter = 'ALL' | OrderStatus
 
+// 与创建订单 ContactRequest.phone 的格式一致。
+export const contactPhonePattern = /^\+?(?:[0-9][ -]?){6,14}[0-9]$/
+
 export function validOrderId(value: string) {
   return /^[1-9]\d{0,18}$/.test(value) && BigInt(value) <= 9223372036854775807n
 }

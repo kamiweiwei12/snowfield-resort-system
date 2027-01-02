@@ -23,7 +23,10 @@ public record CreateOrderRequest(
 
     public record ContactRequest(
             @NotBlank @Size(max = 64) String name,
-            @NotBlank @Size(max = 32) String phone) {
+            @NotBlank @Size(max = 32)
+            @Pattern(regexp = "^\\+?(?:[0-9][ -]?){6,14}[0-9]$",
+                    message = "请输入含 7 至 15 位数字的联系电话，可带前缀 +，数字间可用空格或短横线分隔")
+            String phone) {
     }
 
     public record LodgingSelectionRequest(

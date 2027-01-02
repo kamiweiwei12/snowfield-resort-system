@@ -1,8 +1,17 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { monthDays, onDay } from './calendarRules.ts'
-import { stayProgress, equipmentFacts, validOrderId, cancellationAvailability, filterOrders, priceExplanationLines } from './orderRules.ts'
+import { stayProgress, equipmentFacts, validOrderId, cancellationAvailability, filterOrders, priceExplanationLines, contactPhonePattern } from './orderRules.ts'
 import type { OrderResponse, OrderSummaryResponse } from '../types/api.ts'
+
+test('结算电话支持手机号、座机和国际号码，要求 7 至 15 位数字', () => {
+  for (const value of ['1234567', '13800000000', '020-12345678', '+86 138 0000 0000', '+123456789012345']) {
+    assert.equal(contactPhonePattern.test(value), true, value)
+  }
+  for (const value of ['', '   ', '123456', '1234567890123456', 'abc@example.com', '1380000ABCD', '123--4567', '123+4567']) {
+    assert.equal(contactPhonePattern.test(value), false, value)
+  }
+})
 
 const summary = (id: string, status: OrderSummaryResponse['status']): OrderSummaryResponse => ({
   id, orderNo: `SO-${id}`, status, currency: 'CNY', totalAmount: '1280.00',

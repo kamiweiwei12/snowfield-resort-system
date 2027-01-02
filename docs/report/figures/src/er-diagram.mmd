@@ -4,12 +4,13 @@
     APP_USER ||--o{ CUSTOMER_ORDER : places
     CAMPGROUND ||--o{ RESOURCE_TYPE : owns
     RESOURCE_TYPE ||--o{ RESOURCE_UNIT : contains
-    RESOURCE_TYPE ||--o{ PRICE_RULE : priced_by
+    CAMPGROUND ||--o{ PRICE_RULE : sets
+    RESOURCE_TYPE |o--o{ PRICE_RULE : priced_by
     CUSTOMER_ORDER ||--|{ ORDER_ITEM : contains
     CUSTOMER_ORDER ||--o{ ORDER_PACKAGE : purchases
     PACKAGE_OFFER ||--o{ ORDER_PACKAGE : snapshotted_as
     PACKAGE_OFFER ||--|{ PACKAGE_COMPONENT : defines
-    ORDER_PACKAGE ||--|{ ORDER_ITEM : groups
+    ORDER_PACKAGE |o--|{ ORDER_ITEM : groups
     ORDER_ITEM ||--o| LODGING_RESERVATION : reserves
     RESOURCE_UNIT ||--o{ LODGING_RESERVATION : occupied_by
     ORDER_ITEM ||--o| SKI_BOOKING : purchases

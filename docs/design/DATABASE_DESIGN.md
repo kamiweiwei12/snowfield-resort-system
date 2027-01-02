@@ -11,12 +11,13 @@ erDiagram
     APP_USER ||--o{ CUSTOMER_ORDER : places
     CAMPGROUND ||--o{ RESOURCE_TYPE : owns
     RESOURCE_TYPE ||--o{ RESOURCE_UNIT : contains
-    RESOURCE_TYPE ||--o{ PRICE_RULE : priced_by
+    CAMPGROUND ||--o{ PRICE_RULE : sets
+    RESOURCE_TYPE |o--o{ PRICE_RULE : priced_by
     CUSTOMER_ORDER ||--|{ ORDER_ITEM : contains
     CUSTOMER_ORDER ||--o{ ORDER_PACKAGE : purchases
     PACKAGE_OFFER ||--o{ ORDER_PACKAGE : snapshotted_as
     PACKAGE_OFFER ||--|{ PACKAGE_COMPONENT : defines
-    ORDER_PACKAGE ||--|{ ORDER_ITEM : groups
+    ORDER_PACKAGE |o--|{ ORDER_ITEM : groups
     ORDER_ITEM ||--o| LODGING_RESERVATION : reserves
     RESOURCE_UNIT ||--o{ LODGING_RESERVATION : occupied_by
     ORDER_ITEM ||--o| SKI_BOOKING : purchases
@@ -41,6 +42,7 @@ erDiagram
 
 - 用户与角色 M:N，经 `user_role` 分解。
 - 营地—资源类型—具体资源均为 1:N。
+- 每条价格规则属于一个营地，可指定零或一个资源类型。全营地规则的 resource_type_id 为空。
 - 订单与明细 1:N；一个订单可包含多间住宿和多类商品，一种明细至多对应一个同类型业务占用。
 - 订单与成交套餐快照 1:N；套餐包含多个订单项，单选项不属于套餐。
 - 住宿资源与预订 1:N，但有效时间范围不得重叠。

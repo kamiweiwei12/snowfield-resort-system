@@ -105,6 +105,25 @@ class OrderWebIT {
     }
 
     @Test
+    void invalidContactPhoneDoesNotReserveRoomOrConsumeOrderKey() throws Exception {
+        String customer = token(ownerId, "CUSTOMER");
+        var body = new java.util.HashMap<>(requestBody(List.of()));
+        String key = "contact-phone-retry";
+        for (String invalid : List.of("abc@example.com", "   ", "123", "123456", "1234567890123456",
+                "1380000ABCD", "123--4567", "123+4567")) {
+            body.put("contact", Map.of("name", "预订联系人", "phone", invalid));
+            assertError(() -> create(customer, key, body), HttpStatus.BAD_REQUEST, "VALIDATION_FAILED");
+        }
+        assertThat(scalar("SELECT count(*) FROM customer_order")).isZero();
+        assertThat(scalar("SELECT count(*) FROM lodging_reservation")).isZero();
+
+        body.put("contact", Map.of("name", "预订联系人", "phone", "+86 020-12345678"));
+        assertThat(create(customer, key, body).getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertThat(scalar("SELECT count(*) FROM customer_order")).isOne();
+        assertThat(scalar("SELECT count(*) FROM lodging_reservation")).isOne();
+    }
+
+    @Test
     void endedStayCannotBeOrdered() throws Exception {
         var body = new java.util.HashMap<>(requestBody(List.of()));
         var day = java.time.LocalDate.now(java.time.ZoneId.of("Asia/Shanghai")).minusDays(3);
