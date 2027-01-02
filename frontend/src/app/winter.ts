@@ -52,6 +52,26 @@ export function matchOffer(item: WinterItem, offers: Offer[], now: number) {
   return { ...offer, quantity: item.quantity }
 }
 
+// 仅在所有住宿的时段一致时带入租期，避免多间房不同日期时替顾客作选择。
+export function rentalDefaults(stays: { startAt: string; endAt: string }[], now: number) {
+  const local = (time: number) => new Date(time + 8 * 3600000).toISOString()
+  const first = stays[0]
+  if (first && stays.every(s => s.startAt === first.startAt && s.endAt === first.endAt)) {
+    // 当天的住宿可能已经开始，租赁只允许选择未来时刻。
+    const start = Math.max(Date.parse(first.startAt), (Math.floor(now / 60000) + 1) * 60000)
+    const end = Date.parse(first.endAt)
+    if (start > now && end > start) {
+      const from = local(start)
+      const to = local(end)
+      return { date: from.slice(0, 10), start: from.slice(11, 16), until: to.slice(0, 10), end: to.slice(11, 16) }
+    }
+  }
+  // 尚未核对库存，默认选择下一次上午 9 点。
+  const today = local(now)
+  const date = (today.slice(11, 16) < '09:00' ? today : local(now + 86400000)).slice(0, 10)
+  return { date, start: '09:00', until: date, end: '17:00' }
+}
+
 export function winterWindow(date: string, rental?: { start: string; until: string; end: string }) {
   const from = date + 'T' + (rental ? rental.start : '00:00') + ':00+08:00'
   const start = Date.parse(from)

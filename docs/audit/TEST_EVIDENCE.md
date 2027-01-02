@@ -1956,6 +1956,13 @@
 - 启动 Docker Desktop，增加依赖前置检查。23:20:13–23:21:06 同一命令 PASS 退出 0。Invoke-RestMethod 健康 UP，明日套餐 3 个，6 个前端入口 HTTP 200。docker exec snowfield-course psql 查询成功迁移 12、住宿 15、滑雪场次 120。仅终止本次预览并由脚本回收容器。
 - git diff --check 与 git diff --check origin/main HEAD 无输出、退出 0，README 本地链接目标存在。NOT RUN 本轮未重跑业务全套、并发和性能，业务代码未变，见 TE-20261227-A39P1、TE-20261227-COURSE。UNVERIFIED 同伴异机启动及独立批准。
 
+## TE-20270101-TRIP | 2027-01-01 15:15–15:22 +08:00 | Windows
+
+- 前端 fix/stay-equipment-checkout 基于 31ade36，在 frontend 运行 `npm.cmd test`、`npm.cmd run lint`、`npm.cmd run build` 均 PASS，退出码 0。49 项通过，包含日营、过夜、已开始的住宿和不同租期。Vite 提示 OverviewPage 超过 500 kB。根目录 `git diff --check` 无输出，退出码 0。
+- API 与数据库使用 PR #38 的 7735670 演示数据和本地打包的后端，JDK 21、独立 PostgreSQL 16 临时库。项目外本机脚本 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File ../work/test-summer-trip.ps1` PASS，退出码 0。未跑浏览器端到端和全量后端回归。
+- 复现时在新演示库选模拟节假日（导入日加七天），草地营位 1 号日营，两人，09:00–18:00。同一时段租两顶双人帐篷。报价及下单均为 268.80 + 160.00 + 400.00 = 828.80 元，一笔订单、两条明细。
+- 同时段改选草地营位 2 号和 14 顶帐篷，用新幂等键提交。HTTP 409 INVENTORY_INSUFFICIENT，仍只有原订单、两条明细、一条营位占用和一条租赁，可租 13 顶。取消原待付订单后占用为 RELEASED，租赁为 CANCELLED，可租恢复 15 顶。使用新幂等键原样重订成功，得到新订单号。
+
 ## TE-20261230-ROOM | test/room-race 基于 797cd71 | Windows +08:00
 
 在 backend 目录运行 `./mvnw.cmd -Pdb "-Dtest=RoomRaceWebIT" test`。本机使用 Maven 离线缓存并预加载 Mockito agent，JDK 21、独立 PostgreSQL 16.16 空库 snowfield_test、Flyway V1–V12。每轮新建临时实例，测试后停止。仅测预签令牌的单批 50 个 HTTP 下单请求，不包含注册、登录或支付。时间从放行至收齐结果，P95 取耗时升序第 48 个。每秒请求数包括冲突响应。
@@ -1988,3 +1995,8 @@ docs/course-review-3739 基于 aee2613。隔离副本使用 31ade36 加 9c61a18 
 - 09:24 临时 snowfield_course 通过 psql 导入 course-demo.sql，六种夏季装备共 97 件。沙箱请求未连通，重新在本机运行临时 check.py '1|1|3|2'，PASS 0。1 月 3 日过夜 882 元重复创建、模拟支付及取消，1 月 9 日日营 828.80 元待付取消。各自同租期余量 15→13→15，另选营位申请 14 顶均为 409 INVENTORY_INSUFFICIENT，原营位可重订。含两次重订再取消，SQL 共 4 单、8 明细、4 释放、4 租赁取消、1 笔 REFUNDED 882 元。复现步骤见 COURSE_DEMO.md。
 - 09:25 临时 node check.cjs，Chrome 1366 和 390 宽度 PASS 0。预置真实报价购物车，键盘进入租赁，预填 15:00 至次日 11:00，添加两顶帐篷返回结算显示 882 元，无水平溢出。NOT RUN 全浏览器支付、完整无障碍审计及长稳态。报告经 Word 导出 PDF 共 7 页。
 - git diff --check 31ade36 HEAD 无输出，退出 0。
+
+## TE-20270102-IN39 | 2027-01-02 +08:00 | Windows
+feature/course-integration-39，父提交 1bb9a74 与 a99e53f。git diff --check aee2613 无输出，退出 0。前端与 a99e53f、后端及演示脚本与 aee2613 分别 git diff --exit-code，均无差异。
+- 09:32:18–09:33:15，backend 使用 TE-20270102-3739 同一 Maven package 命令，独立 postgres:16-alpine 空库，连接上限 250。PASS 0，304 项，失败、错误、跳过均为 0。三轮抢房每轮 1 次创建、49 次业务冲突、0 次异常。
+- 09:32:35–09:33:22，frontend 执行 npm.cmd test、npm.cmd run lint、npm.cmd run build 均 PASS 0，49 项通过，保留分块体积警告。因源码相同，浏览器和合单复核沿用 TE-20270102-3739，本次未重复执行。

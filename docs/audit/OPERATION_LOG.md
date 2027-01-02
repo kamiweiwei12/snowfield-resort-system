@@ -1549,6 +1549,10 @@ feature/verification-refund 起点 a5837b9，fetch 后同名远端 0/0，独立�
 ## OP-20261227-R40
 负责人要求更新 GitHub 并作为 main。feature/verification-refund@6c25634 干净，fetch 核对 develop@8c0f23a、main@e190dc2，已有发布 PR #26。目标为先集成至 develop 后更新发布 PR，遵守 main 独立审批。未动旧工作树。若需回退，经审查新建还原 PR，已执行迁移不得改写。
 
+## OP-20270101-TRIP
+
+从本地 origin/develop@31ade36 创建独立工作树 fix/stay-equipment-checkout，更新结算与装备租期选择。远端查询因代理连接失败，未确认 PR #38 合并状态。未提交或推送，回退仅涉及本次前端与文档差异。见 TE-20270101-TRIP。
+
 ## OP-20261230-ROOM
 在 test/room-race@797cd71 新增独立的 HTTP 抢房测试，使用本机临时实例复现异常，另导出后端验证候选行锁方案。未更改本分支业务代码，未提交、推送或审批。证据见 TE-20261230-ROOM。
 
@@ -1558,3 +1562,6 @@ feature/verification-refund 起点 a5837b9，fetch 后同名远端 0/0，独立�
 
 ## OP-20270102-3739
 负责人授权验收后合并 #37–39 至 develop。核对 Janovo2117 提交及差异，测试见 TE-20270102-3739。锁定 SHA 合并 #37 e98fc8b、#38 aee2613。#39 与 #37 在任务板和三份审计日志冲突，未改协作者分支。原工作区演示文件未动，独立报告分支可单独撤回。
+
+## OP-20270102-IN39
+负责人明确授权另开集成 PR，复测通过后合入 develop。基线 aee2613，快进至报告 1bb9a74，纳入 #39 a99e53f。按日期合并五份记录，原分支不动。撤回时可通过新 PR 反向还原集成差异。
