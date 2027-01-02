@@ -13,7 +13,7 @@ const routes = [
       { path: '/packages', handle: '双人住滑套餐', element: <PackagesPage /> },
       { path: '/ski', handle: '滑雪票与课程', element: <WinterPage kind="ski" /> },
       { path: '/ski/lifts', handle: '缆车预约', element: <WinterPage kind="lift" /> },
-      { path: '/ski/rental', handle: '装备租赁', element: <WinterPage kind="equipment" /> },
+      { path: '/ski/rental', handle: '装备租赁', element: <WinterPage key="rental" kind="equipment" /> },
       { path: '/checkout', handle: '确认行程', element: <CheckoutPage /> },
       { path: '/about', handle: '关于雪野营地', element: <GuidePage /> },
       {

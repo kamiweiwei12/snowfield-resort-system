@@ -4,11 +4,15 @@
 
 ## [Unreleased]
 
+- #37 同房下单行锁与 #38 夏季装备演示数据已集成。补充抢房、价格和合单验收及成员分工，见 TE-20270102-3739。
+
 ### Added
 
 - 新增 `RoomRaceWebIT`，通过 HTTP 验证 50 位顾客抢订同一间木屋的响应、订单归属及事务回滚。原版出现间歇性 HTTP 500，详见 TE-20261230-ROOM。
 
 ### Changed
+
+- 确认行程页增加“租用装备”入口。租期默认采用行程中一致的住宿时段，结算时单独标明装备费用包含押金。
 
 - 2026-12-24 按 `docs/testing/MANUAL_ACCEPTANCE_GUIDE.md` §7.1 完成 D-031 住宿管理浏览器人工验收（`feature/admin-lodging@fddea8a`，只操作 `snowfield_test`）：顾客下单 ¥1,280.00、模拟支付失败→成功、管理员查单/详情无代付、日历占用、停用/维修 409 拒绝、价格规则新增/重复冲突/编辑不改历史订单、取消退款并释放、顾客按新价 ¥1,680.00 重新报价、维修期不可预订、恢复后停用规则回基础价、CUSTOMER 管理路由 `/admin/forbidden` 与管理 API 403。六步功能 PASS（TE-20261224-01，27 张截图）；同步登记 `ISSUE-20261224-01`（手册 §4 fixture 管道编码）与 `ISSUE-20261224-02`（§10 Console 4xx 口径）。未改产品代码、契约或迁移。
 - 2026-12-23 `ISSUE-20261222-01` 收口：重开协作者 PR #24，在派生分支解决过期基线产生的日志冲突后以 PR #27 合并（`3f55d80`）。`GET /api/v1/resource-types` 缺少 `campgroundId` 现返回 400 `VALIDATION_FAILED` 而非 500；新增 `CatalogControllerTest` 两例。合并后全量 PostgreSQL 回归 **251/251 PASS**，确认无既有用例依赖 500。

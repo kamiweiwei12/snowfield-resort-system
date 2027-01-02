@@ -945,9 +945,19 @@ project-governance 检查工作树、任务板、协作与日志。git-pr 仅同
 ## SC-20261227-R40
 project-governance、git-pr、test-evidence 用于分支检查、启动验证与发布。contract-change 不适用，本轮仅改启动工具及文档。ui-ux-pro-max 不适用，无页面改动。未代替协作者审阅。
 
+## SC-20270101-TRIP
+
+按 project-governance、git-pr 和 test-evidence 检查独立工作树、改动与测试输出。沿用装备目录、租期和订单契约，contract-change 不适用。未加载额外 UI 技能，页面复用现有组件。
+
 ## SC-20261230-ROOM
 按 project-governance、git-pr 和 test-evidence 检查分支、任务板、既有测试及实际日志。记录失败和复测，候选修复另列。未改公共契约或页面，contract-change 和 UI 技能不适用。
 
 ## SC-20270101-ROOM-LOCK
 
 按 project-governance、git-pr 和 test-evidence 核对 test/room-race、工作区差异、联合回归日志和 Surefire 复测报告。只调整事务内锁模式，未改公共契约或页面，contract-change 和 UI 技能不适用。
+
+## SC-20270102-3739
+使用 project-governance、git-pr、test-evidence 核查基线、差异、验收和分支。ui-ux-pro-max 检查表单与结算，documents、pdf 核对报告。无公共契约和迁移变更，contract-change 不适用。
+
+## SC-20270102-IN39
+沿用 project-governance、git-pr、test-evidence。仅处理文档冲突和集成，未再改 UI 或公共契约，无需 contract-change。

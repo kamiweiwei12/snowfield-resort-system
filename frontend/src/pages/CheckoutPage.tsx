@@ -46,7 +46,7 @@ async function reviewCart(cart: CartState): Promise<Review> {
     const winter = cart.winterItems.map(item => {
       const current = lodging.winterItems.find(line => line.packageIndex == null && line.targetId === item.id &&
         (item.kind === 'ski' ? line.itemType.startsWith('SKI_') : line.itemType === (item.kind === 'lift' ? 'LIFT_SLOT' : 'EQUIPMENT_RENTAL')))
-      if (!current) throw new Error('请重新选择冬季项目')
+      if (!current) throw new Error('请重新选择' + item.name)
       return { ...item, subtotal: current.subtotal, saving: current.multiDayDiscount }
     })
     const changed = cart.packages.some((item, i) => lodging.packages[i]?.payableAmount !== item.quote.payableAmount)
@@ -144,6 +144,7 @@ export function CheckoutPage() {
 
   const browse = <nav aria-label="继续探索" className="trip-browse">
     <Link to="/stay">选择住宿 <ArrowRightOutlined /></Link>
+    <Link to="/ski/rental">租用装备 <ArrowRightOutlined /></Link>
     <Link to="/packages">双人住滑套餐 <ArrowRightOutlined /></Link>
     <Link to="/ski">选择冬季项目 <ArrowRightOutlined /></Link>
   </nav>
@@ -246,7 +247,8 @@ export function CheckoutPage() {
             </>}
             {!serverTotal && quote?.lodging && <div className="trip-line"><span>住宿</span><PriceDisplay value={quote.lodging.totalAmount} /></div>}
             {quote?.winterTotal && quote.winter.length > 0 && <div className="trip-line">
-              <span>冬季项目{cart.winterItems.some(item => item.kind === 'equipment') && '（含押金）'}</span>
+              <span>{cart.winterItems.every(item => item.kind === 'equipment') ? '装备租赁（含押金）'
+                : cart.winterItems.some(item => item.kind === 'equipment') ? '缆车与装备（含押金）' : '缆车'}</span>
               <PriceDisplay value={quote.winterTotal} />
             </div>}
             {savings && <div className="checkout-savings" role="status">
