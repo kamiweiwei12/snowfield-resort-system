@@ -961,3 +961,6 @@ project-governance、git-pr、test-evidence 用于分支检查、启动验证与
 
 ## SC-20270102-IN39
 沿用 project-governance、git-pr、test-evidence。仅处理文档冲突和集成，未再改 UI 或公共契约，无需 contract-change。
+
+## SC-20270102-CONTACT
+project-governance、git-pr、test-evidence 见 TE-20270102-CONTACT。contract-change 核对结果：订单输入格式收紧，字段、响应与错误码不变，API 文档及任务板已同步，待负责人复核。设计图对齐 V3、V4 可空外键。数据库契约、枚举、业务流程、需求和冻结状态无变化，不改历史决议。

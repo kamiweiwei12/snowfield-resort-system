@@ -1565,3 +1565,7 @@ feature/verification-refund 起点 a5837b9，fetch 后同名远端 0/0，独立�
 
 ## OP-20270102-IN39
 负责人明确授权另开集成 PR，复测通过后合入 develop。基线 aee2613，快进至报告 1bb9a74，纳入 #39 a99e53f。按日期合并五份记录，原分支不动。撤回时可通过新 PR 反向还原集成差异。
+
+## 2027-01-02 | CONTACT-ER
+
+按用户要求修复电话校验及图 3-1。首次 fetch 连接代理失败，获网络授权后 git fetch origin develop --no-tags 成功。以 1ff90e6 创建独立工作树 fix/contact-phone-er，保留旧工作树修改。同步两份图源、导出 PNG，增加前后端校验与回归用例。无数据库迁移、远端写入或审批操作。见 TE-20270102-CONTACT。

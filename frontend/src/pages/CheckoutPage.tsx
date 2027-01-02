@@ -5,7 +5,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { createOrder, getQuote } from '../api/booking'
 import { refreshItem } from '../api/winter'
 import { savingsSummary, originalPriceChanged, estimatedTotal, itemKey, winterSelections, type WinterItem } from '../app/winter'
-import { formatOrderDate } from '../app/orderRules'
+import { contactPhonePattern, formatOrderDate } from '../app/orderRules'
 import { AppError } from '../api/client'
 import { PriceDisplay } from '../components/booking/PriceDisplay'
 import { lodgingPhoto } from '../app/staySearch'
@@ -240,7 +240,11 @@ export function CheckoutPage() {
               <Form.Item name="name" label="联系人" rules={[{ required: true, whitespace: true, message: '请输入联系人' }, { max: 64 }]}>
                 <Input autoComplete="name" />
               </Form.Item>
-              <Form.Item name="phone" label="联系电话" rules={[{ required: true, whitespace: true, message: '请输入联系电话' }, { max: 32 }]}>
+              <Form.Item name="phone" label="联系电话" rules={[
+                { required: true, whitespace: true, message: '请输入联系电话' },
+                { pattern: contactPhonePattern, transform: (value: string) => value?.trim(),
+                  message: '请输入 7 至 15 位数字，可带前缀 +，数字间可用空格或短横线分隔' },
+              ]}>
                 <Input type="tel" autoComplete="tel" />
               </Form.Item>
               <Form.Item name="remark" label="备注（选填）" rules={[{ max: 500 }]}><Input.TextArea rows={2} /></Form.Item>

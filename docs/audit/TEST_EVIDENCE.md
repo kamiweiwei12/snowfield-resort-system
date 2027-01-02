@@ -2000,3 +2000,9 @@ docs/course-review-3739 基于 aee2613。隔离副本使用 31ade36 加 9c61a18 
 feature/course-integration-39，父提交 1bb9a74 与 a99e53f。git diff --check aee2613 无输出，退出 0。前端与 a99e53f、后端及演示脚本与 aee2613 分别 git diff --exit-code，均无差异。
 - 09:32:18–09:33:15，backend 使用 TE-20270102-3739 同一 Maven package 命令，独立 postgres:16-alpine 空库，连接上限 250。PASS 0，304 项，失败、错误、跳过均为 0。三轮抢房每轮 1 次创建、49 次业务冲突、0 次异常。
 - 09:32:35–09:33:22，frontend 执行 npm.cmd test、npm.cmd run lint、npm.cmd run build 均 PASS 0，49 项通过，保留分块体积警告。因源码相同，浏览器和合单复核沿用 TE-20270102-3739，本次未重复执行。
+
+## TE-20270102-CONTACT | 2027-01-02 +08:00 | Windows
+fix/contact-phone-er，基线 1ff90e6，本地工作树。JDK 21、PostgreSQL 16.16、Node 24.15。
+- frontend 首次 npm.cmd ci --offline 缺 zrender 缓存，依赖复制中 npm.cmd run lint 和 build 均 FAIL 1。复用相同锁文件的已安装依赖，14:01:02–14:01:15 npm.cmd test、npm.cmd run lint、npm.cmd run build 各 PASS 0，50 项通过，保留分块体积警告。
+- backend 首轮 mvnw.cmd -Dtest=OrderWebIT test 在 Mockito 动态加载时出现 attach 管道错误，手动中止，退出 1，UNVERIFIED。13:59:17–14:00:31 在相同源码副本、新建 snowfield_test 库复测（$repo 为 Maven 本地仓库）：.\mvnw.cmd -B -o "-Dmaven.repo.local=$repo" "-DargLine=-javaagent:$repo\org\mockito\mockito-core\5.23.0\mockito-core-5.23.0.jar" -Dtest=OrderWebIT test。PASS 0，24 项，失败、错误、跳过均为 0。8 种无效电话均返回 400 VALIDATION_FAILED，订单数和住宿占用均为 0。同键改正后返回 201，各表各 1 行。全量后端、并发及浏览器下单 NOT RUN。
+- 设计文档内嵌图与 er-diagram.mmd 一致。首次 Mermaid 浏览器启动失败，换独立 headless shell 和工作目录后 mmdc -i docs/report/figures/src/er-diagram.mmd -o docs/report/figures/fig-3-1-er-diagram.png -w 3000 -s 2（另传本机 Puppeteer 配置）PASS 0，5802×2050。git diff --check 无输出，退出 0。独立交付 Word/PDF 未核验。
